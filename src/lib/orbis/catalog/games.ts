@@ -18,7 +18,8 @@ export type WorldId =
   | 'musee_vocabulaire'
   | 'bazar'
   | 'english_lab'
-  | 'bureau_algebre';
+  | 'bureau_algebre'
+  | 'deutsch_werkstatt';
 
 export type WorldSubject =
   | 'MATHS'
@@ -218,6 +219,16 @@ export const worlds: World[] = [
     status: 'prototype'
   },
   {
+    id: 'deutsch_werkstatt',
+    title: 'Deutsch Werkstatt',
+    subtitle: 'Vokabeln üben, wiederholen und sicher anwenden.',
+    route: '/deutsch-werkstatt',
+    emoji: '🏭',
+    color: 'amber',
+    subject: 'ALLEMAND',
+    status: 'available'
+  },
+  {
     id: 'shift',
     releaseDate: '2026-09-17',
     updatedDate: '2026-11-23',
@@ -273,5 +284,6 @@ export const worldLabels: Record<WorldId, string> = {
   musee_vocabulaire: 'Le musée des mots',
   bazar: 'Le Bazar',
   english_lab: 'English Lab',
-  bureau_algebre: 'Le Bureau des objets introuvables'
+  bureau_algebre: 'Le Bureau des objets introuvables',
+  deutsch_werkstatt: 'Deutsch Werkstatt'
 };

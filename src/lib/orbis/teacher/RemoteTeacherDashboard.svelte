@@ -119,8 +119,10 @@
     ) : []);
   const bureauValidated = $derived(bureauProgress.filter(room => room.validated).length);
   const selectedVocabularySave = $derived(selectedStudentSaves.find((save) => save.game_id === 'english_lab')
-    ?? selectedStudentSaves.find((save) => save.game_id === 'musee_vocabulaire'));
-  const selectedVocabulary = $derived(selectedVocabularySave?.state?.vocabularyProgress as Record<string, { status?: string } | unknown[]> | undefined);
+    ?? selectedStudentSaves.find((save) => save.game_id === 'musee_vocabulaire')
+    ?? selectedStudentSaves.find((save) => save.game_id === 'deutsch_werkstatt'));
+  const selectedVocabulary = $derived((selectedVocabularySave?.state?.vocabularyProgress
+    ?? selectedVocabularySave?.state?.progress) as Record<string, { status?: string } | unknown[]> | undefined);
   const vocabularyCounts = $derived(Object.values(selectedVocabulary ?? {}).reduce<Record<string, number>>((counts, item) => {
     const raw = Array.isArray(item)
       ? (['nouveau', 'pas-encore', 'fragile', 'a-consolider', 'solide'][Number(item[0])] ?? 'nouveau')
