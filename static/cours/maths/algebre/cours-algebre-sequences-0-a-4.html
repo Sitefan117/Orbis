@@ -80,7 +80,16 @@ main{max-width:210mm;margin:1rem auto;padding:14mm;background:#fff;box-shadow:0 
 document.querySelectorAll('.exercise, .assessment').forEach((block, blockIndex) => {
   const tasks = [...block.querySelectorAll('.task')];
   tasks.forEach((task, taskIndex) => {
-    if (task.closest('.solution') || task.querySelector('input, textarea, .response-input')) return;
+    if (task.closest('.solution')) return;
+    const numberedLabel = task.querySelector(':scope > strong:first-child');
+    if (numberedLabel && /^\d+\.$/.test(numberedLabel.textContent.trim())) {
+      const marker = document.createElement('span');
+      marker.className = 'task-marker';
+      marker.textContent = '◆';
+      marker.setAttribute('aria-hidden', 'true');
+      numberedLabel.replaceWith(marker);
+    }
+    if (task.querySelector('input, textarea, .response-input')) return;
     const response = document.createElement('textarea');
     response.className = 'response-input';
     response.rows = 2;
