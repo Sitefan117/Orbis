@@ -38,6 +38,67 @@
             progress = ProgressManager.resetProgress();
         }
     }
+
+    function getExportRows() {
+        return Object.entries(progress.floors).map(([floorKey, data]) => [
+            `Étage ${floorKey.replace('floor-', '')}`,
+            data.completed ? 'Maîtrisé' : data.unlocked ? 'En cours' : 'Verrouillé',
+            `${data.stars} / 3`,
+            `${data.bestScore} / 10`
+        ]);
+    }
+
+    function escapeCsvCell(value: string) {
+        return `"${value.replaceAll('"', '""')}"`;
+    }
+
+    function exportToCsv() {
+        const headers = ['Étage', 'Statut', 'Étoiles', 'Meilleur score'];
+        const csv = '\uFEFF' + [
+            headers.map(escapeCsvCell).join(';'),
+            ...getExportRows().map((row) => row.map(escapeCsvCell).join(';'))
+        ].join('\r\n');
+        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `progression_fractions_${new Date().toISOString().slice(0, 10)}.csv`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 0);
+    }
+
+    function escapeHtml(value: string) {
+        return value.replace(/[&<>"']/g, (character) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+        }[character] ?? character));
+    }
+
+    function exportToPdf() {
+        const printWindow = window.open('', '_blank', 'width=900,height=700');
+        if (!printWindow) {
+            alert('La fenêtre d’export est bloquée. Autorisez les fenêtres contextuelles puis réessayez.');
+            return;
+        }
+        printWindow.opener = null;
+
+        const headers = ['Étage', 'Statut', 'Étoiles', 'Meilleur score'];
+        const tableHead = headers.map((header) => `<th>${escapeHtml(header)}</th>`).join('');
+        const tableBody = getExportRows().map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('');
+        const generatedAt = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' }).format(new Date());
+
+        printWindow.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Progression Fractions Tower</title><style>
+            @page { size: A4 portrait; margin: 14mm; }
+            body { color: #172033; font-family: Arial, sans-serif; margin: 0; }
+            h1 { font-size: 22px; margin: 0 0 6px; } p { color: #5d6b82; font-size: 12px; margin: 0 0 18px; }
+            table { border-collapse: collapse; width: 100%; font-size: 12px; } th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+            th { background: #e8eef8; color: #263b78; } tr:nth-child(even) { background: #f8fafc; }
+        </style></head><body><h1>Progression Fractions Tower</h1><p>${escapeHtml(generatedAt)}</p><table><thead><tr>${tableHead}</tr></thead><tbody>${tableBody}</tbody></table></body></html>`);
+        printWindow.document.close();
+        printWindow.addEventListener('load', () => {
+            printWindow.focus();
+            printWindow.print();
+            printWindow.close();
+        }, { once: true });
+    }
 </script>
 
 <div class="dashboard-backdrop">
@@ -127,19 +188,33 @@
 
             <!-- Actions enseignant -->
             <div class="pt-2 flex justify-between items-center border-t border-slate-800">
-                <button 
+                <div class="flex gap-2 flex-wrap">
+                    <button
+                        onclick={exportToCsv}
+                        class="px-4 py-2 bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-800 rounded-xl text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                        📊 Export CSV
+                    </button>
+                    <button
+                        onclick={exportToPdf}
+                        class="px-4 py-2 bg-violet-950 hover:bg-violet-900 text-violet-300 border border-violet-800 rounded-xl text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                        📄 Export PDF
+                    </button>
+                </div>
+                <button
                     onclick={handleReset}
                     class="px-4 py-2 bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-800 rounded-xl text-sm font-semibold transition-colors cursor-pointer"
                 >
                     Réinitialiser les données
                 </button>
-                <button 
-                    onclick={onClose}
-                    class="px-6 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl font-semibold transition-colors cursor-pointer"
-                >
-                    Fermer
-                </button>
             </div>
+            <button
+                onclick={onClose}
+                class="self-end px-6 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl font-semibold transition-colors cursor-pointer"
+            >
+                Fermer
+            </button>
 
         </div>
     </div>

@@ -35,50 +35,113 @@
 		students = [];
 	}
 
-	/**
-	 * EXPORT EXCEL (CSV)
-	 * Convertit la liste des élèves en format CSV compatible Excel.
-	 */
-	function exportToExcel() {
+	function getExportRows() {
+		const isFrench = languageState.current === 'fr-FR';
+		return {
+			headers: [
+				isFrench ? 'Élève' : 'Ученик',
+				isFrench ? 'Étage' : 'Этаж',
+				isFrench ? 'Bosses vaincus' : 'Побежденные боссы',
+				isFrench ? 'Accès ascenseur' : 'Доступ к лифту',
+				isFrench ? 'Statut' : 'Статус'
+			],
+			rows: students.map((student) => {
+				const status = student.defeatedBosses.length === 8
+					? (isFrench ? 'Terminé' : 'Завершено')
+					: student.defeatedBosses.length === 0
+						? (isFrench ? 'Débutant' : 'Новичок')
+						: (isFrench ? 'En cours' : 'В процессе');
+
+				return [
+					student.studentId,
+					student.player.currentFloorId.replace('floor-', isFrench ? 'Étage ' : 'Этаж '),
+					`${student.defeatedBosses.length} / 8`,
+					student.hasElevatorAccess ? (isFrench ? 'Oui' : 'Да') : (isFrench ? 'Non' : 'Нет'),
+					status
+				];
+			})
+		};
+	}
+
+	function escapeCsvCell(value: string) {
+		return `"${value.replaceAll('"', '""')}"`;
+	}
+
+	/** Exporte le tableau courant dans un format compatible Excel et LibreOffice. */
+	function exportToCsv() {
 		if (students.length === 0) {
 			alert(languageState.current === 'fr-FR' ? "Aucune donnée à exporter." : "Нет данных для экспорта.");
 			return;
 		}
 
-		const headers = [
-			languageState.current === 'fr-FR' ? 'Eleve' : 'Ученик',
-			languageState.current === 'fr-FR' ? 'Etage' : 'Этаж',
-			languageState.current === 'fr-FR' ? 'Bosses Vaincus' : 'Побежденные боссы',
-			languageState.current === 'fr-FR' ? 'Acces Ascenseur' : 'Доступ к лифту',
-			languageState.current === 'fr-FR' ? 'Statut' : 'Статус'
-		];
+		const { headers, rows } = getExportRows();
+		const csvContent = '\uFEFF' + [
+			headers.map(escapeCsvCell).join(';'),
+			...rows.map((row) => row.map(escapeCsvCell).join(';'))
+		].join('\r\n');
 
-		const rows = students.map(s => {
-			const status = s.defeatedBosses.length === 8 
-				? (languageState.current === 'fr-FR' ? 'Terminé' : 'Завершено')
-				: (s.defeatedBosses.length === 0 
-					? (languageState.current === 'fr-FR' ? 'Débutant' : 'Новичок') 
-					: (languageState.current === 'fr-FR' ? 'En cours' : 'В процессе'));
-
-			return [
-				`"${s.studentId}"`, 
-				`"${s.player.currentFloorId}"`, 
-				s.defeatedBosses.length, 
-				s.hasElevatorAccess ? 'Oui' : 'Non', 
-				`"${status}"`
-			].join(',');
-		});
-
-		const csvContent = [headers.join(','), ...rows].join('\n');
 		const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
 		const url = URL.createObjectURL(blob);
 		
 		const link = document.createElement('a');
-		link.setAttribute('href', url);
-		link.setAttribute('download', `rapport_fractions_${new Date().toISOString().slice(0,10)}.csv`);
+		link.href = url;
+		link.download = `rapport_fractions_${new Date().toISOString().slice(0, 10)}.csv`;
 		link.click();
-		
-		URL.revokeObjectURL(url);
+		setTimeout(() => URL.revokeObjectURL(url), 0);
+	}
+
+	function escapeHtml(value: string) {
+		return value.replace(/[&<>"']/g, (character) => ({
+			'&': '&amp;',
+			'<': '&lt;',
+			'>': '&gt;',
+			'"': '&quot;',
+			"'": '&#039;'
+		}[character] ?? character));
+	}
+
+	/** Ouvre une version imprimable du tableau afin de choisir « Enregistrer en PDF ». */
+	function exportToPdf() {
+		if (students.length === 0) {
+			alert(languageState.current === 'fr-FR' ? "Aucune donnée à exporter." : "Нет данных для экспорта.");
+			return;
+		}
+
+		const printWindow = window.open('', '_blank', 'width=900,height=700');
+		if (!printWindow) {
+			alert(languageState.current === 'fr-FR'
+				? "La fenêtre d'export est bloquée. Autorisez les fenêtres contextuelles puis réessayez."
+				: "Всплывающее окно заблокировано. Разрешите его и повторите попытку.");
+			return;
+		}
+		printWindow.opener = null;
+
+		const isFrench = languageState.current === 'fr-FR';
+		const { headers, rows } = getExportRows();
+		const tableHead = headers.map((header) => `<th>${escapeHtml(header)}</th>`).join('');
+		const tableBody = rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('');
+		const title = isFrench ? 'Rapport de progression des élèves' : 'Отчет о прогрессе учеников';
+		const generatedAt = new Intl.DateTimeFormat(isFrench ? 'fr-FR' : 'ru-RU', {
+			dateStyle: 'long',
+			timeStyle: 'short'
+		}).format(new Date());
+
+		printWindow.document.write(`<!doctype html><html lang="${isFrench ? 'fr' : 'ru'}"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>
+			@page { size: A4 landscape; margin: 14mm; }
+			body { color: #172033; font-family: Arial, sans-serif; margin: 0; }
+			h1 { font-size: 22px; margin: 0 0 6px; }
+			p { color: #5d6b82; font-size: 12px; margin: 0 0 18px; }
+			table { border-collapse: collapse; width: 100%; font-size: 12px; }
+			th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+			th { background: #e8eef8; color: #263b78; }
+			tr:nth-child(even) { background: #f8fafc; }
+		</style></head><body><h1>${escapeHtml(title)}</h1><p>${escapeHtml(generatedAt)}</p><table><thead><tr>${tableHead}</tr></thead><tbody>${tableBody}</tbody></table></body></html>`);
+		printWindow.document.close();
+		printWindow.addEventListener('load', () => {
+			printWindow.focus();
+			printWindow.print();
+			printWindow.close();
+		}, { once: true });
 	}
 </script>
 
@@ -100,8 +163,11 @@
 					{languageState.current === 'fr-FR' ? '📂 Importer' : '📂 Импортировать'}
 					<input type="file" multiple accept=".fracsave" onchange={handleFileUpload} />
 				</label>
-				<button class="excel-btn" onclick={exportToExcel}>
-					{languageState.current === 'fr-FR' ? '📊 Export Excel' : '📊 Экспорт в Excel'}
+				<button class="csv-btn" onclick={exportToCsv}>
+					{languageState.current === 'fr-FR' ? '📊 Export CSV' : '📊 Экспорт CSV'}
+				</button>
+				<button class="pdf-btn" onclick={exportToPdf}>
+					{languageState.current === 'fr-FR' ? '📄 Export PDF' : '📄 Экспорт PDF'}
 				</button>
 				<button class="clear-btn" onclick={clearStudents}>
 					{languageState.current === 'fr-FR' ? '🗑️ Effacer' : '🗑️ Очистить'}
@@ -211,7 +277,7 @@
 	}
 	header h1 { color: #ffcc00; }
 	.actions { display: flex; gap: 15px; align-items: center; }
-	.import-btn, .clear-btn, .excel-btn {
+	.import-btn, .clear-btn, .csv-btn, .pdf-btn {
 		padding: 10px 20px;
 		border-radius: 8px;
 		cursor: pointer;
@@ -220,7 +286,8 @@
 		border: none;
 	}
 	.import-btn { background: #1976d2; color: white; }
-	.excel-btn { background: #2e7d32; color: white; }
+	.csv-btn { background: #2e7d32; color: white; }
+	.pdf-btn { background: #7c3aed; color: white; }
 	.clear-btn { background: #d32f2f; color: white; }
 	.import-btn input { display: none; }
 
