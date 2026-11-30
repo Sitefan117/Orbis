@@ -78,12 +78,12 @@ export const courses: CourseEntry[] = [
   },
   {
     id: "algebre-debut",
-    title: "Algèbre — découvrir l’inconnue et les égalités",
+    title: "Algèbre — de l’inconnue à la résolution d’équations",
     subject: "Mathématiques",
     domain: "Algèbre",
-    description: "Un parcours en cinq séquences pour découvrir l’inconnue, les expressions, les égalités, les inégalités et les premiers essais de résolution.",
+    description: "Un cahier progressif pour découvrir l’inconnue et les égalités, puis résoudre des équations et modéliser des problèmes.",
     level: "Progressif · cycle 3",
-    duration: "5 séquences",
+    duration: "10 séquences",
     isInteractive: true,
     href: coursePaths.algebra.complete
   },

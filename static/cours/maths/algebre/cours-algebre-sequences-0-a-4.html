@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Algèbre — découvrir l’inconnue et les égalités</title>
+<title>Algèbre — de l’inconnue à la résolution d’équations</title>
 <style>
   :root { --ink:#202124; --teal:#164d59; --green:#22632a; --blue:#124c8c; --red:#92241f; }
   * { box-sizing:border-box }
@@ -56,6 +56,15 @@
     figure img { max-height:35mm }
     textarea { border:0; border-bottom:1px solid #333; border-radius:0; margin:.25rem 0; padding:0; resize:none; min-height:1.5rem; overflow:hidden }
   }
+  h4 { margin:.35rem 0 }
+  .steps { margin-left:.5rem }
+  .groups { display:flex; flex-wrap:wrap; gap:.5rem; margin:.6rem 0 }
+  .groups > * { flex:1 1 6rem; padding:.45rem; border:1px solid #678085; border-radius:.3rem }
+  .methods > * { flex-basis:12rem }
+  @media print {
+    h4,.eyebrow { break-after:avoid }
+    #sequence9 .theory { break-inside:avoid }
+  }
 </style>
 </head>
 <body>
@@ -63,12 +72,15 @@
 <p class="no-print"><a href="../../../?vue=cours" data-orbis-catalog-return>Retour aux cours Orbis</a></p>
 <button type="button" class="no-print" onclick="window.print()">Imprimer ou enregistrer en PDF</button>
 <header>
-<p class="eyebrow">Cahier d’algèbre · Premiers pas</p>
-<h1>Découvrir l’inconnue et les égalités</h1>
-<p>Cinq séquences pour passer d’une boîte mystère à une équation que tu sais résoudre et vérifier.</p>
+<p class="eyebrow">Cahier d’algèbre</p>
+<h1>De l’inconnue à la résolution d’équations</h1>
+<p>Dix séquences pour passer d’une boîte mystère à la résolution d’équations et de problèmes.</p>
 <p><strong>Prénom</strong> ____________________ &nbsp; <strong>Date</strong> ____________________</p>
 <p>Fais d’abord un essai. Écris dans le cadre sur écran ou sur la ligne à l’impression. Ensuite, ouvre le corrigé sous la question.</p>
 </header>
+<nav class="no-print" aria-label="Accès rapide">
+<p><a href="#sequence0">Découvrir l’algèbre</a> · <a href="#sequence5">Reprendre les opérations inverses</a> · <a href="#sequence9">Faire le bilan final</a></p>
+</nav>
 <section class="floor" id="sequence0"><p class="eyebrow">Séquence 0</p><h2>Une balance et une quantité cachée</h2>
 <div class="theory"><h3>Je comprends</h3>
 <figure><img src="assets/noireau-balance-egalite-manga.png" alt="Noireau montre une balance à niveau et une balance inclinée."><figcaption>À niveau, les deux plateaux portent la même masse. Le plateau le plus lourd descend.</figcaption></figure>
@@ -205,7 +217,7 @@
   <textarea id="part-inverse" rows="3"></textarea>
   <details><summary>Voir le corrigé</summary><p>Je multiplie les deux membres par 3. J’obtiens x = 15. Je vérifie avec 15 : 3 = 5.</p></details>
 </div></div></section>
-<section class="floor" id="bilan"><h2>Mon premier défi d’algèbre</h2>
+<section class="floor" id="bilan"><h2>Point d’étape avant de poursuivre</h2>
 <div class="assessment"><h3>Je montre ce que je sais</h3>
 <div class="task">
   <label for="bilan-egal"><strong>Complète.</strong> <span class='math'>9 + 3 = <span class='case' role='img' aria-label='case vide'></span> + 5</span></label>
@@ -235,7 +247,187 @@
 </div>
 <div class="theory"><h3>Si j’ai besoin de revoir une étape</h3><ul><li>Je lis encore « Une balance et une quantité cachée » si je confonds les deux membres.</li><li>Je retourne aux sachets si j’oublie comment remplacer x.</li><li>Je reprends les plateaux de Noireau si je transforme un seul membre.</li></ul></div>
 </section>
+<section class="floor" id="sequence5">
+<p class="eyebrow">Séquence 5</p><h2>Retrouver l’opération inverse</h2>
+<div class="theory"><h3>Je comprends</h3>
+<figure><img src="assets/noireau-operations-inverses-manga.png" alt="Noireau illustre l’ajout, le retrait, le regroupement et le partage."><figcaption>Chaque opération inverse défait l’action de départ.</figcaption></figure>
+<p>Pour isoler x, défais l’action qui est faite à x. Applique l’opération inverse aux deux membres. Vérifie ensuite dans l’équation de départ.</p>
+<table><thead><tr><th scope="col">Action sur x</th><th scope="col">Action inverse sur les deux membres</th></tr></thead><tbody>
+<tr><td>Ajouter 5</td><td>Soustraire 5</td></tr>
+<tr><td>Soustraire 5</td><td>Ajouter 5</td></tr>
+<tr><td>Multiplier par 3</td><td>Diviser par 3</td></tr>
+<tr><td>Diviser par 4</td><td>Multiplier par 4</td></tr>
+</tbody></table>
+<div class="worked"><h4>Une solution à vérifier</h4><p>Dans <span class="math">20 = 4 · x</span>, x est à droite. Je divise les deux membres par 4.</p><p class="steps"><span class="math">20 : 4 = (4 · x) : 4</span><br>
+<span class="math">5 = x</span></p><p>Je vérifie. <span class="math">4 · 5 = 20</span>.</p></div>
+</div><div class="exercise"><h3>Je m’entraîne</h3>
+<div class="task">
+  <label for="inverse"><strong>Choisis l’opération inverse.</strong> Quelle opération défait le « − 6 » dans <span class="math">x − 6 = 8</span> ?</label>
+  <textarea id="inverse" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>J’ajoute 6 aux deux membres. La soustraction de 6 est annulée et x vaut 14.</p></details>
+</div>
+<div class="task">
+  <label for="suite-partage"><strong>Résous.</strong> <span class="math">x : 4 = 6</span> Écris l’action faite aux deux membres.</label>
+  <textarea id="suite-partage" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>Je multiplie les deux membres par 4. x = 24. Je vérifie avec 24 : 4 = 6.</p></details>
+</div>
+<div class="task">
+  <label for="controle"><strong>Vérifie.</strong> Est-ce que x = 9 convient à <span class="math">x + 7 = 16</span> ?</label>
+  <textarea id="controle" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>Oui. En remplaçant x, j’obtiens 9 + 7 = 16.</p></details>
+</div>
+<div class="task">
+  <label for="transfert-court"><strong>Résous.</strong> <span class="math">28 = 7 · x</span></label>
+  <textarea id="transfert-court" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>Je divise les deux membres par 7. J’obtiens 4 = x. Je vérifie avec 7 · 4 = 28.</p></details>
+</div>
+</div>
+</section>
+<section class="floor" id="sequence6">
+<p class="eyebrow">Séquence 6</p><h2>Isoler x en deux étapes</h2>
+<div class="theory"><h3>Je comprends</h3>
+<p>Pour calculer <span class="math">2 · x + 3</span>, on double x, puis on ajoute 3. Pour retrouver x, on défait la dernière action en premier.</p>
+<div class="worked"><h4>Exemple résolu</h4><p>Je pars de <span class="math">2 · x + 3 = 11</span>. Je retire 3 aux deux membres.</p><p class="steps"><span class="math">2 · x + 3 − 3 = 11 − 3</span><br>
+<span class="math">2 · x = 8</span></p><p>Je divise les deux membres par 2.</p><p class="steps"><span class="math">(2 · x) : 2 = 8 : 2</span><br>
+<span class="math">x = 4</span></p><p>Je vérifie dans l’équation de départ. <span class="math">2 · 4 + 3 = 11</span>.</p></div>
+<div class="worked"><h4>Quand la dernière action est une soustraction</h4><p>Dans <span class="math">3 · x − 5 = 16</span>, j’ajoute 5 aux deux membres pour obtenir <span class="math">3 · x = 21</span>. Je divise ensuite par 3. <span class="math">x = 7</span>. Je vérifie avec <span class="math">3 · 7 − 5 = 16</span>.</p></div>
+</div><div class="exercise"><h3>Je m’entraîne</h3>
+<div class="task">
+  <label for="etape-finale"><strong>Termine la résolution.</strong> <span class="math">2 · x + 5 = 17</span> devient <span class="math">2 · x = 12</span> après avoir retiré 5. Quelle valeur de x obtiens-tu ?</label>
+  <textarea id="etape-finale" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>Je divise les deux membres par 2 et j’obtiens x = 6. Vérification : 2 · 6 + 5 = 17.</p></details>
+</div>
+<div class="task">
+  <label for="premiere-etape"><strong>Écris la première transformation.</strong> Dans <span class="math">x : 4 + 2 = 5</span>, quelle égalité obtiens-tu après avoir défait la dernière action ?</label>
+  <textarea id="premiere-etape" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>Je retire 2 aux deux membres. Il reste x : 4 = 3. Pour poursuivre, je multiplierais par 4.</p></details>
+</div>
+<div class="task">
+  <label for="autonome"><strong>Résous.</strong> <span class="math">4 · x − 3 = 21</span> Montre les deux transformations.</label>
+  <textarea id="autonome" rows="3"></textarea>
+  <details><summary>Voir le corrigé</summary><p>J’ajoute 3 aux deux membres : 4 · x = 24. Je divise par 4 : x = 6. Je vérifie avec 4 · 6 − 3 = 21.</p></details>
+</div>
+<div class="task">
+  <label for="verifie-deux"><strong>Vérifie.</strong> Est-ce que x = 8 convient à <span class="math">5 · x + 2 = 42</span> ?</label>
+  <textarea id="verifie-deux" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>Oui. 5 · 8 + 2 vaut 42.</p></details>
+</div>
+</div>
+</section>
+<section class="floor" id="sequence7">
+<p class="eyebrow">Séquence 7</p><h2>Comprendre les parenthèses et distribuer</h2>
+<div class="theory"><h3>Je comprends</h3>
+<p>Aborde cette séquence quand tu arrives à résoudre une équation à deux étapes. Tu peux ensuite reprendre les problèmes de la séquence suivante.</p>
+<div class="worked"><h4>Trois sachets identiques</h4><p>Chaque sachet contient x jetons verts et 2 jetons blancs.</p><div class="groups" aria-label="Trois sachets contiennent chacun x jetons verts et deux jetons blancs"><span>x + 2</span><span>x + 2</span><span>x + 2</span></div><p>Je compte trois groupes de x jetons verts et trois groupes de 2 jetons blancs.</p><p class="steps"><span class="math">3 · (x + 2) = 3 · x + 3 · 2</span><br>
+<span class="math">3 · (x + 2) = 3 · x + 6</span></p><p><strong>Développer</strong>, c’est multiplier chaque terme de la parenthèse. <strong>Factoriser</strong>, c’est refaire des groupes. Par exemple, 4 · x + 8 = 4 · (x + 2).</p></div>
+<div class="worked"><h4>Deux démarches à lire après l’exemple des sachets</h4><p>Dans <span class="math">2 · (x + 3) = 14</span>, deux groupes identiques font 14.</p><div class="groups methods"><div><strong>Partager d’abord</strong><p class="steps"><span class="math">x + 3 = 7</span><br>
+<span class="math">x = 4</span></p><p>Je divise d’abord les deux membres par 2.</p></div><div><strong>Développer d’abord</strong><p class="steps"><span class="math">2 · x + 6 = 14</span><br>
+<span class="math">2 · x = 8</span><br>
+<span class="math">x = 4</span></p><p>Je distribue 2 à x et à 3. Puis je retire 6 et je divise par 2.</p></div></div><p>Les deux démarches donnent x = 4. Je vérifie avec <span class="math">2 · (4 + 3) = 14</span>.</p></div>
+</div><div class="exercise"><h3>Je m’entraîne</h3>
+<div class="task">
+  <label for="developper"><strong>Développe.</strong> <span class="math">5 · (x + 2)</span></label>
+  <textarea id="developper" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>5 · (x + 2) = 5 · x + 5 · 2 = 5 · x + 10.</p></details>
+</div>
+<div class="task">
+  <label for="erreur-parenthese"><strong>Répare l’égalité proposée.</strong> Noireau écrit <span class="math">3 · (x + 4) = 3 · x + 4</span>.</label>
+  <textarea id="erreur-parenthese" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>Il faut multiplier aussi 4 par 3. La bonne écriture est 3 · (x + 4) = 3 · x + 12.</p></details>
+</div>
+<div class="task">
+  <label for="parenthese"><strong>Résous.</strong> <span class="math">3 · (x + 2) = 21</span> Tu peux commencer par partager les deux membres.</label>
+  <textarea id="parenthese" rows="3"></textarea>
+  <details><summary>Voir le corrigé</summary><p>Je divise par 3 et j’obtiens x + 2 = 7. Je retire 2 aux deux membres. x = 5. Je vérifie avec 3 · (5 + 2) = 21.</p></details>
+</div>
+<div class="task">
+  <label for="facteur"><strong>Factorise.</strong> Défi facultatif. Écris <span class="math">5 · x + 15</span> comme cinq groupes identiques.</label>
+  <textarea id="facteur" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>5 · x + 15 = 5 · (x + 3), car 15 = 5 · 3.</p></details>
+</div>
+</div>
+</section>
+<section class="floor" id="sequence8">
+<p class="eyebrow">Séquence 8</p><h2>Traduire une histoire en équation</h2>
+<div class="theory"><h3>Je comprends</h3>
+<div class="worked"><h4>Les achats de Noireau</h4><p>Trois cahiers identiques et un stylo à 2 francs coûtent ensemble 17 francs.</p><p><strong>Je nomme x.</strong> x est le prix d’un cahier, en francs.</p><p><strong>Je traduis.</strong> Trois cahiers coûtent 3 · x francs. Avec le stylo, <span class="math">3 · x + 2 = 17</span>.</p><p><strong>Je résous.</strong> Je retire 2 aux deux membres, puis je divise par 3.</p><p class="steps"><span class="math">3 · x = 15</span><br>
+<span class="math">x = 5</span></p><p><strong>Je vérifie.</strong> <span class="math">3 · 5 + 2 = 17</span>.</p><p><strong>Je réponds.</strong> Un cahier coûte 5 francs.</p></div>
+</div><div class="exercise"><h3>Je m’entraîne</h3>
+<div class="task">
+  <label for="reduction"><strong>Traduis.</strong> Après une réduction de 5 francs, un jeu coûte 24 francs. x est le prix avant la réduction. Écris l’équation.</label>
+  <textarea id="reduction" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>x − 5 = 24. On retire la réduction au prix de départ.</p></details>
+</div>
+<div class="task">
+  <label for="avant"><strong>Résous.</strong> À partir de <span class="math">x − 5 = 24</span>, trouve le prix avant la réduction.</label>
+  <textarea id="avant" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>J’ajoute 5 aux deux membres. x = 29, donc le jeu coûtait 29 francs. 29 − 5 = 24.</p></details>
+</div>
+<div class="task">
+  <label for="ruban"><strong>Écris une équation.</strong> Deux morceaux de ruban identiques et un morceau de 6 cm mesurent ensemble 20 cm. Choisis ce que représente x.</label>
+  <textarea id="ruban" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>x est la longueur d’un morceau identique en centimètres. L’équation est 2 · x + 6 = 20.</p></details>
+</div>
+<div class="task">
+  <label for="ruban-res"><strong>Résous.</strong> <span class="math">2 · x + 6 = 20</span> Donne la longueur d’un des morceaux identiques.</label>
+  <textarea id="ruban-res" rows="3"></textarea>
+  <details><summary>Voir le corrigé</summary><p>Je retire 6 des deux membres, puis je divise 14 par 2. x = 7. Un morceau mesure 7 cm. 2 · 7 + 6 = 20.</p></details>
+</div>
+<div class="task">
+  <label for="perimetre"><strong>Modélise.</strong> Défi facultatif. Un rectangle a deux côtés de 10 cm et deux côtés de largeur x. Son périmètre est de 34 cm. Écris l’équation de son périmètre.</label>
+  <textarea id="perimetre" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>2 · 10 + 2 · x = 34. En poursuivant, on obtient 2 · x = 14, puis x = 7 cm.</p></details>
+</div>
+</div>
+</section>
+<section class="floor" id="sequence9">
+<p class="eyebrow">Séquence 9</p><h2>Réinvestir les acquis</h2>
+<div class="assessment"><h3>Je montre ce que je sais</h3>
+<p>Fais un premier essai avec les aides convenues. Ouvre ensuite le corrigé de chaque consigne.</p>
+<div class="task">
+  <label for="bilan-calcul"><strong>Calcule.</strong> Quelle est la valeur de <span class="math">3 · x + 2</span> pour x = 5 ?</label>
+  <textarea id="bilan-calcul" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>3 · 5 + 2 = 17.</p></details>
+</div>
+<div class="task">
+  <label for="suite-bilan-res"><strong>Résous.</strong> <span class="math">3 · x + 4 = 19</span> Montre ta démarche.</label>
+  <textarea id="suite-bilan-res" rows="3"></textarea>
+  <details><summary>Voir le corrigé</summary><p>Je retire 4 aux deux membres : 3 · x = 15. Je divise par 3 : x = 5. Vérification : 3 · 5 + 4 = 19.</p></details>
+</div>
+<div class="task">
+  <label for="bilan-erreur"><strong>Explique l’erreur.</strong> Lina passe de <span class="math">2 · x + 6 = 18</span> à <span class="math">2 · x = 18</span>.</label>
+  <textarea id="bilan-erreur" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>Elle retire 6 seulement à gauche. En retirant 6 des deux membres, elle obtient 2 · x = 12.</p></details>
+</div>
+<div class="task">
+  <label for="bilan-contexte"><strong>Modélise.</strong> Un billet de bus coûte 3 francs. L’entrée au musée coûte x francs. Le trajet aller-retour et l’entrée coûtent 15 francs. Écris l’équation.</label>
+  <textarea id="bilan-contexte" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>x + 2 · 3 = 15. Il faut compter deux trajets à 3 francs.</p></details>
+</div>
+<div class="task">
+  <label for="bilan-prix"><strong>Trouve le prix d’entrée.</strong> Utilise ton équation sur le musée. Donne ta réponse en francs.</label>
+  <textarea id="bilan-prix" rows="3"></textarea>
+  <details><summary>Voir le corrigé</summary><p>Les trajets coûtent 6 francs. Je retire 6 aux deux membres et j’obtiens x = 9. L’entrée coûte 9 francs. Vérification : 9 + 2 · 3 = 15.</p></details>
+</div>
+<div class="task">
+  <label for="bilan-parenthese"><strong>Développe.</strong> Si tu as travaillé les parenthèses, développe <span class="math">4 · (x + 3)</span>.</label>
+  <textarea id="bilan-parenthese" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>4 · x + 12, car 4 multiplie x et 3.</p></details>
+</div>
+<div class="task">
+  <label for="bilan-cree"><strong>Invente.</strong> Écris une histoire qui correspond à <span class="math">2 · x + 5 = 17</span>.</label>
+  <textarea id="bilan-cree" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>Par exemple, deux places au même prix et une boisson à 5 francs coûtent 17 francs. x est le prix d’une place.</p></details>
+</div>
+</div><div class="theory"><h3>Je sais quoi revoir</h3>
+<ul><li>J’hésite sur la première opération. Je reprends l’exemple de la séquence 6.</li><li>J’oublie de transformer un membre. Je refais la vérification dans l’équation de départ.</li><li>J’hésite en lisant une histoire. Je commence par une phrase qui dit ce que représente x.</li></ul>
+</div>
+</section>
 <footer>
+<h2>Repères pour l’enseignant·e</h2>
+<p>En séquence 6, l’élève lit un exemple résolu, complète une étape, puis résout seul. Les travaux sur les exemples résolus et le retrait graduel du guidage motivent ce choix. <a href="https://doi.org/10.1207/s1532690xci0201_3">Sweller et Cooper (1985)</a> · <a href="https://escholarship.org/content/qt81b9j9hs/qt81b9j9hs_noSplash_ef3e30a960524adc5157ece2d6fa3130.pdf">Renkl et al. (2002)</a>.</p>
+<p>La comparaison de démarches vient après le premier modèle. Si l’élève hésite encore sur les parenthèses, retravailler les sachets avant de comparer. <a href="https://doi.org/10.1111/j.2044-8279.2011.02037.x">Rittle-Johnson, Star et Durkin (2012)</a>.</p>
+<p>Le bilan mélange plusieurs types de tâches déjà travaillées. Quelques jours plus tard, proposer <span class="math">4 · x + 1 = 29</span> et une nouvelle histoire courte. Observer si l’élève choisit la démarche et vérifie x = 7. <a href="https://doi.org/10.1002/acp.1598">Taylor et Rohrer (2010)</a>.</p>
 <p><strong>Repère enseignant.</strong> Introduction progressive au cycle 3, en lien avec <a href="https://per.ciip.ch/api/files/276">le PER, MSN 33, Fonctions et algèbre</a>. L’équivalence à une étape prépare le travail formel situé en 10e et 11e selon le niveau.</p>
 <p>Pour un rappel quelques jours plus tard, proposer sur papier <span class="math">18 = 2 · x</span> et demander une vérification. Avec l’élève, repérer s’il sait comparer les membres, remplacer x et justifier son opération.</p>
 <p>Repères de recherche pour l’enseignant·e. <a href="https://doi.org/10.1111/j.1467-8624.2005.00884.x">McNeil et Alibali (2005)</a>, <a href="https://psych.wisc.edu/alibali/home/Publications_files/Knuth_Stephens_McNeil_Alibali_JRME_2006.pdf">Knuth et al. (2006)</a>, <a href="https://open.metu.edu.tr/handle/11511/44662">Blanton et al. (2015)</a>, <a href="https://doi.org/10.1186/s40594-019-0183-2">Otten et al. (2019)</a>.</p>
