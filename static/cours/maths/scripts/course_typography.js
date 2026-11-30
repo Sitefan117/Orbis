@@ -4,6 +4,7 @@
     .large-answer, .answer-input, .answer { min-width: 9rem !important; min-height: 3rem !important; font: inherit; font-size: 1rem; padding: .45rem .55rem; }
     .inline-box { width: 2.4rem; height: 2.4rem; min-width: 2.4rem; vertical-align: middle; border: 1.5px solid #667085; border-radius: .25rem; background: #fff; font: inherit; font-size: 1rem; }
     .response-line { min-height: 2.2rem; margin-top: .65rem; border-bottom: 1.5px solid #667085; }
+    .response-input { display:block; width:100%; min-height:3.2rem; margin-top:.65rem; padding:.5rem; border:1.5px solid #667085; border-radius:.25rem; background:#fff; font:inherit; line-height:1.4; resize:vertical; }
     .task { min-height: 3.6rem; }
     .balance { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; align-items: center; white-space: normal !important; font-size: 1rem !important; line-height: 1.25; }
     .balance span { display: block; padding: .35rem .45rem; background: #fff; border: 1px solid #9ecbd0; border-radius: .35rem; }
@@ -38,10 +39,12 @@
       input.classList.add('large-answer');
     });
     if (!task.querySelector('input, textarea, .write, .work, .blank, .inline-box') && !task.querySelector('.response-line')) {
-      const line = document.createElement('div');
-      line.className = 'response-line';
-      line.setAttribute('aria-label', `Ligne de réponse ${index + 1}`);
-      task.appendChild(line);
+      const response = document.createElement('textarea');
+      response.className = 'response-input';
+      response.rows = 2;
+      response.placeholder = 'Écris ta réponse ou ta démarche ici…';
+      response.setAttribute('aria-label', `Réponse ${index + 1}`);
+      task.appendChild(response);
     }
   });
 
