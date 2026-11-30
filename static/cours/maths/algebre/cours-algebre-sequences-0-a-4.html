@@ -4,27 +4,33 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Algèbre — découvrir l’inconnue et les égalités</title>
 <style>
-:root{--example-green:#2E7D32;--example-green-bg:#F1F8E9}.example{border-left-color:var(--example-green);background:var(--example-green-bg)}.example h3{color:var(--example-green)}.assessment-note{padding:.55rem;background:#fff;border-left:3px solid var(--red)}
 :root{--green:#2E7D32;--green-bg:#F1F8E9;--blue:#1565C0;--blue-bg:#EAF3FF;--red:#B3261E;--red-bg:#FCE8E6;--ink:#202124;--teal:#087f8c;--orange:#ef7d16}
 *{box-sizing:border-box}html{font-size:12pt}body{margin:0;background:#edf1f2;color:var(--ink);font:11.5pt/1.52 Arial,"Helvetica Neue",sans-serif}
 .toolbar{position:sticky;top:0;z-index:2;display:flex;gap:.5rem;flex-wrap:wrap;padding:.75rem;background:#fff;border-bottom:1px solid #bbb}button{font:inherit;min-height:2.5rem;padding:.5rem .8rem;border:1px solid #555;border-radius:5px;background:#fff;cursor:pointer}button:focus,input:focus{outline:3px solid #ffbf47;outline-offset:2px}
 main{max-width:210mm;margin:1rem auto;padding:14mm;background:#fff;box-shadow:0 2px 12px #0002}h1,h2,h3{line-height:1.2;letter-spacing:normal}h1{font-size:25pt;color:#164d59}h2{font-size:19pt;color:#164d59}h3{font-size:13pt;margin:.25rem 0 .6rem}p{margin:.35rem 0 .7rem}.eyebrow{color:#555;font-size:10pt;text-transform:uppercase;letter-spacing:.1em;font-weight:700}.subtitle{font-size:13pt}.theory,.example,.exercise,.assessment,.mistake{padding:.8rem 1rem;margin:1rem 0;border-left:5px solid var(--green);background:var(--green-bg);break-inside:avoid}.example{border-left-color:#4a8fb9;background:#f1f7fb}.exercise{border-left-color:var(--blue);background:var(--blue-bg)}.assessment{border-left-color:var(--red);background:var(--red-bg)}.mistake{border-left-color:var(--orange);background:#fff6e7}.exercise h3{color:var(--blue)}.assessment h3{color:var(--red)}.key{font-weight:800;color:#245b28}.blue{color:#124c8c;font-weight:800}.orange{color:#a94e00;font-weight:800}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}.visual{margin:1rem 0;text-align:center}.visual img{max-width:100%;max-height:105mm;border-radius:8px;border:1px solid #b8c7d3}.caption{font-size:10pt;color:#505a60;margin:.25rem auto;max-width:90%}.worked{padding:.7rem;background:#fff;border:1px solid #b8c7d3;border-radius:6px}.equation{font-size:18pt;font-weight:700;letter-spacing:.04em;text-align:center;margin:.55rem 0}.answer{display:inline-block;min-width:6rem;min-height:2.5rem;border:1.5px solid #667085;border-radius:.25rem;background:#fff;padding:.35rem}.task{margin:.65rem 0;padding:.55rem;border-bottom:1px solid #c8d8ea}.solution{display:none;margin:.65rem 0;padding:.8rem;background:#fff8d7;border-left:4px solid #b78a00}.solution.visible{display:block}.solution-toggle:disabled{opacity:.6;cursor:not-allowed}.floor{break-before:page;page-break-before:always;padding-top:.5rem}.floor:first-of-type{break-before:auto;page-break-before:auto}.pill{display:inline-block;padding:.15rem .5rem;border-radius:999px;background:#e4f0f3;font-weight:700}.balance{font-size:18pt;text-align:center;padding:.6rem;border:2px solid #16818b;background:#effbfc;border-radius:8px}.small{font-size:9.5pt}.source{overflow-wrap:anywhere}
 @media(max-width:650px){main{margin:0;padding:1rem}.grid{grid-template-columns:1fr}}
 @page{size:A4;margin:12mm}@media print{body{background:#fff;font-size:11pt}main{max-width:none;margin:0;padding:0;box-shadow:none}.toolbar,.no-print{display:none!important}.floor{break-before:page;page-break-before:always}.floor:first-of-type{break-before:auto;page-break-before:auto}.solution{display:none!important}.theory,.example,.exercise,.assessment,.mistake{print-color-adjust:exact;-webkit-print-color-adjust:exact}h1,h2,h3{break-after:avoid}}
+.response-input{display:block;width:100%;min-height:3.2rem;margin-top:.65rem;padding:.5rem;border:1.5px solid #667085;border-radius:.25rem;background:#fff;font:inherit;line-height:1.4;resize:vertical}
+.response-input::placeholder{color:#667085}
+.section-label{display:inline-block;margin-bottom:.45rem;padding:.2rem .55rem;border:2px solid currentColor;border-radius:999px;font-size:.9rem;font-weight:800}
+.label-understand{color:var(--green)}.label-practice{color:var(--blue)}.label-show{color:var(--red)}
+.exercise h3::before,.assessment h3::before{display:block;width:max-content;margin-bottom:.45rem;padding:.2rem .55rem;border:2px solid currentColor;border-radius:999px;font-size:.9rem}
+.exercise h3::before{content:'Bleu · Je m’entraîne';color:var(--blue)}
+.assessment h3::before{content:'Rouge · Je montre ce que je sais';color:var(--red)}
+@media print{.response-input{border:0;border-bottom:1.5px solid #667085;border-radius:0;min-height:2.2rem;padding:.2rem 0;resize:none}}
 </style>
 <script src="../scripts/course_typography.js" defer></script>
-<script src="../../../orbis/catalog-return.js" defer></script>
 </head>
 <body>
-<nav class="toolbar no-print" aria-label="Outils"><button onclick="window.print()">Imprimer / enregistrer en PDF</button><button onclick="document.querySelectorAll('.solution').forEach(x=>{if(!x.closest('.assessment'))x.classList.toggle('visible')})">Afficher / masquer les corrigés d’entraînement</button></nav>
-<main data-course-type="conceptualisation" data-per-cycle="3" data-per-degrees="9H-11H">
-<nav class="no-print" aria-label="Navigation Orbis"><a href="../../../?vue=cours" data-orbis-catalog-return>← Retour aux cours</a></nav>
+<nav class="toolbar no-print" aria-label="Outils"><button onclick="window.print()">Imprimer / enregistrer en PDF</button><button onclick="document.querySelectorAll('.solution').forEach(x=>x.classList.toggle('visible'))">Afficher / masquer les corrigés</button></nav>
+<main>
 <header>
-<p class="eyebrow">Cahier d’algèbre • Cycle 3 · 9H–11H · Premiers pas</p>
+<p class="eyebrow">Cahier d’algèbre • Premiers pas</p>
 <h1>Découvrir l’inconnue et les égalités</h1>
 <p class="subtitle">Un parcours en cinq séquences pour passer d’une case vide à la résolution d’équations simples.</p>
+<p class="small"><strong>Repère :</strong> découverte progressive · cycle 3 · utilisable sur écran, iPad ou papier</p>
 <p><strong>Prénom :</strong> ____________________　<strong>Date :</strong> ____________________</p>
-<div class="theory"><h3>Comment travailler ?</h3><p><strong>But :</strong> passer d’une situation concrète à une représentation, puis à une écriture algébrique et à une vérification.</p><p>Rappelle ce que tu sais déjà, observe l’exemple, explique avec tes mots, puis fais les exercices. En algèbre, une réponse ne suffit pas toujours : il faut montrer comment on sait et vérifier que la réponse fonctionne.</p><p><span class="pill">Vert</span> Je comprends　 <span class="pill">Bleu</span> Je m’entraîne　 <span class="pill">Rouge</span> Je montre ce que je sais</p><p class="small"><strong>Mes aides :</strong> 1. Je représente la situation. 2. Je choisis l’inconnue. 3. J’écris l’égalité. 4. Je vérifie.</p></div>
+<div class="theory"><h3>Comment travailler ?</h3><p>Lis l’exemple, explique avec tes mots, puis fais les exercices. En algèbre, une réponse ne suffit pas toujours : il faut montrer comment on sait et vérifier que la réponse fonctionne.</p><p><span class="pill">Vert</span> Je comprends　 <span class="pill">Bleu</span> Je m’entraîne　 <span class="pill">Rouge</span> Je montre ce que je sais</p></div>
 <div class="visual"><img src="assets/noireau-inconnue-manga.png" alt="Noireau présente une boîte mystérieuse contenant un point d’interrogation lumineux."><p class="caption">Noireau ouvre la boîte de l’algèbre : quelque chose est caché, mais on peut le retrouver grâce aux indices.</p></div>
 </header>
 
@@ -70,8 +76,26 @@ main{max-width:210mm;margin:1rem auto;padding:14mm;background:#fff;box-shadow:0 
 <footer class="small"><p><strong>Pour l’enseignant·e :</strong> la fiche est conçue pour être lue à voix haute et adaptée. Les corrigés sont masqués à l’impression. Les illustrations manga ont été créées pour ce dossier avec Noireau comme mascotte-guide.</p></footer>
 </main>
 <script>
-document.querySelectorAll('.exercise').forEach(ex=>{const inputs=ex.querySelectorAll('[data-answer]'),btn=ex.querySelector('.solution-toggle');if(btn){const check=()=>{btn.disabled=[...inputs].some(x=>!x.value.trim())};inputs.forEach(x=>x.addEventListener('input',check));check();btn.addEventListener('click',()=>ex.querySelector('.solution').classList.toggle('visible'))}});
-document.querySelectorAll('.assessment').forEach(ex=>{const inputs=ex.querySelectorAll('[data-answer]'),btn=ex.querySelector('.solution-toggle');if(btn){const check=()=>{btn.disabled=[...inputs].some(x=>!x.value.trim())};inputs.forEach(x=>x.addEventListener('input',check));check();btn.addEventListener('click',()=>ex.querySelector('.solution').classList.toggle('visible'))}});
+document.querySelectorAll('.exercise, .assessment').forEach((block, blockIndex) => {
+  const tasks = [...block.querySelectorAll('.task')];
+  tasks.forEach((task, taskIndex) => {
+    if (task.closest('.solution') || task.querySelector('input, textarea, .response-input')) return;
+    const response = document.createElement('textarea');
+    response.className = 'response-input';
+    response.rows = 2;
+    response.placeholder = 'Écris ta réponse ou ta démarche ici…';
+    response.setAttribute('aria-label', `Réponse ${blockIndex + 1}.${taskIndex + 1}`);
+    task.appendChild(response);
+  });
+  const button = block.querySelector('.solution-toggle');
+  const solution = block.querySelector('.solution');
+  if (!button || !solution) return;
+  const responses = [...block.querySelectorAll('input[data-answer], input.answer-input, input.answer, textarea.response-input')];
+  const check = () => { button.disabled = responses.some((field) => !field.value.trim()); };
+  responses.forEach((field) => field.addEventListener('input', check));
+  check();
+  button.addEventListener('click', () => solution.classList.toggle('visible'));
+});
 </script>
 </body>
 </html>
