@@ -1,111 +1,244 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Algèbre — découvrir l’inconnue et les égalités</title>
 <style>
-:root{--green:#2E7D32;--green-bg:#F1F8E9;--blue:#1565C0;--blue-bg:#EAF3FF;--red:#B3261E;--red-bg:#FCE8E6;--ink:#202124;--teal:#087f8c;--orange:#ef7d16}
-*{box-sizing:border-box}html{font-size:12pt}body{margin:0;background:#edf1f2;color:var(--ink);font:11.5pt/1.52 Arial,"Helvetica Neue",sans-serif}
-.toolbar{position:sticky;top:0;z-index:2;display:flex;gap:.5rem;flex-wrap:wrap;padding:.75rem;background:#fff;border-bottom:1px solid #bbb}button{font:inherit;min-height:2.5rem;padding:.5rem .8rem;border:1px solid #555;border-radius:5px;background:#fff;cursor:pointer}button:focus,input:focus{outline:3px solid #ffbf47;outline-offset:2px}
-main{max-width:210mm;margin:1rem auto;padding:14mm;background:#fff;box-shadow:0 2px 12px #0002}h1,h2,h3{line-height:1.2;letter-spacing:normal}h1{font-size:25pt;color:#164d59}h2{font-size:19pt;color:#164d59}h3{font-size:13pt;margin:.25rem 0 .6rem}p{margin:.35rem 0 .7rem}.eyebrow{color:#555;font-size:10pt;text-transform:uppercase;letter-spacing:.1em;font-weight:700}.subtitle{font-size:13pt}.theory,.example,.exercise,.assessment,.mistake{padding:.8rem 1rem;margin:1rem 0;border-left:5px solid var(--green);background:var(--green-bg);break-inside:avoid}.example{border-left-color:#4a8fb9;background:#f1f7fb}.exercise{border-left-color:var(--blue);background:var(--blue-bg)}.assessment{border-left-color:var(--red);background:var(--red-bg)}.mistake{border-left-color:var(--orange);background:#fff6e7}.exercise h3{color:var(--blue)}.assessment h3{color:var(--red)}.key{font-weight:800;color:#245b28}.blue{color:#124c8c;font-weight:800}.orange{color:#a94e00;font-weight:800}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}.visual{margin:1rem 0;text-align:center}.visual img{max-width:100%;max-height:105mm;border-radius:8px;border:1px solid #b8c7d3}.caption{font-size:10pt;color:#505a60;margin:.25rem auto;max-width:90%}.worked{padding:.7rem;background:#fff;border:1px solid #b8c7d3;border-radius:6px}.equation{font-size:18pt;font-weight:700;letter-spacing:.04em;text-align:center;margin:.55rem 0}.answer{display:inline-block;min-width:6rem;min-height:2.5rem;border:1.5px solid #667085;border-radius:.25rem;background:#fff;padding:.35rem}.task{margin:.65rem 0;padding:.55rem;border-bottom:1px solid #c8d8ea}.solution{display:none;margin:.65rem 0;padding:.8rem;background:#fff8d7;border-left:4px solid #b78a00}.solution.visible{display:block}.solution-toggle:disabled{opacity:.6;cursor:not-allowed}.floor{break-before:page;page-break-before:always;padding-top:.5rem}.floor:first-of-type{break-before:auto;page-break-before:auto}.pill{display:inline-block;padding:.15rem .5rem;border-radius:999px;background:#e4f0f3;font-weight:700}.balance{font-size:18pt;text-align:center;padding:.6rem;border:2px solid #16818b;background:#effbfc;border-radius:8px}.small{font-size:9.5pt}.source{overflow-wrap:anywhere}
-@media(max-width:650px){main{margin:0;padding:1rem}.grid{grid-template-columns:1fr}}
-@page{size:A4;margin:12mm}@media print{body{background:#fff;font-size:11pt}main{max-width:none;margin:0;padding:0;box-shadow:none}.toolbar,.no-print{display:none!important}.floor{break-before:page;page-break-before:always}.floor:first-of-type{break-before:auto;page-break-before:auto}.solution{display:none!important}.theory,.example,.exercise,.assessment,.mistake{print-color-adjust:exact;-webkit-print-color-adjust:exact}h1,h2,h3{break-after:avoid}}
-.response-input{display:block;width:100%;min-height:3.2rem;margin-top:.65rem;padding:.5rem;border:1.5px solid #667085;border-radius:.25rem;background:#fff;font:inherit;line-height:1.4;resize:vertical}
-.response-input::placeholder{color:#667085}
-.section-label{display:inline-block;margin-bottom:.45rem;padding:.2rem .55rem;border:2px solid currentColor;border-radius:999px;font-size:.9rem;font-weight:800}
-.label-understand{color:var(--green)}.label-practice{color:var(--blue)}.label-show{color:var(--red)}
-.exercise h3::before,.assessment h3::before{display:block;width:max-content;margin-bottom:.45rem;padding:.2rem .55rem;border:2px solid currentColor;border-radius:999px;font-size:.9rem}
-.exercise h3::before{content:'Bleu · Je m’entraîne';color:var(--blue)}
-.assessment h3::before{content:'Rouge · Je montre ce que je sais';color:var(--red)}
-.task > strong:first-child{display:none}.task::before{content:'◆';display:inline-block;margin-right:.45rem;color:var(--blue);font-size:.8em;vertical-align:.08em}
-@media print{.response-input{border:0;border-bottom:1.5px solid #667085;border-radius:0;min-height:2.2rem;padding:.2rem 0;resize:none}}
+  :root { --ink:#202124; --teal:#164d59; --green:#22632a; --blue:#124c8c; --red:#92241f; }
+  * { box-sizing:border-box }
+  body { margin:0; background:#edf1f2; color:var(--ink); font:1rem/1.55 Arial,"Helvetica Neue",sans-serif }
+  main { max-width:850px; margin:1rem auto; padding:clamp(1rem,5vw,3rem); background:#fff }
+  h1,h2,h3 { line-height:1.2; margin:.35em 0 .5em }
+  h1,h2 { color:var(--teal) }
+  p { margin:.45em 0 .65em }
+  .eyebrow { color:var(--teal); font-weight:bold; margin-top:1em }
+  .floor { margin-top:2rem }
+  .theory,.exercise,.assessment { padding:1rem; margin:1rem 0; border-left:5px solid }
+  .theory { border-color:var(--green); background:#f1f8e9 }
+  .exercise { border-color:var(--blue); background:#eaf3ff }
+  .assessment { border-color:var(--red); background:#fce8e6 }
+  .theory h3 { color:var(--green) }
+  .exercise h3 { color:var(--blue) }
+  .assessment h3 { color:var(--red) }
+  .worked,.task { background:#fff; border:1px solid #a8b6bf; border-radius:.4rem; padding:.75rem; margin:.75rem 0 0 }
+  .math { font-variant-numeric:tabular-nums; font-weight:bold }
+  .case { display:inline-block; width:1.4em; height:1.35em; border:2px solid currentColor; border-radius:.15em; vertical-align:-.25em }
+  figure { margin:.8rem 0; text-align:center }
+  figure img { display:block; width:auto; max-width:100%; max-height:240px; margin:auto; border-radius:.4rem }
+  figcaption { margin-top:.4rem; font-size:.95em }
+  .symbols { display:grid; grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr)); gap:.5rem; margin:.6rem 0 }
+  .symbols div,.plate { padding:.4rem; text-align:center; border:1px solid #678085; border-radius:.3rem; background:#fff }
+  .symbols dt { font-size:1.25em; font-weight:bold }
+  .symbols dd { margin:0 }
+  .plates { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin:.5rem 0 }
+  table { width:100%; border-collapse:collapse; margin:.6rem 0 }
+  th,td { text-align:left; border:1px solid #84939c; padding:.35em .5em }
+  label { display:block }
+  textarea { display:block; width:100%; min-height:3rem; margin:.45rem 0; padding:.45rem; border:1px solid #5c6873; border-radius:.25rem; font:inherit; resize:vertical }
+  button,summary { min-height:44px; width:fit-content; padding:.45rem .6rem; cursor:pointer; color:#123b63; font:inherit }
+  button { background:#fff; border:1px solid; border-radius:.3rem }
+  summary { text-decoration:underline; text-underline-offset:.17em }
+  :focus-visible { outline:3px solid #1b60a6; outline-offset:3px }
+  details[open] { background:#fff8db; border-left:3px solid #927024; padding:0 .5rem .35rem }
+  a { color:#124c8c }
+  footer { margin-top:2rem; font-size:.9em }
+  @page { size:A4; margin:12mm }
+  @media print {
+    body { background:#fff; font-size:10.5pt }
+    main { margin:0; padding:0; max-width:none }
+    .no-print,details { display:none }
+    .floor { margin-top:1rem }
+    h1,h2,h3 { break-after:avoid }
+    .task,.worked,figure,tr { break-inside:avoid }
+    .theory,.exercise,.assessment { background:#fff; padding:.5rem }
+    .task,.worked { padding:.4rem }
+    figure img { max-height:35mm }
+    textarea { border:0; border-bottom:1px solid #333; border-radius:0; margin:.25rem 0; padding:0; resize:none; min-height:1.5rem; overflow:hidden }
+  }
 </style>
-<script src="../scripts/course_typography.js" defer></script>
 </head>
 <body>
-<nav class="toolbar no-print" aria-label="Outils"><button onclick="window.print()">Imprimer / enregistrer en PDF</button><button onclick="document.querySelectorAll('.solution').forEach(x=>x.classList.toggle('visible'))">Afficher / masquer les corrigés</button></nav>
 <main>
+<button type="button" class="no-print" onclick="window.print()">Imprimer ou enregistrer en PDF</button>
 <header>
-<p class="eyebrow">Cahier d’algèbre • Premiers pas</p>
+<p class="eyebrow">Cahier d’algèbre · Premiers pas</p>
 <h1>Découvrir l’inconnue et les égalités</h1>
-<p class="subtitle">Un parcours en cinq séquences pour passer d’une case vide à la résolution d’équations simples.</p>
-<p class="small"><strong>Repère :</strong> découverte progressive · cycle 3 · utilisable sur écran, iPad ou papier</p>
-<p><strong>Prénom :</strong> ____________________　<strong>Date :</strong> ____________________</p>
-<div class="theory"><h3>Comment travailler ?</h3><p>Lis l’exemple, explique avec tes mots, puis fais les exercices. En algèbre, une réponse ne suffit pas toujours : il faut montrer comment on sait et vérifier que la réponse fonctionne.</p><p><span class="pill">Vert</span> Je comprends　 <span class="pill">Bleu</span> Je m’entraîne　 <span class="pill">Rouge</span> Je montre ce que je sais</p></div>
-<div class="visual"><img src="assets/noireau-inconnue-manga.png" alt="Noireau présente une boîte mystérieuse contenant un point d’interrogation lumineux."><p class="caption">Noireau ouvre la boîte de l’algèbre : quelque chose est caché, mais on peut le retrouver grâce aux indices.</p></div>
+<p>Cinq séquences pour passer d’une boîte mystère à une équation que tu sais résoudre et vérifier.</p>
+<p><strong>Prénom</strong> ____________________ &nbsp; <strong>Date</strong> ____________________</p>
+<p>Fais d’abord un essai. Écris dans le cadre sur écran ou sur la ligne à l’impression. Ensuite, ouvre le corrigé sous la question.</p>
 </header>
-
-<section class="floor" id="sequence0"><p class="eyebrow">Séquence 0 • Je repère ce qui est connu et ce qui est caché</p><h2>Une case vide peut représenter une inconnue</h2>
-<div class="theory"><h3>Le vocabulaire de départ</h3><p>Une <strong>inconnue</strong> est une quantité que l’on ne connaît pas encore. On peut la représenter par une case, un point d’interrogation ou une lettre comme <em>x</em>.</p><p>Les nombres déjà donnés sont les <strong>nombres connus</strong>. Une opération explique comment les nombres sont reliés.</p></div>
-<div class="example"><h3>Exemples concrets</h3><div class="grid"><div class="worked"><p>J’ai un nombre. J’ajoute 4 et j’obtiens 9.</p><p class="equation">□ + 4 = 9</p><p>Le nombre caché est 5, car <strong>5 + 4 = 9</strong>.</p></div><div class="worked"><p>Trois sachets identiques contiennent 18 cubes.</p><p class="equation">3 × □ = 18</p><p>Un sachet contient 6 cubes, car <strong>3 × 6 = 18</strong>.</p></div></div></div>
-<div class="exercise"><h3>A — Je trouve la case vide</h3><div class="task"><strong>1.</strong> `□ + 7 = 12` → □ = <input class="answer" aria-label="réponse 1" data-answer></div><div class="task"><strong>2.</strong> `15 − □ = 9` → □ = <input class="answer" aria-label="réponse 2" data-answer></div><div class="task"><strong>3.</strong> `4 × □ = 20` → □ = <input class="answer" aria-label="réponse 3" data-answer></div><div class="task"><strong>4.</strong> Invente une égalité avec une case vide dont la réponse est 8.</div><button class="solution-toggle" disabled>Réponds aux questions pour ouvrir le corrigé</button><div class="solution"><strong>Corrigé :</strong> 1. 5 ; 2. 6 ; 3. 5. Pour la 4, plusieurs réponses sont possibles, par exemple `□ + 2 = 10`.</div></div>
+<section class="floor" id="sequence0"><p class="eyebrow">Séquence 0</p><h2>Une balance et une quantité cachée</h2>
+<div class="theory"><h3>Je comprends</h3>
+<figure><img src="assets/noireau-balance-egalite-manga.png" alt="Noireau montre une balance à niveau et une balance inclinée."><figcaption>À niveau, les deux plateaux portent la même masse. Le plateau le plus lourd descend.</figcaption></figure>
+<p>Le signe <strong>=</strong> indique que ce qui est écrit à gauche et ce qui est écrit à droite ont la même valeur. Chaque côté s’appelle un <strong>membre</strong>.</p>
+<dl class="symbols"><div><dt>=</dt><dd>même valeur</dd></div><div><dt>≠</dt><dd>valeurs différentes</dd></div><div><dt>&lt;</dt><dd>plus petit que</dd></div><div><dt>&gt;</dt><dd>plus grand que</dd></div></dl>
+<div class="worked"><p><strong>Compare les deux membres.</strong> Dans <span class="math">6 + 2 = 5 + 3</span>, chacun vaut 8. On peut aussi écrire <span class="math">8 = 5 + 3</span>.</p><p>Dans <span class="math">6 + 2 &lt; 5 + 4</span>, on compare 8 et 9.</p></div>
+<div class="worked"><p><strong>Trouve le nombre caché.</strong> Dans <span class="math">6 + 2 = 5 + <span class="case" role="img" aria-label="case vide"></span></span>, le membre gauche vaut 8. Pour aller de 5 à 8, il faut ajouter 3. Je contrôle avec <span class="math">6 + 2 = 5 + 3</span>.</p></div>
+</div>
+<div class="exercise"><h3>Je m’entraîne</h3><p>Tu peux dessiner des jetons pour comparer les deux côtés.</p><div class="task">
+  <label for="egal"><strong>Vérifie.</strong> L’égalité <span class='math'>12 = 7 + 5</span> est-elle vraie ?</label>
+  <textarea id="egal" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>Oui. À gauche, il y a 12. À droite, 7 + 5 vaut aussi 12.</p></details>
+</div>
+<div class="task">
+  <label for="compare"><strong>Compare.</strong> Écris le signe qui relie <span class='math'>4 + 3</span> et <span class='math'>5 + 4</span>.</label>
+  <textarea id="compare" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>4 + 3 vaut 7 et 5 + 4 vaut 9. On écrit 4 + 3 &lt; 5 + 4.</p></details>
+</div>
+<div class="task">
+  <label for="case"><strong>Complète.</strong> <span class='math'>8 + 4 = 8 + <span class='case' role='img' aria-label='case vide'></span></span></label>
+  <textarea id="case" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>La case vaut 4. Les deux membres commencent par 8, puis on ajoute la même quantité.</p></details>
+</div></div></section>
+<section class="floor" id="sequence1"><p class="eyebrow">Séquence 1</p><h2>De la boîte à la lettre</h2>
+<div class="theory"><h3>Je comprends</h3>
+<figure><img src="assets/noireau-inconnue-manga.png" alt="Noireau présente une boîte marquée d’un point d’interrogation."><figcaption>La lettre peut représenter ce qu’on cherche dans la boîte.</figcaption></figure>
+<p>Une <strong>inconnue</strong> est une quantité à trouver. Je peux la nommer <strong>x</strong>. Dans une même équation, chaque x représente le même nombre.</p>
+<div class="worked"><p>Noireau ajoute 5 billes dans sa boîte. Il y en a maintenant 12.</p><p><strong>Je sais</strong> qu’on ajoute 5 billes et que le total vaut 12.</p><p><strong>Je cherche</strong> le nombre de billes au départ. Je l’appelle x.</p><p><strong>J’écris</strong> <span class="math">x + 5 = 12</span>. L’addition décrit l’action de l’histoire.</p></div>
+<div class="worked"><p><strong>Les tickets.</strong> Trois tickets au même prix coûtent 24 francs. Si x est le prix d’un ticket en francs, <span class="math">x + x + x = 24</span> s’écrit aussi <span class="math">3 · x = 24</span>. Le point <strong>·</strong> se lit « fois ».</p></div>
+</div>
+<div class="exercise"><h3>Je m’entraîne</h3><p>Commence par dire ce que représente x.</p><div class="task">
+  <label for="crayons"><strong>Nomme l’inconnue.</strong> Cinq boîtes identiques contiennent en tout 30 crayons. Que peut représenter x ?</label>
+  <textarea id="crayons" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>x représente le nombre de crayons dans une seule boîte.</p></details>
+</div>
+<div class="task">
+  <label for="livre"><strong>Écris une équation.</strong> Un livre et sa livraison à 6 francs coûtent ensemble 26 francs. x est le prix du livre en francs.</label>
+  <textarea id="livre" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>x + 6 = 26. Le terme x représente le prix du livre. Le nombre 6 représente la livraison.</p></details>
+</div>
+<div class="task">
+  <label for="jeu"><strong>Écris une équation.</strong> Après avoir perdu 4 points, j’en ai 9. x est mon score de départ.</label>
+  <textarea id="jeu" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>x − 4 = 9. On enlève 4 au score de départ.</p></details>
+</div></div></section>
+<section class="floor" id="sequence2"><p class="eyebrow">Séquence 2</p><h2>Calculer avec une lettre</h2>
+<div class="theory"><h3>Je comprends</h3>
+<p><span class="math">3 · x + 2</span> est une <strong>expression</strong>. Elle décrit un calcul. <span class="math">3 · x + 2 = 14</span> est une <strong>équation</strong> qui demande pour quelle valeur de x les deux membres sont égaux.</p>
+<div class="worked"><p><strong>Les sachets.</strong> Il y a 3 jetons dans chaque sachet et 2 jetons sur la table. Ici x représente le nombre de sachets. La règle <span class="math">3 · x + 2</span> fonctionne pour plusieurs valeurs de x.</p><table><thead><tr><th scope="col">Sachets, x</th><th scope="col">Nombre total de jetons</th></tr></thead><tbody><tr><td>1</td><td>3 · 1 + 2 = 5</td></tr><tr><td>2</td><td>3 · 2 + 2 = 8</td></tr><tr><td>4</td><td>3 · 4 + 2 = 14</td></tr></tbody></table><p><strong>Je remplace</strong> x par le nombre donné. <strong>Je calcule</strong> d’abord la multiplication, puis j’ajoute 2.</p></div>
+<div class="worked"><p>Dans <span class="math">2 · x + 3</span>, je double x, puis j’ajoute 3. Dans <span class="math">2 · (x + 3)</span>, les parenthèses demandent d’ajouter 3 d’abord. Pour x = 4, les deux calculs donnent 11 et 14.</p></div>
+<p><strong>Pour aller plus loin.</strong> Si on écrit <span class="math">a · x + 2</span> pour les sachets, a représente le nombre de jetons par sachet. Il est fixé pour une série de sachets identiques, par exemple a = 3. Dans cette série, x peut varier. Le nombre a est un <strong>paramètre</strong> de la règle.</p>
+</div>
+<div class="exercise"><h3>Je m’entraîne</h3><p>Tu peux écrire le calcul avec le nombre à la place de x avant de calculer.</p><div class="task">
+  <label for="sachets"><strong>Calcule.</strong> Combien y a-t-il de jetons pour 5 sachets et 2 jetons sur la table ?</label>
+  <textarea id="sachets" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>3 · 5 + 2 = 15 + 2 = 17 jetons.</p></details>
+</div>
+<div class="task">
+  <label for="double"><strong>Traduis.</strong> Écris avec x « Je double le nombre, puis j’ajoute 3. »</label>
+  <textarea id="double" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>2 · x + 3. Le double est 2 · x.</p></details>
+</div>
+<div class="task">
+  <label for="partage"><strong>Calcule.</strong> Quelle est la valeur de <span class='math'>x : 4 + 1</span> quand x vaut 12 ?</label>
+  <textarea id="partage" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>12 : 4 vaut 3. J’ajoute 1 et j’obtiens 4.</p></details>
+</div>
+<div class="task">
+  <label for="regle"><strong>Écris une règle.</strong> Chaque table a 4 places. Il y a 2 chaises de réserve. Écris le nombre total de chaises pour x tables.</label>
+  <textarea id="regle" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>4 · x + 2. Il y a 4 places par table et toujours 2 chaises en plus.</p></details>
+</div></div></section>
+<section class="floor" id="sequence3"><p class="eyebrow">Séquence 3</p><h2>Trouver et vérifier une solution</h2>
+<div class="theory"><h3>Je comprends</h3>
+<p>Dans <span class="math">x + 6 = 14</span>, x est le nombre à trouver. Une <strong>solution</strong> est une valeur qui rend l’égalité vraie.</p>
+<div class="worked"><p><strong>J’essaie et j’ajuste.</strong></p><table><thead><tr><th scope="col">Essai pour x</th><th scope="col">Membre gauche</th><th scope="col">Comparaison avec 14</th></tr></thead><tbody><tr><td>5</td><td>5 + 6 = 11</td><td>Trop petit</td></tr><tr><td>8</td><td>8 + 6 = 14</td><td>Égal</td></tr><tr><td>9</td><td>9 + 6 = 15</td><td>Trop grand</td></tr></tbody></table><p><strong>Je vérifie</strong> la valeur 8 dans l’équation de départ. J’obtiens <span class="math">8 + 6 = 14</span>, donc <span class="math">x = 8</span> est la solution.</p></div>
+<div class="worked"><p>Pour <span class="math">2 · x = 14</span>, je cherche deux parts identiques qui font 14. Je propose 7. Comme <span class="math">2 · 7 = 14</span>, la valeur 7 convient.</p></div>
+</div>
+<div class="exercise"><h3>Je m’entraîne</h3><p>Pour vérifier une valeur, remplace x dans l’équation de départ.</p><div class="task">
+  <label for="candidat"><strong>Teste la valeur 13.</strong> Est-ce une solution de <span class='math'>x + 3 = 10</span> ?</label>
+  <textarea id="candidat" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>13 + 3 vaut 16. Les membres valent 16 et 10. La valeur 13 ne convient pas.</p></details>
+</div>
+<div class="task">
+  <label for="essais"><strong>Trouve x par essais.</strong> <span class='math'>x + 4 = 11</span>. Commence par tester 6.</label>
+  <textarea id="essais" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>6 + 4 vaut 10. J’essaie 7. Comme 7 + 4 vaut 11, x = 7.</p></details>
+</div>
+<div class="task">
+  <label for="egalite-renversee"><strong>Trouve x.</strong> <span class='math'>21 = 3 · x</span>. Écris un calcul qui vérifie ta réponse.</label>
+  <textarea id="egalite-renversee" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>x = 7. À droite, 3 · 7 vaut 21, comme à gauche.</p></details>
+</div></div></section>
+<section class="floor" id="sequence4"><p class="eyebrow">Séquence 4</p><h2>Garder l’équilibre pour isoler x</h2>
+<div class="theory"><h3>Je comprends</h3>
+<p>Sur une balance à niveau, si je retire la même masse des deux plateaux, la balance reste à niveau. Dans une équation, je peux soustraire le même nombre aux deux membres. Je peux aussi ajouter le même nombre ou multiplier ou diviser les deux membres par un même nombre non nul.</p>
+<div class="worked">
+<p><strong>Noireau retire trois jetons de chaque plateau.</strong> La boîte représente x. Chaque jeton vaut une unité.</p>
+<div class="plates"><div class="plate">Gauche<br><strong>Boîte + 3 jetons</strong></div><div class="plate">Droite<br><strong>10 jetons</strong></div></div>
+<p>Départ <span class="math">x + 3 = 10</span></p>
+<p>Je retire 3 des deux côtés <span class="math">x + 3 − 3 = 10 − 3</span></p>
+<p>Il reste <span class="math">x = 7</span>. Je vérifie avec <span class="math">7 + 3 = 10</span>.</p>
+</div>
+<figure><img src="assets/noireau-operations-inverses-manga.png" alt="Noireau illustre l’ajout, le retrait, le regroupement et le partage de jetons."><figcaption>Une opération inverse défait l’action de départ.</figcaption></figure>
+<table><thead><tr><th scope="col">Équation de départ</th><th scope="col">Action sur les deux membres</th><th scope="col">Résultat</th></tr></thead><tbody>
+<tr><td>x − 4 = 9</td><td>Ajouter 4</td><td>x = 13</td></tr>
+<tr><td>3 · x = 18</td><td>Diviser par 3</td><td>x = 6</td></tr>
+<tr><td>x : 4 = 5</td><td>Multiplier par 4</td><td>x = 20</td></tr>
+</tbody></table>
+<p><strong>Vérifie un modèle.</strong> Si x vaut 6, alors <span class="math">3 · 6 = 18</span>.</p>
+</div>
+<div class="exercise"><h3>Je m’entraîne</h3><p>Pour chaque équation, écris ton action sur les deux membres.</p><div class="task">
+  <label for="retire"><strong>Résous.</strong> <span class='math'>x + 5 = 12</span></label>
+  <textarea id="retire" rows="3"></textarea>
+  <details><summary>Voir le corrigé</summary><p>Je retire 5 des deux côtés. x + 5 − 5 = 12 − 5, donc x = 7. Je vérifie avec 7 + 5 = 12.</p></details>
+</div>
+<div class="task">
+  <label for="ajoute"><strong>Résous.</strong> <span class="math">x − 6 = 8</span></label>
+  <textarea id="ajoute" rows="3"></textarea>
+  <details><summary>Voir le corrigé</summary><p>J’ajoute 6 aux deux membres. J’obtiens x = 14. Je vérifie avec 14 − 6 = 8.</p></details>
+</div>
+<div class="task">
+  <label for="divise"><strong>Résous.</strong> <span class='math'>4 · x = 20</span></label>
+  <textarea id="divise" rows="3"></textarea>
+  <details><summary>Voir le corrigé</summary><p>Je divise les deux membres par 4, donc x = 5. Je vérifie avec 4 · 5 = 20.</p></details>
+</div>
+<div class="task">
+  <label for="erreur"><strong>Repère l’erreur.</strong> Dans <span class='math'>x + 4 = 11</span>, Lina retire 4 seulement à gauche et écrit <span class='math'>x = 11</span>. Comment réparer son calcul ?</label>
+  <textarea id="erreur" rows="3"></textarea>
+  <details><summary>Voir le corrigé</summary><p>Je retire aussi 4 à droite. J’obtiens x = 11 − 4, donc x = 7. La vérification donne 7 + 4 = 11.</p></details>
+</div>
+<div class="task">
+  <label for="part-inverse"><strong>Résous.</strong> <span class='math'>x : 3 = 5</span></label>
+  <textarea id="part-inverse" rows="3"></textarea>
+  <details><summary>Voir le corrigé</summary><p>Je multiplie les deux membres par 3. J’obtiens x = 15. Je vérifie avec 15 : 3 = 5.</p></details>
+</div></div></section>
+<section class="floor" id="bilan"><h2>Mon premier défi d’algèbre</h2>
+<div class="assessment"><h3>Je montre ce que je sais</h3>
+<div class="task">
+  <label for="bilan-egal"><strong>Complète.</strong> <span class='math'>9 + 3 = <span class='case' role='img' aria-label='case vide'></span> + 5</span></label>
+  <textarea id="bilan-egal" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>Le membre gauche vaut 12. La case du membre droit vaut 7, car 7 + 5 = 12.</p></details>
+</div>
+<div class="task">
+  <label for="bilan-expr"><strong>Calcule.</strong> Pour x = 6, quelle est la valeur de <span class='math'>2 · x + 1</span> ?</label>
+  <textarea id="bilan-expr" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>2 · 6 + 1 = 12 + 1 = 13.</p></details>
+</div>
+<div class="task">
+  <label for="bilan-trad"><strong>Traduis.</strong> Quatre carnets identiques coûtent en tout 28 francs. Écris une équation. x désigne le prix d’un carnet en francs.</label>
+  <textarea id="bilan-trad" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>4 · x = 28.</p></details>
+</div>
+<div class="task">
+  <label for="bilan-res"><strong>Résous.</strong> Trouve le prix d’un carnet à l’aide de ton équation.</label>
+  <textarea id="bilan-res" rows="3"></textarea>
+  <details><summary>Voir le corrigé</summary><p>Je divise les deux membres par 4. J’obtiens x = 7. Un carnet coûte 7 francs.</p></details>
+</div>
+<div class="task">
+  <label for="bilan-ver"><strong>Vérifie.</strong> Écris le calcul qui confirme le prix du carnet.</label>
+  <textarea id="bilan-ver" rows="2"></textarea>
+  <details><summary>Voir le corrigé</summary><p>4 · 7 = 28. Les quatre carnets coûtent bien 28 francs.</p></details>
+</div>
+</div>
+<div class="theory"><h3>Si j’ai besoin de revoir une étape</h3><ul><li>Je lis encore « Une balance et une quantité cachée » si je confonds les deux membres.</li><li>Je retourne aux sachets si j’oublie comment remplacer x.</li><li>Je reprends les plateaux de Noireau si je transforme un seul membre.</li></ul></div>
 </section>
-
-<section class="floor" id="sequence1"><p class="eyebrow">Séquence 1 • Je transforme une histoire en calcul</p><h2>L’inconnue dans une situation</h2>
-<div class="theory"><h3>La méthode en quatre questions</h3><ol><li>Qu’est-ce que je connais ?</li><li>Qu’est-ce que je cherche ?</li><li>Quelle opération relie les quantités ?</li><li>Comment puis-je vérifier ?</li></ol></div>
-<div class="example"><h3>Exemple guidé — les billes</h3><p>Dans une boîte, il y a un nombre inconnu de billes. On ajoute 5 billes. Il y en a alors 12.</p><div class="worked"><p><strong>Je choisis :</strong> `x` = nombre de billes au départ.</p><p><strong>Je traduis :</strong></p><p class="equation">x + 5 = 12</p><p><strong>Je cherche :</strong> quel nombre augmenté de 5 donne 12 ?</p><p><strong>Je trouve :</strong> `x = 7`.</p><p><strong>Je vérifie :</strong> `7 + 5 = 12`. La solution convient.</p></div></div>
-<div class="grid"><div class="example"><h3>Exemple — prix</h3><p>Trois tickets identiques coûtent 24 francs.</p><p class="equation">3 × x = 24</p><p>Un ticket coûte 8 francs.</p></div><div class="example"><h3>Exemple — longueur</h3><p>Une longueur inconnue augmentée de 8 cm mesure 21 cm.</p><p class="equation">x + 8 = 21</p><p>La longueur mesure 13 cm.</p></div></div>
-<div class="exercise"><h3>B — Je choisis l’inconnue et j’écris le calcul</h3><div class="task"><strong>1.</strong> J’ai un nombre de points. Je gagne 10 points et j’arrive à 35. Écris une équation et trouve le nombre de départ.</div><div class="task"><strong>2.</strong> Cinq boîtes identiques contiennent 30 crayons. Écris une équation et trouve le nombre de crayons par boîte.</div><div class="task"><strong>3.</strong> Un livre coûte un prix inconnu. Avec 6 francs de livraison, je paie 26 francs. Écris une équation et trouve le prix du livre.</div><button class="solution-toggle" disabled>Réponds aux questions pour ouvrir le corrigé</button><div class="solution"><strong>Corrigé :</strong> 1. `x+10=35`, donc `x=25`. 2. `5x=30`, donc `x=6`. 3. `x+6=26`, donc `x=20` francs.</div></div>
-</section>
-
-<section class="floor" id="sequence2"><p class="eyebrow">Séquence 2 • Je remplace la case par une lettre</p><h2>Expressions et valeur d’une expression</h2>
-<div class="theory"><h3>Une lettre représente un nombre</h3><p>La lettre <strong>x</strong> ne veut pas toujours dire le même nombre. Elle représente le nombre dont on parle dans la situation.</p><p>Une <strong>expression</strong> est un calcul contenant éventuellement une lettre.</p><ul><li>`x + 5` : un nombre augmenté de 5 ;</li><li>`x − 2` : un nombre diminué de 2 ;</li><li>`3x` : trois fois un nombre ; le signe × est souvent supprimé ;</li><li>`x : 4` : un nombre partagé en 4 parts égales.</li></ul></div>
-<div class="example"><h3>Calculer une expression</h3><p>Si `x = 6`, alors :</p><div class="worked"><p>`x + 5 = 6 + 5 = 11`</p><p>`3x = 3 × 6 = 18`</p><p>`x − 2 = 6 − 2 = 4`</p></div><p>On remplace la lettre par la valeur donnée, puis on calcule.</p></div>
-<div class="mistake"><h3>Attention à la lettre</h3><p>`3x` ne signifie pas « trente-et-un » ou « 3 et x collés ». Cela signifie <strong>3 fois x</strong>. Si `x = 4`, alors `3x = 3 × 4 = 12`.</p></div>
-<div class="exercise"><h3>C — Je traduis et je calcule</h3><div class="task"><strong>1.</strong> Écris avec `x` : « le double d’un nombre augmenté de 3 ».</div><div class="task"><strong>2.</strong> Pour `x = 5`, calcule `x + 7`.</div><div class="task"><strong>3.</strong> Pour `x = 4`, calcule `3x − 2`.</div><div class="task"><strong>4.</strong> Associe : `x − 6` ; `4x` ; `x : 2` avec « la moitié d’un nombre » ; « quatre fois un nombre » ; « un nombre diminué de 6 ».</div><button class="solution-toggle" disabled>Réponds aux questions pour ouvrir le corrigé</button><div class="solution"><strong>Corrigé :</strong> 1. `2x+3`. 2. 12. 3. 10. 4. `x−6` = diminué de 6 ; `4x` = quatre fois ; `x:2` = moitié.</div></div>
-</section>
-
-<section class="floor" id="sequence3"><p class="eyebrow">Séquence 3 • Je comprends le signe égal</p><h2>Une égalité est un équilibre</h2>
-<div class="visual"><img src="assets/noireau-balance-egalite-manga.png" alt="Noireau présente une balance équilibrée avec une boîte mystérieuse et des jetons, ainsi qu’une balance inclinée en exemple d’inégalité."><p class="caption">Une égalité compare deux quantités de même valeur. Une inégalité indique qu’un côté est plus grand ou plus petit.</p></div>
-<div class="theory"><h3>Les symboles</h3><p class="balance">`=` : même valeur　　`≠` : valeurs différentes　　`&lt;` : plus petit que　　`&gt;` : plus grand que</p><p>Dans `8 + 4 = 9 + 3`, les deux côtés valent 12. L’égalité est vraie. Dans `8 + 4 = 12 + 3`, le côté gauche vaut 12 et le côté droit vaut 15 : l’égalité est fausse.</p></div>
-<div class="example"><h3>Équilibrer les deux côtés</h3><p>Complète : `7 + 3 = 6 + □`.</p><p>Le côté gauche vaut 10. Je cherche donc le nombre qui complète `6` pour faire 10 : `□ = 4`.</p><p>Égalité complète : <strong>`7 + 3 = 6 + 4`</strong>.</p></div>
-<div class="exercise"><h3>D — Vrai, faux ou à compléter ?</h3><div class="task"><strong>1.</strong> `9 + 2 = 10 + 1` : vraie ou fausse ? Explique.</div><div class="task"><strong>2.</strong> `15 − 4 = 8 + □` : trouve □.</div><div class="task"><strong>3.</strong> Compare avec `&lt;`, `&gt;` ou `=` : `3 × 4 ___ 20 − 8`.</div><div class="task"><strong>4.</strong> Répare l’égalité fausse : `6 + 5 = 8 + 4`.</div><button class="solution-toggle" disabled>Réponds aux questions pour ouvrir le corrigé</button><div class="solution"><strong>Corrigé :</strong> 1. Vraie, les deux côtés valent 11. 2. `□=3`, car les deux côtés valent 11. 3. `=`. 4. On peut remplacer 4 par 3 : `6+5=8+3`, ou 8 par 7 : `6+5=7+4`.</div></div>
-</section>
-
-<section class="floor" id="sequence4"><p class="eyebrow">Séquence 4 • Je trouve l’inconnue par essais organisés</p><h2>Essayer, comparer, vérifier</h2>
-<div class="theory"><h3>L’essai est une vraie stratégie</h3><p>Quand on ne connaît pas encore la méthode rapide, on peut proposer un nombre, calculer le résultat et ajuster. Pour être utile, l’essai doit être organisé et suivi d’une vérification.</p><p>Dans `x + 6 = 14`, essayer 5 donne 11 : c’est trop petit. Essayer 8 donne 14 : c’est juste.</p></div>
-<div class="example"><h3>Tableau d’essais</h3><table style="width:100%;border-collapse:collapse;text-align:center"><tr><th style="border:1px solid #aaa;padding:.4rem">Essai pour x</th><th style="border:1px solid #aaa;padding:.4rem">x + 6</th><th style="border:1px solid #aaa;padding:.4rem">Conclusion</th></tr><tr><td style="border:1px solid #aaa;padding:.4rem">5</td><td style="border:1px solid #aaa;padding:.4rem">11</td><td style="border:1px solid #aaa;padding:.4rem">trop petit</td></tr><tr><td style="border:1px solid #aaa;padding:.4rem">8</td><td style="border:1px solid #aaa;padding:.4rem">14</td><td style="border:1px solid #aaa;padding:.4rem">trouvé</td></tr></table><p>Donc `x = 8`. Je vérifie : `8 + 6 = 14`.</p></div>
-<div class="visual"><img src="assets/noireau-operations-inverses-manga.png" alt="Noireau montre quatre actions réversibles avec des jetons : ajouter, retirer, regrouper et partager."><p class="caption">La suite du parcours utilisera les opérations inverses : ajouter et retirer, multiplier et partager.</p></div>
-<div class="exercise"><h3>E — Je cherche par essais organisés</h3><div class="task"><strong>1.</strong> `x + 4 = 11`. Essaie 5, 6, 7 puis trouve x.</div><div class="task"><strong>2.</strong> `2x = 14`. Essaie 5, 6, 7 puis trouve x.</div><div class="task"><strong>3.</strong> `x − 9 = 4`. Trouve x et vérifie.</div><div class="task"><strong>4.</strong> Lina affirme : « Pour `x+3=10`, x vaut 13. » A-t-elle raison ? Montre un essai qui permet de le savoir.</div><button class="solution-toggle" disabled>Réponds aux questions pour ouvrir le corrigé</button><div class="solution"><strong>Corrigé :</strong> 1. `x=7`. 2. `x=7`. 3. `x=13`, car `13−9=4`. 4. Non : `13+3=16`, donc 13 est trop grand ; la bonne valeur est 7.</div></div>
-</section>
-
-<section class="floor" id="bilan"><p class="eyebrow">Bilan • Je montre ce que je sais</p><h2>Mon premier défi d’algèbre</h2>
-<div class="assessment"><h3>À faire seul·e</h3><div class="task"><strong>1.</strong> Complète : `□ + 8 = 17`.</div><div class="task"><strong>2.</strong> Traduis : « quatre fois un nombre, puis on enlève 1 ».</div><div class="task"><strong>3.</strong> Vrai ou faux ? `5 + 7 = 4 + 8`. Justifie.</div><div class="task"><strong>4.</strong> Un nombre est multiplié par 3. On obtient 27. Quelle équation écris-tu ? Quelle est la solution ?</div><div class="task"><strong>5.</strong> Explique avec tes mots pourquoi on vérifie une solution.</div><button class="solution-toggle" disabled>Réponds au bilan pour ouvrir le corrigé</button><div class="solution"><strong>Corrigé :</strong> 1. 9. 2. `4x−1`. 3. Vraie, les deux côtés valent 12. 4. `3x=27`, donc `x=9`. 5. On remplace l’inconnue par la réponse dans l’égalité de départ pour vérifier que les deux côtés ont bien la même valeur.</div></div>
-<div class="theory"><h3>Je retiens</h3><ol><li>Une inconnue est une quantité cachée.</li><li>Une lettre peut représenter cette quantité.</li><li>Une égalité compare deux valeurs.</li><li>Je peux essayer, raisonner avec l’opération inverse et vérifier.</li></ol></div>
-</section>
-
-<footer class="small"><p><strong>Pour l’enseignant·e :</strong> la fiche est conçue pour être lue à voix haute et adaptée. Les corrigés sont masqués à l’impression. Les illustrations manga ont été créées pour ce dossier avec Noireau comme mascotte-guide.</p></footer>
+<footer>
+<p><strong>Repère enseignant.</strong> Introduction progressive au cycle 3, en lien avec <a href="https://per.ciip.ch/api/files/276">le PER, MSN 33, Fonctions et algèbre</a>. L’équivalence à une étape prépare le travail formel situé en 10e et 11e selon le niveau.</p>
+<p>Pour un rappel quelques jours plus tard, proposer sur papier <span class="math">18 = 2 · x</span> et demander une vérification. Avec l’élève, repérer s’il sait comparer les membres, remplacer x et justifier son opération.</p>
+<p>Repères de recherche pour l’enseignant·e. <a href="https://doi.org/10.1111/j.1467-8624.2005.00884.x">McNeil et Alibali (2005)</a>, <a href="https://psych.wisc.edu/alibali/home/Publications_files/Knuth_Stephens_McNeil_Alibali_JRME_2006.pdf">Knuth et al. (2006)</a>, <a href="https://open.metu.edu.tr/handle/11511/44662">Blanton et al. (2015)</a>, <a href="https://doi.org/10.1186/s40594-019-0183-2">Otten et al. (2019)</a>.</p>
+</footer>
 </main>
-<script>
-document.querySelectorAll('.exercise, .assessment').forEach((block, blockIndex) => {
-  const tasks = [...block.querySelectorAll('.task')];
-  tasks.forEach((task, taskIndex) => {
-    if (task.closest('.solution')) return;
-    const numberedLabel = task.querySelector(':scope > strong:first-child');
-    if (numberedLabel && /^\d+\.$/.test(numberedLabel.textContent.trim())) {
-      const marker = document.createElement('span');
-      marker.className = 'task-marker';
-      marker.textContent = '◆';
-      marker.setAttribute('aria-hidden', 'true');
-      numberedLabel.replaceWith(marker);
-    }
-    if (task.querySelector('input, textarea, .response-input')) return;
-    const response = document.createElement('textarea');
-    response.className = 'response-input';
-    response.rows = 2;
-    response.placeholder = 'Écris ta réponse ou ta démarche ici…';
-    response.setAttribute('aria-label', `Réponse ${blockIndex + 1}.${taskIndex + 1}`);
-    task.appendChild(response);
-  });
-  const button = block.querySelector('.solution-toggle');
-  const solution = block.querySelector('.solution');
-  if (!button || !solution) return;
-  const responses = [...block.querySelectorAll('input[data-answer], input.answer-input, input.answer, textarea.response-input')];
-  const check = () => { button.disabled = responses.some((field) => !field.value.trim()); };
-  responses.forEach((field) => field.addEventListener('input', check));
-  check();
-  button.addEventListener('click', () => solution.classList.toggle('visible'));
-});
-</script>
 </body>
 </html>
