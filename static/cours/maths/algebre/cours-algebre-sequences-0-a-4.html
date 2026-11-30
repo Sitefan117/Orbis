@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Algèbre — découvrir l’inconnue et les égalités</title>
 <style>
+:root{--example-green:#2E7D32;--example-green-bg:#F1F8E9}.example{border-left-color:var(--example-green);background:var(--example-green-bg)}.example h3{color:var(--example-green)}.assessment-note{padding:.55rem;background:#fff;border-left:3px solid var(--red)}
 :root{--green:#2E7D32;--green-bg:#F1F8E9;--blue:#1565C0;--blue-bg:#EAF3FF;--red:#B3261E;--red-bg:#FCE8E6;--ink:#202124;--teal:#087f8c;--orange:#ef7d16}
 *{box-sizing:border-box}html{font-size:12pt}body{margin:0;background:#edf1f2;color:var(--ink);font:11.5pt/1.52 Arial,"Helvetica Neue",sans-serif}
 .toolbar{position:sticky;top:0;z-index:2;display:flex;gap:.5rem;flex-wrap:wrap;padding:.75rem;background:#fff;border-bottom:1px solid #bbb}button{font:inherit;min-height:2.5rem;padding:.5rem .8rem;border:1px solid #555;border-radius:5px;background:#fff;cursor:pointer}button:focus,input:focus{outline:3px solid #ffbf47;outline-offset:2px}
@@ -12,16 +13,18 @@ main{max-width:210mm;margin:1rem auto;padding:14mm;background:#fff;box-shadow:0 
 @page{size:A4;margin:12mm}@media print{body{background:#fff;font-size:11pt}main{max-width:none;margin:0;padding:0;box-shadow:none}.toolbar,.no-print{display:none!important}.floor{break-before:page;page-break-before:always}.floor:first-of-type{break-before:auto;page-break-before:auto}.solution{display:none!important}.theory,.example,.exercise,.assessment,.mistake{print-color-adjust:exact;-webkit-print-color-adjust:exact}h1,h2,h3{break-after:avoid}}
 </style>
 <script src="../scripts/course_typography.js" defer></script>
+<script src="../../../orbis/catalog-return.js" defer></script>
 </head>
 <body>
-<nav class="toolbar no-print" aria-label="Outils"><button onclick="window.print()">Imprimer / enregistrer en PDF</button><button onclick="document.querySelectorAll('.solution').forEach(x=>x.classList.toggle('visible'))">Afficher / masquer les corrigés</button></nav>
-<main>
+<nav class="toolbar no-print" aria-label="Outils"><button onclick="window.print()">Imprimer / enregistrer en PDF</button><button onclick="document.querySelectorAll('.solution').forEach(x=>{if(!x.closest('.assessment'))x.classList.toggle('visible')})">Afficher / masquer les corrigés d’entraînement</button></nav>
+<main data-course-type="conceptualisation" data-per-cycle="3" data-per-degrees="9H-11H">
+<nav class="no-print" aria-label="Navigation Orbis"><a href="../../../?vue=cours" data-orbis-catalog-return>← Retour aux cours</a></nav>
 <header>
-<p class="eyebrow">Cahier d’algèbre • Premiers pas</p>
+<p class="eyebrow">Cahier d’algèbre • Cycle 3 · 9H–11H · Premiers pas</p>
 <h1>Découvrir l’inconnue et les égalités</h1>
 <p class="subtitle">Un parcours en cinq séquences pour passer d’une case vide à la résolution d’équations simples.</p>
 <p><strong>Prénom :</strong> ____________________　<strong>Date :</strong> ____________________</p>
-<div class="theory"><h3>Comment travailler ?</h3><p>Lis l’exemple, explique avec tes mots, puis fais les exercices. En algèbre, une réponse ne suffit pas toujours : il faut montrer comment on sait et vérifier que la réponse fonctionne.</p><p><span class="pill">Vert</span> Je comprends　 <span class="pill">Bleu</span> Je m’entraîne　 <span class="pill">Rouge</span> Je montre ce que je sais</p></div>
+<div class="theory"><h3>Comment travailler ?</h3><p><strong>But :</strong> passer d’une situation concrète à une représentation, puis à une écriture algébrique et à une vérification.</p><p>Rappelle ce que tu sais déjà, observe l’exemple, explique avec tes mots, puis fais les exercices. En algèbre, une réponse ne suffit pas toujours : il faut montrer comment on sait et vérifier que la réponse fonctionne.</p><p><span class="pill">Vert</span> Je comprends　 <span class="pill">Bleu</span> Je m’entraîne　 <span class="pill">Rouge</span> Je montre ce que je sais</p><p class="small"><strong>Mes aides :</strong> 1. Je représente la situation. 2. Je choisis l’inconnue. 3. J’écris l’égalité. 4. Je vérifie.</p></div>
 <div class="visual"><img src="assets/noireau-inconnue-manga.png" alt="Noireau présente une boîte mystérieuse contenant un point d’interrogation lumineux."><p class="caption">Noireau ouvre la boîte de l’algèbre : quelque chose est caché, mais on peut le retrouver grâce aux indices.</p></div>
 </header>
 
