@@ -64,4 +64,12 @@ function checkDocuments(directory: string): number {
 }
 const coursesChecked = checkDocuments(resolve(root, 'static/cours'));
 assert.equal(coursesChecked, 30);
+
+const algebraAssets = resolve(root, 'static/cours/maths/algebre/assets');
+const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+for (const illustration of ['balance-egalite', 'inconnue', 'operations-inverses']) {
+  const filename = `noireau-${illustration}-manga.png`;
+  const data = readFileSync(resolve(algebraAssets, filename));
+  assert(data.subarray(0, pngSignature.length).equals(pngSignature), `Invalid PNG: ${filename}`);
+}
 console.log(`Orbis catalogue navigation: URLs, filters, scroll snapshots, base path, storage fallback and ${coursesChecked} course returns verified.`);
