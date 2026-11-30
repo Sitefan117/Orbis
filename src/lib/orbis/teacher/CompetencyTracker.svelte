@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { csvCell } from './csv';
 
   type Mark = '' | 'yellow' | 'green' | 'red';
   type Skill = { code: string; label: string; branch: string };
@@ -33,15 +34,65 @@
   function noteChanged(student: Student, skill: Skill, note: string) { const k = key(student, skill); cells[k] = { mark: cells[k]?.mark ?? '', note }; cells = { ...cells }; persist(); }
   function addStudent() { const name = newStudent.trim(); if (!name || students.some(s => s.name.toLowerCase() === name.toLowerCase())) return; students = [...students, { id: crypto.randomUUID(), name }]; newStudent = ''; persist(); }
   function removeStudent(student: Student) { if (!confirm(`Supprimer ${student.name} du suivi ?`)) return; students = students.filter(s => s.id !== student.id); persist(); }
+
+  function markName(mark: Mark) { return mark === 'yellow' ? 'À revoir' : mark === 'green' ? 'Réussi' : mark === 'red' ? 'Non réussi' : 'Vide'; }
+  function exportRows() {
+    return students.flatMap((student) => visibleSkills.map((skill) => {
+      const cell = cells[key(student, skill)] ?? { mark: '', note: '' };
+      return [student.name, skill.code, skill.label, markName(cell.mark), cell.note];
+    }));
+  }
+  function exportCsv() {
+    const rows = [['Élève', 'Code', 'Compétence', 'État', 'Commentaire'], ...exportRows()];
+    const csv = '\uFEFF' + rows.map((row) => row.map(csvCell).join(';')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `suivi-competences-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+  async function exportPdf() {
+    const { jsPDF } = await import('jspdf');
+    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const margin = 10;
+    const columns = [
+      { label: 'Élève', width: 28 }, { label: 'Code', width: 18 }, { label: 'Compétence', width: 72 },
+      { label: 'État', width: 28 }, { label: 'Commentaire', width: pageWidth - 2 * margin - 146 }
+    ];
+    const drawHeader = () => {
+      pdf.setFont('helvetica', 'bold'); pdf.setFontSize(15); pdf.setTextColor(35, 48, 68);
+      pdf.text('Orbis — Réussites par compétence', margin, 12);
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(90, 105, 125);
+      pdf.text(`Branche : ${selectedBranch} · Généré le ${new Date().toLocaleString('fr-CH')}`, margin, 18);
+      pdf.setFillColor(245, 248, 252); pdf.rect(margin, 23, pageWidth - 2 * margin, 8, 'F');
+      pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.5); pdf.setTextColor(45, 58, 140);
+      let x = margin + 1.5; for (const column of columns) { pdf.text(column.label, x, 28.3); x += column.width; }
+    };
+    drawHeader();
+    let y = 31;
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.2); pdf.setTextColor(35, 48, 68);
+    for (const row of exportRows()) {
+      const wrapped = row.map((value, index) => pdf.splitTextToSize(value || '—', columns[index].width - 3));
+      const rowHeight = Math.max(7, ...wrapped.map((lines) => lines.length * 3.2 + 3));
+      if (y + rowHeight > pageHeight - 10) { pdf.addPage(); drawHeader(); y = 31; }
+      let x = margin + 1.5;
+      wrapped.forEach((lines, index) => { pdf.text(lines, x, y + 4.2); x += columns[index].width; });
+      pdf.setDrawColor(220, 227, 235); pdf.line(margin, y + rowHeight, pageWidth - margin, y + rowHeight); y += rowHeight;
+    }
+    pdf.save(`suivi-competences-${new Date().toISOString().slice(0, 10)}.pdf`);
+  }
 </script>
 
 <section class="tracker" id="competences">
-  <div class="tracker-head"><div><p class="eyebrow">Suivi manuel</p><h2>Réussites par compétence</h2><p>Clique une case pour faire défiler : vide → à revoir → réussi → non réussi. Le commentaire est propre à chaque exercice.</p></div><div class="tools"><label>Branche<select bind:value={selectedBranch}><option>Toutes</option>{#each [...new Set(skills.map(s => s.branch))] as branch}<option>{branch}</option>{/each}</select></label><label>Ajouter un élève<div class="add"><input bind:value={newStudent} placeholder="Initiales" onkeydown={(e) => e.key === 'Enter' && addStudent()} /><button onclick={addStudent}>+</button></div></label></div></div>
+  <div class="tracker-head"><div><p class="eyebrow">Suivi manuel</p><h2>Réussites par compétence</h2><p>Clique une case pour faire défiler : vide → à revoir → réussi → non réussi. Le commentaire est propre à chaque exercice.</p></div><div class="tools"><label>Branche<select bind:value={selectedBranch}><option>Toutes</option>{#each [...new Set(skills.map(s => s.branch))] as branch}<option>{branch}</option>{/each}</select></label><label>Ajouter un élève<div class="add"><input bind:value={newStudent} placeholder="Initiales" onkeydown={(e) => e.key === 'Enter' && addStudent()} /><button onclick={addStudent}>+</button></div></label><div class="export-actions"><button class="export-csv" onclick={exportCsv}>📊 Export CSV</button><button class="export-pdf" onclick={() => void exportPdf()}>📄 Export PDF</button></div></div></div>
   {#if message}<p class="message">{message}</p>{/if}
   <div class="legend"><span class="yellow">(✓) À revoir</span><span class="green">✓ Réussi</span><span class="red">× Non réussi</span><span>· Vide</span></div>
   <div class="table-wrap"><table><thead><tr><th class="student-col">Élève</th>{#each visibleSkills as skill}<th title={skill.label}><strong>{skill.code}</strong><small>{skill.label}</small></th>{/each}</tr></thead><tbody>{#each students as student}<tr><th class="student-col"><span>{student.name}</span><button class="remove" title="Supprimer l’élève" onclick={() => removeStudent(student)}>×</button></th>{#each visibleSkills as skill}{@const cell = cells[key(student, skill)] ?? { mark: '', note: '' }}<td><button class:yellow={cell.mark === 'yellow'} class:green={cell.mark === 'green'} class:red={cell.mark === 'red'} class="mark" onclick={() => cycle(student, skill)} aria-label={`${student.name} ${skill.code}`}>{markLabel(cell.mark)}</button><textarea value={cell.note} placeholder="note…" rows="1" oninput={(e) => noteChanged(student, skill, e.currentTarget.value)}></textarea></td>{/each}</tr>{/each}</tbody></table></div>
 </section>
 
 <style>
-  .tracker{background:#fff;border:1px solid #dbe3ec;border-radius:16px;padding:1.1rem;margin:1.25rem 0;color:#233044}.tracker-head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}.eyebrow{margin:0;color:#667eea;font-size:.75rem;font-weight:800;text-transform:uppercase}.tracker h2{margin:.15rem 0;color:#233044}.tracker-head p:not(.eyebrow){margin:.35rem 0;color:#64748b}.tools{display:flex;gap:.7rem;align-items:end;flex-wrap:wrap}.tools label{font-size:.75rem;font-weight:700;color:#64748b}.tools select,.tools input{display:block;margin-top:.25rem;border:1px solid #cbd5e1;border-radius:8px;padding:.55rem;background:#fff}.add{display:flex}.add input{border-radius:8px 0 0 8px;width:100px}.add button{border:0;border-radius:0 8px 8px 0;background:#5267d9;color:#fff;font-size:1.1rem}.legend{display:flex;gap:1rem;flex-wrap:wrap;margin:.8rem 0;font-size:.8rem;color:#64748b}.yellow{color:#b57800}.green{color:#168c62}.red{color:#db3b55}.table-wrap{overflow:auto;max-height:70vh;border:1px solid #e2e8f0;border-radius:10px}table{border-collapse:separate;border-spacing:0;min-width:max-content;width:100%}th,td{border-bottom:1px solid #e2e8f0;border-right:1px solid #edf2f7;padding:.45rem;text-align:center;vertical-align:top}thead th{position:sticky;top:0;background:#f5f8fc;z-index:2;min-width:100px;color:#2d3a8c}thead th small{display:block;color:#475569;font-weight:500;font-size:.66rem;line-height:1.15;margin-top:.25rem;max-width:110px}.student-col{position:sticky;left:0;z-index:3;background:#fff;min-width:92px;text-align:left}thead .student-col{background:#f5f8fc;z-index:4}.student-col span{font-weight:800}.remove{float:right;border:0;background:transparent;color:#cbd5e1;cursor:pointer;font-size:1rem}.remove:hover{color:#db3b55}.mark{display:block;margin:auto;width:36px;height:36px;border-radius:10px;border:2px solid #dbe3ec;background:#f8fafc;color:#94a3b8;font-size:1.05rem;font-weight:800;cursor:pointer}.mark.yellow{background:#fff5cf;border-color:#f3ae00;color:#a86c00}.mark.green{background:#d6f8e9;border-color:#19c58b;color:#168c62}.mark.red{background:#ffe1e7;border-color:#ff5570;color:#db3b55}textarea{display:block;margin:.35rem auto 0;width:92px;min-height:26px;resize:vertical;border:1px solid #dbe3ec;border-radius:6px;padding:.3rem;font:inherit;font-size:.68rem;color:#334155}textarea:focus{min-height:70px;width:140px;position:relative;z-index:5}.message{color:#168c62}@media(max-width:800px){.tracker-head{flex-direction:column}.tools{width:100%}}
+  .tracker{background:#fff;border:1px solid #dbe3ec;border-radius:16px;padding:1.1rem;margin:1.25rem 0;color:#233044}.tracker-head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}.eyebrow{margin:0;color:#667eea;font-size:.75rem;font-weight:800;text-transform:uppercase}.tracker h2{margin:.15rem 0;color:#233044}.tracker-head p:not(.eyebrow){margin:.35rem 0;color:#64748b}.tools{display:flex;gap:.7rem;align-items:end;flex-wrap:wrap}.tools label{font-size:.75rem;font-weight:700;color:#64748b}.tools select,.tools input{display:block;margin-top:.25rem;border:1px solid #cbd5e1;border-radius:8px;padding:.55rem;background:#fff}.add{display:flex}.add input{border-radius:8px 0 0 8px;width:100px}.add button{border:0;border-radius:0 8px 8px 0;background:#5267d9;color:#fff;font-size:1.1rem}.export-actions{display:flex;gap:.4rem;align-items:end}.export-actions button{border:0;border-radius:8px;padding:.6rem .7rem;color:#fff;font-weight:800;cursor:pointer;white-space:nowrap}.export-csv{background:#168c62}.export-pdf{background:#7651c7}.legend{display:flex;gap:1rem;flex-wrap:wrap;margin:.8rem 0;font-size:.8rem;color:#64748b}.yellow{color:#b57800}.green{color:#168c62}.red{color:#db3b55}.table-wrap{overflow:auto;max-height:70vh;border:1px solid #e2e8f0;border-radius:10px}table{border-collapse:separate;border-spacing:0;min-width:max-content;width:100%}th,td{border-bottom:1px solid #e2e8f0;border-right:1px solid #edf2f7;padding:.45rem;text-align:center;vertical-align:top}thead th{position:sticky;top:0;background:#f5f8fc;z-index:2;min-width:100px;color:#2d3a8c}thead th small{display:block;color:#475569;font-weight:500;font-size:.66rem;line-height:1.15;margin-top:.25rem;max-width:110px}.student-col{position:sticky;left:0;z-index:3;background:#fff;min-width:92px;text-align:left}thead .student-col{background:#f5f8fc;z-index:4}.student-col span{font-weight:800}.remove{float:right;border:0;background:transparent;color:#cbd5e1;cursor:pointer;font-size:1rem}.remove:hover{color:#db3b55}.mark{display:block;margin:auto;width:36px;height:36px;border-radius:10px;border:2px solid #dbe3ec;background:#f8fafc;color:#94a3b8;font-size:1.05rem;font-weight:800;cursor:pointer}.mark.yellow{background:#fff5cf;border-color:#f3ae00;color:#a86c00}.mark.green{background:#d6f8e9;border-color:#19c58b;color:#168c62}.mark.red{background:#ffe1e7;border-color:#ff5570;color:#db3b55}textarea{display:block;margin:.35rem auto 0;width:92px;min-height:26px;resize:vertical;border:1px solid #dbe3ec;border-radius:6px;padding:.3rem;font:inherit;font-size:.68rem;color:#334155}textarea:focus{min-height:70px;width:140px;position:relative;z-index:5}.message{color:#168c62}@media(max-width:800px){.tracker-head{flex-direction:column}.tools{width:100%}.export-actions{width:100%}.export-actions button{flex:1}}
 </style>
