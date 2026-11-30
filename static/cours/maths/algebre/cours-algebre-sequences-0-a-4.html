@@ -36,7 +36,8 @@
   th,td { text-align:left; border:1px solid #84939c; padding:.35em .5em }
   label { display:block }
   textarea { display:block; width:100%; min-height:3rem; margin:.45rem 0; padding:.45rem; border:1px solid #5c6873; border-radius:.25rem; font:inherit; resize:vertical }
-  button,summary { min-height:44px; width:fit-content; padding:.45rem .6rem; cursor:pointer; color:#123b63; font:inherit }
+  button,summary,.course-links a { min-height:44px; width:fit-content; padding:.45rem .6rem; cursor:pointer; color:#123b63; font:inherit }
+  .course-links { display:flex; flex-wrap:wrap; gap:.25rem .5rem; margin-bottom:.5rem }
   button { background:#fff; border:1px solid; border-radius:.3rem }
   summary { text-decoration:underline; text-underline-offset:.17em }
   :focus-visible { outline:3px solid #1b60a6; outline-offset:3px }
@@ -57,10 +58,14 @@
     textarea { border:0; border-bottom:1px solid #333; border-radius:0; margin:.25rem 0; padding:0; resize:none; min-height:1.5rem; overflow:hidden }
   }
 </style>
+<script src="../../../orbis/catalog-return.js" data-orbis-course-id="cours-algebre-sequences-0-a-4-revise.html" defer></script>
 </head>
 <body>
 <main>
-<p class="no-print"><a href="../../../?vue=cours" data-orbis-catalog-return>Retour aux cours Orbis</a></p>
+<nav class="course-links no-print" aria-label="Navigation Orbis">
+  <a href="../../../?vue=cours" data-orbis-catalog-return>Retour aux cours Orbis</a>
+  <a href="exercices-complementaires.html" data-orbis-course-link>Exercices complémentaires et anciennes réponses</a>
+</nav>
 <button type="button" class="no-print" onclick="window.print()">Imprimer ou enregistrer en PDF</button>
 <header>
 <p class="eyebrow">Cahier d’algèbre · Premiers pas</p>
@@ -241,6 +246,5 @@
 <p>Repères de recherche pour l’enseignant·e. <a href="https://doi.org/10.1111/j.1467-8624.2005.00884.x">McNeil et Alibali (2005)</a>, <a href="https://psych.wisc.edu/alibali/home/Publications_files/Knuth_Stephens_McNeil_Alibali_JRME_2006.pdf">Knuth et al. (2006)</a>, <a href="https://open.metu.edu.tr/handle/11511/44662">Blanton et al. (2015)</a>, <a href="https://doi.org/10.1186/s40594-019-0183-2">Otten et al. (2019)</a>.</p>
 </footer>
 </main>
-<script src="../../../orbis/catalog-return.js"></script>
 </body>
 </html>

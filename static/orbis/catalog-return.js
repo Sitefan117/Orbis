@@ -43,6 +43,13 @@
       location.replace(link.href);
     });
   });
+  if (student) {
+    document.querySelectorAll('a[data-orbis-course-link]').forEach((link) => {
+      const course = new URL(link.href);
+      course.searchParams.set('eleve', student);
+      link.href = course.href;
+    });
+  }
 
   // Suivi commun des cours HTML : les cours historiques partagent ce script.
   // Le contenu libre reste dans la sauvegarde de l'élève ; Supabase ne reçoit
@@ -50,7 +57,8 @@
   const SUPABASE_URL = 'https://tnoyoleonpnwjujktpdc.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_ZbvCrE0wm-FLqUCww-VvRg_gSMTTakX';
   const SESSION_KEY = 'orbis:supabase-session:v1';
-  const slug = location.pathname.replace(/\/$/, '').split('/').filter(Boolean).slice(-1)[0] || 'course';
+  const slug = script.dataset.orbisCourseId ||
+    location.pathname.replace(/\/$/, '').split('/').filter(Boolean).slice(-1)[0] || 'course';
   const courseGameId = `course-${slug}`.slice(0, 80);
   const courseActivityId = `static-${slug}`.slice(0, 120);
   const session = (() => {
@@ -64,8 +72,16 @@
   let saveTimer;
   const storageKey = `orbis:course-progress:${courseGameId}`;
   const questions = () => Array.from(document.querySelectorAll('[data-digital-exercise], .task, .checkrow'));
+  const responseFields = () => {
+    // The original algebra course saved fields by position. Its new textareas
+    // follow the original fields in storage, even when interleaved on screen.
+    return [
+      ...document.querySelectorAll('input, textarea:not([data-orbis-added-response]), select'),
+      ...document.querySelectorAll('textarea[data-orbis-added-response]')
+    ];
+  };
   const collectState = () => {
-    const values = Array.from(document.querySelectorAll('input, textarea, select')).map((element, index) => ({
+    const values = responseFields().map((element, index) => ({
       index, value: element.value, checked: 'checked' in element ? Boolean(element.checked) : undefined
     }));
     const completed = questions().map((element, index) => ({ index, completed: element.dataset.completed === 'true' }));
@@ -73,8 +89,9 @@
   };
   const applyState = (state) => {
     if (!state || typeof state !== 'object') return;
+    const fields = responseFields();
     for (const item of state.values || []) {
-      const element = document.querySelectorAll('input, textarea, select')[item.index];
+      const element = fields[item.index];
       if (!element) continue;
       element.value = item.value || '';
       if ('checked' in element && typeof item.checked === 'boolean') element.checked = item.checked;
@@ -119,7 +136,7 @@
     const completed = items.filter((item) => item.dataset.completed === 'true').length;
     const details = items.slice(0, 200).map((item, index) => ({ questionIndex: index, questionId: `${courseActivityId}-${index + 1}`, category: item.closest('[data-section]')?.getAttribute('data-section') || 'Cours', prompt: (item.querySelector('h3,h4,.question,.prompt')?.textContent || `Activité ${index + 1}`).trim().slice(0, 500), response: '', expected: '', correct: item.dataset.completed === 'true', attempts: 1 }));
     try {
-      await fetch(`${SUPABASE_URL}/rest/v1/activity_events`, { method: 'POST', keepalive: true, headers: { ...headers(), prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ event_id: crypto.randomUUID(), student_id: session.userId, game_id: courseGameId, activity_id: courseActivityId, skill_id: `course.${slug}`, correct_count: Math.max(0, completed), question_count: Math.max(1, items.length), error_count: 0, error_families: [], hints_used: null, duration_seconds: Math.max(1, Math.round((Date.now() - startedAt) / 1000)), response_details: details, metadata: { staticCourse: true, path: location.pathname, completionRate: items.length ? Math.round(completed / items.length * 100) : 0, valuesSaved: state.values.length }, activity_kind: 'course', session_id: crypto.randomUUID(), occurred_at: new Date().toISOString() }))
+      await fetch(`${SUPABASE_URL}/rest/v1/activity_events`, { method: 'POST', keepalive: true, headers: { ...headers(), prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ event_id: crypto.randomUUID(), student_id: session.userId, game_id: courseGameId, activity_id: courseActivityId, skill_id: `course.${slug}`, correct_count: Math.max(0, completed), question_count: Math.max(1, items.length), error_count: 0, error_families: [], hints_used: null, duration_seconds: Math.max(1, Math.round((Date.now() - startedAt) / 1000)), response_details: details, metadata: { staticCourse: true, path: location.pathname, completionRate: items.length ? Math.round(completed / items.length * 100) : 0, valuesSaved: state.values.length }, activity_kind: 'course', session_id: crypto.randomUUID(), occurred_at: new Date().toISOString() }) });
     } catch { /* un bilan manqué ne doit pas bloquer la sortie du cours */ }
   };
   const startedAt = Date.now();

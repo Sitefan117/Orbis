@@ -62,5 +62,6 @@ function checkDocuments(directory: string): number {
   }
   return count;
 }
-assert.equal(checkDocuments(resolve(root, 'static/cours')), 29);
-console.log('Orbis catalogue navigation: URLs, filters, scroll snapshots, base path, storage fallback and 29 course returns verified.');
+const coursesChecked = checkDocuments(resolve(root, 'static/cours'));
+assert.equal(coursesChecked, 30);
+console.log(`Orbis catalogue navigation: URLs, filters, scroll snapshots, base path, storage fallback and ${coursesChecked} course returns verified.`);

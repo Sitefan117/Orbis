@@ -9,7 +9,12 @@
     .balance { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; align-items: center; white-space: normal !important; font-size: 1rem !important; line-height: 1.25; }
     .balance span { display: block; padding: .35rem .45rem; background: #fff; border: 1px solid #9ecbd0; border-radius: .35rem; }
     @media (max-width: 650px) { .balance { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media print { .large-answer, .answer-input, .answer { min-height: 2.5rem !important; } .response-line { min-height: 1.8rem; } }
+    @media print {
+      .large-answer, .answer-input, .answer { min-height: 2.5rem !important; }
+      .response-line { min-height: 1.8rem; }
+      .response-input { border: 0; border-bottom: 1.5px solid #667085; border-radius: 0; min-height: 2.2rem; padding: .2rem 0; resize: none; }
+      .response-input::placeholder { color: transparent; }
+    }
   `;
   document.head.appendChild(style);
 
@@ -41,6 +46,7 @@
     if (!task.querySelector('input, textarea, .write, .work, .blank, .inline-box') && !task.querySelector('.response-line')) {
       const response = document.createElement('textarea');
       response.className = 'response-input';
+      response.setAttribute('data-orbis-added-response', '');
       response.rows = 2;
       response.placeholder = 'Écris ta réponse ou ta démarche ici…';
       response.setAttribute('aria-label', `Réponse ${index + 1}`);
