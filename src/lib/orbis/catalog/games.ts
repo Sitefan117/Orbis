@@ -1,4 +1,7 @@
 /** Catalogue d’affichage de l’arcade ; les règles de chaque jeu restent dans son propre dossier. */
+import type { CatalogStatus } from './status';
+import type { CatalogDates } from './order';
+
 export type WorldId =
   | 'livrets'
   | 'geometrie'
@@ -26,9 +29,9 @@ export type WorldSubject =
   | 'AUTRES'
   | 'À CLASSER';
 
-export type GameStatus = 'available' | 'development' | 'prototype';
+export type GameStatus = CatalogStatus;
 
-export interface World {
+export interface World extends CatalogDates {
   id: WorldId;
   title: string;
   subtitle: string;
@@ -48,6 +51,8 @@ export interface World {
 export const worlds: World[] = [
   {
     id: 'race',
+    releaseDate: '2026-09-17',
+    updatedDate: '2026-11-20',
     image: 'race.png',
     title: 'Racer',
     subtitle: 'Arriveras-tu à franchir la ligne d’arrivée ?',
@@ -59,6 +64,8 @@ export const worlds: World[] = [
   },
   {
     id: 'livrets',
+    releaseDate: '2026-07-08',
+    updatedDate: '2026-11-13',
     image: 'livrets.png',
     title: "L'Atelier des Livrets",
     subtitle: 'Défis de tables de multiplication.',
@@ -70,6 +77,8 @@ export const worlds: World[] = [
   },
   {
     id: 'geometrie',
+    releaseDate: '2026-07-08',
+    updatedDate: '2026-11-17',
     image: 'geometrie.png',
     title: 'Nexus - Le Défi des Formes',
     subtitle: 'Connais-tu tes figures et solides sur le bout des doigts ?',
@@ -81,6 +90,8 @@ export const worlds: World[] = [
   },
   {
     id: 'calculs',
+    releaseDate: '2026-07-08',
+    updatedDate: '2026-11-23',
     image: 'calculs.png',
     title: 'Le Calcul Décimal',
     subtitle: 'Les nombres à virgule ont-ils encore des secrets pour toi ?',
@@ -92,6 +103,8 @@ export const worlds: World[] = [
   },
   {
     id: 'numeria',
+    releaseDate: '2026-07-08',
+    updatedDate: '2026-11-23',
     image: 'numeria.png',
     title: 'Les Royaumes de Numéria',
     subtitle: 'Arriveras-tu à maîtriser les nombres aussi grands que les millions ?',
@@ -103,6 +116,8 @@ export const worlds: World[] = [
   },
   {
     id: 'pcp',
+    releaseDate: '2026-07-08',
+    updatedDate: '2026-11-13',
     image: 'pcp.png',
     title: 'Espace PCP / Orientation',
     subtitle: 'Prêt à voir dans ton avenir ?',
@@ -114,6 +129,8 @@ export const worlds: World[] = [
   },
   {
     id: 'mesurovia',
+    releaseDate: '2026-07-22',
+    updatedDate: '2026-11-23',
     title: 'Mesurovia',
     subtitle: 'Les nombres ont différents noms, arriveras-tu à les décoder ?',
     route: '/mesurovia',
@@ -124,6 +141,8 @@ export const worlds: World[] = [
   },
   {
     id: 'conju_lab',
+    releaseDate: '2026-09-17',
+    updatedDate: '2026-11-13',
     image: 'conju_fighter.png',
     title: 'ConjuFighter',
     subtitle: 'Enchaîne les bonnes réponses et bats le boss des verbes !',
@@ -135,6 +154,8 @@ export const worlds: World[] = [
   },
   {
     id: 'bazar',
+    releaseDate: '2026-11-20',
+    updatedDate: '2026-11-20',
     image: 'bazar.svg',
     title: 'Le Bazar',
     subtitle: 'Neuf échoppes pour jouer avec le français.',
@@ -146,6 +167,8 @@ export const worlds: World[] = [
   },
   {
     id: 'grammaire_lab',
+    releaseDate: '2026-10-30',
+    updatedDate: '2026-11-13',
     image: 'grammaire_lab.svg',
     title: 'L’Atelier des phrases',
     subtitle: 'Construis des phrases qui tiennent debout !',
@@ -157,6 +180,8 @@ export const worlds: World[] = [
   },
   {
     id: 'musee_vocabulaire',
+    releaseDate: '2026-11-11',
+    updatedDate: '2026-11-20',
     image: 'musee_vocabulaire.png',
     title: 'Le musée des mots',
     subtitle: 'Observe, associe et reconstruis les mots de l’école.',
@@ -168,6 +193,8 @@ export const worlds: World[] = [
   },
   {
     id: 'english_lab',
+    releaseDate: '2026-11-18',
+    updatedDate: '2026-11-25',
     image: 'english_lab.png',
     title: 'English Lab',
     subtitle: 'Teste les mots et les phrases dans un laboratoire de langue.',
@@ -179,6 +206,8 @@ export const worlds: World[] = [
   },
   {
     id: 'shift',
+    releaseDate: '2026-09-17',
+    updatedDate: '2026-11-23',
     title: 'Shift',
     subtitle: 'Arriveras-tu maîtriser petits et grands nombres ?',
     route: '/shift',
@@ -189,6 +218,8 @@ export const worlds: World[] = [
   },
   {
     id: 'fractionstower2',
+    releaseDate: '2026-10-06',
+    updatedDate: '2026-11-17',
     image: 'fractionstower2.png',
     title: 'Fractions Tower',
     subtitle: 'Vaincras-tu la tour ?',
@@ -200,6 +231,8 @@ export const worlds: World[] = [
   },
   {
     id: 'mathhunt',
+    releaseDate: '2026-09-23',
+    updatedDate: '2026-11-13',
     image: 'mathhunt.png',
     title: 'Math Hunt',
     subtitle: 'Chasse aux canards !',

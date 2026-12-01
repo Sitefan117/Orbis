@@ -16,7 +16,10 @@
   import { currentSession, refreshRemoteSession, signInWithShortId, signOut, startSessionRefresh } from '$lib/orbis/auth/client';
   import { getSupabasePublicConfig } from '$lib/orbis/persistence/supabase-rest';
   import { worlds, type WorldId } from '$lib/orbis/catalog/games';
-  import { courses } from '$lib/orbis/catalog/courses';
+  import { courseGrades, courses } from '$lib/orbis/catalog/courses';
+  import { courseDomainFromParam, courseSubjectNames, courseSubjects } from '$lib/orbis/catalog/course-subjects';
+  import { statusFilters } from '$lib/orbis/catalog/status';
+  import { catalogSortOptions, sortCatalog } from '$lib/orbis/catalog/order';
   import { listStudentTasks, type StudentTask } from '$lib/orbis/tasks/remote';
 
   // =========================================================
@@ -63,36 +66,25 @@
   $: visibleArcadeCategories = arcadeCategories;
   $: gameNotions = Array.from(new Set(worlds.filter(world => selectedArcadeCategory === 'TOUS' || world.subject === selectedArcadeCategory).map(world => gamePresentation[world.id].notion)));
 
-  const statusLabels = {
-    available: 'Disponible',
-    development: 'En développement',
-    prototype: 'Prototype'
-  } as const;
-
-  // Le type est dérivé de statusLabels : impossible de créer un statut sans libellé.
-  type GameStatus = keyof typeof statusLabels;
-  type GameStatusFilter = 'ALL' | GameStatus;
-
-  // Les filtres sont indépendants : la catégorie et le statut se cumulent.
-  $: selectedGameStatus = (catalogParams.get('statut') || 'ALL') as GameStatusFilter;
-  const gameStatusFilters: Array<{ value: GameStatusFilter; label: string }> = [
-    { value: 'ALL', label: 'Tous les statuts' },
-    { value: 'available', label: 'Disponible' },
-    { value: 'development', label: 'En développement' },
-    { value: 'prototype', label: 'Prototype' }
-  ];
+  $: selectedStatus = statusFilters.find((filter) => filter.value === catalogParams.get('statut'))?.value ?? 'ALL';
+  $: selectedOrder = catalogSortOptions.find((option) => option.value === catalogParams.get('tri'))?.value ?? 'catalogue';
 
   // Navigation des cours : matière puis domaine.
-  $: selectedSubject = catalogParams.get('matiere');
-  $: selectedDomain = catalogParams.get('domaine');
+  $: selectedSubject = courseSubjectNames.find((subject) => subject === catalogParams.get('matiere')) ?? null;
+  $: selectedDomain = courseDomainFromParam(selectedSubject, catalogParams.get('domaine'));
+  $: selectedGrade = courseGrades.find((grade) => String(grade) === catalogParams.get('niveau'));
 
   let pendingCatalogScroll: { href: string; scrollY: number } | null = null;
   let scrollRestoreVersion = 0;
 
+  function rememberCurrentCatalogLocation() {
+    rememberCatalogLocation($page.url, window.scrollY);
+  }
+
   beforeNavigate(() => {
     scrollRestoreVersion += 1;
     pendingCatalogScroll = null;
-    rememberCatalogLocation($page.url, window.scrollY);
+    rememberCurrentCatalogLocation();
   });
   afterNavigate((navigation) => {
     // Filters within the catalogue keep their current scroll. Returning from a game or
@@ -259,15 +251,6 @@
     void closeAppearance();
   }
 
-  function courseImage(domain: string): string {
-    const name = domain === 'Fractions' ? 'fractions'
-      : domain === 'Espace' ? 'geometrie'
-      : domain === 'Calcul mental' ? 'mathracer'
-      : domain === 'Grammaire' ? 'grammaire'
-      : 'mesures';
-    return `${base}/orbis/illustrations/${name}.svg`;
-  }
-
   function setBooleanPreference(preference: BooleanPreference, event: Event) {
     const enabled = (event.currentTarget as HTMLInputElement).checked;
 
@@ -361,44 +344,41 @@
   // Données calculées pour les filtres Arcade et Cours.
   // Un jeu n'a pas besoin de satisfaire les deux critères quand un filtre est sur « Tous ».
   // Le statut 'available' sert de valeur de secours si un ancien jeu n'en possède pas encore.
-  $: filteredWorlds = worlds.filter((world) => {
+  $: filteredWorlds = sortCatalog(worlds.filter((world) => {
     const matchesCategory =
       selectedArcadeCategory === 'TOUS' || world.subject === selectedArcadeCategory;
 
-    const status: GameStatus = world.status ?? 'available';
+    const status = world.status ?? 'available';
     const matchesStatus =
-      selectedGameStatus === 'ALL' || status === selectedGameStatus;
+      selectedStatus === 'ALL' || status === selectedStatus;
 
     const matchesNotion = !selectedGameNotion || gamePresentation[world.id].notion === selectedGameNotion;
     return matchesCategory && matchesStatus && matchesNotion;
-  });
+  }), selectedOrder);
 
-  $: subjects = Array.from(new Set(courses.map((course) => course.subject)));
-
-  $: domainsForSubject = selectedSubject
-    ? Array.from(new Set(
-        courses
-          .filter((course) => course.subject === selectedSubject)
-          .map((course) => course.domain)
-      ))
-    : [];
-
-  $: filteredCourses = courses.filter((course) => {
+  $: filteredCourses = sortCatalog(courses.filter((course) => {
     if (selectedSubject && course.subject !== selectedSubject) return false;
     if (selectedDomain && course.domain !== selectedDomain) return false;
-    return true;
-  });
-
-  function selectSubject(subject: string) {
-    setCatalogFilters('cours', { matiere: selectedSubject === subject ? null : subject, domaine: null });
-  }
-
-  function selectDomain(domain: string) {
-    setCatalogFilters('cours', { domaine: selectedDomain === domain ? null : domain });
-  }
+    if (selectedGrade !== undefined) {
+      const { grades } = course;
+      if (!grades || selectedGrade < (grades.from ?? 1) || selectedGrade > grades.to) return false;
+    }
+    return selectedStatus === 'ALL' || course.status === selectedStatus;
+  }), selectedOrder);
 </script>
 
-<svelte:window on:keydown={handleAppearanceKey} />
+<svelte:window on:keydown={handleAppearanceKey} on:pagehide={rememberCurrentCatalogLocation} />
+
+{#snippet sortControl(view: CatalogView)}
+  <label class="catalog-select">
+    <span>Trier par</span>
+    <select value={selectedOrder} on:change={(event) => setCatalogFilters(view, { tri: event.currentTarget.value === 'catalogue' ? null : event.currentTarget.value })}>
+      {#each catalogSortOptions as option}
+        <option value={option.value}>{option.label}</option>
+      {/each}
+    </select>
+  </label>
+{/snippet}
 
 <svelte:head>
   <title>Orbis — Apprendre. Explorer. Progresser.</title>
@@ -533,7 +513,13 @@
           {#if selectedArcadeCategory !== 'TOUS' && gameNotions.length > 1}
             <div class="filter-row notion-row" in:fly={{ y: -4, duration: transitionDuration }}><span class="filter-label">Notion</span><div class="filter-options" role="group" aria-label="Notion des jeux"><button type="button" aria-pressed={!selectedGameNotion} on:click={() => setCatalogFilters('jeux', { notion: null })}>Toutes</button>{#each gameNotions as notion}<button type="button" aria-pressed={selectedGameNotion === notion} on:click={() => setCatalogFilters('jeux', { notion })}>{notion}</button>{/each}</div></div>
           {/if}
-          <div class="catalog-meta"><p aria-live="polite" aria-atomic="true">{filteredWorlds.length} {filteredWorlds.length > 1 ? 'jeux à explorer' : 'jeu à explorer'}</p><label class="status-select"><span class="sr-only">Disponibilité des jeux</span><select value={selectedGameStatus} on:change={(event) => setCatalogFilters('jeux', { statut: event.currentTarget.value === 'ALL' ? null : event.currentTarget.value })}>{#each gameStatusFilters as filter}<option value={filter.value}>{filter.label}</option>{/each}</select></label></div>
+          <div class="catalog-meta">
+            <p aria-live="polite" aria-atomic="true">{filteredWorlds.length} {filteredWorlds.length > 1 ? 'jeux à explorer' : 'jeu à explorer'}</p>
+            <div class="catalog-controls">
+              <label class="catalog-select"><span class="sr-only">Disponibilité des jeux</span><select value={selectedStatus} on:change={(event) => setCatalogFilters('jeux', { statut: event.currentTarget.value === 'ALL' ? null : event.currentTarget.value })}>{#each statusFilters as filter}<option value={filter.value}>{filter.label}</option>{/each}</select></label>
+              {@render sortControl('jeux')}
+            </div>
+          </div>
           {#if filteredWorlds.length}
             <div class="catalog-grid">
               {#each filteredWorlds as world, index (world.id)}
@@ -548,23 +534,80 @@
         </section>
       {:else}
         <section class="catalog-view" aria-labelledby="courses-heading" in:fly={{ y: 8, duration: transitionDuration }}>
-          <div class="section-rail"><a href={`${base}/`}>← Accueil</a><span>02 / Comprendre</span></div>
-          <div class="catalog-heading"><h1 id="courses-heading">Les cours.</h1><p>Une notion à comprendre.<br />Des repères pour avancer.</p></div>
-          <div class="filter-row"><span class="filter-label">Matière</span><div class="filter-options" role="group" aria-label="Matière des cours"><button type="button" aria-pressed={selectedSubject === null} on:click={() => setCatalogFilters('cours', { matiere: null, domaine: null })}>Toutes</button>{#each subjects as subject}<button type="button" aria-pressed={selectedSubject === subject} on:click={() => selectSubject(subject)}>{subject}</button>{/each}</div></div>
+          <div class="section-rail"><a href={`${base}/`}>← Accueil</a></div>
+          <div class="catalog-heading">
+            <h1 id="courses-heading">Les cours.</h1>
+            <p>Choisis une matière puis une notion à travailler.</p>
+          </div>
+          <div class="filter-row">
+            <span class="filter-label">Matière</span>
+            <div class="filter-options" role="group" aria-label="Matière des cours">
+              <button type="button" aria-pressed={selectedSubject === null} on:click={() => setCatalogFilters('cours', { matiere: null, domaine: null })}>Toutes</button>
+              {#each courseSubjectNames as subject}
+                <button type="button" aria-pressed={selectedSubject === subject} on:click={() => setCatalogFilters('cours', { matiere: subject, domaine: null })}>{subject}</button>
+              {/each}
+            </div>
+          </div>
           {#if selectedSubject}
-            <div class="filter-row notion-row" in:fly={{ y: -4, duration: transitionDuration }}><span class="filter-label">Notion</span><div class="filter-options" role="group" aria-label="Notion des cours"><button type="button" aria-pressed={selectedDomain === null} on:click={() => setCatalogFilters('cours', { domaine: null })}>Toutes</button>{#each domainsForSubject as domain}<button type="button" aria-pressed={selectedDomain === domain} on:click={() => selectDomain(domain)}>{domain}</button>{/each}</div></div>
+            <div class="filter-row notion-row" in:fly={{ y: -4, duration: transitionDuration }}>
+              <span class="filter-label">Notion</span>
+              <div class="filter-options" role="group" aria-label="Notion des cours">
+                <button type="button" aria-pressed={selectedDomain === null} on:click={() => setCatalogFilters('cours', { domaine: null })}>Toutes</button>
+                {#each courseSubjects[selectedSubject] as domain (domain)}
+                  <button type="button" aria-pressed={selectedDomain === domain} on:click={() => setCatalogFilters('cours', { domaine: domain })}>{domain}</button>
+                {/each}
+              </div>
+            </div>
           {/if}
-          <div class="catalog-meta"><p aria-live="polite" aria-atomic="true">{filteredCourses.length} cours à explorer</p><span>Comprendre, puis pratiquer.</span></div>
+          <div class="filter-row">
+            <span class="filter-label">Statut</span>
+            <div class="filter-options" role="group" aria-label="Statut des cours">
+              {#each statusFilters as filter}
+                <button type="button" aria-pressed={selectedStatus === filter.value} on:click={() => setCatalogFilters('cours', { statut: filter.value === 'ALL' ? null : filter.value })}>{filter.label}</button>
+              {/each}
+            </div>
+          </div>
+          <div class="catalog-meta">
+            <p aria-live="polite" aria-atomic="true">{filteredCourses.length} cours à explorer</p>
+            <div class="catalog-controls">
+              <label class="catalog-select">
+                <span class="sr-only">Niveau scolaire</span>
+                <select value={selectedGrade === undefined ? '' : String(selectedGrade)} on:change={(event) => setCatalogFilters('cours', { niveau: event.currentTarget.value || null })}>
+                  <option value="">Tous les niveaux</option>
+                  {#each courseGrades as grade}
+                    <option value={String(grade)}>{grade}H</option>
+                  {/each}
+                </select>
+              </label>
+              {@render sortControl('cours')}
+            </div>
+          </div>
           {#if filteredCourses.length}
             <div class="catalog-grid">
               {#each filteredCourses as course, index (course.id)}
                 <div class="catalog-item" in:fly={{ y: 10, duration: transitionDuration, delay: motionReduced ? 0 : Math.min(index, 3) * 25 }} animate:flip={{ duration: transitionDuration }}>
-                  <CatalogCard title={course.title} description={course.description} subject={course.domain} meta={course.duration || course.level} image={courseImage(course.domain)} href={routeFor(course.href)} actionLabel="Ouvrir" {index} reducedMotion={motionReduced} />
+                  <CatalogCard
+                    title={course.title}
+                    description={course.description}
+                    subject={course.subject}
+                    startingGrade={course.startingGrade}
+                    meta={course.domain}
+                    details={[course.level, course.duration].filter(Boolean).join(' · ')}
+                    status={course.status}
+                    image={course.image ? `${base}/images/courses/${course.image}` : undefined}
+                    href={routeFor(course.href)}
+                    actionLabel="Ouvrir"
+                    {index}
+                    reducedMotion={motionReduced}
+                  />
                 </div>
               {/each}
             </div>
           {:else}
-            <div class="empty-state"><h2>Aucun cours avec ces filtres.</h2><button class="solid-action" type="button" on:click={() => setCatalogFilters('cours', { matiere: null, domaine: null })}>Voir tous les cours <span aria-hidden="true">↗</span></button></div>
+            <div class="empty-state">
+              <h2>{selectedStatus === 'ALL' && selectedGrade === undefined ? 'Aucun cours pour le moment.' : 'Aucun cours avec ces filtres.'}</h2>
+              <button class="solid-action" type="button" on:click={() => setCatalogFilters('cours', { matiere: null, domaine: null, statut: null, niveau: null })}>Voir tous les cours <span aria-hidden="true">↗</span></button>
+            </div>
           {/if}
         </section>
       {/if}
@@ -680,7 +723,9 @@
   .filter-options button[aria-pressed='true'],.theme-options button[aria-pressed='true'] { background:var(--orbis-ink); border-color:var(--orbis-ink); color:var(--orbis-paper); }
   .filter-options button:active,.comfort-toggle:active,.solid-action:active { transform:translateY(1px); }
   .catalog-meta { min-height:64px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem; padding:.6rem 1.5rem; border-bottom:1px solid var(--orbis-line); font:500 .75rem/1.5 var(--orbis-label-font); color:var(--orbis-muted); }
-  .status-select select { max-width:100%; min-height:44px; padding:.5rem 1.8rem .5rem .7rem; border:1px solid var(--orbis-line); border-radius:0; background:var(--orbis-card-surface); color:var(--orbis-ink); font:500 .8125rem/1.4 var(--orbis-label-font); }
+  .catalog-controls { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.5rem .8rem; max-width:100%; margin-inline-start:auto; }
+  .catalog-select { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .55rem; max-width:100%; }
+  .catalog-select select { max-width:100%; min-height:44px; padding:.5rem 1.8rem .5rem .7rem; border:1px solid var(--orbis-line); border-radius:0; background:var(--orbis-card-surface); color:var(--orbis-ink); font:500 .8125rem/1.4 var(--orbis-label-font); }
   .catalog-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1px; background:var(--orbis-line); border-bottom:1px solid var(--orbis-line); }
   .catalog-item { min-width:0; display:flex; }
   .empty-state { display:grid; justify-items:start; gap:1rem; padding:3rem 1.5rem; }
@@ -714,6 +759,6 @@
   @media (prefers-reduced-motion:reduce) { .student-task { animation:none; } }
   @media (max-width:1160px) { .catalog-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .hero-grid { grid-template-columns:.65fr 1.2fr 1fr; } .hero-intro { padding:1.5rem; } }
   @media (max-width:900px) { .catalog-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .site-header { grid-template-columns:1fr auto; gap:.4rem 1rem; } .main-navigation { grid-column:1/-1; grid-row:2; justify-content:center; } .comfort-toggle { grid-column:2; grid-row:1; } .hero-grid { grid-template-columns:1.2fr 1fr; } .hero-motto { display:none; } .hero-grid>div.hero-intro { border-left:0; } .catalog-heading { grid-template-columns:1.5fr 1fr; } }
-  @media (max-width:580px) { .orbis-shell { padding:0 .5rem; } .site-header { padding:.8rem 1rem; gap:.4rem .8rem; } .orbis-brand { font-size:1.4rem; gap:.4rem; } .brand-symbol { width:33px; height:33px; } .comfort-toggle { font-size:.7rem; gap:.6rem; padding:.6rem; } .main-navigation { font-size:.8125rem; gap:1.5rem; } .editorial-meta { padding:1rem 1rem .4rem; } .editorial-meta>span:last-child { display:none; } .wordmark { padding:.8rem 1rem 1.1rem; } .wordmark-corner { width:8px; height:8px; right:1rem; top:.8rem; } .hero-grid { grid-template-columns:1fr; } .hero-intro { padding:1.5rem 1rem; } .hero-intro h2 { font-size:2rem; } .hero-grid>div.robot-cell { border-left:0; border-top:1px solid var(--orbis-line); min-height:220px; } .robot-caption { align-self:center; padding:.8rem 0 0; } .robot-cell :global(.orbit-companion) { max-height:230px; } .portal-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .portal-label { display:none; } .portal { min-height:142px; padding:1.2rem 1rem; } .portal:first-of-type { border-left:0; } .portal strong { font-size:1.8rem; } .portal-arrow { right:.85rem; bottom:.8rem; } .portal-number { font-size:.7rem; } .home-note { padding:1rem; } .home-note>span:last-child { display:none; } .catalog-grid { grid-template-columns:1fr; } .catalog-heading { grid-template-columns:1fr; gap:1rem; padding:1.8rem 1rem; } .catalog-heading h1 { font-size:3rem; } .catalog-heading p { font-size:1rem; } .section-rail { padding:.4rem 1rem; } .filter-row { grid-template-columns:1fr; gap:.3rem; padding:.8rem 1rem; } .filter-label { padding:0; } .catalog-meta { padding:.65rem 1rem; } .catalog-meta>span { display:none; } .filter-options { gap:.4rem; } .filter-options button { padding:.6rem .75rem; } .motion-toggle { min-width:88px; padding:.55rem .6rem; } .encouragement-static { font-size:.75rem; padding:.55rem .75rem; } .site-footer { padding:1rem; } .appearance-panel { grid-template-columns:1fr; padding:1rem; } .footer-links { gap:.75rem; } }
+  @media (max-width:580px) { .orbis-shell { padding:0 .5rem; } .site-header { padding:.8rem 1rem; gap:.4rem .8rem; } .orbis-brand { font-size:1.4rem; gap:.4rem; } .brand-symbol { width:33px; height:33px; } .comfort-toggle { font-size:.7rem; gap:.6rem; padding:.6rem; } .main-navigation { font-size:.8125rem; gap:1.5rem; } .editorial-meta { padding:1rem 1rem .4rem; } .editorial-meta>span:last-child { display:none; } .wordmark { padding:.8rem 1rem 1.1rem; } .wordmark-corner { width:8px; height:8px; right:1rem; top:.8rem; } .hero-grid { grid-template-columns:1fr; } .hero-intro { padding:1.5rem 1rem; } .hero-intro h2 { font-size:2rem; } .hero-grid>div.robot-cell { border-left:0; border-top:1px solid var(--orbis-line); min-height:220px; } .robot-caption { align-self:center; padding:.8rem 0 0; } .robot-cell :global(.orbit-companion) { max-height:230px; } .portal-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .portal-label { display:none; } .portal { min-height:142px; padding:1.2rem 1rem; } .portal:first-of-type { border-left:0; } .portal strong { font-size:1.8rem; } .portal-arrow { right:.85rem; bottom:.8rem; } .portal-number { font-size:.7rem; } .home-note { padding:1rem; } .home-note>span:last-child { display:none; } .catalog-grid { grid-template-columns:1fr; } .catalog-heading { grid-template-columns:1fr; gap:1rem; padding:1.8rem 1rem; } .catalog-heading h1 { font-size:3rem; } .catalog-heading p { font-size:1rem; } .section-rail { padding:.4rem 1rem; } .filter-row { grid-template-columns:1fr; gap:.3rem; padding:.8rem 1rem; } .filter-label { padding:0; } .catalog-meta { padding:.65rem 1rem; } .filter-options { gap:.4rem; } .filter-options button { padding:.6rem .75rem; } .motion-toggle { min-width:88px; padding:.55rem .6rem; } .encouragement-static { font-size:.75rem; padding:.55rem .75rem; } .site-footer { padding:1rem; } .appearance-panel { grid-template-columns:1fr; padding:1rem; } .footer-links { gap:.75rem; } }
   @media print { .site-header,.encouragement-band,.site-footer,.robot-cell,.appearance-panel { display:none; } .orbis-shell { padding:0; } }
 </style>

@@ -25,7 +25,7 @@ Erreurs fréquentes : oublier d’enregistrer le jeu dans `games.ts`, coder en d
 ## Ajouter un cours au catalogue Cours
 
 1. Créer le document sous `static/cours/<matiere>/<theme>/`, par exemple `maths/fractions/complet.html` ou `maths/mesures/mesurovia/sentiers.html`.
-2. Ajouter le chemin une seule fois dans `src/lib/orbis/catalog/course-paths.ts`, puis ajouter une entrée à `courses` dans `src/lib/orbis/catalog/courses.ts` avec un `id` court et stable, un `title` lisible, `subject`, `domain`, `description`, `level`, `isInteractive` et `href`.
+2. Ajouter le chemin une seule fois dans `src/lib/orbis/catalog/course-paths.ts`, puis ajouter une entrée à `courses` dans `src/lib/orbis/catalog/courses.ts` avec un `id` court et stable, un `title` lisible, `subject`, `domain`, `status`, `description`, `level`, `isInteractive` et `href`. Le [guide du catalogue](../src/lib/orbis/catalog/README.md#classer-un-cours) indique comment choisir la notion et l’illustration.
 3. Vérifier que le chemin du module existe réellement dans `static/` et que le lien fonctionne dans le build GitHub Pages.
 
 ## Ajouter une page ou un composant partagé
