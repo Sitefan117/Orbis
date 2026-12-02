@@ -2,6 +2,8 @@
 (function(g){
 'use strict';
 const catalog=typeof module!=='undefined'&&module.exports?require('./catalogue.js'):g.MentalCatalogue;
+const extensions=typeof module!=='undefined'&&module.exports?require('./extensions.js'):g.MentalExtensions;
+extensions.extend(catalog);
 const byCode=new Map(catalog.skills.map(s=>[s.code,s]));
 const cache=new Map();
 const range=(lo,hi,step=1)=>Array.from({length:Math.max(0,Math.floor((hi-lo)/step)+1)},(_,i)=>lo+i*step);
@@ -13,6 +15,7 @@ function poolFor(code,level){
  if(!byCode.has(code)||![1,2,3].includes(level))throw Error('Compétence ou niveau inconnu.');
  const key=code+':'+level;if(cache.has(key))return cache.get(key);
  const s=byCode.get(code),f=s.family,L=level-1,p=[];
+ if(s.extension){const pool=extensions.pool(s,level);cache.set(key,pool);return pool;}
  const add=(a,b,op,kind='number',unit=0)=>p.push({a:clean(a),b:clean(b),op,kind,unit});
  const pairs=(as,bs,op,filter=()=>true,kind='number')=>{for(const a of as)for(const b of bs)if(filter(a,b))add(a,b,op,kind);};
  switch(f){
@@ -56,6 +59,7 @@ function poolFor(code,level){
  if(!p.length)throw Error('Aucun calcul disponible.');cache.set(key,p);return p;
 }
 function makeProblem(code,spec,level=2){
+ if(byCode.get(code).extension)return extensions.question(byCode.get(code),spec,level);
  const s=byCode.get(code),{a,b,op,kind='number',unit=0}=spec;
  const result=clean(op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:a/b);
  let answers=[result], labels=['Réponse'],prompt=`${fmt(a)} ${signs[op]} ${fmt(b)}`;
@@ -66,7 +70,7 @@ function makeProblem(code,spec,level=2){
 }
 function shuffled(xs,rng=Math.random){const a=[...xs];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function generate(codes,level,count,mode='drill',rng=Math.random){
- if(![10,20,30,52].includes(count))throw Error('Choisis 10, 20, 30 ou 52 calculs.');
+ if(![10,20,30,52,catalog.skills.length].includes(count))throw Error('Choisis un nombre de calculs dans la liste.');
  if(![1,2,3].includes(level))throw Error('Choisis un niveau de 1 à 3.');
  if(!['print','drill'].includes(mode))throw Error('Choisis un mode de travail.');
  const selected=catalog.skills.filter(s=>codes.includes(s.code));
@@ -93,15 +97,17 @@ function completeSession(code,rng=Math.random){
  take(1,2,'practice');take(2,2,'practice');take(3,2,'practice');take(3,3,'validation');
  return questions;
 }
-function numeric(raw){const s=String(raw).trim().replace(',','.');if(!/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s))return null;const n=Number(s);return Number.isFinite(n)?n:null;}
+function numeric(raw){const s=String(raw).trim().replace('−','-').replace(',','.');if(!/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s))return null;const n=Number(s);return Number.isFinite(n)?n:null;}
 function grade(p,raw){
+ if(p.kind==='fraction')return extensions.gradeFraction(p,raw);
  const values=raw.map(numeric);const invalid=values.length!==p.answers.length||values.some(v=>v===null)||(p.kind==='remainder'&&values.some(v=>!Number.isInteger(v)||v<0));
  if(invalid)return {valid:false,message:p.kind==='remainder'?'Écris un entier positif ou zéro dans chaque case.':'Complète chaque case avec un nombre. La virgule et le point sont acceptés.'};
  const fields=values.map((v,i)=>Math.abs(v-p.answers[i])<1e-7);
  return {valid:true,correct:fields.every(Boolean),fields};
 }
-function answerText(p){if(p.kind==='remainder')return `quotient ${p.answers[0]}, reste ${p.answers[1]}`;if(p.kind==='estimate')return `estimation ${fmt(p.answers[0])} ; résultat exact ${fmt(p.answers[1])}`;return fmt(p.answers[0]);}
+function answerText(p){if(p.extension)return p.expected;if(p.kind==='remainder')return `quotient ${p.answers[0]}, reste ${p.answers[1]}`;if(p.kind==='estimate')return `estimation ${fmt(p.answers[0])} ; résultat exact ${fmt(p.answers[1])}`;return fmt(p.answers[0]);}
 function strategy(p){
+ if(p.extension)return {h2:p.model,h3:p.detail,steps:[p.model,p.detail]};
  const {a,b,op,family:f,kind,unit}=p, A=fmt(a),B=fmt(b),R=fmt(p.answers[p.answers.length-1]);
  let h2,h3,steps=[];
  if(kind==='remainder'){
@@ -228,6 +234,7 @@ function strategy(p){
  return {h2:h2.replaceAll('□','____'),h3:h3.replaceAll('□','____'),steps:steps.map(step=>step.replaceAll('□','____'))};
 }
 function diagram(p){
+ if(p.extension)return `<figure class="hint-figure"><figcaption>${esc(p.model)}</figcaption></figure>`;
  const {a,b,op,kind,unit}=p;let content='',label='',height=136;
  const text=(x,y,t,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="Arial,sans-serif" font-size="18" fill="#20332e">${esc(t)}</text>`;
  const dots=(count,x,y,width,heightLimit,max=24,color='#36765c')=>{
@@ -348,6 +355,47 @@ function summary(questions,records){
  const validation=records.filter(r=>r.phase==='validation');
  return {planned:questions.length,done:records.length,independent:list.reduce((n,r)=>n+r.independent,0),aided:list.reduce((n,r)=>n+r.aided,0),corrected:list.reduce((n,r)=>n+r.corrected,0),validationDone:validation.length,validationCorrect:validation.filter(r=>r.correct).length,skills:list};
 }
-const api={catalog,byCode,fmt,esc,poolFor,makeProblem,generate,completeSession,grade,answerText,strategy,diagram,summary,numeric};
+function recommended(codes){
+ const order=new Set();
+ function visit(code){
+  const skill=byCode.get(code);
+  if(!skill||order.has(code))return;
+  skill.prerequisites.forEach(visit);
+  order.add(code);
+ }
+ codes.forEach(visit);
+ return [...order];
+}
+function contextualize(p){
+ if(p.context)return {...p,statement:p.context};
+ const a=fmt(p.a),b=fmt(p.b);
+ let text=p.context;
+ if(!text){
+  if(p.kind==='estimate')text=p.op==='+'?`Deux trajets font ${a} m et ${b} m. Estime puis calcule la distance totale.`:`Deux trajets font ${a} m et ${b} m. Estime puis calcule l’écart entre les deux distances.`;
+  else if(p.kind==='complement')text=`Il faut ${a} points pour atteindre le but. Tu en as ${b}. Combien en manque-t-il ?`;
+  else if(p.kind==='remainder')text=`Tu ranges ${a} cartes par paquets de ${b}. Combien de paquets complets peux-tu former et combien de cartes restent ?`;
+  else if(p.family==='decimal-times10')text=`Un ruban mesure ${a} m. Quelle longueur, en mètres, font ${b} rubans identiques ?`;
+  else if(p.family==='decimal-divide10'||p.family==='divide-power')text=`On coupe ${a} m de ruban en ${b} morceaux égaux. Combien de mètres mesure un morceau ?`;
+  else if(p.op==='*')text=`Il y a ${a} boîtes contenant chacune ${b} jetons. Combien de jetons y a-t-il en tout ?`;
+  else if(p.op==='/')text=`On partage ${a} jetons entre ${b} personnes à parts égales. Combien de jetons chacun reçoit-il ?`;
+  else {
+   const decimal=p.family.startsWith('decimal-');
+   const unit=decimal?'litres':'jetons';
+   const quantity=n=>decimal?`${n} L d’eau`:`${n} jeton${n==='0'||n==='1'?'':'s'}`;
+   text=p.op==='+'?`On réunit ${quantity(a)} et ${quantity(b)}. Quel est le total en ${unit} ?`:`On a ${quantity(a)}. On retire ${quantity(b)}. Combien en reste-t-il en ${unit} ?`;
+  }
+ }
+ return {...p,statement:text};
+}
+function includeProblems(questions){
+ const perSkill=new Map();
+ return questions.map(p=>{
+  if(p.phase==='validation')return p;
+  const count=perSkill.get(p.code)||0;
+  perSkill.set(p.code,count+1);
+  return count%3===0?contextualize(p):p;
+ });
+}
+const api={catalog,byCode,fmt,esc,poolFor,makeProblem,generate,completeSession,grade,answerText,strategy,diagram,summary,numeric,recommended,includeProblems,contextualize};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else g.MentalEngine=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

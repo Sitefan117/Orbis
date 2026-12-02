@@ -14,7 +14,28 @@
     ...['Livret de 2 — multiplier','Livret de 3 — multiplier','Livret de 4 — multiplier','Livret de 5 — multiplier','Livret de 6 — multiplier','Livret de 7 — multiplier','Livret de 8 — multiplier','Livret de 9 — multiplier'].map((label, i) => [`TM0${i+1}`, label, 'Maths'] as [string,string,string]),
     ['DM01','Partager et retrouver une division','Maths'],['DM02','Diviser avec un reste','Maths'],['DM03','Diviser par 4','Maths'],['DM04','Diviser par 5','Maths'],['DM05','Diviser mentalement en décomposant','Maths'],['DM06','Diviser un entier par 10, 100 ou 1 000','Maths'],
     ...['Diviser par 2 — lien avec le livret','Diviser par 3 — lien avec le livret','Diviser par 4 — lien avec le livret','Diviser par 5 — lien avec le livret','Diviser par 6 — lien avec le livret','Diviser par 7 — lien avec le livret','Diviser par 8 — lien avec le livret','Diviser par 9 — lien avec le livret'].map((label, i) => [`DR0${i+1}`, label, 'Maths'] as [string,string,string]),
-    ['CD01','Additionner des dixièmes','Maths'],['CD02','Soustraire des dixièmes','Maths'],['CD03','Multiplier un décimal par 10, 100 ou 1 000','Maths'],['CD04','Diviser par 10, 100 ou 1 000','Maths']
+    ['CD01','Additionner des dixièmes','Maths'],['CD02','Soustraire des dixièmes','Maths'],['CD03','Multiplier un décimal par 10, 100 ou 1 000','Maths'],['CD04','Diviser par 10, 100 ou 1 000','Maths'],
+    ['DC11','Additionner avec une retenue vers les dizaines','Maths'],
+    ['DC12','Soustraire avec un emprunt aux dizaines','Maths'],
+    ['DC13','Additionner avec une retenue vers les centaines','Maths'],
+    ['DC14','Soustraire avec un emprunt aux centaines','Maths'],
+    ['CD05','Additionner des dixièmes avec retenue','Maths'],
+    ['CD06','Soustraire des dixièmes avec emprunt','Maths'],
+    ['CD07','Additionner des centièmes avec retenue','Maths'],
+    ['CD08','Soustraire des centièmes avec emprunt','Maths'],
+    ['CD09','Additionner des décimaux sans retenue','Maths'],
+    ['CD10','Soustraire des décimaux sans emprunt','Maths'],
+    ['FR01','Additionner des fractions avec le même dénominateur','Maths'],
+    ['FR02','Soustraire des fractions avec le même dénominateur','Maths'],
+    ['FR03','Additionner des fractions avec des dénominateurs différents','Maths'],
+    ['FR04','Soustraire des fractions avec des dénominateurs différents','Maths'],
+    ['FR05','Multiplier des fractions','Maths'],
+    ['FR06','Diviser des fractions','Maths'],
+    ['PO01','Calculer un pourcentage d’une quantité','Maths'],
+    ['PO02','Calculer un prix après une réduction','Maths'],
+    ['NE01','Additionner des nombres négatifs et positifs','Maths'],
+    ['NE02','Soustraire des nombres négatifs et positifs','Maths'],
+    ['PA01','Calculer une expression avec parenthèses','Maths']
   ].map(([code, label, branch]) => ({ code, label, branch }));
   const defaultStudents: Student[] = ['KB','DM','TD','DR','ND','TJ'].map(name => ({ id: name, name }));
   let students = $state<Student[]>(defaultStudents);

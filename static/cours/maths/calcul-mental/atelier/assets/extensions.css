@@ -1,0 +1,10 @@
+.problem-option { display: flex; align-items: center; gap: .65rem; min-height: 44px; width: fit-content; }
+.problem-option input { width: 1.25rem; height: 1.25rem; }
+.path-tools { margin: 1rem 0; }
+#recommended-path { margin-top: .75rem; padding: 1rem; border: 1px solid #637d8e; border-radius: .75rem; }
+#recommended-path ol { max-height: 20rem; overflow: auto; padding-inline-start: 2rem; }
+#recommended-path li { padding-block: .35rem; }
+.skill-row small { display: block; line-height: 1.4; margin-top: .2rem; }
+.drill-card #calculation.word-problem { text-align: left; font-size: clamp(1.25rem, 3vw, 1.65rem); line-height: 1.45; }
+.number-pad button[data-key="/"], .number-pad button[data-key="-"] { grid-column: 4; grid-row: 4; }
+.number-pad .zero-key:has(+ button) { grid-column: span 3; }

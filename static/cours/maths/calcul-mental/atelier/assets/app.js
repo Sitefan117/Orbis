@@ -2,14 +2,30 @@
 'use strict';
 const E=window.MentalEngine,C=E.catalog,$=s=>document.querySelector(s),escape=E.esc;
 let session=null,current=0,hintLevel=0,answered=false,externalAid=false,activeAnswer=null,records=[];
-function skillRow(s){return `<div class="skill-row"><label><input type="checkbox" name="skill" value="${s.code}"><span class="code">${s.code}</span><span>${escape(s.title)}</span></label><a href="aide-memoire.html#${s.code}" target="_blank" rel="noopener" aria-label="Aide pour ${escape(s.title)}">Aide ↗</a></div>`;}
+function skillRow(s){
+ const prerequisites=s.prerequisites.length?`<small>À travailler avant : ${s.prerequisites.join(', ')}</small>`:'';
+ return `<div class="skill-row"><label><input type="checkbox" name="skill" value="${s.code}"><span class="code">${s.code}</span><span>${escape(s.title)}${prerequisites}</span></label><a href="aide-memoire.html#${s.code}" target="_blank" rel="noopener" aria-label="Aide pour ${escape(s.title)}">Aide ↗</a></div>`;
+}
 $('#chapters').innerHTML=C.chapters.map(c=>`<details class="chapter"><summary><span class="chapter-code">${c.prefix}</span><h3>${escape(c.title)}</h3><span class="chapter-total">${C.skills.filter(s=>s.chapter===c.prefix).length} compétences</span></summary><div class="chapter-tools"><button type="button" data-toggle-chapter="${c.prefix}" class="text-button">Cocher ce chapitre</button></div>${C.skills.filter(s=>s.chapter===c.prefix).map(skillRow).join('')}</details>`).join('');
 function selected(){return [...document.querySelectorAll('input[name="skill"]:checked')].map(i=>i.value);}
 function updateSelection(){const n=selected().length;$('#selection-count').textContent=`${n} compétence${n>1?'s':''} sélectionnée${n>1?'s':''}`;$('#setup-error').textContent='';for(const c of C.chapters){const items=[...document.querySelectorAll(`input[name="skill"][value^="${c.prefix}"]`)];const all=items.every(i=>i.checked);document.querySelector(`[data-toggle-chapter="${c.prefix}"]`).textContent=all?'Décocher ce chapitre':'Cocher ce chapitre';}}
 $('#chapters').addEventListener('change',updateSelection);
 $('#chapters').addEventListener('click',e=>{const b=e.target.closest('[data-toggle-chapter]');if(!b)return;const items=[...document.querySelectorAll(`input[name="skill"][value^="${b.dataset.toggleChapter}"]`)];const checked=!items.every(i=>i.checked);items.forEach(i=>i.checked=checked);updateSelection();});
 $('#clear-selection').addEventListener('click',()=>{document.querySelectorAll('input[name="skill"]').forEach(i=>i.checked=false);updateSelection();});
-$('#select-all').addEventListener('click',()=>{document.querySelectorAll('input[name="skill"]').forEach(i=>i.checked=true);$('#count').value='52';updateSelection();});
+$('#count').add(new Option(`${C.skills.length} calculs · toutes les compétences`,C.skills.length));
+$('#select-all').addEventListener('click',()=>{document.querySelectorAll('input[name="skill"]').forEach(i=>i.checked=true);$('#count').value=String(C.skills.length);updateSelection();});
+function showPath(){
+ const codes=selected(),list=E.recommended(codes.length?codes:C.skills.map(s=>s.code));
+ $('#recommended-path').innerHTML=`<h3>Ordre conseillé</h3><p>${codes.length?'Pour ta sélection, avec les prérequis utiles.':'Pour l’ensemble de l’atelier.'} Tu peux commencer par la compétence de ton choix.</p><ol>${list.map(code=>`<li><a href="aide-memoire.html#${code}">${code} · ${escape(E.byCode.get(code).title)}</a></li>`).join('')}</ol>`;
+}
+$('#recommend-path').onclick=()=>{
+ const panel=$('#recommended-path');
+ panel.hidden=!panel.hidden;
+ $('#recommend-path').setAttribute('aria-expanded',String(!panel.hidden));
+ if(!panel.hidden)showPath();
+};
+$('#configuration').addEventListener('change',()=>{if(!$('#recommended-path').hidden)showPath();});
+$('#configuration').addEventListener('click',e=>{if(e.target.closest('[data-toggle-chapter], #select-all, #clear-selection')&&!$('#recommended-path').hidden)showPath();});
 $('#count').addEventListener('change',updateSelection);
 function updateMode(){const mode=$('input[name="mode"]:checked').value,course=mode==='course',theory=mode==='theory-print';$('#count').disabled=course||theory;$('#level').disabled=course||theory;$('#settings-note').innerHTML=course?'La séance traverse automatiquement les niveaux 1, 2 et 3.<br>Tu peux choisir plusieurs séquences à enchaîner.':theory?'Le dossier réunit théorie, douze exercices progressifs et six calculs de validation par compétence.<br>Les compétences se sélectionnent ci-dessous.':'Le niveau change les nombres proposés.<br>Il ne dépend pas de ta vitesse.';}
 document.querySelectorAll('input[name="mode"]').forEach(input=>input.addEventListener('change',updateMode));updateMode();
@@ -17,24 +33,27 @@ const preset=new URLSearchParams(location.search).get('skill');
 if(E.byCode.has(preset)){document.querySelector(`input[name="skill"][value="${preset}"]`).checked=true;updateSelection();}
 function start(){try{const codes=selected(),level=Number($('#level').value),count=Number($('#count').value),mode=$('input[name="mode"]:checked').value;
  if(!codes.length)throw Error(mode==='course'?'Coche au moins une séquence pour commencer.':mode==='theory-print'?'Coche au moins une compétence pour créer le dossier.':'Coche au moins une compétence pour commencer.');
- if(mode==='theory-print'){session={codes,level,mode,count:0,questions:[],sequenceIndex:0};current=0;records=[];$('#configuration').hidden=true;$('#workspace').hidden=false;renderInlineCourse(codes);return;}
- const generatedCount=mode==='print'?count*2:count;
- const questions=mode==='course'?codes.flatMap(code=>E.completeSession(code)):E.generate(codes,level,generatedCount,mode);session={codes,level:mode==='course'?0:level,count:questions.length,mode,questions,sequenceIndex:0};current=0;records=[];answered=false;hintLevel=0;$('#configuration').hidden=true;$('#workspace').hidden=false;
+ if(mode==='theory-print'){session={codes,level,mode,count:0,questions:[],problems:$('#include-problems').checked,sequenceIndex:0};current=0;records=[];$('#configuration').hidden=true;$('#workspace').hidden=false;renderInlineCourse(codes);return;}
+ const problems=$('#include-problems').checked;
+ const generated=mode==='course'?codes.flatMap(code=>E.completeSession(code)):E.generate(codes,level,count,mode);
+ const questions=problems?E.includeProblems(generated):generated;
+ session={codes,level:mode==='course'?0:level,count:questions.length,mode,questions,problems,sequenceIndex:0};current=0;records=[];answered=false;hintLevel=0;$('#configuration').hidden=true;$('#workspace').hidden=false;
  if(mode==='print')renderPrint();else if(mode==='course')renderLesson();else renderQuestion();
  }catch(err){$('#setup-error').textContent=err.message;$('#setup-error').scrollIntoView({block:'center'});}}
 $('#start').addEventListener('click',start);
 function returnSetup(){session=null;document.body.removeAttribute('data-print-kind');$('#workspace').hidden=true;$('#workspace').innerHTML='';$('#configuration').hidden=false;$('#start').focus();}
 function print(kind){document.body.dataset.printKind=kind;window.print();}
 window.addEventListener('afterprint',()=>{if(session?.mode==='print')document.body.dataset.printKind='worksheet';else document.body.removeAttribute('data-print-kind');});
-function printQuestion(p){const label=p.kind==='estimate'?`Arrondis les deux nombres à la ${p.unit===10?'dizaine':'centaine'} la plus proche.`:'';return `<div class="paper-question"><strong>${escape(p.prompt)}</strong>${label?'<p>'+label+'</p>':''}<div class="paper-answers">${p.labels.map(l=>`<span>${escape(l)} : <i class="paper-blank"></i></span>`).join('')}</div><div class="paper-work"></div></div>`;}
+function printQuestion(p){const label=p.kind==='estimate'?`Arrondis les deux nombres à la ${p.unit===10?'dizaine':'centaine'} la plus proche.`:'';return `<div class="paper-question"><strong>${escape(p.statement||p.prompt)}</strong>${label?'<p>'+label+'</p>':''}<div class="paper-answers">${p.labels.map(l=>`<span>${escape(l)} : <i class="paper-blank"></i></span>`).join('')}</div><div class="paper-work"></div></div>`;}
 function renderPrint(){
  document.body.dataset.printKind='worksheet';
  const blocks=session.codes.map(code=>{const qs=session.questions.filter(q=>q.code===code),s=E.byCode.get(code);return `<section class="paper-group"><h3><span class="code">${code}</span> ${escape(s.title)}</h3><div class="paper-question-list">${qs.map(printQuestion).join('')}</div></section>`;}).join('');
  const answers=session.questions.map((q,i)=>`<li><strong>${i+1}. ${q.code} · ${escape(q.prompt)} → ${escape(E.answerText(q))}</strong><ol>${E.strategy(q).steps.map(s=>`<li>${escape(s)}</li>`).join('')}</ol></li>`).join('');
  $('#workspace').innerHTML=`<div class="workspace-toolbar"><button type="button" class="secondary" id="back-setup">← Modifier ma sélection</button><button type="button" class="secondary" id="new-sheet">Nouveaux calculs</button><button type="button" class="primary" id="print-sheet">Imprimer la fiche élève</button><button type="button" class="secondary" id="print-answers">Imprimer le corrigé</button></div><div class="notice">${session.count} calculs · Niveau ${session.level} · Par compétence. Le corrigé s’imprime séparément.</div><article id="worksheet" class="paper"><header class="paper-title"><p>MON ATELIER DE CALCUL MENTAL</p><h2>Ma fiche d’entraînement</h2><p>${session.count} calculs · Niveau ${session.level}</p><p>Prénom : _________________________ Date : _______________</p></header>${blocks}</article><details id="teacher-preview" class="teacher-preview"><summary>Voir le corrigé expliqué</summary><article id="answer-key" class="paper"><h2>Corrigé enseignant</h2><p>Niveau ${session.level} · ${session.count} calculs</p><ol class="answer-list">${answers}</ol></article></details>`;
- $('#back-setup').onclick=returnSetup;$('#new-sheet').onclick=()=>{session.questions=E.generate(session.codes,session.level,session.count,'print');renderPrint();};$('#print-sheet').onclick=()=>print('worksheet');$('#print-answers').onclick=()=>{$('#teacher-preview').open=true;print('answers');};$('#workspace').scrollIntoView({block:'start'});
+ $('#back-setup').onclick=returnSetup;$('#new-sheet').onclick=()=>{const generated=E.generate(session.codes,session.level,session.count,'print');session.questions=session.problems?E.includeProblems(generated):generated;renderPrint();};$('#print-sheet').onclick=()=>print('worksheet');$('#print-answers').onclick=()=>{$('#teacher-preview').open=true;print('answers');};$('#workspace').scrollIntoView({block:'start'});
 }
 async function renderInlineCourse(codes){
+ const courseSession=session;
  document.body.removeAttribute('data-print-kind');
  $('#workspace').innerHTML='<div class="workspace-toolbar"><button type="button" class="secondary" id="back-setup">← Modifier ma sélection</button><button type="button" class="primary" id="print-course">Imprimer le dossier complet</button><span>Dossier sélectionné · '+codes.length+' compétence'+(codes.length>1?'s':'')+'</span></div><div class="notice">Le dossier est affiché ici, sous ta sélection. Chaque compétence comprend une partie verte pour comprendre, une partie bleue pour s’entraîner et une partie rouge pour vérifier.</div><div class="inline-course-loading">Chargement du dossier…</div>';
  $('#back-setup').onclick=returnSetup;$('#print-course').onclick=()=>print('course');
@@ -42,14 +61,23 @@ async function renderInlineCourse(codes){
   if(location.protocol==='file:')throw Error('Aperçu local direct');
   const response=await fetch('aide-memoire.html');
   if(!response.ok)throw Error('Le dossier n’a pas pu être chargé.');
-  const markup=await response.text(),doc=new DOMParser().parseFromString(markup,'text/html'),pages=codes.map(code=>doc.getElementById(code)).filter(Boolean).map(page=>page.outerHTML).join('');
+  const markup=await response.text(),doc=new DOMParser().parseFromString(markup,'text/html');
+  if(session!==courseSession)return;
+  const pages=codes.map(code=>{
+   const existing=doc.getElementById(code);
+   const pages=window.MentalExtensionPages;
+   if(!existing)return pages.page(E.byCode.get(code),courseSession.problems);
+   if(courseSession.problems)pages.contextualizeStaticPage(existing);
+   return existing.outerHTML;
+  }).join('');
   if(!pages)throw Error('Aucune compétence sélectionnée pour le dossier.');
   $('#workspace').querySelector('.inline-course-loading').outerHTML='<section class="inline-course">'+pages+'</section>';
  }catch(error){
+  if(session!==courseSession)return;
   const fallback=document.createElement('iframe');
   fallback.className='inline-course-frame';
   fallback.title='Dossier complet de calcul mental';
-  fallback.src=`aide-memoire.html?skills=${encodeURIComponent(codes.join(','))}#course-builder`;
+  fallback.src=`aide-memoire.html?skills=${encodeURIComponent(codes.join(','))}${session.problems?'&problems=1':''}#course-builder`;
   const loading=$('#workspace').querySelector('.inline-course-loading');
   loading.replaceWith(fallback);
  }
@@ -64,7 +92,7 @@ function renderLesson(){
 function renderQuestion(){
  const p=session.questions[current],s=E.byCode.get(p.code),course=session.mode==='course',sequenceQuestions=course?session.questions.filter(q=>q.code===p.code):session.questions,localIndex=sequenceQuestions.findIndex(q=>q===p),validation=course&&p.phase==='validation',practiceIndex=course?sequenceQuestions.slice(0,localIndex+1).filter(q=>q.phase==='practice').length:0,validationIndex=course?sequenceQuestions.slice(0,localIndex+1).filter(q=>q.phase==='validation').length:0,stage=validation?`Validation ${validationIndex} sur 3 · sans aide`:course?`Exercice progressif ${practiceIndex} sur 6 · Niveau ${p.level}`:`Calcul ${current+1} sur ${session.count}`;hintLevel=0;externalAid=false;answered=false;
  const nextIsSequence=course&&current<session.count-1&&session.questions[current+1].code!==p.code;
- $('#workspace').innerHTML=`<div class="workspace-toolbar"><button type="button" class="secondary" id="finish-early">Terminer la séance</button><button type="button" class="secondary" id="print-current">Imprimer ce calcul</button><span>${stage}</span></div><progress max="${session.count}" value="${current}" aria-label="Calculs terminés"></progress><section class="drill-card ${validation?'validation-card':''}"><div class="drill-heading"><span class="code">${p.code}</span><p>${escape(s.title)} · ${course?`Niveau ${p.level}`:`Niveau ${session.level}`}</p>${validation?'':`<a href="aide-memoire.html#${p.code}" target="_blank" rel="noopener" id="open-memory">Aide-mémoire ↗</a>`}</div>${validation?'<p class="validation-label">JE MONTRE CE QUE JE SAIS · SANS INDICE</p>':''}<h2 id="calculation" tabindex="-1">${escape(p.prompt)}</h2>${p.kind==='estimate'?`<p>Arrondis <strong>les deux nombres</strong> à la ${p.unit===10?'dizaine':'centaine'} la plus proche.<br>Si le nombre est exactement au milieu, prends le repère supérieur.</p>`:''}${p.kind==='remainder'?'<p>Indique le nombre de groupes complets et ce qui reste.</p>':''}<form id="answer-form"><div class="answer-fields">${p.labels.map((l,i)=>`<label>${escape(l)}<input name="answer${i}" data-answer-index="${i}" inputmode="none" autocomplete="off" aria-describedby="input-error" required></label>`).join('')}</div>${numberPad(p)}<button type="submit" id="check-answer" class="primary check-answer">${validation?'Enregistrer ma réponse':'Vérifier ma réponse'}</button><p id="input-error" class="error" role="alert"></p></form>${validation?'':`<div class="hint-area"><button type="button" class="hint-button" id="show-hint">Indice 1 · Voir le schéma</button><div id="hints" aria-live="polite"></div></div>`}<div id="feedback" class="feedback-box" hidden role="status"></div><button id="next-question" type="button" class="primary next" hidden>${current===session.count-1?'Voir mon bilan':nextIsSequence?'Voir la séquence suivante →':'Calcul suivant →'}</button></section>`;
+ $('#workspace').innerHTML=`<div class="workspace-toolbar"><button type="button" class="secondary" id="finish-early">Terminer la séance</button><button type="button" class="secondary" id="print-current">Imprimer ce calcul</button><span>${stage}</span></div><progress max="${session.count}" value="${current}" aria-label="Calculs terminés"></progress><section class="drill-card ${validation?'validation-card':''}"><div class="drill-heading"><span class="code">${p.code}</span><p>${escape(s.title)} · ${course?`Niveau ${p.level}`:`Niveau ${session.level}`}</p>${validation?'':`<a href="aide-memoire.html#${p.code}" target="_blank" rel="noopener" id="open-memory">Aide-mémoire ↗</a>`}</div>${validation?'<p class="validation-label">JE MONTRE CE QUE JE SAIS · SANS INDICE</p>':''}<h2 id="calculation" class="${p.statement?'word-problem':''}" tabindex="-1">${escape(p.statement||p.prompt)}</h2>${p.kind==='estimate'?`<p>Arrondis <strong>les deux nombres</strong> à la ${p.unit===10?'dizaine':'centaine'} la plus proche.<br>Si le nombre est exactement au milieu, prends le repère supérieur.</p>`:''}${p.kind==='remainder'?'<p>Indique le nombre de groupes complets et ce qui reste.</p>':''}<form id="answer-form"><div class="answer-fields">${p.labels.map((l,i)=>`<label>${escape(l)}<input name="answer${i}" data-answer-index="${i}" inputmode="none" autocomplete="off" aria-describedby="input-error" required></label>`).join('')}</div>${numberPad(p)}<button type="submit" id="check-answer" class="primary check-answer">${validation?'Enregistrer ma réponse':'Vérifier ma réponse'}</button><p id="input-error" class="error" role="alert"></p></form>${validation?'':`<div class="hint-area"><button type="button" class="hint-button" id="show-hint">Indice 1 · Voir le schéma</button><div id="hints" aria-live="polite"></div></div>`}<div id="feedback" class="feedback-box" hidden role="status"></div><button id="next-question" type="button" class="primary next" hidden>${current===session.count-1?'Voir mon bilan':nextIsSequence?'Voir la séquence suivante →':'Calcul suivant →'}</button></section>`;
  $('#answer-form').onsubmit=submit;if(!validation){$('#show-hint').onclick=showHint;$('#open-memory').onclick=()=>{externalAid=true;};}$('#finish-early').onclick=renderSummary;$('#print-current').onclick=()=>print('exercise');$('#next-question').onclick=advanceQuestion;
  bindKeypad(p);
  $('input[name="answer0"]').focus();
@@ -77,7 +105,7 @@ function advanceQuestion(){
 }
 function numberPad(p){
  const key=(value,label=value,extra='')=>`<button type="button" data-key="${value}" aria-label="${label}" ${extra}>${value==='backspace'?'⌫':value==='next'?'Case →':value}</button>`;
- return `<div class="number-pad" aria-label="Clavier numérique intégré">${key('1')}${key('2')}${key('3')}${key('backspace','Effacer le dernier chiffre')}${key('4')}${key('5')}${key('6')}${key('next','Passer à la case suivante')}${key('7')}${key('8')}${key('9')}${key(',','Virgule',p.kind==='remainder'?'disabled':'')}${key('0','Zéro','class="zero-key"')}</div>`;
+ return `<div class="number-pad" aria-label="Clavier numérique intégré">${key('1')}${key('2')}${key('3')}${key('backspace','Effacer le dernier chiffre')}${key('4')}${key('5')}${key('6')}${key('next','Passer à la case suivante')}${key('7')}${key('8')}${key('9')}${key(',','Virgule',['remainder','fraction'].includes(p.kind)?'disabled':'')}${key('0','Zéro','class="zero-key"')}${p.kind==='fraction'?key('/','Barre de fraction'):p.family.startsWith('signed-')?key('-','Signe moins'):''}</div>`;
 }
 function bindKeypad(p){
  const inputs=[...document.querySelectorAll('#answer-form input[data-answer-index]')],pad=$('.number-pad');activeAnswer=inputs[0];
@@ -85,6 +113,8 @@ function bindKeypad(p){
  pad.addEventListener('click',event=>{const button=event.target.closest('[data-key]');if(!button||button.disabled||answered)return;const key=button.dataset.key;
   if(key==='next'){const i=inputs.indexOf(activeAnswer);activeAnswer=inputs[(i+1)%inputs.length];activeAnswer.focus({preventScroll:true});return;}
   if(key==='backspace')activeAnswer.value=activeAnswer.value.slice(0,-1);
+  else if(key==='-')activeAnswer.value=activeAnswer.value.startsWith('-')?activeAnswer.value.slice(1):'-'+activeAnswer.value;
+  else if(key==='/'){if(/^[-]?\d+$/.test(activeAnswer.value))activeAnswer.value+='/';}
   else if(key===','){if(!activeAnswer.value.includes(',')&&!activeAnswer.value.includes('.'))activeAnswer.value=(activeAnswer.value||'0')+',';}
   else if(activeAnswer.value.length<10)activeAnswer.value+=key;
   activeAnswer.dispatchEvent(new Event('input',{bubbles:true}));activeAnswer.focus({preventScroll:true});

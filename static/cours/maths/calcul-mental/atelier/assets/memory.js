@@ -1,4 +1,28 @@
-(()=>{'use strict';const courseStyles=document.createElement('link');courseStyles.rel='stylesheet';courseStyles.href='assets/course-print.css';document.head.append(courseStyles);const chapter=document.querySelector('#memo-chapter'),skill=document.querySelector('#memo-skill'),courseChecks=[...document.querySelectorAll('[data-course-skill]')],courseCount=document.querySelector('#course-count'),courseError=document.querySelector('#course-error');
+(()=>{
+'use strict';
+const courseStyles=document.createElement('link');
+courseStyles.rel='stylesheet';courseStyles.href='assets/course-print.css';document.head.append(courseStyles);
+const chapter=document.querySelector('#memo-chapter'),skill=document.querySelector('#memo-skill');
+const E=window.MentalEngine;
+const problems=new URLSearchParams(location.search).get('problems')==='1';
+if(problems)document.querySelectorAll('.memo-page').forEach(window.MentalExtensionPages.contextualizeStaticPage);
+const builder=document.querySelector('.course-builder');
+const newChoices=document.createElement('fieldset');
+newChoices.className='course-skill-grid';
+newChoices.innerHTML='<legend>Nouvelles compétences</legend>';
+builder.querySelector('#course-error').before(newChoices);
+for(const item of E.catalog.chapters){
+ if(![...chapter.options].some(option=>option.value===item.prefix))chapter.add(new Option(item.title,item.prefix));
+}
+for(const s of E.catalog.skills.filter(s=>s.extension)){
+ const option=new Option(`${s.code} · ${s.title}`,s.code);
+ option.dataset.chapter=s.chapter;skill.add(option);
+ const label=document.createElement('label'),input=document.createElement('input');
+ input.type='checkbox';input.value=s.code;input.dataset.courseSkill='';
+ label.append(input,` ${s.code} · ${s.title}`);newChoices.append(label);
+ document.querySelector('#memo-top').insertAdjacentHTML('beforeend',window.MentalExtensionPages.page(s,problems));
+}
+const courseChecks=[...document.querySelectorAll('[data-course-skill]')],courseCount=document.querySelector('#course-count'),courseError=document.querySelector('#course-error');
 function filter(){document.querySelectorAll('.memo-page').forEach(p=>p.hidden=(chapter.value!=='all'&&p.dataset.chapter!==chapter.value)||(skill.value!=='all'&&p.id!==skill.value));document.querySelectorAll('#memo-skill option[data-chapter]').forEach(o=>o.hidden=chapter.value!=='all'&&o.dataset.chapter!==chapter.value);}
 chapter.onchange=()=>{skill.value='all';filter();};skill.onchange=filter;
 document.querySelector('#memo-print').onclick=()=>window.print();

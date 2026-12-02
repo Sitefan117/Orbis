@@ -1,8 +1,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=process.argv[2]?path.resolve(process.argv[2]):path.resolve(__dirname,'../static/cours/maths/calcul-mental/atelier');
-const ctx=vm.createContext({});for(const file of ['catalogue','engine'])vm.runInContext(fs.readFileSync(path.join(root,'assets',file+'.js'),'utf8'),ctx);const E=ctx.MentalEngine;
-let cases=0;assert.equal(E.catalog.skills.length,52);assert.equal(new Set(E.catalog.skills.map(s=>s.code)).size,52);
-for(const s of E.catalog.skills){assert(s.method1&&s.method2&&s.manipulation);for(const level of [1,2,3]){
+const ctx=vm.createContext({});for(const file of ['catalogue','extensions','engine','extension-pages'])vm.runInContext(fs.readFileSync(path.join(root,'assets',file+'.js'),'utf8'),ctx);const E=ctx.MentalEngine;
+const legacy=E.catalog.skills.filter(s=>!s.extension), extensions=E.catalog.skills.filter(s=>s.extension);
+let cases=0;assert.equal(legacy.length,52);assert.equal(extensions.length,21);assert.equal(new Set(E.catalog.skills.map(s=>s.code)).size,E.catalog.skills.length);
+for(const s of legacy){assert(s.method1&&s.method2&&s.manipulation);for(const level of [1,2,3]){
  const pool=E.poolFor(s.code,level);assert(pool.length>0);
  for(const spec of pool){const p=E.makeProblem(s.code,spec);cases++;assert(p.answers.every(n=>Number.isFinite(n)&&n>=0),p.key);assert(!(p.op==='/'&&p.b===0));
  let expected=p.op==='+'?p.a+p.b:p.op==='-'?p.a-p.b:p.op==='*'?p.a*p.b:p.a/p.b;
@@ -29,11 +30,11 @@ assert.equal(E.numeric(' 2,5 '),2.5);for(const raw of ['','2e3','1/2','NaN','2,3
 const qs=E.generate(['PC01','DM02'],1,10);const sum=E.summary(qs,[{code:'PC01',correct:true,hints:0},{code:'PC01',correct:true,hints:2},{code:'DM02',correct:false,hints:0}]);
 assert.equal(sum.done,3);assert.equal(sum.independent,1);assert.equal(sum.aided,1);assert.equal(sum.corrected,1);assert.equal(sum.planned,10);
 const courseQs=E.completeSession('PC01',()=>0.25),courseRecords=courseQs.map((q,i)=>({code:q.code,correct:i!==7,hints:0,phase:q.phase})),courseSum=E.summary(courseQs,courseRecords);assert.equal(courseSum.validationDone,3);assert.equal(courseSum.validationCorrect,2);assert.equal(courseSum.skills[0].validationCorrect,2);
-const memo=fs.readFileSync(path.join(root,'aide-memoire.html'),'utf8');for(const s of E.catalog.skills)assert(memo.includes('id="'+s.code+'"'));assert(memo.includes('data-course-skill'));assert(memo.includes('course-print'));assert(memo.includes('Créer un dossier : théorie, exercices et validation'));assert.equal((memo.match(/class="course-theory"/g)||[]).length,52);assert.equal((memo.match(/class="course-exercises"/g)||[]).length,52);assert.equal((memo.match(/class="course-validation"/g)||[]).length,52);assert.equal((memo.match(/class="course-answer-key"/g)||[]).length,52);assert.equal((memo.match(/Douze exercices progressifs : quatre par niveau\./g)||[]).length,52);assert.equal((memo.match(/Réalise ces six calculs/g)||[]).length,52);assert(memo.includes('Imprimer le dossier complet'));assert(memo.includes('Imprimer le corrigé'));
+const memo=fs.readFileSync(path.join(root,'aide-memoire.html'),'utf8');for(const s of legacy)assert(memo.includes('id="'+s.code+'"'));assert(memo.includes('data-course-skill'));assert(memo.includes('course-print'));assert(memo.includes('Créer un dossier : théorie, exercices et validation'));assert.equal((memo.match(/class="course-theory"/g)||[]).length,52);assert.equal((memo.match(/class="course-exercises"/g)||[]).length,52);assert.equal((memo.match(/class="course-validation"/g)||[]).length,52);assert.equal((memo.match(/class="course-answer-key"/g)||[]).length,52);assert.equal((memo.match(/Douze exercices progressifs : quatre par niveau\./g)||[]).length,52);assert.equal((memo.match(/Réalise ces six calculs/g)||[]).length,52);assert(memo.includes('Imprimer le dossier complet'));assert(memo.includes('Imprimer le corrigé'));
 for(const match of memo.matchAll(/<article class="memo-page" id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)){const [,code,body]=match,exercises=body.match(/<section class="course-exercises">([\s\S]*?)<\/section>/)[1],validation=body.match(/<section class="course-validation">([\s\S]*?)<\/section>/)[1],exercisePrompts=[...exercises.matchAll(/<li><strong>(.*?)<\/strong>/g)].map(item=>item[1]),validationPrompts=[...validation.matchAll(/<li><strong>(.*?)<\/strong>/g)].map(item=>item[1]),all=[...exercisePrompts,...validationPrompts];assert.equal(exercisePrompts.length,12,code);assert.equal(validationPrompts.length,6,code);assert.equal(new Set(all).size,18,code+' contient un doublon');}
 assert(!memo.includes('□'));assert(memo.includes('Orientation portrait nécessaire'));
 const app=fs.readFileSync(path.join(root,'assets','app.js'),'utf8');assert(app.includes('Clavier numérique intégré'));assert(app.includes("$('#select-all')"));assert(!app.includes('class="chapter" open'));
-assert(app.includes("$('#count').value='52'"));assert(app.includes('Imprimer ce calcul'));assert(app.includes("mode==='course'"));assert(app.includes('Imprimer la théorie'));assert(app.includes('validation finale'));
+assert(app.includes("$('#count').value=String(C.skills.length)"));assert(app.includes('Imprimer ce calcul'));assert(app.includes("mode==='course'"));assert(app.includes('Imprimer la théorie'));assert(app.includes('validation finale'));
 const index=fs.readFileSync(path.join(root,'index.html'),'utf8');assert(index.includes('name="mode" value="course"'));assert(index.includes('name="mode" value="theory-print"'));assert(app.includes('aide-memoire.html?skills='));assert(app.includes("encodeURIComponent(codes.join(','))"));
 assert(E.poolFor('LM07',3).some(p=>p.b===1000));assert(E.poolFor('DM06',3).some(p=>p.b===1000));assert(E.poolFor('CD03',3).some(p=>p.b===1000));assert(E.poolFor('CD04',3).some(p=>p.b===1000));
 for(const p of [E.makeProblem('DC04',{a:23,b:9,op:'+'},2),E.makeProblem('DC05',{a:45,b:9,op:'-'},2)]){const diagram=E.diagram(p);assert(diagram.includes('chaque graduation vaut une unité'),p.prompt);assert(diagram.includes('>25<')||diagram.includes('>40<'),p.prompt);}
@@ -42,4 +43,49 @@ for(const code of ['TM01','TM02','TM03','TM04','TM05','TM06','TM07','TM08'])for(
 assert(app.includes('paper-question-list'));assert(!app.includes('${index+1}. ${escape(p.prompt)}'));
 for(const match of memo.matchAll(/<section class="course-(?:exercises|validation)">([\s\S]*?)<\/section>/g)){assert(match[1].includes('<ul>'));assert(!match[1].includes('<ol>'));}
 assert(!E.catalog.skills.find(s=>s.code==='PC02').manipulation.includes('Retires-en'));
-console.log(`Calcul mental : ${cases} calculs vérifiés, 52 compétences × 3 niveaux, séries équilibrées, corrections, aides et bilans.`);
+const teacher=fs.readFileSync(path.join(__dirname,'../src/lib/orbis/teacher/CompetencyTracker.svelte'),'utf8');
+const order=E.recommended(E.catalog.skills.map(s=>s.code));
+assert.equal(order.length,E.catalog.skills.length);
+for(const s of E.catalog.skills){
+ assert(teacher.includes(`'${s.code}'`)||['TM','DR'].includes(s.chapter),s.code);
+ for(const pre of s.prerequisites)assert(order.includes(pre)&&order.indexOf(pre)<order.indexOf(s.code),s.code);
+ assert(E.includeProblems(E.generate([s.code],1,10)).some(p=>p.statement));
+ assert(E.includeProblems(E.completeSession(s.code)).filter(p=>p.phase==='validation').every(p=>!p.statement));
+}
+for(const s of extensions){
+ assert(teacher.includes(`['${s.code}','${s.title}','Maths']`),s.code);
+ const dossier=ctx.MentalExtensionPages.dossierQuestions(s);
+ assert.equal(dossier.length,18,s.code);
+ assert.equal(new Set(dossier.map(p=>p.key)).size,18,s.code);
+ for(const level of [1,2,3]){
+  const pool=E.poolFor(s.code,level);
+  assert(pool.length>=6,s.code);
+  for(const spec of pool){
+   const p=E.makeProblem(s.code,spec,level);
+   if(s.type==='exchange'){
+    const rank=spec.rank??s.rank??(level===3?100:10);
+    const left=Math.floor(spec.left*rank+1e-8),right=Math.round(spec.right*rank);
+    const result=left+(s.subtract?-right:right);
+    const changed=Math.floor(result/10)!==Math.floor(left/10)+(s.subtract?-1:1)*Math.floor(right/10);
+    assert.equal(changed,!s.noExchange,p.prompt);
+   }
+   const raw=s.type==='fraction'?[p.expected]:p.answers.map(E.fmt);
+   assert(E.grade(p,raw).correct,p.prompt);
+   assert(!E.grade(p,raw.map(()=>'' )).valid,p.prompt);
+   assert(!/NaN|undefined|Infinity/.test(p.detail+p.expected+p.context),p.prompt);
+  }
+ }
+}
+const example=E.poolFor('CD05',1).map(spec=>E.makeProblem('CD05',spec,1)).find(p=>p.prompt==='1,2 + 0,9');
+assert.equal(example.expected,'2,1');
+const rational=E.makeProblem('FR01',{a:1,b:4,c:1,d:4},1);
+assert(E.grade(rational,['2/4']).correct);
+assert(!E.grade(rational,['1/0']).valid);
+assert(!E.grade(rational,['1/3']).correct);
+for(const count of [10,20,30,52,E.catalog.skills.length]){
+ const codes=count===E.catalog.skills.length?E.catalog.skills.map(s=>s.code):['CD05','FR01'];
+ assert.equal(E.generate(codes,1,count,'print').length,count);
+ assert(E.includeProblems(E.generate(codes,1,count,'print')).some(question=>question.statement));
+}
+assert.equal(E.generate(E.catalog.skills.map(s=>s.code),1,E.catalog.skills.length).length,E.catalog.skills.length);
+console.log(`Calcul mental : ${cases} calculs historiques vérifiés, ${E.catalog.skills.length} compétences × 3 niveaux, nouveaux échanges, fractions, problèmes et suivi enseignant.`);
