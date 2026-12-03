@@ -8,13 +8,14 @@ function skillRow(s){
 }
 $('#chapters').innerHTML=C.chapters.map(c=>`<details class="chapter"><summary><span class="chapter-code">${c.prefix}</span><h3>${escape(c.title)}</h3><span class="chapter-total">${C.skills.filter(s=>s.chapter===c.prefix).length} compétences</span></summary><div class="chapter-tools"><button type="button" data-toggle-chapter="${c.prefix}" class="text-button">Cocher ce chapitre</button></div>${C.skills.filter(s=>s.chapter===c.prefix).map(skillRow).join('')}</details>`).join('');
 function selected(){return [...document.querySelectorAll('input[name="skill"]:checked')].map(i=>i.value);}
+function workMode(){return $('input[name="mode"]:checked')?.value||'course';}
 function setAllSkills(checked){
  document.querySelectorAll('input[name="skill"]').forEach(input=>input.checked=checked);
  updateSelection();
 }
 function printQuantity(skillCount){
- const perSkill=$('input[name="print-quantity"]:checked').value==='per-skill';
- const content=$('input[name="print-content"]:checked').value;
+ const perSkill=$('input[name="print-quantity"]:checked')?.value==='per-skill';
+ const content=$('input[name="print-content"]:checked')?.value||'calculations';
  const field=$(perSkill?'#print-per-skill':'#print-total');
  const quantity=field.valueAsNumber,count=perSkill?quantity*skillCount:quantity;
  const total=content==='both'?count*2:count;
@@ -71,7 +72,7 @@ $('#configuration').addEventListener('change',()=>{if(!$('#recommended-path').hi
 $('#configuration').addEventListener('click',e=>{if(e.target.closest('[data-toggle-chapter], #select-all, #clear-selection')&&!$('#recommended-path').hidden)showPath();});
 $('#count').addEventListener('change',updateSelection);
 function updateMode(){
- const mode=$('input[name="mode"]:checked').value,course=mode==='course',theory=mode==='theory-print',print=mode==='print';
+ const mode=workMode(),course=mode==='course',theory=mode==='theory-print',print=mode==='print';
  $('#drill-quantity').hidden=print;
  $('#count').disabled=course||theory||print;
  $('#level').disabled=course||theory;
@@ -88,7 +89,7 @@ function updateMode(){
 document.querySelectorAll('input[name="mode"]').forEach(input=>input.addEventListener('change',updateMode));updateMode();
 const preset=new URLSearchParams(location.search).get('skill');
 if(E.byCode.has(preset)){document.querySelector(`input[name="skill"][value="${preset}"]`).checked=true;updateSelection();}
-function start(){try{const codes=selected(),level=Number($('#level').value),mode=$('input[name="mode"]:checked').value;
+function start(){try{const codes=selected(),level=Number($('#level').value)||1,mode=workMode();
  if(!codes.length)throw Error(mode==='course'?'Coche au moins une séquence pour commencer.':mode==='theory-print'?'Coche au moins une compétence pour créer le dossier.':'Coche au moins une compétence pour commencer.');
  if(mode==='theory-print'){session={codes,level,mode,count:0,questions:[],problems:$('#include-problems').checked,sequenceIndex:0};current=0;records=[];$('#configuration').hidden=true;$('#workspace').hidden=false;renderInlineCourse(codes);return;}
  let printOptions;

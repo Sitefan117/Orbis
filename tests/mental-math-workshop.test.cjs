@@ -36,6 +36,7 @@ assert(!memo.includes('□'));assert(memo.includes('Orientation portrait nécess
 const app=fs.readFileSync(path.join(root,'assets','app.js'),'utf8');assert(app.includes('Clavier numérique intégré'));assert(app.includes("$('#select-all')"));assert(!app.includes('class="chapter" open'));
 assert(app.includes("$('#count').value=String(C.skills.length)"));assert(app.includes('Imprimer ce calcul'));assert(app.includes("mode==='course'"));assert(app.includes('Imprimer la théorie'));assert(app.includes('validation finale'));
 const index=fs.readFileSync(path.join(root,'index.html'),'utf8');assert(index.includes('name="mode" value="course"'));assert(index.includes('name="mode" value="theory-print"'));assert(app.includes('aide-memoire.html?skills='));assert(app.includes("encodeURIComponent(codes.join(','))"));
+assert(index.includes('data-orbis-course-id="calcul-mental-atelier"'));
 assert(E.poolFor('LM07',3).some(p=>p.b===1000));assert(E.poolFor('DM06',3).some(p=>p.b===1000));assert(E.poolFor('CD03',3).some(p=>p.b===1000));assert(E.poolFor('CD04',3).some(p=>p.b===1000));
 for(const p of [E.makeProblem('DC04',{a:23,b:9,op:'+'},2),E.makeProblem('DC05',{a:45,b:9,op:'-'},2)]){const diagram=E.diagram(p);assert(diagram.includes('chaque graduation vaut une unité'),p.prompt);assert(diagram.includes('>25<')||diagram.includes('>40<'),p.prompt);}
 for(const code of ['TM01','TM02','TM03','TM04','TM05','TM06','TM07','TM08']){const p=E.makeProblem(code,E.poolFor(code,2).find(x=>x.a===5),2),a=E.strategy(p);assert(!a.h3.includes('0 groupe'),code);}
