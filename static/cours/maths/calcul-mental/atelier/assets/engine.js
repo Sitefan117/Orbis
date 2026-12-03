@@ -5,6 +5,7 @@ const catalog=typeof module!=='undefined'&&module.exports?require('./catalogue.j
 const extensions=typeof module!=='undefined'&&module.exports?require('./extensions.js'):g.MentalExtensions;
 extensions.extend(catalog);
 const byCode=new Map(catalog.skills.map(s=>[s.code,s]));
+const printLimit=1000;
 const cache=new Map();
 const range=(lo,hi,step=1)=>Array.from({length:Math.max(0,Math.floor((hi-lo)/step)+1)},(_,i)=>lo+i*step);
 const clean=n=>Math.round(n*1e8)/1e8;
@@ -70,7 +71,9 @@ function makeProblem(code,spec,level=2){
 }
 function shuffled(xs,rng=Math.random){const a=[...xs];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function generate(codes,level,count,mode='drill',rng=Math.random){
- if(![10,20,30,52,catalog.skills.length].includes(count))throw Error('Choisis un nombre de calculs dans la liste.');
+ if(mode==='print'){
+  if(!Number.isSafeInteger(count)||count<1||count>printLimit)throw Error(`Choisis entre 1 et ${printLimit} calculs.`);
+ }else if(![10,20,30,52,catalog.skills.length].includes(count))throw Error('Choisis un nombre de calculs dans la liste.');
  if(![1,2,3].includes(level))throw Error('Choisis un niveau de 1 à 3.');
  if(!['print','drill'].includes(mode))throw Error('Choisis un mode de travail.');
  const selected=catalog.skills.filter(s=>codes.includes(s.code));
@@ -396,6 +399,16 @@ function includeProblems(questions){
   return count%3===0?contextualize(p):p;
  });
 }
-const api={catalog,byCode,fmt,esc,poolFor,makeProblem,generate,completeSession,grade,answerText,strategy,diagram,summary,numeric,recommended,includeProblems,contextualize};
+function printExercises(codes,level,count,content){
+ if(content==='both'&&count*2>printLimit)throw Error(`La fiche peut contenir jusqu’à ${printLimit} exercices.`);
+ const series=generate(codes,level,count,'print');
+ let questions=series;
+ if(content==='problems')questions=series.map(contextualize);
+ if(content==='both')questions=series.concat(generate(codes,level,count,'print').map(contextualize));
+ const groups=new Map([...new Set(codes)].map(code=>[code,[]]));
+ for(const question of questions)groups.get(question.code).push(question);
+ return [...groups.values()].flat();
+}
+const api={catalog,byCode,fmt,esc,poolFor,makeProblem,generate,completeSession,grade,answerText,strategy,diagram,summary,numeric,recommended,includeProblems,contextualize,printLimit,printExercises};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else g.MentalEngine=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

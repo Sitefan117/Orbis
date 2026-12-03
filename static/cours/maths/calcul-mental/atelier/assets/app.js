@@ -8,12 +8,55 @@ function skillRow(s){
 }
 $('#chapters').innerHTML=C.chapters.map(c=>`<details class="chapter"><summary><span class="chapter-code">${c.prefix}</span><h3>${escape(c.title)}</h3><span class="chapter-total">${C.skills.filter(s=>s.chapter===c.prefix).length} compétences</span></summary><div class="chapter-tools"><button type="button" data-toggle-chapter="${c.prefix}" class="text-button">Cocher ce chapitre</button></div>${C.skills.filter(s=>s.chapter===c.prefix).map(skillRow).join('')}</details>`).join('');
 function selected(){return [...document.querySelectorAll('input[name="skill"]:checked')].map(i=>i.value);}
-function updateSelection(){const n=selected().length;$('#selection-count').textContent=`${n} compétence${n>1?'s':''} sélectionnée${n>1?'s':''}`;$('#setup-error').textContent='';for(const c of C.chapters){const items=[...document.querySelectorAll(`input[name="skill"][value^="${c.prefix}"]`)];const all=items.every(i=>i.checked);document.querySelector(`[data-toggle-chapter="${c.prefix}"]`).textContent=all?'Décocher ce chapitre':'Cocher ce chapitre';}}
+function setAllSkills(checked){
+ document.querySelectorAll('input[name="skill"]').forEach(input=>input.checked=checked);
+ updateSelection();
+}
+function printQuantity(skillCount){
+ const perSkill=$('input[name="print-quantity"]:checked').value==='per-skill';
+ const content=$('input[name="print-content"]:checked').value;
+ const field=$(perSkill?'#print-per-skill':'#print-total');
+ const quantity=field.valueAsNumber,count=perSkill?quantity*skillCount:quantity;
+ const total=content==='both'?count*2:count;
+ let error='';
+ if(!Number.isSafeInteger(quantity)||quantity<1)error='Saisis un nombre entier supérieur ou égal à 1.';
+ else if(total>E.printLimit)error=`La fiche peut contenir jusqu’à ${E.printLimit} exercices.`;
+ else if(count<skillCount)error=`Prévois au moins ${skillCount} exercices de chaque type choisi pour couvrir toutes les compétences.`;
+ return {perSkill,content,count,total,error};
+}
+function updatePrintQuantity(skillCount){
+ const {perSkill,content,count,total,error}=printQuantity(skillCount);
+ $('#print-total-field').hidden=perSkill;
+ $('#print-per-skill-field').hidden=!perSkill;
+ const preview=$('#print-count-preview');
+ const calculations=`${count} calcul${count>1?'s':''}`;
+ const problems=`${count} problème${count>1?'s':''} court${count>1?'s':''}`;
+ const summary=content==='both'?`${calculations} + ${problems} = ${total} exercices`:
+  `${content==='problems'?problems:calculations} au total`;
+ preview.textContent=error||(skillCount?summary:'Coche au moins une compétence pour préparer ta fiche.');
+}
+function updateSelection(){
+ const n=selected().length;
+ $('#selection-count').textContent=`${n} compétence${n>1?'s':''} sélectionnée${n>1?'s':''}`;
+ $('#setup-error').textContent='';
+ const allSkills=$('#print-select-all');
+ allSkills.checked=n===C.skills.length;
+ allSkills.indeterminate=n>0&&n<C.skills.length;
+ updatePrintQuantity(n);
+ for(const c of C.chapters){
+  const items=[...document.querySelectorAll(`input[name="skill"][value^="${c.prefix}"]`)];
+  const all=items.every(i=>i.checked);
+  document.querySelector(`[data-toggle-chapter="${c.prefix}"]`).textContent=all?'Décocher ce chapitre':'Cocher ce chapitre';
+ }
+}
 $('#chapters').addEventListener('change',updateSelection);
 $('#chapters').addEventListener('click',e=>{const b=e.target.closest('[data-toggle-chapter]');if(!b)return;const items=[...document.querySelectorAll(`input[name="skill"][value^="${b.dataset.toggleChapter}"]`)];const checked=!items.every(i=>i.checked);items.forEach(i=>i.checked=checked);updateSelection();});
-$('#clear-selection').addEventListener('click',()=>{document.querySelectorAll('input[name="skill"]').forEach(i=>i.checked=false);updateSelection();});
+$('#clear-selection').addEventListener('click',()=>setAllSkills(false));
 $('#count').add(new Option(`${C.skills.length} calculs · toutes les compétences`,C.skills.length));
-$('#select-all').addEventListener('click',()=>{document.querySelectorAll('input[name="skill"]').forEach(i=>i.checked=true);$('#count').value=String(C.skills.length);updateSelection();});
+$('#select-all').addEventListener('click',()=>{$('#count').value=String(C.skills.length);setAllSkills(true);});
+$('#print-select-all').addEventListener('change',event=>setAllSkills(event.target.checked));
+$('#print-quantity').addEventListener('input',updateSelection);
+$('#print-content').addEventListener('change',updateSelection);
 function showPath(){
  const codes=selected(),list=E.recommended(codes.length?codes:C.skills.map(s=>s.code));
  $('#recommended-path').innerHTML=`<h3>Ordre conseillé</h3><p>${codes.length?'Pour ta sélection, avec les prérequis utiles.':'Pour l’ensemble de l’atelier.'} Tu peux commencer par la compétence de ton choix.</p><ol>${list.map(code=>`<li><a href="aide-memoire.html#${code}">${code} · ${escape(E.byCode.get(code).title)}</a></li>`).join('')}</ol>`;
@@ -27,17 +70,37 @@ $('#recommend-path').onclick=()=>{
 $('#configuration').addEventListener('change',()=>{if(!$('#recommended-path').hidden)showPath();});
 $('#configuration').addEventListener('click',e=>{if(e.target.closest('[data-toggle-chapter], #select-all, #clear-selection')&&!$('#recommended-path').hidden)showPath();});
 $('#count').addEventListener('change',updateSelection);
-function updateMode(){const mode=$('input[name="mode"]:checked').value,course=mode==='course',theory=mode==='theory-print';$('#count').disabled=course||theory;$('#level').disabled=course||theory;$('#settings-note').innerHTML=course?'La séance traverse automatiquement les niveaux 1, 2 et 3.<br>Tu peux choisir plusieurs séquences à enchaîner.':theory?'Le dossier réunit théorie, douze exercices progressifs et six calculs de validation par compétence.<br>Les compétences se sélectionnent ci-dessous.':'Le niveau change les nombres proposés.<br>Il ne dépend pas de ta vitesse.';}
+function updateMode(){
+ const mode=$('input[name="mode"]:checked').value,course=mode==='course',theory=mode==='theory-print',print=mode==='print';
+ $('#drill-quantity').hidden=print;
+ $('#count').disabled=course||theory||print;
+ $('#level').disabled=course||theory;
+ $('#settings-note').innerHTML=course?'La séance traverse automatiquement les niveaux 1, 2 et 3.<br>Tu peux choisir plusieurs séquences à enchaîner.':theory?'Le dossier réunit théorie, douze exercices progressifs et six calculs de validation par compétence.<br>Les compétences se sélectionnent ci-dessous.':'Le niveau change les nombres proposés.<br>Il ne dépend pas de ta vitesse.';
+ $('#print-quantity').hidden=!print;
+ $('#print-content').hidden=!print;
+ $('#include-problems-label').hidden=print;
+ $('#print-count-preview').hidden=!print;
+ $('#print-select-all-label').hidden=!print;
+ $('#select-all').hidden=print;
+ $('#clear-selection').hidden=print;
+ updateSelection();
+}
 document.querySelectorAll('input[name="mode"]').forEach(input=>input.addEventListener('change',updateMode));updateMode();
 const preset=new URLSearchParams(location.search).get('skill');
 if(E.byCode.has(preset)){document.querySelector(`input[name="skill"][value="${preset}"]`).checked=true;updateSelection();}
-function start(){try{const codes=selected(),level=Number($('#level').value),count=Number($('#count').value),mode=$('input[name="mode"]:checked').value;
+function start(){try{const codes=selected(),level=Number($('#level').value),mode=$('input[name="mode"]:checked').value;
  if(!codes.length)throw Error(mode==='course'?'Coche au moins une séquence pour commencer.':mode==='theory-print'?'Coche au moins une compétence pour créer le dossier.':'Coche au moins une compétence pour commencer.');
  if(mode==='theory-print'){session={codes,level,mode,count:0,questions:[],problems:$('#include-problems').checked,sequenceIndex:0};current=0;records=[];$('#configuration').hidden=true;$('#workspace').hidden=false;renderInlineCourse(codes);return;}
+ let printOptions;
+ if(mode==='print'){
+  printOptions=printQuantity(codes.length);
+  if(printOptions.error)throw Error(printOptions.error);
+ }
  const problems=$('#include-problems').checked;
- const generated=mode==='course'?codes.flatMap(code=>E.completeSession(code)):E.generate(codes,level,count,mode);
- const questions=problems?E.includeProblems(generated):generated;
- session={codes,level:mode==='course'?0:level,count:questions.length,mode,questions,problems,sequenceIndex:0};current=0;records=[];answered=false;hintLevel=0;$('#configuration').hidden=true;$('#workspace').hidden=false;
+ const generated=mode==='course'?codes.flatMap(code=>E.completeSession(code)):printOptions?
+  E.printExercises(codes,level,printOptions.count,printOptions.content):E.generate(codes,level,Number($('#count').value),mode);
+ const questions=!printOptions&&problems?E.includeProblems(generated):generated;
+ session={codes,level:mode==='course'?0:level,count:questions.length,mode,questions,problems,printOptions,sequenceIndex:0};current=0;records=[];answered=false;hintLevel=0;$('#configuration').hidden=true;$('#workspace').hidden=false;
  if(mode==='print')renderPrint();else if(mode==='course')renderLesson();else renderQuestion();
  }catch(err){$('#setup-error').textContent=err.message;$('#setup-error').scrollIntoView({block:'center'});}}
 $('#start').addEventListener('click',start);
@@ -47,10 +110,22 @@ window.addEventListener('afterprint',()=>{if(session?.mode==='print')document.bo
 function printQuestion(p){const label=p.kind==='estimate'?`Arrondis les deux nombres à la ${p.unit===10?'dizaine':'centaine'} la plus proche.`:'';return `<div class="paper-question"><strong>${escape(p.statement||p.prompt)}</strong>${label?'<p>'+label+'</p>':''}<div class="paper-answers">${p.labels.map(l=>`<span>${escape(l)} : <i class="paper-blank"></i></span>`).join('')}</div><div class="paper-work"></div></div>`;}
 function renderPrint(){
  document.body.dataset.printKind='worksheet';
- const blocks=session.codes.map(code=>{const qs=session.questions.filter(q=>q.code===code),s=E.byCode.get(code);return `<section class="paper-group"><h3><span class="code">${code}</span> ${escape(s.title)}</h3><div class="paper-question-list">${qs.map(printQuestion).join('')}</div></section>`;}).join('');
+ const {content}=session.printOptions;
+ const list=questions=>`<div class="paper-question-list">${questions.map(printQuestion).join('')}</div>`;
+ const blocks=session.codes.map(code=>{
+  const qs=session.questions.filter(q=>q.code===code),s=E.byCode.get(code);
+  const exercises=content==='both'?`<h4>Calculs</h4>${list(qs.filter(q=>!q.statement))}<h4>Problèmes courts</h4>${list(qs.filter(q=>q.statement))}`:list(qs);
+  return `<section class="paper-group"><h3><span class="code">${code}</span> ${escape(s.title)}</h3>${exercises}</section>`;
+ }).join('');
  const answers=session.questions.map((q,i)=>`<li><strong>${i+1}. ${q.code} · ${escape(q.prompt)} → ${escape(E.answerText(q))}</strong><ol>${E.strategy(q).steps.map(s=>`<li>${escape(s)}</li>`).join('')}</ol></li>`).join('');
- $('#workspace').innerHTML=`<div class="workspace-toolbar"><button type="button" class="secondary" id="back-setup">← Modifier ma sélection</button><button type="button" class="secondary" id="new-sheet">Nouveaux calculs</button><button type="button" class="primary" id="print-sheet">Imprimer la fiche élève</button><button type="button" class="secondary" id="print-answers">Imprimer le corrigé</button></div><div class="notice">${session.count} calculs · Niveau ${session.level} · Par compétence. Le corrigé s’imprime séparément.</div><article id="worksheet" class="paper"><header class="paper-title"><p>MON ATELIER DE CALCUL MENTAL</p><h2>Ma fiche d’entraînement</h2><p>${session.count} calculs · Niveau ${session.level}</p><p>Prénom : _________________________ Date : _______________</p></header>${blocks}</article><details id="teacher-preview" class="teacher-preview"><summary>Voir le corrigé expliqué</summary><article id="answer-key" class="paper"><h2>Corrigé enseignant</h2><p>Niveau ${session.level} · ${session.count} calculs</p><ol class="answer-list">${answers}</ol></article></details>`;
- $('#back-setup').onclick=returnSetup;$('#new-sheet').onclick=()=>{const generated=E.generate(session.codes,session.level,session.count,'print');session.questions=session.problems?E.includeProblems(generated):generated;renderPrint();};$('#print-sheet').onclick=()=>print('worksheet');$('#print-answers').onclick=()=>{$('#teacher-preview').open=true;print('answers');};$('#workspace').scrollIntoView({block:'start'});
+ $('#workspace').innerHTML=`<div class="workspace-toolbar"><button type="button" class="secondary" id="back-setup">← Modifier ma sélection</button><button type="button" class="secondary" id="new-sheet">Nouveaux calculs</button><button type="button" class="primary" id="print-sheet">Imprimer la fiche élève</button><button type="button" class="secondary" id="print-answers">Imprimer le corrigé</button></div><div class="notice">${session.count} exercice${session.count===1?'':'s'} · Niveau ${session.level} · Par compétence. Le corrigé s’imprime séparément.</div><article id="worksheet" class="paper"><header class="paper-title"><p>MON ATELIER DE CALCUL MENTAL</p><h2>Ma fiche d’entraînement</h2><p>${session.count} exercice${session.count===1?'':'s'} · Niveau ${session.level}</p><p>Prénom : _________________________ Date : _______________</p></header>${blocks}</article><details id="teacher-preview" class="teacher-preview"><summary>Voir le corrigé expliqué</summary><article id="answer-key" class="paper"><h2>Corrigé enseignant</h2><p>Niveau ${session.level} · ${session.count} exercice${session.count===1?'':'s'}</p><ol class="answer-list">${answers}</ol></article></details>`;
+ $('#back-setup').onclick=returnSetup;
+ $('#new-sheet').onclick=()=>{
+  const {count,content}=session.printOptions;
+  session.questions=E.printExercises(session.codes,session.level,count,content);
+  renderPrint();
+ };
+ $('#print-sheet').onclick=()=>print('worksheet');$('#print-answers').onclick=()=>{$('#teacher-preview').open=true;print('answers');};$('#workspace').scrollIntoView({block:'start'});
 }
 async function renderInlineCourse(codes){
  const courseSession=session;

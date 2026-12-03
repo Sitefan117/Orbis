@@ -6,8 +6,8 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/worksheet.css">
 <link rel="stylesheet" href="assets/course-print.css">
-<link rel="stylesheet" href="assets/extensions.css">
-<script defer src="assets/catalogue.js?v=73"></script><script defer src="assets/extensions.js?v=73"></script><script defer src="assets/engine.js?v=73"></script><script defer src="assets/extension-pages.js?v=73"></script><script defer src="assets/app.js?v=73"></script>
+<link rel="stylesheet" href="assets/extensions.css?v=contenu">
+<script defer src="assets/catalogue.js?v=73"></script><script defer src="assets/extensions.js?v=73"></script><script defer src="assets/engine.js?v=contenu"></script><script defer src="assets/extension-pages.js?v=73"></script><script defer src="assets/app.js?v=contenu"></script>
 </head>
 <body>
 <aside class="rotate-notice" role="alert" aria-label="Orientation portrait nécessaire">
@@ -34,20 +34,37 @@
    <label><input type="radio" name="mode" value="theory-print"><span><strong>Dossier complet</strong><small>Sélectionne ci-dessous les compétences à imprimer sur cette page.</small></span></label>
    <label><input type="radio" name="mode" value="print"><span><strong>Fiches d’exercices imprimables</strong><small>Une fiche de calculs par compétence, avec le corrigé séparé.</small></span></label>
   </fieldset>
+  <fieldset id="print-content" hidden>
+   <legend>Contenu de la fiche</legend>
+   <label class="quantity-option"><input type="radio" name="print-content" value="calculations" checked> Calculs uniquement</label>
+   <label class="quantity-option"><input type="radio" name="print-content" value="problems"> Problèmes courts uniquement</label>
+   <label class="quantity-option"><input type="radio" name="print-content" value="both"> Calculs et problèmes courts</label>
+  </fieldset>
   <div class="settings">
-   <label for="count">Nombre total de calculs<select id="count"><option value="10">10 calculs</option><option value="20">20 calculs</option><option value="30">30 calculs</option><option value="52">52 calculs</option></select></label>
+   <label for="count" id="drill-quantity">Nombre total de calculs<select id="count"><option value="10">10 calculs</option><option value="20">20 calculs</option><option value="30">30 calculs</option><option value="52">52 calculs</option></select></label>
+   <fieldset id="print-quantity" hidden>
+    <legend>Quantité par type choisi</legend>
+    <label class="quantity-option"><input type="radio" name="print-quantity" value="total" checked> Au total</label>
+    <label class="quantity-option"><input type="radio" name="print-quantity" value="per-skill"> Par compétence</label>
+    <label for="print-total" id="print-total-field">Nombre total
+     <input type="number" id="print-total" min="1" step="1" value="10" required aria-describedby="print-count-preview">
+    </label>
+    <label for="print-per-skill" id="print-per-skill-field" hidden>Nombre par compétence
+     <input type="number" id="print-per-skill" min="1" step="1" value="1" required aria-describedby="print-count-preview">
+    </label>
+   </fieldset>
    <label for="level">Niveau choisi<select id="level"><option value="1">1 · Je démarre</option><option value="2">2 · Je consolide</option><option value="3">3 · Je progresse</option></select></label>
    <p class="muted" id="settings-note">Le niveau change les nombres proposés.<br>Il ne dépend pas de ta vitesse.</p>
   </div>
-  <label class="problem-option"><input type="checkbox" id="include-problems"> Ajouter des problèmes courts</label>
+  <label class="problem-option" id="include-problems-label"><input type="checkbox" id="include-problems"> Transformer certains calculs en problèmes courts</label>
  </div>
- <div class="selection-head"><div><p class="eyebrow">2 · JE CHOISIS MES COMPÉTENCES</p><h2>Mon programme</h2></div><div class="selection-actions"><button id="select-all" type="button" class="text-button">Tout cocher</button><button id="clear-selection" type="button" class="text-button">Tout décocher</button></div></div>
+ <div class="selection-head"><div><p class="eyebrow">2 · JE CHOISIS MES COMPÉTENCES</p><h2>Mon programme</h2></div><div class="selection-actions"><button id="select-all" type="button" class="text-button">Tout cocher</button><button id="clear-selection" type="button" class="text-button">Tout décocher</button><label class="quantity-option" id="print-select-all-label" hidden><input type="checkbox" id="print-select-all"> Toutes les compétences</label></div></div>
  <div class="path-tools">
   <button id="recommend-path" type="button" class="secondary" aria-expanded="false" aria-controls="recommended-path">Me conseiller un parcours</button>
   <section id="recommended-path" hidden aria-label="Ordre conseillé"></section>
  </div>
  <div id="chapters" class="chapters"></div>
- <div class="selection-bar"><div><strong id="selection-count" aria-live="polite">0 compétence sélectionnée</strong><p class="muted">Certaines petites tables reviennent plusieurs fois pour les mémoriser.</p><p id="setup-error" class="error" role="alert"></p></div><button id="start" type="button" class="primary">Valider ma sélection →</button></div>
+ <div class="selection-bar"><div><strong id="selection-count" aria-live="polite">0 compétence sélectionnée</strong><p id="print-count-preview" class="muted" aria-live="polite" hidden></p><p class="muted">Certaines petites tables reviennent plusieurs fois pour les mémoriser.</p><p id="setup-error" class="error" role="alert"></p></div><button id="start" type="button" class="primary">Valider ma sélection →</button></div>
  <p class="small-note">Le dossier imprimable enchaîne théorie verte (« Je comprends »), exercices bleus (« Je m’entraîne ») et validation rouge (« Je montre ce que je sais ») ; le corrigé s’imprime séparément. Les niveaux ajustent la difficulté, sans classer les élèves.</p>
 </section>
 <section id="workspace" hidden aria-live="off"></section>

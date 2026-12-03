@@ -87,5 +87,31 @@ for(const count of [10,20,30,52,E.catalog.skills.length]){
  assert.equal(E.generate(codes,1,count,'print').length,count);
  assert(E.includeProblems(E.generate(codes,1,count,'print')).some(question=>question.statement));
 }
+const customCodes=['CD05','FR01','PO01'];
+const customTotal=E.generate(customCodes,1,17,'print');
+assert.equal(customTotal.length,17);
+assert.deepEqual(customCodes.map(code=>customTotal.filter(question=>question.code===code).length).sort(),[5,6,6]);
+const perSkill=E.generate(customCodes,1,customCodes.length*4,'print');
+assert(customCodes.every(code=>perSkill.filter(question=>question.code===code).length===4));
+assert.equal(E.generate(['CD05'],1,1,'print').length,1);
+assert.equal(E.generate(['FR01'],1,E.printLimit,'print').length,E.printLimit);
+for(const count of [0,2.5,NaN,E.printLimit+1])assert.throws(()=>E.generate(['FR01'],1,count,'print'));
+assert.throws(()=>E.generate(customCodes,1,2,'print'),/3 compétences pour 2 calculs/);
+assert.throws(()=>E.generate(customCodes,1,17,'drill'),/dans la liste/);
+const plainSheet=E.printExercises(customCodes,1,12,'calculations');
+const problemSheet=E.printExercises(customCodes,1,12,'problems');
+const mixedSheet=E.printExercises(customCodes,1,12,'both');
+assert.equal(plainSheet.length,12);
+assert(plainSheet.every(question=>!question.statement));
+assert.equal(problemSheet.length,12);
+assert(problemSheet.every(question=>question.statement));
+assert.equal(mixedSheet.length,24);
+for(const code of customCodes){
+ const group=mixedSheet.filter(question=>question.code===code);
+ assert.equal(group.length,8);
+ assert(group.slice(0,4).every(question=>!question.statement));
+ assert(group.slice(4).every(question=>question.statement));
+}
+assert.throws(()=>E.printExercises(['FR01'],1,501,'both'),/1000 exercices/);
 assert.equal(E.generate(E.catalog.skills.map(s=>s.code),1,E.catalog.skills.length).length,E.catalog.skills.length);
 console.log(`Calcul mental : ${cases} calculs historiques vérifiés, ${E.catalog.skills.length} compétences × 3 niveaux, nouveaux échanges, fractions, problèmes et suivi enseignant.`);
