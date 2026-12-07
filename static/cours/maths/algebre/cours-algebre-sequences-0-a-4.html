@@ -36,8 +36,7 @@
   th,td { text-align:left; border:1px solid #84939c; padding:.35em .5em }
   label { display:block }
   textarea { display:block; width:100%; min-height:3rem; margin:.45rem 0; padding:.45rem; border:1px solid #5c6873; border-radius:.25rem; font:inherit; resize:vertical }
-  button,summary,.course-links a { min-height:44px; width:fit-content; padding:.45rem .6rem; cursor:pointer; color:#123b63; font:inherit }
-  .course-links { display:flex; flex-wrap:wrap; gap:.25rem .5rem; margin-bottom:.5rem }
+  button,summary { min-height:44px; width:fit-content; padding:.45rem .6rem; cursor:pointer; color:#123b63; font:inherit }
   button { background:#fff; border:1px solid; border-radius:.3rem }
   summary { text-decoration:underline; text-underline-offset:.17em }
   :focus-visible { outline:3px solid #1b60a6; outline-offset:3px }
@@ -66,6 +65,29 @@
     h4,.eyebrow { break-after:avoid }
     #sequence9 .theory { break-inside:avoid }
   }
+  .model-step { border-left:3px solid var(--green); margin:.7rem 0; padding:.25rem .6rem; break-inside:avoid }
+  .walkthrough { break-inside:auto }
+  .sketch { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem; padding:.3rem; margin:.25rem 0; background:#fff; border:1px solid #a8b6bf; border-radius:.3rem }
+  .objects,.counters,.object-group { display:inline-flex; flex-wrap:wrap; align-items:center; gap:.2rem }
+  .objects { padding:.15rem; min-width:0 }
+  .counters,.object-group,.quantity { border:1px solid #667b86; padding:.2rem; border-radius:.25rem }
+  .object-group .counters { border:0 }
+  .counter { display:inline-block; inline-size:.78rem; block-size:.78rem; border:2px solid #7e4214; border-radius:50%; background:#ffd183 }
+  .removed { outline:2px dashed #92241f }
+  .removed .counter { background:transparent; border-style:dashed }
+  .mystery { border:2px solid #164d59; padding:.15rem .5rem; border-radius:.3rem; font-weight:bold; background:#edf6f6 }
+  .balance-equals { padding:0 .25rem }
+  caption { text-align:left; font-weight:bold }
+  @media print {
+    .task label { break-after:avoid }
+    .counter { background:white }
+    textarea[rows="1"] { min-height:1.6rem; height:1.6rem }
+  }
+  .tile-sketch .variable-tile { min-width:3rem; text-align:center }
+  .tile-sketch .unit-tile { min-width:2rem; text-align:center }
+  .tile-sketch > strong { padding:.2rem }
+  @media print { #sequence15 .theory { break-inside:avoid } }
+  .course-links { display:flex; flex-wrap:wrap; gap:.5rem 1.2rem; margin-bottom:.8rem }
 </style>
 <script src="../../../orbis/catalog-return.js" data-orbis-course-id="cours-algebre-sequences-0-a-4-revise.html" defer></script>
 </head>
@@ -79,22 +101,64 @@
 <header>
 <p class="eyebrow">Cahier d’algèbre</p>
 <h1>De l’inconnue à la résolution d’équations</h1>
-<p>Dix séquences pour passer d’une boîte mystère à la résolution d’équations et de problèmes.</p>
+<p>Un cahier en seize séquences, de la boîte mystère aux équations avec des nombres négatifs ou des fractions.</p>
 <p><strong>Prénom</strong> ____________________ &nbsp; <strong>Date</strong> ____________________</p>
-<p>Fais d’abord un essai. Écris dans le cadre sur écran ou sur la ligne à l’impression. Ensuite, ouvre le corrigé sous la question.</p>
+<p>Lis l’exemple en suivant les gestes de Noireau. Fais ensuite un exercice avec les étapes, puis essaie avec moins d’aide. Écris dans le cadre sur écran ou sur la ligne à l’impression. Ensuite, ouvre le corrigé sous la question.</p>
+<p><strong>Repères des dessins</strong> Chaque rond est un jeton. Les cadres séparent les groupes. La boîte marquée x représente la quantité cachée et le contour en pointillé indique les jetons retirés.</p>
 </header>
 <nav class="no-print" aria-label="Accès rapide">
-<p><a href="#sequence0">Découvrir l’algèbre</a> · <a href="#sequence5">Reprendre les opérations inverses</a> · <a href="#sequence9">Faire le bilan final</a></p>
+<p><a href="#sequence0">Découvrir l’algèbre</a> · <a href="#sequence5">Reprendre les opérations inverses</a> · <a href="#sequence9">Faire le premier bilan</a></p>
+<p><a href="#sequence10">Lire et réduire une expression</a> · <a href="#sequence12">Résoudre avec x des deux côtés</a> · <a href="#sequence13">Travailler les négatifs et fractions</a> · <a href="#sequence15">Faire le bilan final</a></p>
 </nav>
 <section class="floor" id="sequence0"><p class="eyebrow">Séquence 0</p><h2>Une balance et une quantité cachée</h2>
 <div class="theory"><h3>Je comprends</h3>
-<figure><img src="assets/noireau-balance-egalite-manga.png" alt="Noireau montre une balance à niveau et une balance inclinée."><figcaption>À niveau, les deux plateaux portent la même masse. Le plateau le plus lourd descend.</figcaption></figure>
+<div class="worked walkthrough">
+<h4>Comparer deux membres</h4>
+<figure><img src="assets/noireau-balance-egalite-manga.png" alt="Noireau présente une balance à deux plateaux." loading="lazy"></figure>
+<div class="model-step">
+<p><strong>Regarde le membre gauche.</strong> Deux groupes de 4 et 3 jetons forment 7 jetons.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">4 + 3 = 7</p>
+</div>
+<div class="model-step">
+<p><strong>Regarde le membre droit.</strong> Deux groupes de 5 et 2 jetons forment aussi 7 jetons.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">5 + 2 = 7</p>
+</div>
+<div class="model-step">
+<p><strong>Compare les totaux.</strong> Les deux côtés valent 7. Le signe égal dit qu’ils ont la même valeur.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div><strong class="balance-equals">=</strong><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">4 + 3 = 5 + 2</p>
+</div>
+</div>
+<div class="worked walkthrough">
+<h4>Une case vide dans le membre de droite</h4>
+<div class="model-step"><p><strong>Calcule le total de gauche.</strong> Dans <span class="math">6 + 2 = 5 + <span class="case" role="img" aria-label="case vide"></span></span>, la gauche vaut 8.</p><p class="math">6 + 2 = 8</p></div>
+<div class="model-step"><p><strong>Complète le groupe de droite.</strong> Pour passer de 5 à 8, j’ajoute 3 jetons.</p><div class="sketch" aria-hidden="true"><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div></div></div>
+<div class="model-step"><p><strong>Vérifie.</strong> Les deux membres valent 8. La case vaut 3.</p><p class="math">6 + 2 = 5 + 3</p></div>
+</div>
+<p>Si les valeurs diffèrent, compare-les. Par exemple, 7 est plus petit que 9, donc on écrit <span class="math">7 &lt; 9</span>.</p>
+
 <p>Le signe <strong>=</strong> indique que ce qui est écrit à gauche et ce qui est écrit à droite ont la même valeur. Chaque côté s’appelle un <strong>membre</strong>.</p>
 <dl class="symbols"><div><dt>=</dt><dd>même valeur</dd></div><div><dt>≠</dt><dd>valeurs différentes</dd></div><div><dt>&lt;</dt><dd>plus petit que</dd></div><div><dt>&gt;</dt><dd>plus grand que</dd></div></dl>
-<div class="worked"><p><strong>Compare les deux membres.</strong> Dans <span class="math">6 + 2 = 5 + 3</span>, chacun vaut 8. On peut aussi écrire <span class="math">8 = 5 + 3</span>.</p><p>Dans <span class="math">6 + 2 &lt; 5 + 4</span>, on compare 8 et 9.</p></div>
-<div class="worked"><p><strong>Trouve le nombre caché.</strong> Dans <span class="math">6 + 2 = 5 + <span class="case" role="img" aria-label="case vide"></span></span>, le membre gauche vaut 8. Pour aller de 5 à 8, il faut ajouter 3. Je contrôle avec <span class="math">6 + 2 = 5 + 3</span>.</p></div>
+
+
 </div>
-<div class="exercise"><h3>Je m’entraîne</h3><p>Tu peux dessiner des jetons pour comparer les deux côtés.</p><div class="task">
+<div class="exercise"><h3>Je m’entraîne</h3>
+<h4>Avec Noireau</h4>
+<div class="task"><p><strong>Compare 3 + 5 et 6 + 2.</strong></p><div class="sketch" aria-hidden="true"><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div><strong class="balance-equals">?</strong><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span></span></div></div>
+<label for="guide-0-0">Calcule le membre de gauche.</label>
+<textarea data-orbis-added-response id="guide-0-0" rows="1"></textarea>
+<label for="guide-0-1">Calcule le membre de droite.</label>
+<textarea data-orbis-added-response id="guide-0-1" rows="1"></textarea>
+<label for="guide-0-2">Écris le signe qui relie les deux membres.</label>
+<textarea data-orbis-added-response id="guide-0-2" rows="1"></textarea>
+<details><summary>Voir le corrigé</summary><p>Les deux membres valent 8. On écrit 3 + 5 = 6 + 2.</p></details></div>
+<h4>Avec un indice</h4>
+<div class="task"><label for="indice-0"><strong>Compare 4 + 2 et 5 + 3.</strong> Calcule les deux valeurs, puis compare.</label>
+<textarea data-orbis-added-response id="indice-0" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>6 est inférieur à 8. On écrit 4 + 2 &lt; 5 + 3.</p></details></div>
+<h4>Premiers essais sans les étapes écrites</h4><p>Tu peux dessiner des jetons pour comparer les deux côtés.</p><div class="task">
   <label for="egal"><strong>Vérifie.</strong> L’égalité <span class='math'>12 = 7 + 5</span> est-elle vraie ?</label>
   <textarea id="egal" rows="2"></textarea>
   <details><summary>Voir le corrigé</summary><p>Oui. À gauche, il y a 12. À droite, 7 + 5 vaut aussi 12.</p></details>
@@ -108,15 +172,66 @@
   <label for="case"><strong>Complète.</strong> <span class='math'>8 + 4 = 8 + <span class='case' role='img' aria-label='case vide'></span></span></label>
   <textarea id="case" rows="2"></textarea>
   <details><summary>Voir le corrigé</summary><p>La case vaut 4. Les deux membres commencent par 8, puis on ajoute la même quantité.</p></details>
-</div></div></section>
+</div><h4>Pour t’entraîner seul·e</h4>
+<div class="task"><label for="pratique-0-0">Complète 9 = 4 + □.</label>
+<textarea data-orbis-added-response id="pratique-0-0" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>5, car 4 + 5 = 9.</p></details></div>
+<div class="task"><label for="pratique-0-1">Complète □ + 4 = 6 + 3.</label>
+<textarea data-orbis-added-response id="pratique-0-1" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>5, car 6 + 3 = 9 et 5 + 4 = 9.</p></details></div>
+<div class="task"><label for="pratique-0-2">Compare 8 + 1 et 4 + 3.</label>
+<textarea data-orbis-added-response id="pratique-0-2" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>9 &gt; 7, donc 8 + 1 &gt; 4 + 3.</p></details></div>
+<div class="task"><label for="pratique-0-3">Explique pourquoi 6 + 2 = 8 + 2 est fausse.</label>
+<textarea data-orbis-added-response id="pratique-0-3" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>Les deux membres valent 8 et 10.</p></details></div>
+<div class="task"><label for="pratique-0-4">Écris une égalité avec un calcul des deux côtés.</label>
+<textarea data-orbis-added-response id="pratique-0-4" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>Par exemple 4 + 4 = 6 + 2. Les deux côtés valent 8.</p></details></div>
+</div>
+</section>
 <section class="floor" id="sequence1"><p class="eyebrow">Séquence 1</p><h2>De la boîte à la lettre</h2>
 <div class="theory"><h3>Je comprends</h3>
-<figure><img src="assets/noireau-inconnue-manga.png" alt="Noireau présente une boîte marquée d’un point d’interrogation."><figcaption>La lettre peut représenter ce qu’on cherche dans la boîte.</figcaption></figure>
-<p>Une <strong>inconnue</strong> est une quantité à trouver. Je peux la nommer <strong>x</strong>. Dans une même équation, chaque x représente le même nombre.</p>
-<div class="worked"><p>Noireau ajoute 5 billes dans sa boîte. Il y en a maintenant 12.</p><p><strong>Je sais</strong> qu’on ajoute 5 billes et que le total vaut 12.</p><p><strong>Je cherche</strong> le nombre de billes au départ. Je l’appelle x.</p><p><strong>J’écris</strong> <span class="math">x + 5 = 12</span>. L’addition décrit l’action de l’histoire.</p></div>
-<div class="worked"><p><strong>Les tickets.</strong> Trois tickets au même prix coûtent 24 francs. Si x est le prix d’un ticket en francs, <span class="math">x + x + x = 24</span> s’écrit aussi <span class="math">3 · x = 24</span>. Le point <strong>·</strong> se lit « fois ».</p></div>
+<div class="worked walkthrough">
+<h4>Donner un nom à ce qu’on cherche</h4>
+<figure><img src="assets/noireau-inconnue-manga.png" alt="Noireau montre une boîte avec un contenu caché." loading="lazy"></figure>
+<div class="model-step">
+<p><strong>Repère ce qu’on connaît.</strong> Noireau ajoute quatre jetons à une boîte. Il y en a onze au total.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">4 jetons ajoutés, 11 en tout</p>
 </div>
-<div class="exercise"><h3>Je m’entraîne</h3><p>Commence par dire ce que représente x.</p><div class="task">
+<div class="model-step">
+<p><strong>Nomme l’inconnue.</strong> J’appelle x le nombre de jetons qui étaient déjà dans la boîte.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="mystery">x</span></div></div>
+<p class="math">x désigne le nombre de départ</p>
+</div>
+<div class="model-step">
+<p><strong>Écris la relation.</strong> La boîte et les quatre jetons ensemble correspondent au total.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="mystery">x</span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div><strong class="balance-equals">=</strong><div class="objects"><span class="quantity">11 jetons</span></div></div>
+<p class="math">x + 4 = 11</p>
+</div>
+</div>
+<p>Dans une même écriture, deux boîtes identiques représentent deux fois le même nombre. Le point <strong>·</strong> se lit « fois ».</p>
+
+<p>Une <strong>inconnue</strong> est une quantité à trouver. Je peux la nommer <strong>x</strong>. Dans une même équation, chaque x représente le même nombre.</p>
+
+
+</div>
+<div class="exercise"><h3>Je m’entraîne</h3>
+<h4>Avec Noireau</h4>
+<div class="task"><p><strong>Après avoir donné 3 cartes, Lina en a 8. Écris l’équation.</strong></p><div class="sketch" aria-hidden="true"><div class="objects"><span class="mystery">x</span></div></div>
+<label for="guide-1-0">Écris ce que x désigne.</label>
+<textarea data-orbis-added-response id="guide-1-0" rows="1"></textarea>
+<label for="guide-1-1">Écris le calcul qui donne les cartes restantes.</label>
+<textarea data-orbis-added-response id="guide-1-1" rows="1"></textarea>
+<label for="guide-1-2">Écris l’égalité avec le nombre de cartes restantes.</label>
+<textarea data-orbis-added-response id="guide-1-2" rows="1"></textarea>
+<details><summary>Voir le corrigé</summary><p>x est le nombre de cartes au départ. Donner 3 cartes conduit à x − 3 = 8.</p></details></div>
+<h4>Avec un indice</h4>
+<div class="task"><label for="indice-1"><strong>Trois paquets identiques contiennent 21 cartes.</strong> Nomme x, puis écris l’équation.</label>
+<textarea data-orbis-added-response id="indice-1" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>x est le nombre de cartes par paquet. 3 · x = 21.</p></details></div>
+<h4>Premiers essais sans les étapes écrites</h4><p>Commence par dire ce que représente x.</p><div class="task">
   <label for="crayons"><strong>Nomme l’inconnue.</strong> Cinq boîtes identiques contiennent en tout 30 crayons. Que peut représenter x ?</label>
   <textarea id="crayons" rows="2"></textarea>
   <details><summary>Voir le corrigé</summary><p>x représente le nombre de crayons dans une seule boîte.</p></details>
@@ -130,15 +245,66 @@
   <label for="jeu"><strong>Écris une équation.</strong> Après avoir perdu 4 points, j’en ai 9. x est mon score de départ.</label>
   <textarea id="jeu" rows="2"></textarea>
   <details><summary>Voir le corrigé</summary><p>x − 4 = 9. On enlève 4 au score de départ.</p></details>
-</div></div></section>
+</div><h4>Pour t’entraîner seul·e</h4>
+<div class="task"><label for="pratique-1-0">Nomme x. Quatre tickets identiques coûtent 20 francs.</label>
+<textarea data-orbis-added-response id="pratique-1-0" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>x représente le prix d’un ticket, en francs.</p></details></div>
+<div class="task"><label for="pratique-1-1">Traduis. Dix-huit billes sont réparties dans trois sachets identiques. x représente le contenu d’un sachet.</label>
+<textarea data-orbis-added-response id="pratique-1-1" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>3 · x = 18.</p></details></div>
+<div class="task"><label for="pratique-1-2">Traduis. Après un gain de 6 points, Noireau en a 19. x est son score avant le gain.</label>
+<textarea data-orbis-added-response id="pratique-1-2" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>x + 6 = 19.</p></details></div>
+<div class="task"><label for="pratique-1-3">Traduis. Noireau partage x cartes en quatre piles égales de 5 cartes.</label>
+<textarea data-orbis-added-response id="pratique-1-3" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>x : 4 = 5.</p></details></div>
+<div class="task"><label for="pratique-1-4">Explique ce que le nombre 4 désigne dans 4 · x = 24 si x est le prix d’un billet.</label>
+<textarea data-orbis-added-response id="pratique-1-4" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>Le nombre 4 désigne le nombre de billets.</p></details></div>
+</div>
+</section>
 <section class="floor" id="sequence2"><p class="eyebrow">Séquence 2</p><h2>Calculer avec une lettre</h2>
 <div class="theory"><h3>Je comprends</h3>
+<div class="worked walkthrough">
+<h4>Lire le tableau et prévoir</h4>
+<figure><img src="assets/noireau-sachets-et-jetons.jpg" alt="Noireau ouvre un sachet de jetons." loading="lazy"></figure>
+<div class="model-step">
+<p><strong>Observe une ligne.</strong> Pour deux sachets de trois jetons, je compte deux groupes et deux jetons posés à part.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">3 · 2 + 2 = 8</p>
+</div>
+<div class="model-step">
+<p><strong>Écris la règle.</strong> Le nombre de sachets peut changer. Le contenu d’un sachet et les deux jetons à part restent fixes.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">3 · x + 2</p>
+</div>
+<div class="model-step">
+<p><strong>Utilise la règle au loin.</strong> Avec vingt sachets, je multiplie vingt par trois, puis j’ajoute deux.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="quantity">20 sachets de 3</span><span class="counters"><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">3 · 20 + 2 = 62</p>
+</div>
+</div>
+<table><caption>Les sachets de Noireau</caption><thead><tr><th scope="col">Sachets</th><th scope="col">Total de jetons</th></tr></thead><tbody><tr><td>1</td><td>5</td></tr><tr><td>2</td><td>8</td></tr><tr><td>3</td><td>11</td></tr><tr><td>4</td><td>14</td></tr></tbody></table><p>En descendant la colonne des totaux, j’ajoute trois pour chaque nouveau sachet. En lisant une ligne, je pars du nombre de sachets et j’applique la règle <strong>3 · x + 2</strong>.</p>
 <p><span class="math">3 · x + 2</span> est une <strong>expression</strong>. Elle décrit un calcul. <span class="math">3 · x + 2 = 14</span> est une <strong>équation</strong> qui demande pour quelle valeur de x les deux membres sont égaux.</p>
-<div class="worked"><p><strong>Les sachets.</strong> Il y a 3 jetons dans chaque sachet et 2 jetons sur la table. Ici x représente le nombre de sachets. La règle <span class="math">3 · x + 2</span> fonctionne pour plusieurs valeurs de x.</p><table><thead><tr><th scope="col">Sachets, x</th><th scope="col">Nombre total de jetons</th></tr></thead><tbody><tr><td>1</td><td>3 · 1 + 2 = 5</td></tr><tr><td>2</td><td>3 · 2 + 2 = 8</td></tr><tr><td>4</td><td>3 · 4 + 2 = 14</td></tr></tbody></table><p><strong>Je remplace</strong> x par le nombre donné. <strong>Je calcule</strong> d’abord la multiplication, puis j’ajoute 2.</p></div>
-<div class="worked"><p>Dans <span class="math">2 · x + 3</span>, je double x, puis j’ajoute 3. Dans <span class="math">2 · (x + 3)</span>, les parenthèses demandent d’ajouter 3 d’abord. Pour x = 4, les deux calculs donnent 11 et 14.</p></div>
+
+
 <p><strong>Pour aller plus loin.</strong> Si on écrit <span class="math">a · x + 2</span> pour les sachets, a représente le nombre de jetons par sachet. Il est fixé pour une série de sachets identiques, par exemple a = 3. Dans cette série, x peut varier. Le nombre a est un <strong>paramètre</strong> de la règle.</p>
 </div>
-<div class="exercise"><h3>Je m’entraîne</h3><p>Tu peux écrire le calcul avec le nombre à la place de x avant de calculer.</p><div class="task">
+<div class="exercise"><h3>Je m’entraîne</h3>
+<h4>Avec Noireau</h4>
+<div class="task"><p><strong>Chaque enveloppe contient 4 cartes. Il y a 1 carte à part.</strong></p><div class="sketch" aria-hidden="true"><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span></span></div></div>
+<label for="guide-2-0">Calcule le total pour 2 enveloppes.</label>
+<textarea data-orbis-added-response id="guide-2-0" rows="1"></textarea>
+<label for="guide-2-1">Écris la règle pour x enveloppes.</label>
+<textarea data-orbis-added-response id="guide-2-1" rows="1"></textarea>
+<label for="guide-2-2">Calcule le total pour 10 enveloppes.</label>
+<textarea data-orbis-added-response id="guide-2-2" rows="1"></textarea>
+<details><summary>Voir le corrigé</summary><p>Il y a 9 cartes pour deux enveloppes. La règle est 4 · x + 1. Pour dix enveloppes, elle donne 41.</p></details></div>
+<h4>Avec un indice</h4>
+<div class="task"><label for="indice-2"><strong>Un tableau donne 5, 9 et 13 jetons pour 1, 2 et 3 boîtes. Chaque boîte ajoute 4 jetons et le reste est fixe.</strong> Trouve le nombre de jetons à part, puis écris la règle.</label>
+<textarea data-orbis-added-response id="indice-2" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>La première boîte apporte 4 des 5 jetons. Il y en a un à part. La règle est 4 · x + 1.</p></details></div>
+<h4>Premiers essais sans les étapes écrites</h4><p>Tu peux écrire le calcul avec le nombre à la place de x avant de calculer.</p><div class="task">
   <label for="sachets"><strong>Calcule.</strong> Combien y a-t-il de jetons pour 5 sachets et 2 jetons sur la table ?</label>
   <textarea id="sachets" rows="2"></textarea>
   <details><summary>Voir le corrigé</summary><p>3 · 5 + 2 = 15 + 2 = 17 jetons.</p></details>
@@ -157,14 +323,65 @@
   <label for="regle"><strong>Écris une règle.</strong> Chaque table a 4 places. Il y a 2 chaises de réserve. Écris le nombre total de chaises pour x tables.</label>
   <textarea id="regle" rows="2"></textarea>
   <details><summary>Voir le corrigé</summary><p>4 · x + 2. Il y a 4 places par table et toujours 2 chaises en plus.</p></details>
-</div></div></section>
+</div><h4>Pour t’entraîner seul·e</h4>
+<div class="task"><label for="pratique-2-0">Calcule 4 · x + 1 pour x = 6.</label>
+<textarea data-orbis-added-response id="pratique-2-0" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>4 · 6 + 1 = 25.</p></details></div>
+<div class="task"><label for="pratique-2-1">Pour 3, 4 et 5 sachets de 3 jetons avec 2 jetons à part, donne les trois totaux.</label>
+<textarea data-orbis-added-response id="pratique-2-1" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>11, 14 et 17.</p></details></div>
+<div class="task"><label for="pratique-2-2">Écris la règle. Chaque vélo a deux roues et le stand a trois roues de rechange.</label>
+<textarea data-orbis-added-response id="pratique-2-2" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>Pour x vélos, le total est 2 · x + 3.</p></details></div>
+<div class="task"><label for="pratique-2-3">Distingue les questions. Que fait-on dans « calcule 3 · x + 2 pour x = 4 » et dans « résous 3 · x + 2 = 14 » ?</label>
+<textarea data-orbis-added-response id="pratique-2-3" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>Dans la première, x est donné et on calcule le total. Dans la seconde, le total est donné et on cherche x.</p></details></div>
+<div class="task"><label for="pratique-2-4">Calcule 2 · (x + 3) pour x = 5.</label>
+<textarea data-orbis-added-response id="pratique-2-4" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je calcule les parenthèses d’abord : 5 + 3 = 8. Puis 2 · 8 = 16.</p></details></div>
+</div>
+</section>
 <section class="floor" id="sequence3"><p class="eyebrow">Séquence 3</p><h2>Trouver et vérifier une solution</h2>
 <div class="theory"><h3>Je comprends</h3>
-<p>Dans <span class="math">x + 6 = 14</span>, x est le nombre à trouver. Une <strong>solution</strong> est une valeur qui rend l’égalité vraie.</p>
-<div class="worked"><p><strong>J’essaie et j’ajuste.</strong></p><table><thead><tr><th scope="col">Essai pour x</th><th scope="col">Membre gauche</th><th scope="col">Comparaison avec 14</th></tr></thead><tbody><tr><td>5</td><td>5 + 6 = 11</td><td>Trop petit</td></tr><tr><td>8</td><td>8 + 6 = 14</td><td>Égal</td></tr><tr><td>9</td><td>9 + 6 = 15</td><td>Trop grand</td></tr></tbody></table><p><strong>Je vérifie</strong> la valeur 8 dans l’équation de départ. J’obtiens <span class="math">8 + 6 = 14</span>, donc <span class="math">x = 8</span> est la solution.</p></div>
-<div class="worked"><p>Pour <span class="math">2 · x = 14</span>, je cherche deux parts identiques qui font 14. Je propose 7. Comme <span class="math">2 · 7 = 14</span>, la valeur 7 convient.</p></div>
+<div class="worked walkthrough">
+<h4>Tester, comparer et conclure</h4>
+<figure><img src="assets/noireau-sachets-et-jetons.jpg" alt="Noireau ouvre un sachet de jetons." loading="lazy"></figure>
+<div class="model-step">
+<p><strong>Choisis une valeur à tester.</strong> Je prends trois sachets et j’ajoute les deux jetons à part.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">3 · 3 + 2 = 11</p>
 </div>
-<div class="exercise"><h3>Je m’entraîne</h3><p>Pour vérifier une valeur, remplace x dans l’équation de départ.</p><div class="task">
+<div class="model-step">
+<p><strong>Ajuste l’essai.</strong> Onze est trop petit pour atteindre quatorze. Dans cette situation, un sachet de plus ajoute trois jetons.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">11 + 3 = 14</p>
+</div>
+<div class="model-step">
+<p><strong>Vérifie dans l’équation de départ.</strong> Quatre sachets de trois et deux jetons séparés donnent bien quatorze.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">3 · 4 + 2 = 14</p>
+</div>
+</div>
+<p>Pour comparer des inégalités ou chercher combien de valeurs conviennent, précise parmi quels nombres tu cherches.</p>
+<p>Dans <span class="math">x + 6 = 14</span>, x est le nombre à trouver. Une <strong>solution</strong> est une valeur qui rend l’égalité vraie.</p>
+
+
+</div>
+<div class="exercise"><h3>Je m’entraîne</h3>
+<h4>Avec Noireau</h4>
+<div class="task"><p><strong>Teste les valeurs pour x + 4 = 10.</strong></p><div class="sketch" aria-hidden="true"><div class="objects"><span class="mystery">x</span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div><strong class="balance-equals">=</strong><div class="objects"><span class="quantity">10 jetons</span></div></div>
+<label for="guide-3-0">Remplace x par 5 et calcule le premier membre.</label>
+<textarea data-orbis-added-response id="guide-3-0" rows="1"></textarea>
+<label for="guide-3-1">Dis si le résultat est trop petit ou trop grand.</label>
+<textarea data-orbis-added-response id="guide-3-1" rows="1"></textarea>
+<label for="guide-3-2">Teste 6 et conclus.</label>
+<textarea data-orbis-added-response id="guide-3-2" rows="1"></textarea>
+<details><summary>Voir le corrigé</summary><p>5 + 4 = 9, trop petit. 6 + 4 = 10, donc x = 6 convient.</p></details></div>
+<h4>Avec un indice</h4>
+<div class="task"><label for="indice-3"><strong>Teste x = 4 puis x = 5 dans 2 · x = 10.</strong> Compare chaque résultat à 10 et indique la solution.</label>
+<textarea data-orbis-added-response id="indice-3" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>2 · 4 = 8. 2 · 5 = 10. Seul 5 convient parmi les deux essais.</p></details></div>
+<h4>Premiers essais sans les étapes écrites</h4><p>Pour vérifier une valeur, remplace x dans l’équation de départ.</p><div class="task">
   <label for="candidat"><strong>Teste la valeur 13.</strong> Est-ce une solution de <span class='math'>x + 3 = 10</span> ?</label>
   <textarea id="candidat" rows="2"></textarea>
   <details><summary>Voir le corrigé</summary><p>13 + 3 vaut 16. Les membres valent 16 et 10. La valeur 13 ne convient pas.</p></details>
@@ -178,18 +395,49 @@
   <label for="egalite-renversee"><strong>Trouve x.</strong> <span class='math'>21 = 3 · x</span>. Écris un calcul qui vérifie ta réponse.</label>
   <textarea id="egalite-renversee" rows="2"></textarea>
   <details><summary>Voir le corrigé</summary><p>x = 7. À droite, 3 · 7 vaut 21, comme à gauche.</p></details>
-</div></div></section>
+</div><h4>Pour t’entraîner seul·e</h4>
+<div class="task"><label for="pratique-3-0">Teste x = 7 dans x − 2 = 6.</label>
+<textarea data-orbis-added-response id="pratique-3-0" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>7 − 2 = 5. La valeur 7 ne convient pas.</p></details></div>
+<div class="task"><label for="pratique-3-1">Trouve x par essais dans x + 2 = 9. Commence à 6.</label>
+<textarea data-orbis-added-response id="pratique-3-1" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>6 + 2 = 8, puis 7 + 2 = 9. Donc x = 7.</p></details></div>
+<div class="task"><label for="pratique-3-2">Pour les entiers de 0 à 5, relève les valeurs qui rendent x + 2 &lt; 6 vrai.</label>
+<textarea data-orbis-added-response id="pratique-3-2" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>0, 1, 2 et 3. Avec 4 on obtient 6, qui n’est pas inférieur à 6.</p></details></div>
+<div class="task"><label for="pratique-3-3">Pour les entiers de 0 à 5, quelles valeurs rendent x + 2 = 2 + x vrai ?</label>
+<textarea data-orbis-added-response id="pratique-3-3" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>Toutes. On additionne les mêmes nombres dans un autre ordre.</p></details></div>
+<div class="task"><label for="pratique-3-4">Pour les entiers de 0 à 5, quelles valeurs rendent x + 2 = x + 3 vrai ?</label>
+<textarea data-orbis-added-response id="pratique-3-4" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>Aucune. Le membre droit vaut toujours un de plus.</p></details></div>
+</div>
+</section>
 <section class="floor" id="sequence4"><p class="eyebrow">Séquence 4</p><h2>Garder l’équilibre pour isoler x</h2>
 <div class="theory"><h3>Je comprends</h3>
-<p>Sur une balance à niveau, si je retire la même masse des deux plateaux, la balance reste à niveau. Dans une équation, je peux soustraire le même nombre aux deux membres. Je peux aussi ajouter le même nombre ou multiplier ou diviser les deux membres par un même nombre non nul.</p>
-<div class="worked">
-<p><strong>Noireau retire trois jetons de chaque plateau.</strong> La boîte représente x. Chaque jeton vaut une unité.</p>
-<div class="plates"><div class="plate">Gauche<br><strong>Boîte + 3 jetons</strong></div><div class="plate">Droite<br><strong>10 jetons</strong></div></div>
-<p>Départ <span class="math">x + 3 = 10</span></p>
-<p>Je retire 3 des deux côtés <span class="math">x + 3 − 3 = 10 − 3</span></p>
-<p>Il reste <span class="math">x = 7</span>. Je vérifie avec <span class="math">7 + 3 = 10</span>.</p>
+<div class="worked walkthrough">
+<h4>Retirer la même quantité des deux côtés</h4>
+<figure><img src="assets/noireau-retire-des-jetons.jpg" alt="Noireau retire un jeton de chaque plateau en même temps." loading="lazy"></figure>
+<div class="model-step">
+<p><strong>Lis les plateaux.</strong> À gauche, une boîte et trois jetons. À droite, huit jetons. La balance est à niveau.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="mystery">x</span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div><strong class="balance-equals">=</strong><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">x + 3 = 8</p>
 </div>
-<figure><img src="assets/noireau-operations-inverses-manga.png" alt="Noireau illustre l’ajout, le retrait, le regroupement et le partage de jetons."><figcaption>Une opération inverse défait l’action de départ.</figcaption></figure>
+<div class="model-step">
+<p><strong>Fais le même geste à gauche et à droite.</strong> Je retire trois jetons de chaque côté pour laisser la boîte seule.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="mystery">x</span><span class="counters removed"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div><strong class="balance-equals">=</strong><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters removed"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">x + 3 − 3 = 8 − 3</p>
+</div>
+<div class="model-step">
+<p><strong>Lis ce qui reste et vérifie.</strong> La boîte correspond à cinq jetons. Avec les trois jetons remis, j’en retrouve huit.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="mystery">x</span></div><strong class="balance-equals">=</strong><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">x = 5, car 5 + 3 = 8</p>
+</div>
+</div>
+
+<p>Sur une balance à niveau, si je retire la même masse des deux plateaux, la balance reste à niveau. Dans une équation, je peux soustraire le même nombre aux deux membres. Je peux aussi ajouter le même nombre ou multiplier ou diviser les deux membres par un même nombre non nul.</p>
+
+
 <table><thead><tr><th scope="col">Équation de départ</th><th scope="col">Action sur les deux membres</th><th scope="col">Résultat</th></tr></thead><tbody>
 <tr><td>x − 4 = 9</td><td>Ajouter 4</td><td>x = 13</td></tr>
 <tr><td>3 · x = 18</td><td>Diviser par 3</td><td>x = 6</td></tr>
@@ -197,7 +445,23 @@
 </tbody></table>
 <p><strong>Vérifie un modèle.</strong> Si x vaut 6, alors <span class="math">3 · 6 = 18</span>.</p>
 </div>
-<div class="exercise"><h3>Je m’entraîne</h3><p>Pour chaque équation, écris ton action sur les deux membres.</p><div class="task">
+<div class="exercise"><h3>Je m’entraîne</h3>
+<h4>Avec Noireau</h4>
+<div class="task"><p><strong>Résous x + 2 = 7 avec des jetons ou avec le dessin.</strong></p><div class="sketch" aria-hidden="true"><div class="objects"><span class="mystery">x</span><span class="counters"><span class="counter"></span><span class="counter"></span></span></div><strong class="balance-equals">=</strong><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div></div>
+<label for="guide-4-0">Décris les deux plateaux.</label>
+<textarea data-orbis-added-response id="guide-4-0" rows="1"></textarea>
+<label for="guide-4-1">Écris ce que tu retires des deux côtés.</label>
+<textarea data-orbis-added-response id="guide-4-1" rows="1"></textarea>
+<label for="guide-4-2">Écris la valeur de x.</label>
+<textarea data-orbis-added-response id="guide-4-2" rows="1"></textarea>
+<label for="guide-4-3">Vérifie dans l’égalité de départ.</label>
+<textarea data-orbis-added-response id="guide-4-3" rows="1"></textarea>
+<details><summary>Voir le corrigé</summary><p>Une boîte et 2 jetons valent 7 jetons. Je retire 2 de chaque côté. x = 5. Vérification : 5 + 2 = 7.</p></details></div>
+<h4>Avec un indice</h4>
+<div class="task"><label for="indice-4"><strong>Résous x + 4 = 10.</strong> Écris la transformation, puis vérifie.</label>
+<textarea data-orbis-added-response id="indice-4" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je retire 4 aux deux membres. x = 6. Vérification : 6 + 4 = 10.</p></details></div>
+<h4>Premiers essais sans les étapes écrites</h4><p>Pour chaque équation, écris ton action sur les deux membres.</p><div class="task">
   <label for="retire"><strong>Résous.</strong> <span class='math'>x + 5 = 12</span></label>
   <textarea id="retire" rows="3"></textarea>
   <details><summary>Voir le corrigé</summary><p>Je retire 5 des deux côtés. x + 5 − 5 = 12 − 5, donc x = 7. Je vérifie avec 7 + 5 = 12.</p></details>
@@ -221,7 +485,24 @@
   <label for="part-inverse"><strong>Résous.</strong> <span class='math'>x : 3 = 5</span></label>
   <textarea id="part-inverse" rows="3"></textarea>
   <details><summary>Voir le corrigé</summary><p>Je multiplie les deux membres par 3. J’obtiens x = 15. Je vérifie avec 15 : 3 = 5.</p></details>
-</div></div></section>
+</div><h4>Pour t’entraîner seul·e</h4>
+<div class="task"><label for="pratique-4-0">Résous x + 6 = 15.</label>
+<textarea data-orbis-added-response id="pratique-4-0" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je retire 6 aux deux membres. x = 9. Vérification : 9 + 6 = 15.</p></details></div>
+<div class="task"><label for="pratique-4-1">Résous 14 = x + 5.</label>
+<textarea data-orbis-added-response id="pratique-4-1" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je retire 5 aux deux membres. 9 = x. Vérification : 14 = 9 + 5.</p></details></div>
+<div class="task"><label for="pratique-4-2">Résous x − 3 = 8.</label>
+<textarea data-orbis-added-response id="pratique-4-2" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>J’ajoute 3 aux deux membres. x = 11. Vérification : 11 − 3 = 8.</p></details></div>
+<div class="task"><label for="pratique-4-3">Résous x − 7 = 5.</label>
+<textarea data-orbis-added-response id="pratique-4-3" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>J’ajoute 7 de chaque côté. x = 12. Vérification : 12 − 7 = 5.</p></details></div>
+<div class="task"><label for="pratique-4-4">Répare la démarche. Sam retire 5 seulement à gauche de x + 5 = 13.</label>
+<textarea data-orbis-added-response id="pratique-4-4" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Il retire aussi 5 à droite. x = 13 − 5 = 8.</p></details></div>
+</div>
+</section>
 <section class="floor" id="bilan"><h2>Point d’étape avant de poursuivre</h2>
 <div class="assessment"><h3>Je montre ce que je sais</h3>
 <div class="task">
@@ -255,7 +536,27 @@
 <section class="floor" id="sequence5">
 <p class="eyebrow">Séquence 5</p><h2>Retrouver l’opération inverse</h2>
 <div class="theory"><h3>Je comprends</h3>
-<figure><img src="assets/noireau-operations-inverses-manga.png" alt="Noireau illustre l’ajout, le retrait, le regroupement et le partage."><figcaption>Chaque opération inverse défait l’action de départ.</figcaption></figure>
+<div class="worked walkthrough">
+<h4>Partager ou refaire les groupes</h4>
+<figure><img src="assets/noireau-operations-inverses-manga.png" alt="Noireau montre comment ajouter, retirer, grouper et partager des jetons." loading="lazy"></figure>
+<div class="model-step">
+<p><strong>Reconnais les groupes égaux.</strong> Deux boîtes identiques ont la même masse que dix jetons.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="mystery">x</span><span class="mystery">x</span></div><strong class="balance-equals">=</strong><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">2 · x = 10</p>
+</div>
+<div class="model-step">
+<p><strong>Partage les deux plateaux.</strong> Je garde une moitié de chaque côté. Une boîte correspond à un groupe de cinq jetons.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="mystery">x</span></div><strong class="balance-equals">=</strong><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">(2 · x) : 2 = 10 : 2</p>
+</div>
+<div class="model-step">
+<p><strong>Vérifie en reconstruisant.</strong> Deux groupes de cinq jetons donnent le total de départ.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">2 · 5 = 10</p>
+</div>
+</div>
+
+
 <p>Pour isoler x, défais l’action qui est faite à x. Applique l’opération inverse aux deux membres. Vérifie ensuite dans l’équation de départ.</p>
 <table><thead><tr><th scope="col">Action sur x</th><th scope="col">Action inverse sur les deux membres</th></tr></thead><tbody>
 <tr><td>Ajouter 5</td><td>Soustraire 5</td></tr>
@@ -263,9 +564,22 @@
 <tr><td>Multiplier par 3</td><td>Diviser par 3</td></tr>
 <tr><td>Diviser par 4</td><td>Multiplier par 4</td></tr>
 </tbody></table>
-<div class="worked"><h4>Une solution à vérifier</h4><p>Dans <span class="math">20 = 4 · x</span>, x est à droite. Je divise les deux membres par 4.</p><p class="steps"><span class="math">20 : 4 = (4 · x) : 4</span><br>
-<span class="math">5 = x</span></p><p>Je vérifie. <span class="math">4 · 5 = 20</span>.</p></div>
+
 </div><div class="exercise"><h3>Je m’entraîne</h3>
+<h4>Avec Noireau</h4>
+<div class="task"><p><strong>Résous 3 · x = 12.</strong></p><div class="sketch" aria-hidden="true"><div class="objects"><span class="mystery">x</span><span class="mystery">x</span><span class="mystery">x</span></div><strong class="balance-equals">=</strong><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div></div>
+<label for="guide-5-0">Indique combien de groupes identiques tu vois.</label>
+<textarea data-orbis-added-response id="guide-5-0" rows="1"></textarea>
+<label for="guide-5-1">Écris l’opération faite sur les deux membres.</label>
+<textarea data-orbis-added-response id="guide-5-1" rows="1"></textarea>
+<label for="guide-5-2">Donne x et vérifie.</label>
+<textarea data-orbis-added-response id="guide-5-2" rows="1"></textarea>
+<details><summary>Voir le corrigé</summary><p>Il y a trois groupes. Je divise par 3. x = 4 et 3 · 4 = 12.</p></details></div>
+<h4>Avec un indice</h4>
+<div class="task"><label for="indice-5"><strong>Résous x : 3 = 4.</strong> Choisis l’inverse du partage, puis vérifie.</label>
+<textarea data-orbis-added-response id="indice-5" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je multiplie les deux membres par 3. x = 12, car 12 : 3 = 4.</p></details></div>
+<h4>Premiers essais sans les étapes écrites</h4>
 <div class="task">
   <label for="inverse"><strong>Choisis l’opération inverse.</strong> Quelle opération défait le « − 6 » dans <span class="math">x − 6 = 8</span> ?</label>
   <textarea id="inverse" rows="2"></textarea>
@@ -286,17 +600,73 @@
   <textarea id="transfert-court" rows="2"></textarea>
   <details><summary>Voir le corrigé</summary><p>Je divise les deux membres par 7. J’obtiens 4 = x. Je vérifie avec 7 · 4 = 28.</p></details>
 </div>
+<h4>Pour t’entraîner seul·e</h4>
+<div class="task"><label for="pratique-5-0">Résous 4 · x = 20.</label>
+<textarea data-orbis-added-response id="pratique-5-0" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je divise les deux membres par 4. x = 5. Vérification : 4 · 5 = 20.</p></details></div>
+<div class="task"><label for="pratique-5-1">Résous 24 = 6 · x.</label>
+<textarea data-orbis-added-response id="pratique-5-1" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je divise les deux membres par 6. 4 = x, car 6 · 4 = 24.</p></details></div>
+<div class="task"><label for="pratique-5-2">Résous x : 5 = 3.</label>
+<textarea data-orbis-added-response id="pratique-5-2" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je multiplie les deux membres par 5. x = 15. Vérification : 15 : 5 = 3.</p></details></div>
+<div class="task"><label for="pratique-5-3">Résous x : 2 = 7.</label>
+<textarea data-orbis-added-response id="pratique-5-3" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je multiplie les deux membres par 2. x = 14. Vérification : 14 : 2 = 7.</p></details></div>
+<div class="task"><label for="pratique-5-4">Explique pourquoi on divise par 4 dans 4 · x = 20.</label>
+<textarea data-orbis-added-response id="pratique-5-4" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Quatre groupes identiques ont un total de 20. Diviser les deux côtés par 4 permet de ne garder qu’un groupe.</p></details></div>
 </div>
 </section>
 <section class="floor" id="sequence6">
 <p class="eyebrow">Séquence 6</p><h2>Isoler x en deux étapes</h2>
 <div class="theory"><h3>Je comprends</h3>
+<div class="worked walkthrough">
+<h4>Défaire deux actions dans le bon ordre</h4>
+<figure><img src="assets/noireau-sachets-et-jetons.jpg" alt="Noireau ouvre un sachet de jetons." loading="lazy"></figure>
+<div class="model-step">
+<p><strong>Repère les groupes et les jetons libres.</strong> Quatre boîtes identiques et deux jetons valent dix-huit jetons.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="mystery">x</span><span class="mystery">x</span><span class="mystery">x</span><span class="mystery">x</span><span class="counters"><span class="counter"></span><span class="counter"></span></span></div><strong class="balance-equals">=</strong><div class="objects"><span class="quantity">18 jetons</span></div></div>
+<p class="math">4 · x + 2 = 18</p>
+</div>
+<div class="model-step">
+<p><strong>Retire les jetons libres des deux côtés.</strong> J’annule l’ajout de deux. Il reste quatre boîtes à gauche et seize jetons à droite.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="mystery">x</span><span class="mystery">x</span><span class="mystery">x</span><span class="mystery">x</span></div><strong class="balance-equals">=</strong><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">4 · x = 16</p>
+</div>
+<div class="model-step">
+<p><strong>Partage en quatre et vérifie.</strong> Une boîte vaut quatre jetons. Je remets quatre groupes de quatre et les deux jetons libres.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">x = 4, car 4 · 4 + 2 = 18</p>
+</div>
+</div>
+
+<div class="worked walkthrough">
+<h4>Quand la dernière action est une soustraction</h4>
+<div class="model-step"><p><strong>Lis les actions dans l’ordre.</strong> Dans <span class="math">3 · x − 5 = 16</span>, on triple x puis on retire 5.</p><div class="sketch" aria-hidden="true"><span class="mystery">x</span><span>→ tripler → retirer 5 →</span><span class="quantity">16</span></div></div>
+<div class="model-step"><p><strong>Refais ce qui a été retiré.</strong> J’ajoute 5 aux deux membres. Il reste trois groupes identiques qui valent ensemble 21.</p><div class="sketch" aria-hidden="true"><span class="mystery">x</span><span class="mystery">x</span><span class="mystery">x</span><strong>=</strong><span class="quantity">21</span></div><p class="math">3 · x − 5 + 5 = 16 + 5, donc 3 · x = 21.</p></div>
+<div class="model-step"><p><strong>Partage puis contrôle.</strong> Je divise les deux membres par 3. Je remplace ensuite x par 7 dans l’équation de départ.</p><div class="sketch" aria-hidden="true"><span class="mystery">x</span><strong>=</strong><span class="quantity">7</span></div><p class="math">x = 7. Vérification : 3 · 7 − 5 = 16.</p></div>
+</div>
 <p>Pour calculer <span class="math">2 · x + 3</span>, on double x, puis on ajoute 3. Pour retrouver x, on défait la dernière action en premier.</p>
-<div class="worked"><h4>Exemple résolu</h4><p>Je pars de <span class="math">2 · x + 3 = 11</span>. Je retire 3 aux deux membres.</p><p class="steps"><span class="math">2 · x + 3 − 3 = 11 − 3</span><br>
-<span class="math">2 · x = 8</span></p><p>Je divise les deux membres par 2.</p><p class="steps"><span class="math">(2 · x) : 2 = 8 : 2</span><br>
-<span class="math">x = 4</span></p><p>Je vérifie dans l’équation de départ. <span class="math">2 · 4 + 3 = 11</span>.</p></div>
-<div class="worked"><h4>Quand la dernière action est une soustraction</h4><p>Dans <span class="math">3 · x − 5 = 16</span>, j’ajoute 5 aux deux membres pour obtenir <span class="math">3 · x = 21</span>. Je divise ensuite par 3. <span class="math">x = 7</span>. Je vérifie avec <span class="math">3 · 7 − 5 = 16</span>.</p></div>
+
+
 </div><div class="exercise"><h3>Je m’entraîne</h3>
+<h4>Avec Noireau</h4>
+<div class="task"><p><strong>Résous 3 · x + 2 = 17.</strong></p><div class="sketch" aria-hidden="true"><div class="objects"><span class="mystery">x</span><span class="mystery">x</span><span class="mystery">x</span><span class="counters"><span class="counter"></span><span class="counter"></span></span></div><strong class="balance-equals">=</strong><div class="objects"><span class="quantity">17 jetons</span></div></div>
+<label for="guide-6-0">Nomme la dernière action faite à x.</label>
+<textarea data-orbis-added-response id="guide-6-0" rows="1"></textarea>
+<label for="guide-6-1">Écris l’égalité après l’avoir défaite des deux côtés.</label>
+<textarea data-orbis-added-response id="guide-6-1" rows="1"></textarea>
+<label for="guide-6-2">Écris la division et la valeur de x.</label>
+<textarea data-orbis-added-response id="guide-6-2" rows="1"></textarea>
+<label for="guide-6-3">Vérifie dans l’équation de départ.</label>
+<textarea data-orbis-added-response id="guide-6-3" rows="1"></textarea>
+<details><summary>Voir le corrigé</summary><p>On ajoute 2 en dernier. Je retire 2 aux deux membres : 3 · x = 15. Je divise par 3 : x = 5. 3 · 5 + 2 = 17.</p></details></div>
+<h4>Avec un indice</h4>
+<div class="task"><label for="indice-6"><strong>Résous 2 · x − 3 = 11.</strong> Commence par défaire la soustraction. Poursuis et vérifie.</label>
+<textarea data-orbis-added-response id="indice-6" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>J’ajoute 3 aux deux membres : 2 · x = 14. Je divise par 2 : x = 7. 2 · 7 − 3 = 11.</p></details></div>
+<h4>Premiers essais sans les étapes écrites</h4>
 <div class="task">
   <label for="etape-finale"><strong>Termine la résolution.</strong> <span class="math">2 · x + 5 = 17</span> devient <span class="math">2 · x = 12</span> après avoir retiré 5. Quelle valeur de x obtiens-tu ?</label>
   <textarea id="etape-finale" rows="2"></textarea>
@@ -317,19 +687,78 @@
   <textarea id="verifie-deux" rows="2"></textarea>
   <details><summary>Voir le corrigé</summary><p>Oui. 5 · 8 + 2 vaut 42.</p></details>
 </div>
+<h4>Pour t’entraîner seul·e</h4>
+<div class="task"><label for="pratique-6-0">Résous 2 · x + 4 = 18.</label>
+<textarea data-orbis-added-response id="pratique-6-0" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je retire 4 : 2 · x = 14. Je divise par 2 : x = 7. Vérification : 2 · 7 + 4 = 18.</p></details></div>
+<div class="task"><label for="pratique-6-1">Résous 5 · x + 1 = 21.</label>
+<textarea data-orbis-added-response id="pratique-6-1" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je retire 1 : 5 · x = 20. Je divise par 5 : x = 4. Vérification : 5 · 4 + 1 = 21.</p></details></div>
+<div class="task"><label for="pratique-6-2">Résous 13 = 3 · x − 2.</label>
+<textarea data-orbis-added-response id="pratique-6-2" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>J’ajoute 2 : 15 = 3 · x. Je divise par 3 : 5 = x. Vérification : 3 · 5 − 2 = 13.</p></details></div>
+<div class="task"><label for="pratique-6-3">Résous x : 3 + 4 = 9.</label>
+<textarea data-orbis-added-response id="pratique-6-3" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je retire 4 : x : 3 = 5. Je multiplie par 3 : x = 15. Vérification : 15 : 3 + 4 = 9.</p></details></div>
+<div class="task"><label for="pratique-6-4">Résous x : 2 − 3 = 4.</label>
+<textarea data-orbis-added-response id="pratique-6-4" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>J’ajoute 3 : x : 2 = 7. Je multiplie par 2 : x = 14. Vérification : 14 : 2 − 3 = 4.</p></details></div>
+<div class="task"><label for="pratique-6-5">Répare la première transformation de 3 · x + 6 = 18. Lina écrit 3 · x = 18.</label>
+<textarea data-orbis-added-response id="pratique-6-5" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Elle doit retirer 6 aussi à droite. 3 · x = 12. Si elle poursuit, x = 4.</p></details></div>
+<div class="task"><label for="pratique-6-6">Explique ta première action dans 24 = 4 · x + 8.</label>
+<textarea data-orbis-added-response id="pratique-6-6" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je retire 8 aux deux membres pour obtenir 16 = 4 · x.</p></details></div>
 </div>
 </section>
 <section class="floor" id="sequence7">
 <p class="eyebrow">Séquence 7</p><h2>Comprendre les parenthèses et distribuer</h2>
 <div class="theory"><h3>Je comprends</h3>
+<div class="worked walkthrough">
+<h4>Ouvrir des groupes identiques</h4>
+<figure><img src="assets/noireau-sachets-et-jetons.jpg" alt="Noireau ouvre un sachet de jetons." loading="lazy"></figure>
+<div class="model-step">
+<p><strong>Lis un groupe complet.</strong> Chaque groupe contient un sachet de x jetons et deux jetons libres.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="mystery">x</span><span class="counters"><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">x + 2 par groupe</p>
+</div>
+<div class="model-step">
+<p><strong>Regarde les trois groupes.</strong> Le trois devant les parenthèses compte trois fois tout le contenu.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="object-group"><span class="mystery">x</span><span class="counters"><span class="counter"></span><span class="counter"></span></span></span><span class="object-group"><span class="mystery">x</span><span class="counters"><span class="counter"></span><span class="counter"></span></span></span><span class="object-group"><span class="mystery">x</span><span class="counters"><span class="counter"></span><span class="counter"></span></span></span></div></div>
+<p class="math">3 · (x + 2)</p>
+</div>
+<div class="model-step">
+<p><strong>Regroupe les objets de même sorte.</strong> Je compte trois sachets et six jetons libres. Cela donne deux écritures du même total.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="mystery">x</span><span class="mystery">x</span><span class="mystery">x</span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">3 · (x + 2) = 3 · x + 6</p>
+</div>
+</div>
+<div class="worked walkthrough">
+<h4>Partager avant d’ouvrir les parenthèses</h4>
+<div class="model-step"><p><strong>Repère les groupes.</strong> Deux groupes formés chacun d’une boîte et de trois jetons correspondent à quatorze jetons.</p>
+<div class="sketch" aria-hidden="true"><span class="object-group"><span class="mystery">x</span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="object-group"><span class="mystery">x</span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><strong>=</strong><span class="quantity">14 jetons</span></div><p class="math">2 · (x + 3) = 14</p></div>
+<div class="model-step"><p><strong>Partage les deux membres par deux.</strong> Un groupe correspond à sept jetons.</p><div class="sketch" aria-hidden="true"><span class="object-group"><span class="mystery">x</span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><strong>=</strong><span class="quantity">7 jetons</span></div><p class="math">x + 3 = 7</p></div>
+<div class="model-step"><p><strong>Retire trois des deux côtés et vérifie.</strong> La boîte vaut quatre. Deux groupes de sept donnent bien quatorze.</p><div class="sketch" aria-hidden="true"><span class="mystery">x</span><strong>=</strong><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div><p class="math">x = 4. Vérification : 2 · (4 + 3) = 14.</p></div>
+</div>
+<p>Cette partie est un prolongement. Tu peux reprendre les problèmes à la séquence suivante, puis revenir aux parenthèses quand tu es à l’aise avec les équations à deux étapes.</p>
 <p>Aborde cette séquence quand tu arrives à résoudre une équation à deux étapes. Tu peux ensuite reprendre les problèmes de la séquence suivante.</p>
-<div class="worked"><h4>Trois sachets identiques</h4><p>Chaque sachet contient x jetons verts et 2 jetons blancs.</p><div class="groups" aria-label="Trois sachets contiennent chacun x jetons verts et deux jetons blancs"><span>x + 2</span><span>x + 2</span><span>x + 2</span></div><p>Je compte trois groupes de x jetons verts et trois groupes de 2 jetons blancs.</p><p class="steps"><span class="math">3 · (x + 2) = 3 · x + 3 · 2</span><br>
-<span class="math">3 · (x + 2) = 3 · x + 6</span></p><p><strong>Développer</strong>, c’est multiplier chaque terme de la parenthèse. <strong>Factoriser</strong>, c’est refaire des groupes. Par exemple, 4 · x + 8 = 4 · (x + 2).</p></div>
-<div class="worked"><h4>Deux démarches à lire après l’exemple des sachets</h4><p>Dans <span class="math">2 · (x + 3) = 14</span>, deux groupes identiques font 14.</p><div class="groups methods"><div><strong>Partager d’abord</strong><p class="steps"><span class="math">x + 3 = 7</span><br>
-<span class="math">x = 4</span></p><p>Je divise d’abord les deux membres par 2.</p></div><div><strong>Développer d’abord</strong><p class="steps"><span class="math">2 · x + 6 = 14</span><br>
-<span class="math">2 · x = 8</span><br>
-<span class="math">x = 4</span></p><p>Je distribue 2 à x et à 3. Puis je retire 6 et je divise par 2.</p></div></div><p>Les deux démarches donnent x = 4. Je vérifie avec <span class="math">2 · (4 + 3) = 14</span>.</p></div>
+
+
 </div><div class="exercise"><h3>Je m’entraîne</h3>
+<h4>Avec Noireau</h4>
+<div class="task"><p><strong>Développe 2 · (x + 3).</strong></p><div class="sketch" aria-hidden="true"><div class="objects"><span class="object-group"><span class="mystery">x</span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></span><span class="object-group"><span class="mystery">x</span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></span></div></div>
+<label for="guide-7-0">Écris combien de groupes tu as.</label>
+<textarea data-orbis-added-response id="guide-7-0" rows="1"></textarea>
+<label for="guide-7-1">Écris combien de sachets et de jetons libres tu obtiens.</label>
+<textarea data-orbis-added-response id="guide-7-1" rows="1"></textarea>
+<label for="guide-7-2">Écris l’expression développée.</label>
+<textarea data-orbis-added-response id="guide-7-2" rows="1"></textarea>
+<details><summary>Voir le corrigé</summary><p>Deux groupes donnent deux sachets et six jetons libres. L’expression est 2 · x + 6.</p></details></div>
+<h4>Avec un indice</h4>
+<div class="task"><label for="indice-7"><strong>Développe 4 · (x + 1).</strong> Compte séparément les sachets et les jetons.</label>
+<textarea data-orbis-added-response id="indice-7" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Quatre sachets et quatre jetons libres, donc 4 · x + 4.</p></details></div>
+<h4>Premiers essais sans les étapes écrites</h4>
 <div class="task">
   <label for="developper"><strong>Développe.</strong> <span class="math">5 · (x + 2)</span></label>
   <textarea id="developper" rows="2"></textarea>
@@ -350,14 +779,65 @@
   <textarea id="facteur" rows="2"></textarea>
   <details><summary>Voir le corrigé</summary><p>5 · x + 15 = 5 · (x + 3), car 15 = 5 · 3.</p></details>
 </div>
+<h4>Pour t’entraîner seul·e</h4>
+<div class="task"><label for="pratique-7-0">Développe 3 · (x + 5).</label>
+<textarea data-orbis-added-response id="pratique-7-0" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>3 · x + 15.</p></details></div>
+<div class="task"><label for="pratique-7-1">Corrige 2 · (x + 4) = 2 · x + 4.</label>
+<textarea data-orbis-added-response id="pratique-7-1" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Le 2 multiplie aussi le 4. On obtient 2 · x + 8.</p></details></div>
+<div class="task"><label for="pratique-7-2">Résous 2 · (x + 4) = 18 en partageant d’abord.</label>
+<textarea data-orbis-added-response id="pratique-7-2" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je divise par 2 : x + 4 = 9. Je retire 4 : x = 5. Vérification : 2 · (5 + 4) = 18.</p></details></div>
+<div class="task"><label for="pratique-7-3">Récris 3 · x + 12 sous forme de trois groupes identiques.</label>
+<textarea data-orbis-added-response id="pratique-7-3" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>3 · (x + 4), car 12 = 3 · 4.</p></details></div>
+<div class="task"><label for="pratique-7-4">Pour x = 2, compare les résultats de 3 · (x + 4) et de 3 · x + 4.</label>
+<textarea data-orbis-added-response id="pratique-7-4" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>3 · (2 + 4) = 18. 3 · 2 + 4 = 10. Les expressions donnent des résultats différents ici.</p></details></div>
 </div>
 </section>
 <section class="floor" id="sequence8">
 <p class="eyebrow">Séquence 8</p><h2>Traduire une histoire en équation</h2>
 <div class="theory"><h3>Je comprends</h3>
-<div class="worked"><h4>Les achats de Noireau</h4><p>Trois cahiers identiques et un stylo à 2 francs coûtent ensemble 17 francs.</p><p><strong>Je nomme x.</strong> x est le prix d’un cahier, en francs.</p><p><strong>Je traduis.</strong> Trois cahiers coûtent 3 · x francs. Avec le stylo, <span class="math">3 · x + 2 = 17</span>.</p><p><strong>Je résous.</strong> Je retire 2 aux deux membres, puis je divise par 3.</p><p class="steps"><span class="math">3 · x = 15</span><br>
-<span class="math">x = 5</span></p><p><strong>Je vérifie.</strong> <span class="math">3 · 5 + 2 = 17</span>.</p><p><strong>Je réponds.</strong> Un cahier coûte 5 francs.</p></div>
+<div class="worked walkthrough">
+<h4>Modéliser l’achat de Noireau</h4>
+<figure><img src="assets/noireau-cahiers-et-stylo.jpg" alt="Noireau présente deux lots. Chacun contient trois cahiers et un stylo." loading="lazy"><figcaption>Pour l’exemple, regarde un seul lot de trois cahiers et un stylo.</figcaption></figure>
+<div class="model-step">
+<p><strong>Nomme la quantité cherchée.</strong> Trois cahiers identiques et un stylo à 2 francs coûtent 17 francs. J’appelle x le prix d’un seul cahier.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="mystery">x</span></div></div>
+<p class="math">x désigne un prix en francs</p>
+</div>
+<div class="model-step">
+<p><strong>Représente, puis écris l’égalité.</strong> Trois cases identiques représentent les trois prix. Deux jetons représentent les deux francs du stylo.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="mystery">x</span><span class="mystery">x</span><span class="mystery">x</span><span class="counters"><span class="counter"></span><span class="counter"></span></span></div><strong class="balance-equals">=</strong><div class="objects"><span class="quantity">17 jetons</span></div></div>
+<p class="math">3 · x + 2 = 17</p>
+</div>
+<div class="model-step">
+<p><strong>Résous et réponds dans l’histoire.</strong> Je retire deux francs, puis je partage le prix des cahiers en trois. Je contrôle le total et je donne le prix d’un cahier.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">3 · x = 15, puis x = 5. 3 · 5 + 2 = 17.</p>
+</div>
+</div>
+
+
 </div><div class="exercise"><h3>Je m’entraîne</h3>
+<h4>Avec Noireau</h4>
+<div class="task"><p><strong>Deux entrées au même prix et des frais de 3 francs coûtent 19 francs.</strong></p><div class="sketch" aria-hidden="true"><div class="objects"><span class="mystery">x</span><span class="mystery">x</span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div><strong class="balance-equals">=</strong><div class="objects"><span class="quantity">19 jetons</span></div></div>
+<label for="guide-8-0">Dis ce que x représente et donne son unité.</label>
+<textarea data-orbis-added-response id="guide-8-0" rows="1"></textarea>
+<label for="guide-8-1">Écris l’équation.</label>
+<textarea data-orbis-added-response id="guide-8-1" rows="1"></textarea>
+<label for="guide-8-2">Résous l’équation.</label>
+<textarea data-orbis-added-response id="guide-8-2" rows="1"></textarea>
+<label for="guide-8-3">Vérifie et réponds par une phrase.</label>
+<textarea data-orbis-added-response id="guide-8-3" rows="1"></textarea>
+<details><summary>Voir le corrigé</summary><p>x est le prix d’une entrée en francs. 2 · x + 3 = 19, puis 2 · x = 16 et x = 8. 2 · 8 + 3 = 19. Une entrée coûte 8 francs.</p></details></div>
+<h4>Avec un indice</h4>
+<div class="task"><label for="indice-8"><strong>Trois bouteilles identiques et un gobelet à 2 francs coûtent 14 francs.</strong> Nomme x, puis écris l’équation avant de résoudre.</label>
+<textarea data-orbis-added-response id="indice-8" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>x est le prix d’une bouteille. 3 · x + 2 = 14. Je retire 2 et je divise par 3. Une bouteille coûte 4 francs. 3 · 4 + 2 = 14.</p></details></div>
+<h4>Premiers essais sans les étapes écrites</h4>
 <div class="task">
   <label for="reduction"><strong>Traduis.</strong> Après une réduction de 5 francs, un jeu coûte 24 francs. x est le prix avant la réduction. Écris l’équation.</label>
   <textarea id="reduction" rows="2"></textarea>
@@ -383,10 +863,46 @@
   <textarea id="perimetre" rows="2"></textarea>
   <details><summary>Voir le corrigé</summary><p>2 · 10 + 2 · x = 34. En poursuivant, on obtient 2 · x = 14, puis x = 7 cm.</p></details>
 </div>
+<h4>Pour t’entraîner seul·e</h4>
+<div class="task"><label for="pratique-8-0">Modélise. Après avoir dépensé 5 francs, Lou en a 12. Combien avait-elle avant ?</label>
+<textarea data-orbis-added-response id="pratique-8-0" rows="4"></textarea>
+<details><summary>Voir le corrigé</summary><p>x est le montant au départ. x − 5 = 12. Lou avait 17 francs. 17 − 5 = 12.</p></details></div>
+<div class="task"><label for="pratique-8-1">Modélise. Quatre cartons identiques et 3 livres à part font 27 livres. Combien de livres par carton ?</label>
+<textarea data-orbis-added-response id="pratique-8-1" rows="4"></textarea>
+<details><summary>Voir le corrigé</summary><p>x est le nombre par carton. 4 · x + 3 = 27. 4 · x = 24, donc 6 livres par carton. 4 · 6 + 3 = 27.</p></details></div>
+<div class="task"><label for="pratique-8-2">Modélise. Deux cordes identiques et 8 cm supplémentaires mesurent 32 cm. Quelle est la longueur d’une corde ?</label>
+<textarea data-orbis-added-response id="pratique-8-2" rows="4"></textarea>
+<details><summary>Voir le corrigé</summary><p>x est la longueur en cm. 2 · x + 8 = 32, donc x = 12. Chaque corde mesure 12 cm. 2 · 12 + 8 = 32.</p></details></div>
+<div class="task"><label for="pratique-8-3">Modélise. Un jeu a 4 équipes identiques. Après l’arrivée d’un joueur dans chacune, on compte 20 joueurs. Combien y en avait-il par équipe au départ ?</label>
+<textarea data-orbis-added-response id="pratique-8-3" rows="4"></textarea>
+<details><summary>Voir le corrigé</summary><p>x est le nombre initial par équipe. 4 · (x + 1) = 20, donc x + 1 = 5 et x = 4 joueurs. On peut aussi écrire 4 · x + 4 = 20.</p></details></div>
+<div class="task"><label for="pratique-8-4">Invente une situation qui correspond à 2 · x + 7 = 25.</label>
+<textarea data-orbis-added-response id="pratique-8-4" rows="4"></textarea>
+<details><summary>Voir le corrigé</summary><p>Par exemple, deux repas au même prix et une boisson à 7 francs coûtent 25 francs. x représente le prix d’un repas.</p></details></div>
 </div>
 </section>
 <section class="floor" id="sequence9">
 <p class="eyebrow">Séquence 9</p><h2>Réinvestir les acquis</h2>
+<div class="theory"><h3>Je vérifie une solution</h3>
+<div class="worked walkthrough">
+<h4>Relire une solution avant de l’accepter</h4>
+<figure><img src="assets/noireau-trajet-et-musee.jpg" alt="Noireau distingue les deux billets de bus et la carte du musée." loading="lazy"></figure>
+<div class="model-step">
+<p><strong>Reviens à la question.</strong> Deux trajets et une entrée à 5 francs coûtent 15 francs. Chaque trajet coûte peut-être 5 francs.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="mystery">x</span><span class="mystery">x</span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div><strong class="balance-equals">=</strong><div class="objects"><span class="quantity">15 jetons</span></div></div>
+<p class="math">2 · x + 5 = 15</p>
+</div>
+<div class="model-step">
+<p><strong>Remplace x.</strong> Je recalcule le prix des deux trajets, puis j’ajoute celui de l’entrée.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span><span class="counters"><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span><span class="counter"></span></span></div></div>
+<p class="math">2 · 5 + 5 = 15</p>
+</div>
+<div class="model-step">
+<p><strong>Compare et réponds.</strong> Le total calculé est égal au total annoncé. La valeur convient.</p>
+<div class="sketch" aria-hidden="true"><div class="objects"><span class="quantity">15 jetons</span></div><strong class="balance-equals">=</strong><div class="objects"><span class="quantity">15 jetons</span></div></div>
+<p class="math">Un trajet coûte 5 francs.</p>
+</div>
+</div></div>
 <div class="assessment"><h3>Je montre ce que je sais</h3>
 <p>Fais un premier essai avec les aides convenues. Ouvre ensuite le corrigé de chaque consigne.</p>
 <div class="task">
@@ -424,12 +940,529 @@
   <textarea id="bilan-cree" rows="2"></textarea>
   <details><summary>Voir le corrigé</summary><p>Par exemple, deux places au même prix et une boisson à 5 francs coûtent 17 francs. x est le prix d’une place.</p></details>
 </div>
+<h4>Nouveaux défis et rappel différé</h4>
+<div class="task"><label for="pratique-9-0">Résous 2 · x + 1 = 15.</label>
+<textarea data-orbis-added-response id="pratique-9-0" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je retire 1 puis je divise par 2. x = 7. Vérification : 2 · 7 + 1 = 15.</p></details></div>
+<div class="task"><label for="pratique-9-1">Trouve la règle. Pour x boîtes contenant chacune 6 cartes, il y a aussi 2 cartes à part.</label>
+<textarea data-orbis-added-response id="pratique-9-1" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>La règle est 6 · x + 2.</p></details></div>
+<div class="task"><label for="pratique-9-2">Quelques jours plus tard, résous 19 = 4 · x + 3.</label>
+<textarea data-orbis-added-response id="pratique-9-2" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je retire 3 : 16 = 4 · x. Je divise par 4 : 4 = x. Vérification : 4 · 4 + 3 = 19.</p></details></div>
+<div class="task"><label for="pratique-9-3">Quelques jours plus tard, résous le problème. Trois paquets identiques et 2 autocollants séparés font 23 autocollants. Combien par paquet ?</label>
+<textarea data-orbis-added-response id="pratique-9-3" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>x est le nombre dans un paquet. 3 · x + 2 = 23. Après retrait et partage, x = 7. 3 · 7 + 2 = 23.</p></details></div>
 </div><div class="theory"><h3>Je sais quoi revoir</h3>
 <ul><li>J’hésite sur la première opération. Je reprends l’exemple de la séquence 6.</li><li>J’oublie de transformer un membre. Je refais la vérification dans l’équation de départ.</li><li>J’hésite en lisant une histoire. Je commence par une phrase qui dit ce que représente x.</li></ul>
 </div>
 </section>
+<section class="floor" id="sequence10">
+<p class="eyebrow">Séquence 10</p>
+<h2>Lire les écritures courtes des manuels</h2>
+<div class="theory">
+<h3>Je comprends</h3>
+<p>Dans ce cahier, le point médian montre la multiplication. Dans certains manuels, le point est omis entre un nombre et une lettre. Le nombre qui multiplie la lettre s’appelle le coefficient.</p>
+<figure><img src="assets/noireau-sachets-et-jetons.jpg" alt="Noireau observe des sachets identiques." loading="lazy"></figure>
+<div class="worked walkthrough">
+<h4>Trois sachets identiques</h4>
+<div class="model-step">
+<p><strong>Repère ce qui se répète.</strong> Chaque sachet contient x jetons. Trois sachets identiques donnent trois fois cette quantité.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="mystery variable-tile">x</span><span class="mystery variable-tile">x</span><span class="mystery variable-tile">x</span></div>
+<p class="math">x + x + x</p>
+</div>
+<div class="model-step">
+<p><strong>Écris le produit.</strong> Je garde le nombre de sachets et la quantité par sachet.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="quantity">3 sachets</span><span class="quantity">x jetons par sachet</span></div>
+<p class="math">3 · x</p>
+</div>
+<div class="model-step">
+<p><strong>Reconnais la forme courte.</strong> Dans un manuel, je peux lire 3x pour le même produit. Avec quatre jetons par sachet, le total est douze.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="quantity">4</span><span class="quantity">4</span><span class="quantity">4</span></div>
+<p class="math">3x = 3 · x. Pour x = 4, cela donne 3 · 4 = 12.</p>
+</div>
+</div>
+</div>
+<div class="exercise">
+<h3>Je m’entraîne</h3>
+<h4>Avec Noireau</h4>
+<div class="task">
+<p><strong>Un manuel écrit 4x.</strong></p>
+<label for="suite-10-guide-0">Décris ce que représente le 4.</label>
+<textarea data-orbis-added-response id="suite-10-guide-0" rows="1"></textarea>
+<label for="suite-10-guide-1">Réécris le produit avec un point médian.</label>
+<textarea data-orbis-added-response id="suite-10-guide-1" rows="1"></textarea>
+<label for="suite-10-guide-2">Calcule sa valeur pour x = 3.</label>
+<textarea data-orbis-added-response id="suite-10-guide-2" rows="1"></textarea>
+<details><summary>Voir le corrigé</summary><p>4 indique le nombre de fois qu’on prend x. On écrit 4 · x. Avec x = 3, 4 · 3 = 12.</p></details>
+</div>
+<h4>Avec un indice</h4>
+<div class="task">
+<label for="suite-10-indice"><strong>Lis 5x + 2.</strong> Remets le point médian là où un signe est sous-entendu.</label>
+<textarea data-orbis-added-response id="suite-10-indice" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>5 · x + 2. Le 2 est ajouté après la multiplication.</p></details>
+</div>
+<h4>Pour t’entraîner seul·e</h4>
+<div class="task">
+<label for="suite-10-essai-0">Réécris 7x avec un point médian.</label>
+<textarea data-orbis-added-response id="suite-10-essai-0" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>7 · x.</p></details>
+</div>
+<div class="task">
+<label for="suite-10-essai-1">Explique comment lire 2x.</label>
+<textarea data-orbis-added-response id="suite-10-essai-1" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>Deux fois x, donc 2 · x.</p></details>
+</div>
+<div class="task">
+<label for="suite-10-essai-2">Réécris 3(x + 2) avec un point médian.</label>
+<textarea data-orbis-added-response id="suite-10-essai-2" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>3 · (x + 2). On multiplie tout le contenu des parenthèses.</p></details>
+</div>
+<div class="task">
+<label for="suite-10-essai-3">Calcule 6x pour x = 2.</label>
+<textarea data-orbis-added-response id="suite-10-essai-3" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>6 · 2 = 12.</p></details>
+</div>
+<div class="task">
+<label for="suite-10-essai-4">Calcule 4x + 1 pour x = 5.</label>
+<textarea data-orbis-added-response id="suite-10-essai-4" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>4 · 5 + 1 = 21.</p></details>
+</div>
+<div class="task">
+<label for="suite-10-essai-5">Réécris 1x sous sa forme la plus simple.</label>
+<textarea data-orbis-added-response id="suite-10-essai-5" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>1 · x = x.</p></details>
+</div>
+<div class="task">
+<label for="suite-10-essai-6">Pour x = 5, compare 3x et 3 + x.</label>
+<textarea data-orbis-added-response id="suite-10-essai-6" rows="2"></textarea>
+<details><summary>Voir le corrigé</summary><p>3 · 5 = 15, tandis que 3 + 5 = 8.</p></details>
+</div>
+</div>
+</section>
+
+<section class="floor" id="sequence11">
+<p class="eyebrow">Séquence 11</p>
+<h2>Regrouper les termes semblables</h2>
+<div class="theory">
+<h3>Je comprends</h3>
+<p>Les termes s’ajoutent ou se soustraient. Une tuile longue représente x et un petit carré représente une unité. On regroupe les termes en x entre eux, et les nombres seuls entre eux.</p>
+<figure><img src="assets/noireau-tuiles-algebriques.jpg" alt="Noireau sépare les tuiles longues des petits carrés." loading="lazy"></figure>
+<div class="worked walkthrough">
+<h4>Deux sortes de tuiles</h4>
+<div class="model-step">
+<p><strong>Représente chaque terme.</strong> Je pose une tuile pour le premier x, trois unités, puis deux tuiles pour 2 · x et une unité.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="mystery variable-tile">x</span><span class="quantity">1</span><span class="quantity">1</span><span class="quantity">1</span><span class="mystery variable-tile">x</span><span class="mystery variable-tile">x</span><span class="quantity">1</span></div>
+<p class="math">x + 3 + 2 · x + 1</p>
+</div>
+<div class="model-step">
+<p><strong>Rassemble par sorte.</strong> Je rassemble les trois tuiles en x. Je rassemble aussi les quatre unités.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="mystery variable-tile">x</span><span class="mystery variable-tile">x</span><span class="mystery variable-tile">x</span><span class="quantity">4 unités</span></div>
+<p class="math">3 · x + 4</p>
+</div>
+<div class="model-step">
+<p><strong>Teste la réécriture sur une valeur.</strong> Pour x = 2, l’ancienne et la nouvelle écriture donnent toutes deux dix. Le regroupement des tuiles explique pourquoi elles ont la même valeur pour tout x.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="quantity">2</span><span class="quantity">2</span><span class="quantity">2</span><span class="quantity">4</span></div>
+<p class="math">2 + 3 + 2 · 2 + 1 = 10 et 3 · 2 + 4 = 10.</p>
+</div>
+</div>
+</div>
+<div class="exercise">
+<h3>Je m’entraîne</h3>
+<h4>Avec Noireau</h4>
+<div class="task">
+<p><strong>Réduis x + 4 + x + 2.</strong></p>
+<label for="suite-11-guide-0">Compte les termes en x.</label>
+<textarea data-orbis-added-response id="suite-11-guide-0" rows="1"></textarea>
+<label for="suite-11-guide-1">Additionne les nombres seuls.</label>
+<textarea data-orbis-added-response id="suite-11-guide-1" rows="1"></textarea>
+<label for="suite-11-guide-2">Écris l’expression réduite.</label>
+<textarea data-orbis-added-response id="suite-11-guide-2" rows="1"></textarea>
+<details><summary>Voir le corrigé</summary><p>Deux termes en x forment 2 · x. Les unités donnent 4 + 2 = 6. L’expression réduite est 2 · x + 6.</p></details>
+</div>
+<h4>Avec un indice</h4>
+<div class="task">
+<label for="suite-11-indice"><strong>Réduis 2 · x + 5 + 3 · x.</strong> Dessine les tuiles en x et les unités à part.</label>
+<textarea data-orbis-added-response id="suite-11-indice" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Deux tuiles et trois tuiles donnent 5 · x. Les cinq unités restent. Résultat : 5 · x + 5.</p></details>
+</div>
+<h4>Pour t’entraîner seul·e</h4>
+<div class="task">
+<label for="suite-11-essai-0">Réduis x + x + 3.</label>
+<textarea data-orbis-added-response id="suite-11-essai-0" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>2 · x + 3.</p></details>
+</div>
+<div class="task">
+<label for="suite-11-essai-1">Réduis 4 + x + 2.</label>
+<textarea data-orbis-added-response id="suite-11-essai-1" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>x + 6.</p></details>
+</div>
+<div class="task">
+<label for="suite-11-essai-2">Réduis 3 · x + 2 · x + 4.</label>
+<textarea data-orbis-added-response id="suite-11-essai-2" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>5 · x + 4.</p></details>
+</div>
+<div class="task">
+<label for="suite-11-essai-3">Réduis 7 · x − 2 · x + 1.</label>
+<textarea data-orbis-added-response id="suite-11-essai-3" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>5 · x + 1.</p></details>
+</div>
+<div class="task">
+<label for="suite-11-essai-4">Réduis 4 · x + 8 − x − 3.</label>
+<textarea data-orbis-added-response id="suite-11-essai-4" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>3 · x + 5.</p></details>
+</div>
+<div class="task">
+<label for="suite-11-essai-5">Explique pourquoi x + 4 ne se réduit pas en 5 · x.</label>
+<textarea data-orbis-added-response id="suite-11-essai-5" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Quatre unités sont différentes de quatre fois x. Pour x = 2, x + 4 vaut 6 et 5 · x vaut 10.</p></details>
+</div>
+<div class="task">
+<label for="suite-11-essai-6">Réduis le membre gauche de x + x + 6 = 18, puis résous.</label>
+<textarea data-orbis-added-response id="suite-11-essai-6" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>2 · x + 6 = 18, puis 2 · x = 12 et x = 6. Vérification : 6 + 6 + 6 = 18.</p></details>
+</div>
+</div>
+</section>
+
+<section class="floor" id="sequence12">
+<p class="eyebrow">Séquence 12</p>
+<h2>Résoudre avec x des deux côtés</h2>
+<div class="theory">
+<h3>Je comprends</h3>
+<p>Tous les sacs marqués x représentent la même quantité. Retirer un sac de chaque plateau revient à soustraire x aux deux membres. Le dessin montre le geste, puis l’écriture garde la trace de l’opération.</p>
+<figure><img src="assets/noireau-retire-des-jetons.jpg" alt="Noireau fait le même geste sur les deux plateaux de la balance." loading="lazy"></figure>
+<div class="worked walkthrough">
+<h4>Retirer des sacs identiques</h4>
+<div class="model-step">
+<p><strong>Lis les deux plateaux.</strong> À gauche, il y a trois sacs et deux jetons. À droite, il y a un sac et dix jetons.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="mystery variable-tile">x</span><span class="mystery variable-tile">x</span><span class="mystery variable-tile">x</span><span class="quantity">2 jetons</span><strong>=</strong><span class="mystery variable-tile">x</span><span class="quantity">10 jetons</span></div>
+<p class="math">3 · x + 2 = x + 10</p>
+</div>
+<div class="model-step">
+<p><strong>Retire un sac des deux côtés.</strong> Trois sacs moins un en laissent deux. Un sac moins un laisse seulement les jetons.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="mystery variable-tile">x</span><span class="mystery variable-tile">x</span><span class="quantity">2 jetons</span><strong>=</strong><span class="quantity">10 jetons</span></div>
+<p class="math">2 · x + 2 = 10</p>
+</div>
+<div class="model-step">
+<p><strong>Isole x et vérifie.</strong> Je retire deux jetons de chaque côté, puis je partage en deux. Avec quatre jetons par sac, les deux plateaux valent quatorze.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="mystery variable-tile">x</span><strong>=</strong><span class="quantity">4 jetons</span></div>
+<p class="math">2 · x = 8, puis x = 4. Vérification : 3 · 4 + 2 = 4 + 10 = 14.</p>
+</div>
+</div>
+</div>
+<div class="exercise">
+<h3>Je m’entraîne</h3>
+<h4>Avec Noireau</h4>
+<div class="task">
+<p><strong>Résous 3 · x + 1 = x + 9.</strong></p>
+<label for="suite-12-guide-0">Décris les deux membres avec des sacs et des jetons.</label>
+<textarea data-orbis-added-response id="suite-12-guide-0" rows="1"></textarea>
+<label for="suite-12-guide-1">Écris ce qui reste après avoir retiré un sac des deux côtés.</label>
+<textarea data-orbis-added-response id="suite-12-guide-1" rows="1"></textarea>
+<label for="suite-12-guide-2">Isole x en indiquant les opérations.</label>
+<textarea data-orbis-added-response id="suite-12-guide-2" rows="1"></textarea>
+<label for="suite-12-guide-3">Vérifie les deux membres de départ.</label>
+<textarea data-orbis-added-response id="suite-12-guide-3" rows="1"></textarea>
+<details><summary>Voir le corrigé</summary><p>Après retrait de x, 2 · x + 1 = 9. Je retire 1, puis je divise par 2. x = 4. Vérification : 13 = 13.</p></details>
+</div>
+<h4>Avec un indice</h4>
+<div class="task">
+<label for="suite-12-indice"><strong>Résous 4 · x + 3 = 2 · x + 13.</strong> Commence par enlever deux sacs de chaque côté.</label>
+<textarea data-orbis-added-response id="suite-12-indice" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>2 · x + 3 = 13, puis 2 · x = 10 et x = 5. Les deux membres valent 23.</p></details>
+</div>
+<h4>Pour t’entraîner seul·e</h4>
+<div class="task">
+<label for="suite-12-essai-0">Résous 2 · x + 3 = x + 9.</label>
+<textarea data-orbis-added-response id="suite-12-essai-0" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je retire x : x + 3 = 9. Je retire 3 : x = 6. Les deux membres valent 15.</p></details>
+</div>
+<div class="task">
+<label for="suite-12-essai-1">Résous 5 · x = 2 · x + 12.</label>
+<textarea data-orbis-added-response id="suite-12-essai-1" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je retire 2 · x : 3 · x = 12. Je divise par 3 : x = 4. Les deux membres valent 20.</p></details>
+</div>
+<div class="task">
+<label for="suite-12-essai-2">Résous x + 12 = 3 · x + 2.</label>
+<textarea data-orbis-added-response id="suite-12-essai-2" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je retire x aux deux membres, puis 2 : 10 = 2 · x. x = 5. Les deux membres valent 17.</p></details>
+</div>
+<div class="task">
+<label for="suite-12-essai-3">Résous 4 · x + 2 = 2 · x + 16.</label>
+<textarea data-orbis-added-response id="suite-12-essai-3" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je retire 2 · x, puis 2. 2 · x = 14, donc x = 7. Les deux membres valent 30.</p></details>
+</div>
+<div class="task">
+<label for="suite-12-essai-4">Explique pourquoi aucune valeur ne convient à 2 · x + 1 = 2 · x + 3.</label>
+<textarea data-orbis-added-response id="suite-12-essai-4" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Après avoir retiré 2 · x aux deux membres, on obtient 1 = 3, qui est faux.</p></details>
+</div>
+<div class="task">
+<label for="suite-12-essai-5">Explique pourquoi toute valeur réelle convient à x + x + 3 = 2 · x + 3.</label>
+<textarea data-orbis-added-response id="suite-12-essai-5" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>x + x = 2 · x pour toute valeur réelle. Les deux membres sont deux écritures de la même expression.</p></details>
+</div>
+<div class="task">
+<label for="suite-12-essai-6">Répare la démarche. Sam passe de 4 · x + 2 = x + 14 à 3 · x + 2 = x + 14.</label>
+<textarea data-orbis-added-response id="suite-12-essai-6" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Il a retiré x seulement à gauche. Après retrait des deux côtés, on obtient 3 · x + 2 = 14, puis x = 4.</p></details>
+</div>
+</div>
+</section>
+
+<section class="floor" id="sequence13">
+<p class="eyebrow">Séquence 13</p>
+<h2>Travailler avec les nombres négatifs</h2>
+<div class="theory">
+<h3>Je comprends</h3>
+<p>Un nombre et son opposé font zéro. Les symboles +1 et −1 distinguent les tuiles même sur une impression sans couleur. Une boîte représente une quantité qu’on cherche. Pour une quantité négative, on passe aux tuiles signées ou à la droite numérique.</p>
+<figure><img src="assets/noireau-tuiles-algebriques.jpg" alt="Noireau trie des tuiles de même forme." loading="lazy"></figure>
+<div class="worked walkthrough">
+<h4>Former des paires qui valent zéro</h4>
+<div class="model-step">
+<p><strong>Pose les tuiles.</strong> J’utilise une tuile par unité positive ou négative.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="quantity unit-tile">+1</span><span class="quantity unit-tile">+1</span><span class="quantity unit-tile">+1</span><span class="quantity unit-tile">−1</span><span class="quantity unit-tile">−1</span></div>
+<p class="math">3 + (−2)</p>
+</div>
+<div class="model-step">
+<p><strong>Associe une tuile de chaque signe.</strong> Chaque paire contient +1 et −1. Elle vaut zéro.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="quantity">+1 et −1 = 0</span><span class="quantity">+1 et −1 = 0</span></div>
+<p class="math">+1 + (−1) = 0</p>
+</div>
+<div class="model-step">
+<p><strong>Lis ce qui reste.</strong> Après avoir retiré les deux paires, il reste une unité positive.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="quantity unit-tile">+1</span></div>
+<p class="math">3 + (−2) = 1. De même, x et −x s’annulent.</p>
+</div>
+</div>
+<div class="worked walkthrough">
+<h4>Une équation dont la solution est négative</h4>
+<div class="model-step">
+<p><strong>Repère la dernière action.</strong> Dans x + 5 = 2, on a avancé de cinq sur la droite numérique pour arriver à deux.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="quantity">départ x</span><strong>→ +5 →</strong><span class="quantity">arrivée 2</span></div>
+<p class="math">x + 5 = 2</p>
+</div>
+<div class="model-step">
+<p><strong>Défais cette action.</strong> Je retire cinq aux deux membres. En reculant de cinq à partir de deux, je passe par zéro et j’arrive à moins trois.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="quantity">−3</span><span class="quantity">−2</span><span class="quantity unit-tile">−1</span><span class="quantity">0</span><span class="quantity">1</span><span class="quantity">2</span></div>
+<p class="math">x + 5 − 5 = 2 − 5, donc x = −3.</p>
+</div>
+<div class="model-step">
+<p><strong>Remplace x dans l’équation de départ.</strong> Je pars de moins trois et j’avance de cinq. J’arrive bien à deux.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="quantity">départ −3</span><strong>→ +5 →</strong><span class="quantity">arrivée 2</span></div>
+<p class="math">−3 + 5 = 2.</p>
+</div>
+</div>
+</div>
+<div class="exercise">
+<h3>Je m’entraîne</h3>
+<h4>Avec Noireau</h4>
+<div class="task">
+<p><strong>Résous 2 · x + 3 = −5.</strong></p>
+<label for="suite-13-guide-0">Indique ce que tu enlèves aux deux membres.</label>
+<textarea data-orbis-added-response id="suite-13-guide-0" rows="1"></textarea>
+<label for="suite-13-guide-1">Calcule −5 − 3 et écris l’équation obtenue.</label>
+<textarea data-orbis-added-response id="suite-13-guide-1" rows="1"></textarea>
+<label for="suite-13-guide-2">Divise les deux membres et donne x.</label>
+<textarea data-orbis-added-response id="suite-13-guide-2" rows="1"></textarea>
+<label for="suite-13-guide-3">Vérifie dans l’équation de départ.</label>
+<textarea data-orbis-added-response id="suite-13-guide-3" rows="1"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je retire 3 : 2 · x = −8. Je divise par 2 : x = −4. Vérification : 2 · (−4) + 3 = −5.</p></details>
+</div>
+<h4>Avec un indice</h4>
+<div class="task">
+<label for="suite-13-indice"><strong>Résous x + 7 = 3.</strong> Pars de 3 sur une droite numérique et recule de 7.</label>
+<textarea data-orbis-added-response id="suite-13-indice" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>x = 3 − 7 = −4. Vérification : −4 + 7 = 3.</p></details>
+</div>
+<h4>Pour t’entraîner seul·e</h4>
+<div class="task">
+<label for="suite-13-essai-0">Calcule −4 + 7.</label>
+<textarea data-orbis-added-response id="suite-13-essai-0" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>3.</p></details>
+</div>
+<div class="task">
+<label for="suite-13-essai-1">Calcule 3 − 8.</label>
+<textarea data-orbis-added-response id="suite-13-essai-1" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>−5.</p></details>
+</div>
+<div class="task">
+<label for="suite-13-essai-2">Réduis 2 · x − 3 · x.</label>
+<textarea data-orbis-added-response id="suite-13-essai-2" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>−x. Deux termes en x moins trois laissent l’opposé de x.</p></details>
+</div>
+<div class="task">
+<label for="suite-13-essai-3">Résous x − 4 = −9.</label>
+<textarea data-orbis-added-response id="suite-13-essai-3" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>J’ajoute 4 : x = −5. Vérification : −5 − 4 = −9.</p></details>
+</div>
+<div class="task">
+<label for="suite-13-essai-4">Résous 3 · x = −12.</label>
+<textarea data-orbis-added-response id="suite-13-essai-4" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je divise par 3 : x = −4. Vérification : 3 · (−4) = −12.</p></details>
+</div>
+<div class="task">
+<label for="suite-13-essai-5">Résous −2 · x = 10.</label>
+<textarea data-orbis-added-response id="suite-13-essai-5" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je divise les deux membres par −2 : x = −5. Vérification : (−2) · (−5) = 10.</p></details>
+</div>
+<div class="task">
+<label for="suite-13-essai-6">Résous 2 · x − 4 = −10.</label>
+<textarea data-orbis-added-response id="suite-13-essai-6" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>J’ajoute 4 : 2 · x = −6. Je divise par 2 : x = −3. Vérification : 2 · (−3) − 4 = −10.</p></details>
+</div>
+</div>
+</section>
+
+<section class="floor" id="sequence14">
+<p class="eyebrow">Séquence 14</p>
+<h2>Résoudre avec des fractions simples</h2>
+<div class="theory">
+<h3>Je comprends</h3>
+<p>Vérifie d’abord que tu sais lire 1/2 comme un demi et reconstruire une unité avec deux moitiés. L’écriture x/2 désigne x divisé par 2. Une équation peut aussi avoir une fraction comme solution.</p>
+<figure><img src="assets/noireau-bandes-fractions.jpg" alt="Noireau manipule les deux moitiés d’une bande." loading="lazy"></figure>
+<div class="worked walkthrough">
+<h4>Partir d’une moitié pour retrouver le tout</h4>
+<div class="model-step">
+<p><strong>Lis la fraction.</strong> La moitié de la longueur x vaut trois centimètres.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="quantity">½ bande</span><strong>=</strong><span class="quantity">3 cm</span></div>
+<p class="math">x/2 = 3</p>
+</div>
+<div class="model-step">
+<p><strong>Reconstitue la bande entière.</strong> Deux moitiés font une bande. Je multiplie les deux membres par deux.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="quantity">3 cm</span><span class="quantity">3 cm</span><strong>=</strong><span class="quantity">bande entière</span></div>
+<p class="math">2 · (x/2) = 2 · 3, donc x = 6.</p>
+</div>
+<div class="model-step">
+<p><strong>Vérifie avec la moitié de la bande.</strong> La moitié de six vaut trois.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="quantity">6 cm</span><strong>→ partager en deux →</strong><span class="quantity">3 cm</span></div>
+<p class="math">6/2 = 3.</p>
+</div>
+</div>
+<div class="worked walkthrough">
+<h4>Accepter une fraction comme solution</h4>
+<div class="model-step">
+<p><strong>Lis le produit.</strong> Deux portions identiques valent ensemble trois unités.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="mystery variable-tile">x</span><span class="mystery variable-tile">x</span><strong>=</strong><span class="quantity">3 unités</span></div>
+<p class="math">2 · x = 3</p>
+</div>
+<div class="model-step">
+<p><strong>Partage en deux parts égales.</strong> Chacune reçoit une unité entière et une moitié.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="quantity">1 + ½</span><span class="quantity">1 + ½</span></div>
+<p class="math">x = 3/2, soit 1,5.</p>
+</div>
+<div class="model-step">
+<p><strong>Vérifie le total.</strong> Je réunis les deux portions et retrouve trois unités.</p>
+<div class="sketch tile-sketch" aria-hidden="true"><span class="quantity">1</span><span class="quantity">½</span><span class="quantity">1</span><span class="quantity">½</span></div>
+<p class="math">2 · (3/2) = 3.</p>
+</div>
+</div>
+</div>
+<div class="exercise">
+<h3>Je m’entraîne</h3>
+<h4>Avec Noireau</h4>
+<div class="task">
+<p><strong>Résous x/3 + 2 = 5.</strong></p>
+<label for="suite-14-guide-0">Retire 2 aux deux membres et écris la nouvelle égalité.</label>
+<textarea data-orbis-added-response id="suite-14-guide-0" rows="1"></textarea>
+<label for="suite-14-guide-1">Indique l’opération qui défait la division par 3.</label>
+<textarea data-orbis-added-response id="suite-14-guide-1" rows="1"></textarea>
+<label for="suite-14-guide-2">Calcule x.</label>
+<textarea data-orbis-added-response id="suite-14-guide-2" rows="1"></textarea>
+<label for="suite-14-guide-3">Vérifie dans l’équation de départ.</label>
+<textarea data-orbis-added-response id="suite-14-guide-3" rows="1"></textarea>
+<details><summary>Voir le corrigé</summary><p>x/3 = 3. Je multiplie les deux membres par 3 : x = 9. Vérification : 9/3 + 2 = 5.</p></details>
+</div>
+<h4>Avec un indice</h4>
+<div class="task">
+<label for="suite-14-indice"><strong>Résous (x + 2)/2 = 5.</strong> Défais d’abord le partage de tout le groupe, puis retire 2.</label>
+<textarea data-orbis-added-response id="suite-14-indice" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je multiplie les deux membres par 2 : x + 2 = 10. x = 8. Vérification : (8 + 2)/2 = 5.</p></details>
+</div>
+<h4>Pour t’entraîner seul·e</h4>
+<div class="task">
+<label for="suite-14-essai-0">Résous x/4 = 3.</label>
+<textarea data-orbis-added-response id="suite-14-essai-0" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je multiplie les deux membres par 4 : x = 12. Vérification : 12/4 = 3.</p></details>
+</div>
+<div class="task">
+<label for="suite-14-essai-1">Résous x/2 − 1 = 4.</label>
+<textarea data-orbis-added-response id="suite-14-essai-1" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>J’ajoute 1 : x/2 = 5. Je multiplie par 2 : x = 10. Vérification : 10/2 − 1 = 4.</p></details>
+</div>
+<div class="task">
+<label for="suite-14-essai-2">Résous 2 · x = 5.</label>
+<textarea data-orbis-added-response id="suite-14-essai-2" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>x = 5/2, soit 2,5. Vérification : 2 · (5/2) = 5.</p></details>
+</div>
+<div class="task">
+<label for="suite-14-essai-3">Résous 3 · x = 2.</label>
+<textarea data-orbis-added-response id="suite-14-essai-3" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>x = 2/3. Vérification : 3 · (2/3) = 2.</p></details>
+</div>
+<div class="task">
+<label for="suite-14-essai-4">Résous x + 1/2 = 2.</label>
+<textarea data-orbis-added-response id="suite-14-essai-4" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je soustrais 1/2 : x = 3/2. Vérification : 3/2 + 1/2 = 2.</p></details>
+</div>
+<div class="task">
+<label for="suite-14-essai-5">Résous (3/4) · x = 6.</label>
+<textarea data-orbis-added-response id="suite-14-essai-5" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je multiplie par 4 : 3 · x = 24. Je divise par 3 : x = 8. Vérification : (3/4) · 8 = 6.</p></details>
+</div>
+<div class="task">
+<label for="suite-14-essai-6">Explique la différence entre x/2 + 2 et (x + 2)/2.</label>
+<textarea data-orbis-added-response id="suite-14-essai-6" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Dans la première, on divise seulement x. Dans la seconde, on divise toute la somme. Pour x = 6, les résultats valent 5 et 4.</p></details>
+</div>
+</div>
+</section>
+
+<section class="floor" id="sequence15">
+<p class="eyebrow">Séquence 15</p>
+<h2>Réinvestir les nouvelles bases</h2>
+<div class="assessment">
+<h3>Je montre ce que je sais</h3>
+<p>Essaie ces tâches après une pause de quelques jours. Tu peux reprendre les étapes de Noireau en écrivant ton raisonnement.</p>
+<div class="task">
+<label for="suite-15-notation">Réécris 4x + x − 2 avec le point médian et réduis l’expression.</label>
+<textarea data-orbis-added-response id="suite-15-notation" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>4 · x + x − 2 = 5 · x − 2.</p></details>
+</div>
+<div class="task">
+<label for="suite-15-deux">Résous 5 · x + 1 = 2 · x + 16.</label>
+<textarea data-orbis-added-response id="suite-15-deux" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je retire 2 · x puis 1 des deux membres et j’obtiens 3 · x = 15. x = 5. Les deux membres valent 26.</p></details>
+</div>
+<div class="task">
+<label for="suite-15-negatif">Résous x + 4 = −3.</label>
+<textarea data-orbis-added-response id="suite-15-negatif" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je retire 4 des deux côtés. x = −7. Vérification : −7 + 4 = −3.</p></details>
+</div>
+<div class="task">
+<label for="suite-15-fraction">Résous 4 · x = 3.</label>
+<textarea data-orbis-added-response id="suite-15-fraction" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je divise les deux membres par 4. x = 3/4. Vérification : 4 · (3/4) = 3.</p></details>
+</div>
+<div class="task">
+<label for="suite-15-transfert">Trouve quand les deux ateliers coûtent le même prix. L’atelier A demande 9 francs au départ et 2 francs par objet. L’atelier B demande 3 francs au départ et 4 francs par objet. Explique ta démarche.</label>
+<textarea data-orbis-added-response id="suite-15-transfert" rows="5"></textarea>
+<details><summary>Voir le corrigé</summary><p>x est le nombre d’objets. Les coûts sont égaux si 2 · x + 9 = 4 · x + 3. Je retire 2 · x et 3 aux deux membres : 6 = 2 · x. Je divise par 2 : x = 3. Pour trois objets, les ateliers coûtent chacun 15 francs.</p></details>
+</div>
+<div class="task">
+<label for="suite-15-controle">Explique comment tu peux vérifier que ta réponse sur les ateliers convient à l’histoire.</label>
+<textarea data-orbis-added-response id="suite-15-controle" rows="3"></textarea>
+<details><summary>Voir le corrigé</summary><p>Je recalcule chaque prix pour trois objets : 2 · 3 + 9 = 15 et 4 · 3 + 3 = 15. Les deux offres ont donc bien le même prix pour trois objets.</p></details>
+</div>
+</div>
+<div class="theory"><h3>Je sais quoi revoir</h3>
+<ul><li>Si tu réunis une tuile en x et une unité en un seul terme, reprends la séquence 11.</li><li>Si tu changes un seul membre, reprends le dessin des deux plateaux en séquence 12.</li><li>Si les signes ou le partage te bloquent, refais un exemple de la séquence 13 ou 14.</li></ul></div>
+</section>
 <footer>
 <h2>Repères pour l’enseignant·e</h2>
+<p>Le chapitre <em>L’algèbre</em>, p. 9–10 et 13–14, inspire les tuiles de même sorte, les paires qui valent zéro et le retrait de sacs identiques des deux plateaux. Les schémas et exercices de ce cahier proposent des situations originales. Les fractions prolongent l’idée de défaire un partage.</p>
+<p>Les séquences 10 à 12 prolongent le premier bilan. Avant les séquences 13 et 14, vérifier que l’élève sait calculer avec des entiers signés ou partager une unité en parts égales. Proposer le problème des deux ateliers de la séquence 15 quelques jours après le travail guidé.</p>
 <p>En séquence 6, l’élève lit un exemple résolu, complète une étape, puis résout seul. Les travaux sur les exemples résolus et le retrait graduel du guidage motivent ce choix. <a href="https://doi.org/10.1207/s1532690xci0201_3">Sweller et Cooper (1985)</a> · <a href="https://escholarship.org/content/qt81b9j9hs/qt81b9j9hs_noSplash_ef3e30a960524adc5157ece2d6fa3130.pdf">Renkl et al. (2002)</a>.</p>
 <p>La comparaison de démarches vient après le premier modèle. Si l’élève hésite encore sur les parenthèses, retravailler les sachets avant de comparer. <a href="https://doi.org/10.1111/j.2044-8279.2011.02037.x">Rittle-Johnson, Star et Durkin (2012)</a>.</p>
 <p>Le bilan mélange plusieurs types de tâches déjà travaillées. Quelques jours plus tard, proposer <span class="math">4 · x + 1 = 29</span> et une nouvelle histoire courte. Observer si l’élève choisit la démarche et vérifie x = 7. <a href="https://doi.org/10.1002/acp.1598">Taylor et Rohrer (2010)</a>.</p>
