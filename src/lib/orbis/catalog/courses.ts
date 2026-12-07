@@ -131,6 +131,22 @@ export const courses: CourseEntry[] = [
     href: coursePaths.algebra.complete
   },
   {
+    id: 'mesures-premiers-pas',
+    releaseDate: '2026-12-07',
+    grades: { from: 7, to: 8 },
+    title: 'Mesures et conversions avec Noireau',
+    subject: 'Mathématiques',
+    domain: 'Grandeurs et mesures',
+    status: 'available',
+    image: 'mesures.jpg',
+    description: 'Découvrir les mesures et les conversions avec des exemples illustrés et 103 exercices corrigés.',
+    level: 'Progressif · cycle 2',
+    startingGrade: 7,
+    duration: 'À ton rythme',
+    isInteractive: true,
+    href: coursePaths.measures.premiersPas
+  },
+  {
     id: "mesures-reference",
     releaseDate: '2026-10-27',
     updatedDate: '2026-10-27',

@@ -101,7 +101,7 @@ function checkDocuments(directory: string): number {
   return count;
 }
 const coursesChecked = checkDocuments(resolve(root, 'static/cours'));
-assert.equal(coursesChecked, 30);
+assert.equal(coursesChecked, 31);
 
 const algebraAssets = resolve(root, 'static/cours/maths/algebre/assets');
 const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);

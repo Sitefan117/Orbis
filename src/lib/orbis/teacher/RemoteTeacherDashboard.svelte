@@ -127,7 +127,9 @@
 
   function studentName(id: string) { return students.find((item) => item.user_id === id)?.display_name ?? 'Élève'; }
   function classNameForStudent(id: string) { const student = students.find((item) => item.user_id === id); return classes.find((item) => item.id === student?.class_id)?.name ?? 'Classe'; }
-  function gameName(id: string) { return id.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()); }
+  function gameName(id: string) {
+    if (id === 'course-mesures-premiers-pas' || id === 'static-mesures-premiers-pas') return 'Mesures et conversions avec Noireau';
+    return id.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()); }
   function duration(seconds: number) { const minutes = Math.round(seconds / 60); return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`; }
   function chooseStudent(studentId: string) { selectedStudentId = studentId; }
   function exportRows(): ResultExportRow[] {
@@ -146,7 +148,7 @@
     const classroom = selectedClass === 'all' ? 'Toutes les classes' : classes.find((item) => item.id === selectedClass)?.name ?? 'Classe';
     const pupil = selectedStudent?.display_name ?? 'Tous les élèves';
     const period = selectedPeriod === 'all' ? 'Toute la période' : `${selectedPeriod} derniers jours`;
-    const game = selectedGame === 'all' ? 'Tous les jeux' : gameName(selectedGame);
+    const game = selectedGame === 'all' ? 'Toutes les activités' : gameName(selectedGame);
     return `${classroom} · ${pupil} · ${period} · ${game}`;
   }
   function downloadCsv() {
@@ -204,7 +206,7 @@
     <label>Classe<select bind:value={selectedClass}><option value="all">Toutes les classes</option>{#each classes as classroom}<option value={classroom.id}>{classroom.name}</option>{/each}</select></label>
     <label>Élève<select bind:value={selectedStudentId}><option value="all">Tous les élèves</option>{#each visibleStudents as student}<option value={student.user_id}>{student.display_name}</option>{/each}</select></label>
     <label>Période<select bind:value={selectedPeriod}><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option><option value="90">90 derniers jours</option><option value="all">Toute la période</option></select></label>
-    <label>Jeu<select bind:value={selectedGame}><option value="all">Tous les jeux</option>{#each availableGames as game}<option value={game}>{gameName(game)}</option>{/each}</select></label>
+    <label>Activité<select bind:value={selectedGame}><option value="all">Toutes les activités</option>{#each availableGames as game}<option value={game}>{gameName(game)}</option>{/each}</select></label>
   </div>
   <p class="export-help">Les fichiers CSV et PDF reprennent uniquement les résultats correspondant à ces quatre filtres.</p>
   {#if message}<p class="notice" role="alert">{message}</p>{/if}

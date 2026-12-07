@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesures — de l’objet à la conversion</title>
+<style>
+:root { color-scheme:light; --ink:#20282a; --accent:#164d59; --green:#245d2c; --blue:#174f85; --red:#912a22 }
+* { box-sizing:border-box }
+body { margin:0; background:#edf2f2; color:var(--ink); font:1.04rem/1.5 system-ui,sans-serif }
+main { background:white; max-width:860px; padding:clamp(1rem,5vw,3rem); margin:auto }
+h1,h2,h3,h4 { line-height:1.2; margin:.4em 0 .55em }
+h1,h2 { color:var(--accent) }
+section { margin:2rem 0 }
+p { margin:.45em 0 .7em }
+a { color:#174f85 }
+nav { display:flex; flex-wrap:wrap; gap:.3rem 1rem; margin:.9rem 0 }
+nav a { display:inline-flex; align-items:center; min-height:44px }
+.theory,.exercise,.assessment { border-left:5px solid; padding:.75rem; margin:.8rem 0 }
+.theory { border-color:var(--green); background:#f0f7ec }
+.exercise { border-color:var(--blue); background:#edf5ff }
+.assessment { border-color:var(--red); background:#fceeea }
+.worked,.task { background:white; border:1px solid #87999d; border-radius:.35rem; padding:.65rem; margin:.55rem 0 }
+.task label { display:block }
+.entry { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; margin:.35rem 0 }
+input,select,button,summary { font:inherit; min-height:44px; padding:.36rem .6rem }
+input,select,button { background:white; color:var(--ink); border:1px solid #5e767b; border-radius:.3rem }
+input { width:8rem; max-width:100% }
+button,summary { cursor:pointer }
+summary { color:#174f85; text-decoration:underline; width:fit-content }
+:focus-visible { outline:3px solid #195fab; outline-offset:3px }
+details[open] { background:#fff8df; border-left:3px solid #826323; padding-inline:.45rem }
+.feedback:empty { display:none }
+.paper-line,.paper-choices { display:none }
+.ruler { display:grid; grid-template-columns:repeat(7,1fr); gap:.2rem; text-align:center; max-width:21rem }
+.ruler span { border-top:2px solid; position:relative; padding:.3rem .1rem }
+.ruler span::before { content:""; position:absolute; width:1px; height:.35rem; top:0; left:50%; background:currentColor }
+.layers { display:flex; flex-wrap:wrap; gap:.5rem }
+.layers span { border:1px solid; padding:.25rem .4rem; border-radius:.25rem }
+.notes { font-size:.94rem }
+.guide { display:flex; flex-wrap:wrap; align-items:center; gap:1rem }
+.guide > div { flex:1 1 14rem }
+.guide img { width:100px; height:auto }
+[data-orbis-catalog-return][hidden] { display:none }
+@page { size:A4; margin:12mm }
+@media print {
+  body,main { background:white; color:black; margin:0; padding:0; max-width:none; font-size:10.5pt }
+  header { margin-bottom:.6rem }
+  section { margin:.9rem 0 }
+  nav,.screen,.task input,.task select,.check,.feedback,details { display:none !important }
+  h1,h2,h3,h4 { break-after:avoid; color:black }
+  .theory,.exercise,.assessment { background:white; padding:.45rem }
+  .worked,.task { break-inside:avoid; padding:.38rem }
+  .paper-line { display:inline-block; width:36mm; height:7mm; border-bottom:1px solid black }
+  .paper-choices { display:block; font-size:.9em }
+  .guide img { width:22mm }
+}
+
+figure { margin:.6rem 0 }
+figcaption { margin-top:.3rem; font-size:.94rem }
+.scene,.scheme { max-width:32rem }
+.scene-crop { max-width:22rem; overflow:hidden; border:1px solid #87999d; border-radius:.4rem }
+.scene-crop img { display:block; width:200%; max-width:none; height:auto }
+.scene-crop.right img { transform:translateX(-50%) }
+.scheme svg { display:block; width:100%; max-height:12rem }
+.steps { list-style:none; margin:.5rem 0; padding:0 }
+.steps li { padding:.35rem 0 .35rem .65rem; border-left:3px solid #66877f }
+.steps li + li { margin-top:.3rem }
+.practice { background:white; border:1px solid #87999d; border-radius:.35rem; padding:.65rem; margin:.55rem 0 }
+.practice h4 { margin-top:.1rem }
+.practice textarea { width:8rem; max-width:100%; min-height:44px; padding:.35rem .55rem; font:inherit; border:1px solid #5e767b; border-radius:.3rem; resize:vertical }
+.step-field { margin:.55rem 0 }
+.step-field label { display:block }
+.table-wrap { overflow-x:auto }
+.units { width:100%; table-layout:fixed; border-collapse:collapse; text-align:center; font-size:.88rem }
+.units caption { text-align:left; font-weight:700; margin-bottom:.3rem }
+.units th,.units td { border:1px solid #697d85; padding:.25rem .08rem }
+.units th.active { background:#e4f0e9; outline:2px solid #245d2c; outline-offset:-2px }
+@media print {
+  .practice textarea { display:none !important }
+  figure,.practice { break-inside:avoid }
+  .scene-crop { max-width:63mm }
+  .scheme svg { max-height:30mm }
+  .practice { padding:.38rem }
+  .practice h4 { break-after:avoid }
+  .step-field { margin:.15rem 0 }
+  .entry { margin:.2rem 0 }
+}
+</style>
+</head>
+<body>
+<main>
+<div class="screen">
+<button type="button" onclick="window.print()">Imprimer ou enregistrer en PDF</button>
+<a href="../../../?vue=cours" data-orbis-catalog-return>Retour aux cours Orbis</a>
+<p id="save-note" role="status">Sur Orbis, connecte-toi à ton compte élève pour retrouver ton travail sur un autre iPad.</p>
+<button type="button" data-orbis-course-sync hidden>Enregistrer et envoyer mon bilan</button>
+</div>
+<header class="guide">
+<img src="noireau-guide.png" alt="">
+<div>
+<h1>Mesures et conversions avec Noireau</h1>
+<p>Compare des objets, mesure-les et apprends à exprimer la même mesure dans une autre unité.</p>
+<p>Tu peux utiliser du papier, une règle, une ficelle, des carreaux ou des cubes, une balance, un verre gradué, un rapporteur et une horloge.</p>
+</div>
+</header>
+<nav aria-label="Sommaire"><a href="#debut">Mesurer</a><a href="#longueurs">Longueurs</a><a href="#aire">Périmètres et aires</a><a href="#masses">Masses</a><a href="#capacites">Capacités</a><a href="#volumes">Volumes</a><a href="#angles">Angles</a><a href="#durees">Durées</a><a href="#bilan">Bilan</a></nav>
+<p><strong>Comment travailler.</strong> Regarde ce que fait Noireau et lis l’exemple en suivant les étapes. Dans 12 cm, 12 est le nombre, cm est l’unité et la longueur est la grandeur mesurée. Fais les exercices guidés, puis essaie avec moins d’aide. Sur iPad, appuie sur <strong>Vérifier</strong> puis ouvre le corrigé si tu en as besoin.</p>
+<section id="debut" data-section="Mesurer, qu’est-ce que c’est ?"><h2>Mesurer, qu’est-ce que c’est ?</h2>
+<figure class="scene"><div class="scene-crop left"><img src="noireau-regle-aire.jpg" alt="" loading="lazy"></div><figcaption>Noireau aligne les deux bandes au même point de départ.</figcaption></figure><div class="theory"><h3>Je comprends</h3><div class="worked"><h4>Même ruban, deux unités</h4><figure class="scheme"><svg viewBox="0 0 360 100" aria-hidden="true" focusable="false"><rect x="30" y="18" width="44" height="44" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="74" y="18" width="44" height="44" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="118" y="18" width="44" height="44" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="30" y="65" width="22" height="22" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="52" y="65" width="22" height="22" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="74" y="65" width="22" height="22" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="96" y="65" width="22" height="22" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="118" y="65" width="22" height="22" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="140" y="65" width="22" height="22" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><text x="224" y="43" text-anchor="middle" fill="#172f38" font-size="13">3 grandes unités</text><text x="224" y="82" text-anchor="middle" fill="#172f38" font-size="13">6 petites unités</text></svg><figcaption>La même bande est couverte par 3 grandes unités ou 6 petites.</figcaption></figure><ul class="steps"><li><strong>Aligne.</strong> Pose le ruban et les étalons au même départ.</li><li><strong>Reporte.</strong> Pose des grandes unités bord à bord, puis des petites.</li><li><strong>Compare.</strong> Avec l’unité deux fois plus petite, il faut deux fois plus d’unités. Le ruban garde sa longueur.</li></ul></div></div>
+<div class="exercise extra"><h3>Je m’entraîne · avec les étapes</h3>
+<div class="practice" data-digital-exercise>
+<h4>Un ruban vaut 4 grandes bandes. Chaque grande bande vaut 2 petites bandes.</h4>
+<div class="step-field"><label for="repeter-etalon-0">Compte les grandes bandes.</label><div class="entry"><textarea id="repeter-etalon-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="4"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="repeter-etalon-1">Compte les petites bandes pour une grande.</label><div class="entry"><textarea id="repeter-etalon-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="2"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="repeter-etalon-2">Calcule le nombre total de petites bandes.</label><div class="entry"><textarea id="repeter-etalon-2" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="8"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Le ruban vaut 4 grandes bandes. Dans chaque grande, on met 2 petites. 4 · 2 = 8 petites bandes.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Deux segments ont les mêmes extrémités. Noireau utilise 5 grosses unités pour le premier et 10 petites pour le second.</h4>
+<div class="step-field"><label for="repeter-estimer-0">Écris le nombre de grosses unités.</label><div class="entry"><textarea id="repeter-estimer-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="5"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="repeter-estimer-1">Écris le nombre de petites unités.</label><div class="entry"><textarea id="repeter-estimer-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="10"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Les deux segments ont la même longueur. L’unité plus petite doit être répétée plus souvent.</p></details>
+</div>
+</div>
+<div class="exercise"><h3>Je m’entraîne · pratique supplémentaire</h3>
+<div class="task">
+<label for="outil"><strong>Choisis.</strong> Avec quoi mesurer la longueur d’un crayon ?</label>
+<div class="entry"><select id="outil" data-answer="Règle"><option value="">Choisir…</option><option value="Règle">Règle</option><option value="Balance">Balance</option><option value="Verre gradué">Verre gradué</option></select><span class="paper-line" aria-hidden="true"></span></div>
+<p class="paper-choices">Règle · Balance · Verre gradué</p>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>La règle mesure la longueur. La balance sert à mesurer une masse.</p></details>
+</div>
+<div class="task">
+<label for="etalon"><strong>Compte.</strong> Le morceau de carton est posé quatre fois bout à bout le long d’une bande.</label>
+<div class="entry"><input id="etalon" type="number" step="any" min="0" inputmode="decimal" data-answer="4"><span class="paper-line" aria-hidden="true"></span><span>unités</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Quatre reports de la même unité donnent quatre unités.</p></details>
+</div>
+</div>
+</section>
+<section id="longueurs" data-section="Longueurs · lire, mesurer, convertir"><h2>Longueurs · lire, mesurer, convertir</h2>
+<div class="theory"><h3>Je comprends</h3><div class="worked"><h4>Mesurer une bande à la règle</h4><figure class="scheme"><svg viewBox="0 0 360 100" aria-hidden="true" focusable="false"><path d="M35 47L315 47" stroke="#254e5c" stroke-width="2"/><rect x="115" y="20" width="160" height="20" fill="#ddedf2" stroke="#254e5c" stroke-width="1.5"/><path d="M35 47L35 59" stroke="#254e5c" stroke-width="2"/><text x="35" y="78" text-anchor="middle" fill="#172f38" font-size="13">0</text><path d="M75 47L75 59" stroke="#254e5c" stroke-width="2"/><text x="75" y="78" text-anchor="middle" fill="#172f38" font-size="13">1</text><path d="M115 47L115 59" stroke="#254e5c" stroke-width="2"/><text x="115" y="78" text-anchor="middle" fill="#172f38" font-size="13">2</text><path d="M155 47L155 59" stroke="#254e5c" stroke-width="2"/><text x="155" y="78" text-anchor="middle" fill="#172f38" font-size="13">3</text><path d="M195 47L195 59" stroke="#254e5c" stroke-width="2"/><text x="195" y="78" text-anchor="middle" fill="#172f38" font-size="13">4</text><path d="M235 47L235 59" stroke="#254e5c" stroke-width="2"/><text x="235" y="78" text-anchor="middle" fill="#172f38" font-size="13">5</text><path d="M275 47L275 59" stroke="#254e5c" stroke-width="2"/><text x="275" y="78" text-anchor="middle" fill="#172f38" font-size="13">6</text><path d="M315 47L315 59" stroke="#254e5c" stroke-width="2"/><text x="315" y="78" text-anchor="middle" fill="#172f38" font-size="13">7</text></svg><figcaption>La bande bleue commence à 2 cm et finit à 6 cm.</figcaption></figure><ul class="steps"><li><strong>Repère le départ.</strong> La bande commence au trait 2 cm.</li><li><strong>Repère l’arrivée.</strong> Elle se termine au trait 6 cm.</li><li><strong>Calcule l’écart.</strong> 6 − 2 = 4 cm. Quand tu peux, aligne le début sur le trait zéro. Sur écran, lis les graduations dessinées. Pour mesurer un vrai objet, prends une vraie règle.</li></ul></div><div class="worked"><h4>Convertir 3 m en cm</h4><div class="table-wrap"><table class="units"><caption>Trajet dans le tableau</caption><thead><tr><th scope="col">km</th><th scope="col">hm</th><th scope="col">dam</th><th scope="col" class="active">m</th><th scope="col" class="active">dm</th><th scope="col" class="active">cm</th><th scope="col">mm</th></tr></thead><tbody><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>Départ</td><td>&nbsp;</td><td>Arrivée</td><td>&nbsp;</td></tr></tbody></table></div><ul class="steps"><li><strong>Repère les unités.</strong> Je pars des mètres et je veux des centimètres.</li><li><strong>Compte les passages.</strong> De m à dm, puis de dm à cm. Deux passages vers une unité plus petite.</li><li><strong>Choisis le facteur.</strong> Je multiplie par 10 à chaque passage. 10 · 10 = 100.</li><li><strong>Calcule et contrôle.</strong> 3 · 100 = 300 cm. La corde garde sa longueur. Comme le centimètre est plus petit, le nombre augmente.</li></ul></div><div class="worked"><h4>Convertir 75 cm en m</h4><div class="table-wrap"><table class="units"><caption>Trajet dans le tableau</caption><thead><tr><th scope="col">km</th><th scope="col">hm</th><th scope="col">dam</th><th scope="col" class="active">m</th><th scope="col" class="active">dm</th><th scope="col" class="active">cm</th><th scope="col">mm</th></tr></thead><tbody><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>Arrivée</td><td>&nbsp;</td><td>Départ</td><td>&nbsp;</td></tr></tbody></table></div><ul class="steps"><li><strong>Repère les unités.</strong> Je pars des centimètres pour arriver aux mètres.</li><li><strong>Compte et choisis.</strong> Deux passages vers une unité plus grande, donc je divise par 100.</li><li><strong>Calcule et contrôle.</strong> 75 ÷ 100 = 0,75 m. La longueur est bien inférieure à 1 m, car 75 cm est inférieur à 100 cm.</li></ul></div><div class="worked"><h4>Choisir un repère avant de mesurer</h4><figure class="scheme"><svg viewBox="0 0 360 100" aria-hidden="true" focusable="false"><rect x="25" y="22" width="300" height="18" fill="#ddedf2" stroke="#254e5c" stroke-width="1.5"/><rect x="25" y="54" width="220" height="15" fill="#efebdc" stroke="#254e5c" stroke-width="1.5"/><text x="175" y="18" text-anchor="middle" fill="#172f38" font-size="13">Règle de 30 cm</text><text x="135" y="91" text-anchor="middle" fill="#172f38" font-size="13">Trousse</text></svg><figcaption>La règle de 30 cm sert de repère. La trousse dessinée est plus courte.</figcaption></figure><ul class="steps"><li><strong>Estime.</strong> La trousse paraît plus courte qu’une règle de 30 cm.</li><li><strong>Mesure.</strong> Si son extrémité est entre 21 et 22 cm, tu peux dire qu’elle mesure entre 21 et 22 cm.</li><li><strong>Contrôle.</strong> 21 à 22 cm est plausible puisque la trousse est plus courte que la règle.</li></ul></div></div>
+<div class="exercise extra"><h3>Je m’entraîne · avec les étapes</h3>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 6 m en cm.</h4>
+<p class="route">Tableau d’aide. km → hm → dam → m → dm → cm → mm</p>
+<div class="step-field"><label for="long-guide-0-0">Compte les passages entre les colonnes.</label><div class="entry"><textarea id="long-guide-0-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="2"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="long-guide-0-1">Écris le facteur.</label><div class="entry"><textarea id="long-guide-0-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="100"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="long-guide-0-operation">Choisis l’opération. Écris · ou * pour multiplier, ÷ ou / pour diviser.</label><div class="entry"><textarea id="long-guide-0-operation" rows="1" maxlength="1" spellcheck="false" data-orbis-added-response data-operation data-answer="·"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="long-guide-0-2">Calcule après avoir choisi l’opération.</label><div class="entry"><textarea id="long-guide-0-2" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="600"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De m à cm, on franchit 2 passages. L’unité d’arrivée est plus petite, on multiplie par 100. 6 · 100 = 600 cm.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 450 cm en m.</h4>
+<p class="route">Pense à parcourir le tableau dans le sens inverse du modèle précédent.</p>
+<div class="step-field"><label for="long-guide-1-0">Compte les passages entre les colonnes.</label><div class="entry"><textarea id="long-guide-1-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="2"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="long-guide-1-1">Écris le facteur.</label><div class="entry"><textarea id="long-guide-1-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="100"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="long-guide-1-operation">Choisis l’opération. Écris · ou * pour multiplier, ÷ ou / pour diviser.</label><div class="entry"><textarea id="long-guide-1-operation" rows="1" maxlength="1" spellcheck="false" data-orbis-added-response data-operation data-answer="÷"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="long-guide-1-2">Calcule après avoir choisi l’opération.</label><div class="entry"><textarea id="long-guide-1-2" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="4.5"></textarea><span class="paper-line" aria-hidden="true"></span><span>m</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De cm à m, on franchit 2 passages. L’unité d’arrivée est plus grande, on divise par 100. 450 ÷ 100 = 4,5 m.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 9 cm en mm. </h4>
+<div class="step-field"><label for="long-guide-2-0">Compte les passages entre les colonnes.</label><div class="entry"><textarea id="long-guide-2-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="1"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="long-guide-2-1">Écris le facteur.</label><div class="entry"><textarea id="long-guide-2-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="10"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="long-guide-2-operation">Choisis l’opération. Écris · ou * pour multiplier, ÷ ou / pour diviser.</label><div class="entry"><textarea id="long-guide-2-operation" rows="1" maxlength="1" spellcheck="false" data-orbis-added-response data-operation data-answer="·"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="long-guide-2-2">Calcule après avoir choisi l’opération.</label><div class="entry"><textarea id="long-guide-2-2" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="90"></textarea><span class="paper-line" aria-hidden="true"></span><span>mm</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De cm à mm, on franchit 1 passage. L’unité d’arrivée est plus petite, on multiplie par 10. 9 · 10 = 90 mm.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 2 km en m. </h4>
+<div class="step-field"><label for="long-guide-3-0">Compte les passages entre les colonnes.</label><div class="entry"><textarea id="long-guide-3-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="3"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="long-guide-3-1">Écris le facteur.</label><div class="entry"><textarea id="long-guide-3-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="1000"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="long-guide-3-operation">Choisis l’opération. Écris · ou * pour multiplier, ÷ ou / pour diviser.</label><div class="entry"><textarea id="long-guide-3-operation" rows="1" maxlength="1" spellcheck="false" data-orbis-added-response data-operation data-answer="·"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="long-guide-3-2">Calcule après avoir choisi l’opération.</label><div class="entry"><textarea id="long-guide-3-2" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="2000"></textarea><span class="paper-line" aria-hidden="true"></span><span>m</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De km à m, on franchit 3 passages. L’unité d’arrivée est plus petite, on multiplie par 1 000. 2 · 1000 = 2000 m.</p></details>
+</div>
+</div>
+<div class="exercise extra"><h3>Je m’entraîne · avec un repère</h3>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 4 m en mm. </h4>
+<div class="step-field"><label for="long-repere-0-0">Écris le facteur.</label><div class="entry"><textarea id="long-repere-0-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="1000"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="long-repere-0-1">Donne le résultat.</label><div class="entry"><textarea id="long-repere-0-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="4000"></textarea><span class="paper-line" aria-hidden="true"></span><span>mm</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De m à mm, on franchit 3 passages. L’unité d’arrivée est plus petite, on multiplie par 1 000. 4 · 1000 = 4000 mm.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 83 mm en cm. </h4>
+<div class="step-field"><label for="long-repere-1-0">Écris le facteur.</label><div class="entry"><textarea id="long-repere-1-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="10"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="long-repere-1-1">Donne le résultat.</label><div class="entry"><textarea id="long-repere-1-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="8.3"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De mm à cm, on franchit 1 passage. L’unité d’arrivée est plus grande, on divise par 10. 83 ÷ 10 = 8,3 cm.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 2500 m en km. </h4>
+<div class="step-field"><label for="long-repere-2-0">Écris le facteur.</label><div class="entry"><textarea id="long-repere-2-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="1000"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="long-repere-2-1">Donne le résultat.</label><div class="entry"><textarea id="long-repere-2-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="2.5"></textarea><span class="paper-line" aria-hidden="true"></span><span>km</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De m à km, on franchit 3 passages. L’unité d’arrivée est plus grande, on divise par 1 000. 2500 ÷ 1000 = 2,5 km.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 7 dm en cm. </h4>
+<div class="step-field"><label for="long-repere-3-0">Écris le facteur.</label><div class="entry"><textarea id="long-repere-3-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="10"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="long-repere-3-1">Donne le résultat.</label><div class="entry"><textarea id="long-repere-3-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="70"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De dm à cm, on franchit 1 passage. L’unité d’arrivée est plus petite, on multiplie par 10. 7 · 10 = 70 cm.</p></details>
+</div>
+</div>
+<div class="exercise"><h3>Je m’entraîne · pratique supplémentaire</h3>
+<div class="task">
+<label for="regle"><strong>Lis la longueur.</strong> Le segment commence à 1 cm et finit à 7 cm.</label>
+<div class="entry"><input id="regle" type="number" step="any" min="0" inputmode="decimal" data-answer="6"><span class="paper-line" aria-hidden="true"></span><span>cm</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>L’écart entre les lectures est 7 − 1 = 6 cm.</p></details>
+</div>
+<div class="task">
+<label for="unite-longueur"><strong>Choisis l’unité.</strong> Quelle unité convient pour annoncer la distance entre deux villages ?</label>
+<div class="entry"><select id="unite-longueur" data-answer="km"><option value="">Choisir…</option><option value="cm">cm</option><option value="m">m</option><option value="km">km</option></select><span class="paper-line" aria-hidden="true"></span></div>
+<p class="paper-choices">cm · m · km</p>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Les kilomètres sont adaptés aux trajets entre villages.</p></details>
+</div>
+<div class="task">
+<label for="metre-centimetre"><strong>Complète.</strong> 2 m = … cm.</label>
+<div class="entry"><input id="metre-centimetre" type="number" step="any" min="0" inputmode="decimal" data-answer="200"><span class="paper-line" aria-hidden="true"></span><span>cm</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Chaque mètre vaut 100 cm. 2 · 100 = 200.</p></details>
+</div>
+<div class="task">
+<label for="centimetre-metre"><strong>Convertis.</strong> 500 cm en mètres.</label>
+<div class="entry"><input id="centimetre-metre" type="number" step="any" min="0" inputmode="decimal" data-answer="5"><span class="paper-line" aria-hidden="true"></span><span>m</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Je fais des groupes de 100 cm. 500 ÷ 100 = 5.</p></details>
+</div>
+<div class="task">
+<label for="cm-mm"><strong>Convertis.</strong> 7 cm en millimètres.</label>
+<div class="entry"><input id="cm-mm" type="number" step="any" min="0" inputmode="decimal" data-answer="70"><span class="paper-line" aria-hidden="true"></span><span>mm</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Il y a 10 millimètres dans 1 centimètre. 7 · 10 = 70.</p></details>
+</div>
+<div class="task">
+<label for="km-m"><strong>Convertis.</strong> 4 km en mètres.</label>
+<div class="entry"><input id="km-m" type="number" step="any" min="0" inputmode="decimal" data-answer="4000"><span class="paper-line" aria-hidden="true"></span><span>m</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Un kilomètre vaut 1 000 m. 4 · 1 000 = 4 000.</p></details>
+</div>
+<div class="task">
+<label for="metres-mixtes"><strong>Exprime en centimètres.</strong> Une bande mesure 2 m et 35 cm.</label>
+<div class="entry"><input id="metres-mixtes" type="number" step="any" min="0" inputmode="decimal" data-answer="235"><span class="paper-line" aria-hidden="true"></span><span>cm</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>2 m valent 200 cm. Je calcule 200 + 35 = 235 cm.</p></details>
+</div>
+</div>
+<div class="exercise extra"><h3>Je m’entraîne · en autonomie</h3>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 1,25 m en cm. </h4>
+<div class="step-field"><label for="long-libre-0-0">Donne le résultat.</label><div class="entry"><textarea id="long-libre-0-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="125"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De m à cm, on franchit 2 passages. L’unité d’arrivée est plus petite, on multiplie par 100. 1,25 · 100 = 125 cm.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 80 cm en m. </h4>
+<div class="step-field"><label for="long-libre-1-0">Donne le résultat.</label><div class="entry"><textarea id="long-libre-1-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="0.8"></textarea><span class="paper-line" aria-hidden="true"></span><span>m</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De cm à m, on franchit 2 passages. L’unité d’arrivée est plus grande, on divise par 100. 80 ÷ 100 = 0,8 m.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 0,75 km en m. </h4>
+<div class="step-field"><label for="long-libre-2-0">Donne le résultat.</label><div class="entry"><textarea id="long-libre-2-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="750"></textarea><span class="paper-line" aria-hidden="true"></span><span>m</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De km à m, on franchit 3 passages. L’unité d’arrivée est plus petite, on multiplie par 1 000. 0,75 · 1000 = 750 m.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 105 mm en cm. </h4>
+<div class="step-field"><label for="long-libre-3-0">Donne le résultat.</label><div class="entry"><textarea id="long-libre-3-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="10.5"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De mm à cm, on franchit 1 passage. L’unité d’arrivée est plus grande, on divise par 10. 105 ÷ 10 = 10,5 cm.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Un meuble mesure 95 cm et la niche 1,1 m. Combien de centimètres restent libres en largeur ?</h4>
+<div class="step-field"><label for="long-probleme-0-0">Donne ta réponse.</label><div class="entry"><textarea id="long-probleme-0-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="15"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>1,1 m = 110 cm. 110 − 95 = 15 cm.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>La lecture commence à 3 cm et finit à 14 cm. Quelle longueur lis-tu ?</h4>
+<div class="step-field"><label for="long-probleme-1-0">Donne ta réponse.</label><div class="entry"><textarea id="long-probleme-1-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="11"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>La longueur est 14 − 3 = 11 cm.</p></details>
+</div>
+</div>
+</section>
+<section id="aire" data-section="Périmètres et aires · contourner et recouvrir"><h2>Périmètres et aires · contourner et recouvrir</h2>
+<figure class="scene"><div class="scene-crop right"><img src="noireau-regle-aire.jpg" alt="" loading="lazy"></div><figcaption>La ficelle suit le bord du rectangle. Les carreaux en recouvrent l’intérieur.</figcaption></figure>
+<div class="theory"><h3>Je comprends</h3><div class="worked"><h4>Suivre le bord ou recouvrir la surface</h4><figure class="scheme"><svg viewBox="0 0 360 100" aria-hidden="true" focusable="false"><rect x="25" y="10" width="26" height="26" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="51" y="10" width="26" height="26" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="77" y="10" width="26" height="26" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="103" y="10" width="26" height="26" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="25" y="36" width="26" height="26" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="51" y="36" width="26" height="26" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="77" y="36" width="26" height="26" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="103" y="36" width="26" height="26" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="25" y="62" width="26" height="26" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="51" y="62" width="26" height="26" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="77" y="62" width="26" height="26" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="103" y="62" width="26" height="26" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="25" y="10" width="104" height="78" fill="none" stroke="#923b25" stroke-width="4"/><text x="215" y="39" text-anchor="middle" fill="#172f38" font-size="13">4 carrés par rangée</text><text x="215" y="63" text-anchor="middle" fill="#172f38" font-size="13">3 rangées</text></svg><figcaption>Le contour suit les bords. L’aire compte les 12 carrés à l’intérieur.</figcaption></figure><ul class="steps"><li><strong>Suis le contour.</strong> Pour le périmètre, passe sur les quatre bords du rectangle avec une ficelle. Si les côtés mesurent 4 cm et 3 cm, le contour vaut 4 + 3 + 4 + 3 = 14 cm.</li><li><strong>Recouvre.</strong> Pour l’aire, remplis l’intérieur de carrés de 1 cm². Chaque rangée en contient 4. Il y a 3 rangées.</li><li><strong>Calcule et nomme l’unité.</strong> 4 · 3 = 12 cm². Le périmètre s’écrit en cm et l’aire en cm².</li></ul></div><div class="worked"><h4>Passer du dm² au cm²</h4><figure class="scheme"><svg viewBox="0 0 360 100" aria-hidden="true" focusable="false"><rect x="26" y="3" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="35" y="3" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="44" y="3" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="53" y="3" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="62" y="3" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="71" y="3" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="80" y="3" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="89" y="3" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="98" y="3" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="107" y="3" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="26" y="12" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="35" y="12" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="44" y="12" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="53" y="12" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="62" y="12" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="71" y="12" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="80" y="12" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="89" y="12" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="98" y="12" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="107" y="12" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="26" y="21" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="35" y="21" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="44" y="21" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="53" y="21" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="62" y="21" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="71" y="21" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="80" y="21" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="89" y="21" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="98" y="21" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="107" y="21" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="26" y="30" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="35" y="30" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="44" y="30" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="53" y="30" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="62" y="30" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="71" y="30" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="80" y="30" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="89" y="30" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="98" y="30" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="107" y="30" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="26" y="39" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="35" y="39" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="44" y="39" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="53" y="39" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="62" y="39" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="71" y="39" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="80" y="39" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="89" y="39" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="98" y="39" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="107" y="39" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="26" y="48" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="35" y="48" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="44" y="48" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="53" y="48" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="62" y="48" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="71" y="48" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="80" y="48" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="89" y="48" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="98" y="48" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="107" y="48" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="26" y="57" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="35" y="57" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="44" y="57" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="53" y="57" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="62" y="57" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="71" y="57" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="80" y="57" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="89" y="57" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="98" y="57" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="107" y="57" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="26" y="66" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="35" y="66" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="44" y="66" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="53" y="66" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="62" y="66" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="71" y="66" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="80" y="66" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="89" y="66" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="98" y="66" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="107" y="66" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="26" y="75" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="35" y="75" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="44" y="75" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="53" y="75" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="62" y="75" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="71" y="75" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="80" y="75" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="89" y="75" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="98" y="75" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="107" y="75" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="26" y="84" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="35" y="84" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="44" y="84" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="53" y="84" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="62" y="84" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="71" y="84" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="80" y="84" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="89" y="84" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="98" y="84" width="9" height="9" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="107" y="84" width="9" height="9" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><text x="226" y="43" text-anchor="middle" fill="#172f38" font-size="13">10 rangées</text><text x="226" y="64" text-anchor="middle" fill="#172f38" font-size="13">10 carrés par rangée</text></svg><figcaption>Un carré de 1 dm de côté accueille 10 rangées de 10 carrés de 1 cm².</figcaption></figure><ul class="steps"><li><strong>Convertis les deux côtés.</strong> Chaque côté de 1 dm mesure 10 cm.</li><li><strong>Compte les carrés.</strong> Il y a 10 rangées de 10 carrés. 10 · 10 = 100 carrés de 1 cm².</li><li><strong>Relis l’équivalence.</strong> 1 dm² = 100 cm². J’utilise ce facteur pour passer d’une unité à l’autre.</li></ul></div></div>
+<div class="exercise extra"><h3>Je m’entraîne · avec les étapes</h3>
+<div class="practice" data-digital-exercise>
+<h4>Un rectangle mesure 5 cm sur 2 cm. Travaille avec des carrés de 1 cm².</h4>
+<div class="step-field"><label for="aire-guide-0">Compte les carrés dans une rangée.</label><div class="entry"><textarea id="aire-guide-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="5"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="aire-guide-1">Compte les rangées.</label><div class="entry"><textarea id="aire-guide-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="2"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="aire-guide-2">Calcule l’aire.</label><div class="entry"><textarea id="aire-guide-2" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="10"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm²</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Il y a 5 carrés dans chacune des 2 rangées. L’aire vaut 5 · 2 = 10 cm².</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Un rectangle a deux côtés de 6 cm et deux côtés de 3 cm.</h4>
+<div class="step-field"><label for="contour-guide-0">Calcule la longueur des deux grands côtés.</label><div class="entry"><textarea id="contour-guide-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="12"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm</span></div></div>
+<div class="step-field"><label for="contour-guide-1">Calcule la longueur des deux petits côtés.</label><div class="entry"><textarea id="contour-guide-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="6"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm</span></div></div>
+<div class="step-field"><label for="contour-guide-2">Calcule le périmètre.</label><div class="entry"><textarea id="contour-guide-2" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="18"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>6 + 6 = 12 cm et 3 + 3 = 6 cm. Le contour total vaut 12 + 6 = 18 cm.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Un carré de 1 dm de côté est quadrillé en carrés de 1 cm².</h4>
+<div class="step-field"><label for="aire-conv-guide-0">Compte les carrés d’une rangée.</label><div class="entry"><textarea id="aire-conv-guide-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="10"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="aire-conv-guide-1">Compte les rangées.</label><div class="entry"><textarea id="aire-conv-guide-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="10"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="aire-conv-guide-2">Donne l’aire du carré.</label><div class="entry"><textarea id="aire-conv-guide-2" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="100"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm²</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>1 dm vaut 10 cm dans les deux directions. L’aire vaut 10 · 10 = 100 cm².</p></details>
+</div>
+</div><div class="exercise extra"><h3>Je m’entraîne · avec un repère</h3>
+<div class="practice" data-digital-exercise>
+<h4>Une allée rectangulaire a 4 rangées de 6 dalles de 1 dm². Calcule l’aire.</h4>
+<div class="step-field"><label for="aire-repere-0-0">Donne ta réponse.</label><div class="entry"><textarea id="aire-repere-0-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="24"></textarea><span class="paper-line" aria-hidden="true"></span><span>dm²</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>4 · 6 = 24 dalles, donc 24 dm².</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Exprime 3 dm² en cm². Utilise le repère 1 dm² = 100 cm².</h4>
+<div class="step-field"><label for="aire-repere-1-0">Donne ta réponse.</label><div class="entry"><textarea id="aire-repere-1-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="300"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm²</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>3 · 100 = 300 cm².</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Un plateau mesure 9 cm par 4 cm. Quelle longueur de ruban faut-il pour entourer le bord ?</h4>
+<div class="step-field"><label for="aire-repere-2-0">Donne ta réponse.</label><div class="entry"><textarea id="aire-repere-2-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="26"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>9 + 4 + 9 + 4 = 26 cm. On additionne les quatre côtés.</p></details>
+</div>
+</div><div class="exercise extra"><h3>Je m’entraîne · en autonomie</h3>
+<div class="practice" data-digital-exercise>
+<h4>Un rectangle mesure 8 cm sur 3 cm. Quelle est son aire ?</h4>
+<div class="step-field"><label for="aire-libre-0-0">Donne ta réponse.</label><div class="entry"><textarea id="aire-libre-0-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="24"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm²</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>8 · 3 = 24 cm².</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Un rectangle mesure 8 cm sur 3 cm. Quel est son périmètre ?</h4>
+<div class="step-field"><label for="aire-libre-1-0">Donne ta réponse.</label><div class="entry"><textarea id="aire-libre-1-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="22"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>8 + 3 + 8 + 3 = 22 cm.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 500 cm² en dm².</h4>
+<div class="step-field"><label for="aire-libre-2-0">Donne ta réponse.</label><div class="entry"><textarea id="aire-libre-2-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="5"></textarea><span class="paper-line" aria-hidden="true"></span><span>dm²</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Un dm² regroupe 100 cm². 500 ÷ 100 = 5.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Deux figures sont formées, chacune, de 12 carrés de 1 cm². La deuxième a une forme plus allongée. Calcule son aire.</h4>
+<div class="step-field"><label for="aire-libre-3-0">Donne ta réponse.</label><div class="entry"><textarea id="aire-libre-3-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="12"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm²</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>La forme varie. Le nombre de carrés reste 12 et leur taille reste la même.</p></details>
+</div>
+</div>
+</section>
+<section id="masses" data-section="Masses · peser et comparer"><h2>Masses · peser et comparer</h2>
+<figure class="scene"><div class="scene-crop left"><img src="noireau-masse-capacite.jpg" alt="" loading="lazy"></div><figcaption>Noireau prépare le bol et la balance de cuisine.</figcaption></figure><div class="theory"><h3>Je comprends</h3><div class="worked"><h4>Peser du riz et changer d’unité</h4><figure class="scheme"><svg viewBox="0 0 360 100" aria-hidden="true" focusable="false"><path d="M46 45L314 45" stroke="#254e5c" stroke-width="2"/><path d="M180 45L180 73" stroke="#254e5c" stroke-width="2"/><path d="M156 74L204 74" stroke="#254e5c" stroke-width="2"/><rect x="48" y="16" width="42" height="27" fill="#ddedf2" stroke="#254e5c" stroke-width="1.5"/><rect x="92" y="16" width="42" height="27" fill="#ddedf2" stroke="#254e5c" stroke-width="1.5"/><rect x="218" y="22" width="22" height="21" fill="#efebdc" stroke="#254e5c" stroke-width="1.5"/><rect x="243" y="22" width="22" height="21" fill="#efebdc" stroke="#254e5c" stroke-width="1.5"/><rect x="268" y="22" width="22" height="21" fill="#efebdc" stroke="#254e5c" stroke-width="1.5"/><rect x="293" y="22" width="22" height="21" fill="#efebdc" stroke="#254e5c" stroke-width="1.5"/><text x="90" y="92" text-anchor="middle" fill="#172f38" font-size="13">2 masses de 1 kg</text><text x="272" y="92" text-anchor="middle" fill="#172f38" font-size="13">4 masses de 500 g</text></svg><figcaption>Les deux plateaux sont en équilibre. Deux masses de 1 kg correspondent à quatre masses de 500 g.</figcaption></figure><ul class="steps"><li><strong>Prépare la balance.</strong> Pose le bol vide et mets l’affichage à zéro.</li><li><strong>Lis la masse.</strong> Verse le riz. Si la balance indique 2 kg, seule la masse du riz est comptée après la tare.</li><li><strong>Décompose.</strong> Un kilogramme vaut 1 000 g. Deux kilogrammes valent 2 · 1 000 = 2 000 g.</li></ul></div><div class="worked"><h4>Convertir 750 g en kg</h4><div class="table-wrap"><table class="units"><caption>Trajet dans le tableau</caption><thead><tr><th scope="col" class="active">kg</th><th scope="col" class="active">hg</th><th scope="col" class="active">dag</th><th scope="col" class="active">g</th><th scope="col">dg</th><th scope="col">cg</th><th scope="col">mg</th></tr></thead><tbody><tr><td>Arrivée</td><td>&nbsp;</td><td>&nbsp;</td><td>Départ</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></tbody></table></div><ul class="steps"><li><strong>Repère les unités.</strong> Je pars de g et je vais vers kg.</li><li><strong>Compte et choisis.</strong> Trois passages vers une unité plus grande. Je divise par 1 000.</li><li><strong>Vérifie.</strong> 750 ÷ 1 000 = 0,75 kg. C’est moins qu’un paquet de 1 kg.</li></ul></div></div>
+<div class="exercise extra"><h3>Je m’entraîne · avec les étapes</h3>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 3 kg en g. </h4>
+<div class="step-field"><label for="masse-guide-0-0">Compte les passages entre les colonnes.</label><div class="entry"><textarea id="masse-guide-0-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="3"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="masse-guide-0-1">Écris le facteur.</label><div class="entry"><textarea id="masse-guide-0-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="1000"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="masse-guide-0-operation">Choisis l’opération. Écris · ou * pour multiplier, ÷ ou / pour diviser.</label><div class="entry"><textarea id="masse-guide-0-operation" rows="1" maxlength="1" spellcheck="false" data-orbis-added-response data-operation data-answer="·"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="masse-guide-0-2">Calcule après avoir choisi l’opération.</label><div class="entry"><textarea id="masse-guide-0-2" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="3000"></textarea><span class="paper-line" aria-hidden="true"></span><span>g</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De kg à g, on franchit 3 passages. L’unité d’arrivée est plus petite, on multiplie par 1 000. 3 · 1000 = 3000 g.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 1500 g en kg. </h4>
+<div class="step-field"><label for="masse-guide-1-0">Compte les passages entre les colonnes.</label><div class="entry"><textarea id="masse-guide-1-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="3"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="masse-guide-1-1">Écris le facteur.</label><div class="entry"><textarea id="masse-guide-1-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="1000"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="masse-guide-1-operation">Choisis l’opération. Écris · ou * pour multiplier, ÷ ou / pour diviser.</label><div class="entry"><textarea id="masse-guide-1-operation" rows="1" maxlength="1" spellcheck="false" data-orbis-added-response data-operation data-answer="÷"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="masse-guide-1-2">Calcule après avoir choisi l’opération.</label><div class="entry"><textarea id="masse-guide-1-2" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="1.5"></textarea><span class="paper-line" aria-hidden="true"></span><span>kg</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De g à kg, on franchit 3 passages. L’unité d’arrivée est plus grande, on divise par 1 000. 1500 ÷ 1000 = 1,5 kg.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 2 g en mg. </h4>
+<div class="step-field"><label for="masse-guide-2-0">Compte les passages entre les colonnes.</label><div class="entry"><textarea id="masse-guide-2-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="3"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="masse-guide-2-1">Écris le facteur.</label><div class="entry"><textarea id="masse-guide-2-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="1000"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="masse-guide-2-operation">Choisis l’opération. Écris · ou * pour multiplier, ÷ ou / pour diviser.</label><div class="entry"><textarea id="masse-guide-2-operation" rows="1" maxlength="1" spellcheck="false" data-orbis-added-response data-operation data-answer="·"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="masse-guide-2-2">Calcule après avoir choisi l’opération.</label><div class="entry"><textarea id="masse-guide-2-2" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="2000"></textarea><span class="paper-line" aria-hidden="true"></span><span>mg</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De g à mg, on franchit 3 passages. L’unité d’arrivée est plus petite, on multiplie par 1 000. 2 · 1000 = 2000 mg.</p></details>
+</div>
+</div>
+<div class="exercise extra"><h3>Je m’entraîne · avec un repère</h3>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 2,4 kg en g. </h4>
+<div class="step-field"><label for="masse-repere-0-0">Écris le facteur.</label><div class="entry"><textarea id="masse-repere-0-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="1000"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="masse-repere-0-1">Donne le résultat.</label><div class="entry"><textarea id="masse-repere-0-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="2400"></textarea><span class="paper-line" aria-hidden="true"></span><span>g</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De kg à g, on franchit 3 passages. L’unité d’arrivée est plus petite, on multiplie par 1 000. 2,4 · 1000 = 2400 g.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 450 g en kg. </h4>
+<div class="step-field"><label for="masse-repere-1-0">Écris le facteur.</label><div class="entry"><textarea id="masse-repere-1-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="1000"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="masse-repere-1-1">Donne le résultat.</label><div class="entry"><textarea id="masse-repere-1-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="0.45"></textarea><span class="paper-line" aria-hidden="true"></span><span>kg</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De g à kg, on franchit 3 passages. L’unité d’arrivée est plus grande, on divise par 1 000. 450 ÷ 1000 = 0,45 kg.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 8 dag en g. </h4>
+<div class="step-field"><label for="masse-repere-2-0">Écris le facteur.</label><div class="entry"><textarea id="masse-repere-2-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="10"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="masse-repere-2-1">Donne le résultat.</label><div class="entry"><textarea id="masse-repere-2-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="80"></textarea><span class="paper-line" aria-hidden="true"></span><span>g</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De dag à g, on franchit 1 passage. L’unité d’arrivée est plus petite, on multiplie par 10. 8 · 10 = 80 g.</p></details>
+</div>
+</div>
+<div class="exercise"><h3>Je m’entraîne · pratique supplémentaire</h3>
+<div class="task">
+<label for="unite-masse"><strong>Choisis l’unité.</strong> La masse d’une pomme se donne le plus naturellement en…</label>
+<div class="entry"><select id="unite-masse" data-answer="g"><option value="">Choisir…</option><option value="g">g</option><option value="kg">kg</option><option value="t">t</option></select><span class="paper-line" aria-hidden="true"></span></div>
+<p class="paper-choices">g · kg · t</p>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>On peut avoir par exemple une pomme de 150 g.</p></details>
+</div>
+<div class="task">
+<label for="kg-g"><strong>Convertis.</strong> 4 kg en grammes.</label>
+<div class="entry"><input id="kg-g" type="number" step="any" min="0" inputmode="decimal" data-answer="4000"><span class="paper-line" aria-hidden="true"></span><span>g</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>4 groupes de 1 000 g donnent 4 000 g.</p></details>
+</div>
+<div class="task">
+<label for="g-kg"><strong>Convertis.</strong> 6 000 g en kilogrammes.</label>
+<div class="entry"><input id="g-kg" type="number" step="any" min="0" inputmode="decimal" data-answer="6"><span class="paper-line" aria-hidden="true"></span><span>kg</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Je divise par 1 000. 6 000 ÷ 1 000 = 6.</p></details>
+</div>
+<div class="task">
+<label for="masse-mixte"><strong>Exprime en grammes.</strong> Un sac contient 1 kg et 250 g de farine.</label>
+<div class="entry"><input id="masse-mixte" type="number" step="any" min="0" inputmode="decimal" data-answer="1250"><span class="paper-line" aria-hidden="true"></span><span>g</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>1 000 + 250 = 1 250 g.</p></details>
+</div>
+<div class="task">
+<label for="tonne"><strong>Convertis.</strong> 3 t en kilogrammes.</label>
+<div class="entry"><input id="tonne" type="number" step="any" min="0" inputmode="decimal" data-answer="3000"><span class="paper-line" aria-hidden="true"></span><span>kg</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Chaque tonne vaut 1 000 kg. 3 · 1 000 = 3 000.</p></details>
+</div>
+</div>
+<div class="exercise extra"><h3>Je m’entraîne · en autonomie</h3>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 0,6 kg en grammes.</h4>
+<div class="step-field"><label for="masse-libre-0-0">Donne ta réponse.</label><div class="entry"><textarea id="masse-libre-0-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="600"></textarea><span class="paper-line" aria-hidden="true"></span><span>g</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>0,6 · 1 000 = 600 g.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Quel écart y a-t-il entre 950 g et 1,2 kg ?</h4>
+<div class="step-field"><label for="masse-libre-1-0">Donne ta réponse.</label><div class="entry"><textarea id="masse-libre-1-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="250"></textarea><span class="paper-line" aria-hidden="true"></span><span>g</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>1,2 kg = 1 200 g. 1 200 − 950 = 250 g.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>La casserole vide affiche 300 g. Pleine, elle affiche 950 g. Quelle masse de soupe contient-elle ?</h4>
+<div class="step-field"><label for="masse-libre-2-0">Donne ta réponse.</label><div class="entry"><textarea id="masse-libre-2-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="650"></textarea><span class="paper-line" aria-hidden="true"></span><span>g</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>950 − 300 = 650 g. On peut aussi mettre la balance à zéro avec la casserole vide.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 2 t et 250 kg en kilogrammes.</h4>
+<div class="step-field"><label for="masse-libre-3-0">Donne ta réponse.</label><div class="entry"><textarea id="masse-libre-3-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="2250"></textarea><span class="paper-line" aria-hidden="true"></span><span>kg</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>2 t = 2 000 kg, puis 2 000 + 250 = 2 250 kg. La tonne est un repère séparé du tableau kg à mg.</p></details>
+</div>
+</div>
+</section>
+<section id="capacites" data-section="Capacités · mesurer ce qu’un récipient contient"><h2>Capacités · mesurer ce qu’un récipient contient</h2>
+<figure class="scene"><div class="scene-crop right"><img src="noireau-masse-capacite.jpg" alt="" loading="lazy"></div><figcaption>Noireau transvase l’eau entre deux récipients de formes différentes.</figcaption></figure><div class="theory"><h3>Je comprends</h3><div class="worked"><h4>Quatre verres font un litre</h4><figure class="scheme"><svg viewBox="0 0 360 100" aria-hidden="true" focusable="false"><rect x="26" y="32" width="31" height="34" fill="#ddedf2" stroke="#254e5c" stroke-width="1.5"/><text x="41" y="82" text-anchor="middle" fill="#172f38" font-size="13">250</text><rect x="79" y="32" width="31" height="34" fill="#ddedf2" stroke="#254e5c" stroke-width="1.5"/><text x="94" y="82" text-anchor="middle" fill="#172f38" font-size="13">250</text><rect x="132" y="32" width="31" height="34" fill="#ddedf2" stroke="#254e5c" stroke-width="1.5"/><text x="147" y="82" text-anchor="middle" fill="#172f38" font-size="13">250</text><rect x="185" y="32" width="31" height="34" fill="#ddedf2" stroke="#254e5c" stroke-width="1.5"/><text x="200" y="82" text-anchor="middle" fill="#172f38" font-size="13">250</text><text x="244" y="55" text-anchor="middle" fill="#172f38" font-size="13">→</text><rect x="277" y="9" width="47" height="57" fill="#e1eef5" stroke="#254e5c" stroke-width="1.5"/><text x="301" y="83" text-anchor="middle" fill="#172f38" font-size="13">1 L</text></svg><figcaption>Quatre doses de 250 mL forment 1 000 mL. La bouteille représente 1 L.</figcaption></figure><ul class="steps"><li><strong>Lis une dose.</strong> Chaque verre contient 250 mL.</li><li><strong>Verse et compte.</strong> Quatre doses donnent 4 · 250 = 1 000 mL.</li><li><strong>Écris autrement.</strong> 1 000 mL = 1 L. En changeant de récipient, le niveau de l’eau peut changer. Le volume versé reste le même si rien ne se renverse.</li></ul></div><div class="worked"><h4>Convertir 1,5 L en mL</h4><div class="table-wrap"><table class="units"><caption>Trajet dans le tableau</caption><thead><tr><th scope="col">kL</th><th scope="col">hL</th><th scope="col">daL</th><th scope="col" class="active">L</th><th scope="col" class="active">dL</th><th scope="col" class="active">cL</th><th scope="col" class="active">mL</th></tr></thead><tbody><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>Départ</td><td>&nbsp;</td><td>&nbsp;</td><td>Arrivée</td></tr></tbody></table></div><ul class="steps"><li><strong>Repère.</strong> De L à mL, je passe par dL et cL.</li><li><strong>Choisis.</strong> Trois passages vers des unités plus petites, donc je multiplie par 1 000.</li><li><strong>Calcule et vérifie.</strong> 1,5 · 1 000 = 1 500 mL. Cela correspond à 1 L et 500 mL.</li></ul></div></div>
+<div class="exercise extra"><h3>Je m’entraîne · avec les étapes</h3>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 4 L en dL. </h4>
+<div class="step-field"><label for="cap-guide-0-0">Compte les passages entre les colonnes.</label><div class="entry"><textarea id="cap-guide-0-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="1"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="cap-guide-0-1">Écris le facteur.</label><div class="entry"><textarea id="cap-guide-0-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="10"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="cap-guide-0-operation">Choisis l’opération. Écris · ou * pour multiplier, ÷ ou / pour diviser.</label><div class="entry"><textarea id="cap-guide-0-operation" rows="1" maxlength="1" spellcheck="false" data-orbis-added-response data-operation data-answer="·"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="cap-guide-0-2">Calcule après avoir choisi l’opération.</label><div class="entry"><textarea id="cap-guide-0-2" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="40"></textarea><span class="paper-line" aria-hidden="true"></span><span>dL</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De L à dL, on franchit 1 passage. L’unité d’arrivée est plus petite, on multiplie par 10. 4 · 10 = 40 dL.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 2 L en cL. </h4>
+<div class="step-field"><label for="cap-guide-1-0">Compte les passages entre les colonnes.</label><div class="entry"><textarea id="cap-guide-1-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="2"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="cap-guide-1-1">Écris le facteur.</label><div class="entry"><textarea id="cap-guide-1-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="100"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="cap-guide-1-operation">Choisis l’opération. Écris · ou * pour multiplier, ÷ ou / pour diviser.</label><div class="entry"><textarea id="cap-guide-1-operation" rows="1" maxlength="1" spellcheck="false" data-orbis-added-response data-operation data-answer="·"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="cap-guide-1-2">Calcule après avoir choisi l’opération.</label><div class="entry"><textarea id="cap-guide-1-2" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="200"></textarea><span class="paper-line" aria-hidden="true"></span><span>cL</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De L à cL, on franchit 2 passages. L’unité d’arrivée est plus petite, on multiplie par 100. 2 · 100 = 200 cL.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 600 mL en L. </h4>
+<div class="step-field"><label for="cap-guide-2-0">Compte les passages entre les colonnes.</label><div class="entry"><textarea id="cap-guide-2-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="3"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="cap-guide-2-1">Écris le facteur.</label><div class="entry"><textarea id="cap-guide-2-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="1000"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="cap-guide-2-operation">Choisis l’opération. Écris · ou * pour multiplier, ÷ ou / pour diviser.</label><div class="entry"><textarea id="cap-guide-2-operation" rows="1" maxlength="1" spellcheck="false" data-orbis-added-response data-operation data-answer="÷"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="cap-guide-2-2">Calcule après avoir choisi l’opération.</label><div class="entry"><textarea id="cap-guide-2-2" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="0.6"></textarea><span class="paper-line" aria-hidden="true"></span><span>L</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De mL à L, on franchit 3 passages. L’unité d’arrivée est plus grande, on divise par 1 000. 600 ÷ 1000 = 0,6 L.</p></details>
+</div>
+</div>
+<div class="exercise extra"><h3>Je m’entraîne · avec un repère</h3>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 33 cL en mL. </h4>
+<div class="step-field"><label for="cap-repere-0-0">Écris le facteur.</label><div class="entry"><textarea id="cap-repere-0-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="10"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="cap-repere-0-1">Donne le résultat.</label><div class="entry"><textarea id="cap-repere-0-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="330"></textarea><span class="paper-line" aria-hidden="true"></span><span>mL</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De cL à mL, on franchit 1 passage. L’unité d’arrivée est plus petite, on multiplie par 10. 33 · 10 = 330 mL.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 250 mL en cL. </h4>
+<div class="step-field"><label for="cap-repere-1-0">Écris le facteur.</label><div class="entry"><textarea id="cap-repere-1-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="10"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="cap-repere-1-1">Donne le résultat.</label><div class="entry"><textarea id="cap-repere-1-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="25"></textarea><span class="paper-line" aria-hidden="true"></span><span>cL</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De mL à cL, on franchit 1 passage. L’unité d’arrivée est plus grande, on divise par 10. 250 ÷ 10 = 25 cL.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 0,75 L en mL. </h4>
+<div class="step-field"><label for="cap-repere-2-0">Écris le facteur.</label><div class="entry"><textarea id="cap-repere-2-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="1000"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="cap-repere-2-1">Donne le résultat.</label><div class="entry"><textarea id="cap-repere-2-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="750"></textarea><span class="paper-line" aria-hidden="true"></span><span>mL</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De L à mL, on franchit 3 passages. L’unité d’arrivée est plus petite, on multiplie par 1 000. 0,75 · 1000 = 750 mL.</p></details>
+</div>
+</div>
+<div class="exercise"><h3>Je m’entraîne · pratique supplémentaire</h3>
+<div class="task">
+<label for="outil-liquide"><strong>Choisis.</strong> Quel instrument permet de lire 250 mL de jus ?</label>
+<div class="entry"><select id="outil-liquide" data-answer="Verre gradué"><option value="">Choisir…</option><option value="Balance">Balance</option><option value="Verre gradué">Verre gradué</option><option value="Règle">Règle</option></select><span class="paper-line" aria-hidden="true"></span></div>
+<p class="paper-choices">Balance · Verre gradué · Règle</p>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Les graduations du verre permettent de lire le volume du jus.</p></details>
+</div>
+<div class="task">
+<label for="l-dl"><strong>Convertis.</strong> 2 L en décilitres.</label>
+<div class="entry"><input id="l-dl" type="number" step="any" min="0" inputmode="decimal" data-answer="20"><span class="paper-line" aria-hidden="true"></span><span>dL</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Chaque litre vaut 10 dL. 2 · 10 = 20.</p></details>
+</div>
+<div class="task">
+<label for="dl-l"><strong>Convertis.</strong> 30 dL en litres.</label>
+<div class="entry"><input id="dl-l" type="number" step="any" min="0" inputmode="decimal" data-answer="3"><span class="paper-line" aria-hidden="true"></span><span>L</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Je groupe les décilitres par 10. 30 ÷ 10 = 3.</p></details>
+</div>
+<div class="task">
+<label for="l-ml"><strong>Convertis.</strong> 3 L en millilitres.</label>
+<div class="entry"><input id="l-ml" type="number" step="any" min="0" inputmode="decimal" data-answer="3000"><span class="paper-line" aria-hidden="true"></span><span>mL</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>3 · 1 000 = 3 000 mL.</p></details>
+</div>
+<div class="task">
+<label for="demi-litre"><strong>Complète.</strong> Une gourde d’un litre contient déjà 750 mL. Combien de millilitres manque-t-il pour la remplir ?</label>
+<div class="entry"><input id="demi-litre" type="number" step="any" min="0" inputmode="decimal" data-answer="250"><span class="paper-line" aria-hidden="true"></span><span>mL</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Un litre vaut 1 000 mL. 1 000 − 750 = 250 mL.</p></details>
+</div>
+</div>
+<div class="exercise extra"><h3>Je m’entraîne · en autonomie</h3>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 15 dL en litres.</h4>
+<div class="step-field"><label for="cap-libre-0-0">Donne ta réponse.</label><div class="entry"><textarea id="cap-libre-0-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="1.5"></textarea><span class="paper-line" aria-hidden="true"></span><span>L</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>15 ÷ 10 = 1,5 L.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Une gourde de 75 cL contient 250 mL. Combien peut-on encore verser ?</h4>
+<div class="step-field"><label for="cap-libre-1-0">Donne ta réponse.</label><div class="entry"><textarea id="cap-libre-1-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="500"></textarea><span class="paper-line" aria-hidden="true"></span><span>mL</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>75 cL = 750 mL. Il reste 750 − 250 = 500 mL.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Deux gobelets de 125 mL sont versés ensemble. Quel volume obtient-on en cL ?</h4>
+<div class="step-field"><label for="cap-libre-2-0">Donne ta réponse.</label><div class="entry"><textarea id="cap-libre-2-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="25"></textarea><span class="paper-line" aria-hidden="true"></span><span>cL</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>2 · 125 = 250 mL. 250 ÷ 10 = 25 cL.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Le verre gradué porte un trait à 100 mL et un à 200 mL. Quel volume indique le trait exactement au milieu ?</h4>
+<div class="step-field"><label for="cap-libre-3-0">Donne ta réponse.</label><div class="entry"><textarea id="cap-libre-3-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="150"></textarea><span class="paper-line" aria-hidden="true"></span><span>mL</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>L’écart entre les deux traits est 100 mL. La moitié de l’écart vaut 50 mL. 100 + 50 = 150 mL.</p></details>
+</div>
+</div>
+</section>
+<section id="volumes" data-section="Volumes · compter des cubes"><h2>Volumes · compter des cubes</h2>
+<figure class="scene"><div class="scene-crop left"><img src="noireau-cubes-angles.jpg" alt="" loading="lazy"></div><figcaption>Noireau construit un solide en empilant des couches de cubes.</figcaption></figure><div class="theory"><h3>Je comprends</h3><div class="worked"><h4>Construire un volume par couches</h4><figure class="scheme"><svg viewBox="0 0 360 100" aria-hidden="true" focusable="false"><rect x="25" y="17" width="25" height="25" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="50" y="17" width="25" height="25" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="75" y="17" width="25" height="25" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="25" y="42" width="25" height="25" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="50" y="42" width="25" height="25" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="75" y="42" width="25" height="25" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="225" y="17" width="25" height="25" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="250" y="17" width="25" height="25" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="275" y="17" width="25" height="25" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="225" y="42" width="25" height="25" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="250" y="42" width="25" height="25" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="275" y="42" width="25" height="25" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><text x="62" y="88" text-anchor="middle" fill="#172f38" font-size="13">Couche du bas</text><text x="262" y="88" text-anchor="middle" fill="#172f38" font-size="13">Couche du haut</text><text x="160" y="47" text-anchor="middle" fill="#172f38" font-size="13">+</text></svg><figcaption>Deux couches de six cubes. Chaque couche comporte deux rangées de trois.</figcaption></figure><ul class="steps"><li><strong>Compte une rangée.</strong> Une rangée contient 3 cubes identiques.</li><li><strong>Compte une couche.</strong> Elle contient 2 rangées, donc 3 · 2 = 6 cubes.</li><li><strong>Compte le solide.</strong> Il y a 2 couches. 6 · 2 = 12 cubes. Si chaque cube a 1 cm d’arête, le volume est 12 cm³.</li></ul></div><div class="worked"><h4>Prolongement · du dm³ au cm³</h4><figure class="scheme"><svg viewBox="0 0 360 100" aria-hidden="true" focusable="false"><rect x="25" y="3" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="33" y="3" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="41" y="3" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="49" y="3" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="57" y="3" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="65" y="3" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="73" y="3" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="81" y="3" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="89" y="3" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="97" y="3" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="25" y="11" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="33" y="11" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="41" y="11" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="49" y="11" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="57" y="11" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="65" y="11" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="73" y="11" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="81" y="11" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="89" y="11" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="97" y="11" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="25" y="19" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="33" y="19" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="41" y="19" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="49" y="19" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="57" y="19" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="65" y="19" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="73" y="19" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="81" y="19" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="89" y="19" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="97" y="19" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="25" y="27" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="33" y="27" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="41" y="27" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="49" y="27" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="57" y="27" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="65" y="27" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="73" y="27" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="81" y="27" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="89" y="27" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="97" y="27" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="25" y="35" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="33" y="35" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="41" y="35" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="49" y="35" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="57" y="35" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="65" y="35" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="73" y="35" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="81" y="35" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="89" y="35" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="97" y="35" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="25" y="43" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="33" y="43" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="41" y="43" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="49" y="43" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="57" y="43" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="65" y="43" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="73" y="43" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="81" y="43" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="89" y="43" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="97" y="43" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="25" y="51" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="33" y="51" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="41" y="51" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="49" y="51" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="57" y="51" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="65" y="51" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="73" y="51" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="81" y="51" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="89" y="51" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="97" y="51" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="25" y="59" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="33" y="59" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="41" y="59" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="49" y="59" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="57" y="59" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="65" y="59" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="73" y="59" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="81" y="59" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="89" y="59" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="97" y="59" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="25" y="67" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="33" y="67" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="41" y="67" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="49" y="67" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="57" y="67" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="65" y="67" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="73" y="67" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="81" y="67" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="89" y="67" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="97" y="67" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="25" y="75" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="33" y="75" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="41" y="75" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="49" y="75" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="57" y="75" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="65" y="75" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="73" y="75" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="81" y="75" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="89" y="75" width="8" height="8" fill="#f2f7f8" stroke="#254e5c" stroke-width="1.5"/><rect x="97" y="75" width="8" height="8" fill="#d4e8ee" stroke="#254e5c" stroke-width="1.5"/><rect x="160" y="25" width="55" height="55" fill="#ddedf2" stroke="#254e5c" stroke-width="1.5"/><path d="M160 25L178 9" stroke="#254e5c" stroke-width="2"/><path d="M215 25L233 9" stroke="#254e5c" stroke-width="2"/><path d="M178 9L233 9" stroke="#254e5c" stroke-width="2"/><path d="M233 9L233 64" stroke="#254e5c" stroke-width="2"/><path d="M233 64L215 80" stroke="#254e5c" stroke-width="2"/><text x="287" y="51" text-anchor="middle" fill="#172f38" font-size="13">10 couches</text></svg><figcaption>Dans un cube de 1 dm de côté, chaque couche a 100 cubes de 1 cm³ et il y a 10 couches.</figcaption></figure><ul class="steps"><li><strong>Regarde une arête.</strong> 1 dm = 10 cm. Il entre 10 petits cubes sur une arête.</li><li><strong>Construis une couche.</strong> 10 · 10 = 100 cubes.</li><li><strong>Empile et contrôle.</strong> 100 · 10 = 1 000 cubes. 1 dm³ = 1 000 cm³. Dans l’autre sens, je divise par 1 000.</li></ul></div></div>
+<div class="exercise extra"><h3>Je m’entraîne · avec les étapes</h3>
+<div class="practice" data-digital-exercise>
+<h4>Empile 3 couches de 2 rangées de 4 cubes de 1 cm³.</h4>
+<div class="step-field"><label for="cubes-guide-0">Combien de cubes dans une rangée ?</label><div class="entry"><textarea id="cubes-guide-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="4"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="cubes-guide-1">Combien de cubes dans une couche ?</label><div class="entry"><textarea id="cubes-guide-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="8"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="cubes-guide-2">Quel est le volume total ?</label><div class="entry"><textarea id="cubes-guide-2" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="24"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm³</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Dans une couche, 2 · 4 = 8 cubes. Avec trois couches, 3 · 8 = 24 cubes de 1 cm³.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Un cube de 1 dm d’arête est construit en cubes de 1 cm d’arête.</h4>
+<div class="step-field"><label for="cubes-guide-inverse-0">Combien de cubes sur une arête ?</label><div class="entry"><textarea id="cubes-guide-inverse-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="10"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="cubes-guide-inverse-1">Combien de cubes par couche ?</label><div class="entry"><textarea id="cubes-guide-inverse-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="100"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<div class="step-field"><label for="cubes-guide-inverse-2">Combien de cubes dans le grand cube ?</label><div class="entry"><textarea id="cubes-guide-inverse-2" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="1000"></textarea><span class="paper-line" aria-hidden="true"></span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Il y a 10 cubes dans chaque direction. 10 · 10 · 10 = 1 000 cubes.</p></details>
+</div>
+</div>
+<div class="exercise extra"><h3>Je m’entraîne · avec un repère</h3>
+<div class="practice" data-digital-exercise>
+<h4>Une couche fait 12 cm³. Combien font 4 couches ?</h4>
+<div class="step-field"><label for="cubes-repere-0-0">Donne ta réponse.</label><div class="entry"><textarea id="cubes-repere-0-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="48"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm³</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>On multiplie le volume d’une couche par 4. 12 · 4 = 48 cm³.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 5 dm³ en cm³. Appuie-toi sur 1 dm³ = 1 000 cm³.</h4>
+<div class="step-field"><label for="cubes-repere-1-0">Donne ta réponse.</label><div class="entry"><textarea id="cubes-repere-1-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="5000"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm³</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>5 · 1 000 = 5 000 cm³.</p></details>
+</div>
+</div>
+<div class="exercise"><h3>Je m’entraîne · pratique supplémentaire</h3>
+<div class="task">
+<label for="couches"><strong>Compte.</strong> Une construction a trois couches de quatre cubes de 1 cm d’arête. Quel est son volume ?</label>
+<div class="entry"><input id="couches" type="number" step="any" min="0" inputmode="decimal" data-answer="12"><span class="paper-line" aria-hidden="true"></span><span>cm³</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>3 · 4 = 12 cubes-unités, donc 12 cm³.</p></details>
+</div>
+<div class="task">
+<label for="pave"><strong>Calcule.</strong> Une boîte est remplie de cubes de 1 cm d’arête. Chaque couche a 4 rangées de 3 cubes. Il y a 2 couches.</label>
+<div class="entry"><input id="pave" type="number" step="any" min="0" inputmode="decimal" data-answer="24"><span class="paper-line" aria-hidden="true"></span><span>cm³</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Une couche contient 4 · 3 = 12 cubes. Deux couches contiennent 2 · 12 = 24 cubes.</p></details>
+</div>
+<div class="task">
+<label for="dm3"><strong>Convertis dans le prolongement.</strong> 2 dm³ en centimètres cubes.</label>
+<div class="entry"><input id="dm3" type="number" step="any" min="0" inputmode="decimal" data-answer="2000"><span class="paper-line" aria-hidden="true"></span><span>cm³</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Un décimètre cube contient 1 000 centimètres cubes. 2 · 1 000 = 2 000.</p></details>
+</div>
+<div class="task">
+<label for="cm3"><strong>Convertis dans le prolongement.</strong> 3 000 cm³ en décimètres cubes.</label>
+<div class="entry"><input id="cm3" type="number" step="any" min="0" inputmode="decimal" data-answer="3"><span class="paper-line" aria-hidden="true"></span><span>dm³</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>3 000 ÷ 1 000 = 3 dm³.</p></details>
+</div>
+</div>
+<div class="exercise extra"><h3>Je m’entraîne · en autonomie</h3>
+<div class="practice" data-digital-exercise>
+<h4>Deux solides comptent chacun 18 cubes de 1 cm³. Le second est plus haut. Quel est son volume ?</h4>
+<div class="step-field"><label for="cubes-libre-0-0">Donne ta réponse.</label><div class="entry"><textarea id="cubes-libre-0-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="18"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm³</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Le nombre de cubes et l’unité restent les mêmes. La forme ne change pas le volume.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 8 000 cm³ en dm³.</h4>
+<div class="step-field"><label for="cubes-libre-1-0">Donne ta réponse.</label><div class="entry"><textarea id="cubes-libre-1-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="8"></textarea><span class="paper-line" aria-hidden="true"></span><span>dm³</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>8 000 ÷ 1 000 = 8 dm³.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Une boîte pleine de cubes de 1 cm³ a 5 cubes en longueur, 2 en largeur et 3 en hauteur. Quel est son volume ?</h4>
+<div class="step-field"><label for="cubes-libre-2-0">Donne ta réponse.</label><div class="entry"><textarea id="cubes-libre-2-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="30"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm³</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Une couche contient 5 · 2 = 10 cubes. 3 · 10 = 30 cm³.</p></details>
+</div>
+</div>
+</section>
+<section id="angles" data-section="Angles · comparer une ouverture"><h2>Angles · comparer une ouverture</h2>
+<figure class="scene"><div class="scene-crop right"><img src="noireau-cubes-angles.jpg" alt="" loading="lazy"></div><figcaption>Noireau fait pivoter une baguette autour de l’extrémité commune.</figcaption></figure>
+<div class="theory"><h3>Je comprends</h3><div class="worked"><h4>Lire le rapporteur</h4><figure class="scheme"><svg viewBox="0 0 340 135" aria-hidden="true" focusable="false"><path d="M80 120 A90 90 0 0 1 260 120" stroke="#254e5c" stroke-width="2" fill="#edf5f6"/><path d="M260 120 L248 120" stroke="#254e5c"/><text x="236" y="124" text-anchor="middle" fill="#172f38" font-size="13">0</text><path d="M258.6326977710987 104.37166400997627 L252.7238512530255 105.41355307597786" stroke="#254e5c"/><path d="M254.57233587073176 89.21818710068982 L248.9341801460163 91.27030796064383" stroke="#254e5c"/><path d="M247.94228634059948 75 L237.54998149518622 81" stroke="#254e5c"/><text x="227.15767664977295" y="91" text-anchor="middle" fill="#172f38" font-size="13">30</text><path d="M238.94399988070802 62.14911512821147 L234.34773322199413 66.00584078633071" stroke="#254e5c"/><path d="M227.85088487178854 51.05600011929198 L223.99415921366932 55.65226677800585" stroke="#254e5c"/><path d="M215 42.05771365940052 L209 52.450018504813784" stroke="#254e5c"/><text x="203" y="66.84232335022705" text-anchor="middle" fill="#172f38" font-size="13">60</text><path d="M200.78181289931018 35.42766412926825 L198.72969203935617 41.0658198539837" stroke="#254e5c"/><path d="M185.62833599002374 31.36730222890128 L184.58644692402214 37.27614874697453" stroke="#254e5c"/><path d="M170 30 L170 42" stroke="#254e5c"/><text x="170" y="58" text-anchor="middle" fill="#172f38" font-size="13">90</text><path d="M154.37166400997629 31.36730222890128 L155.41355307597786 37.27614874697453" stroke="#254e5c"/><path d="M139.21818710068982 35.42766412926824 L141.27030796064383 41.0658198539837" stroke="#254e5c"/><path d="M125.00000000000003 42.05771365940052 L131 52.450018504813784" stroke="#254e5c"/><text x="137" y="66.84232335022705" text-anchor="middle" fill="#172f38" font-size="13">120</text><path d="M112.14911512821146 51.05600011929198 L116.0058407863307 55.65226677800585" stroke="#254e5c"/><path d="M101.056000119292 62.14911512821145 L105.65226677800585 66.00584078633068" stroke="#254e5c"/><path d="M92.05771365940052 75 L102.45001850481378 81" stroke="#254e5c"/><text x="112.84232335022705" y="91" text-anchor="middle" fill="#172f38" font-size="13">150</text><path d="M85.42766412926825 89.2181871006898 L91.0658198539837 91.2703079606438" stroke="#254e5c"/><path d="M81.36730222890128 104.37166400997627 L87.27614874697453 105.41355307597786" stroke="#254e5c"/><path d="M80 119.99999999999999 L92 119.99999999999999" stroke="#254e5c"/><text x="104" y="123.99999999999999" text-anchor="middle" fill="#172f38" font-size="13">180</text><path d="M170 120L260 120" stroke="#a83721" stroke-width="3"/><path d="M170 120 L220.5 32.531434217771704" stroke="#a83721" stroke-width="3"/><circle cx="170" cy="120" r="3" fill="#172f38"/></svg><figcaption>Le sommet est au centre du rapporteur. Le côté de départ est sur le 0 à droite. L’autre côté pointe vers 60°.</figcaption></figure><ul class="steps"><li><strong>Compare.</strong> Une porte qui s’ouvre tourne autour de sa charnière. Compare l’ouverture à l’angle droit de ton cahier.</li><li><strong>Place.</strong> Mets le centre du rapporteur sur le sommet et aligne un côté sur le zéro. Ici le zéro est à droite.</li><li><strong>Lis et contrôle.</strong> Suis les graduations qui partent de ce zéro jusqu’à l’autre côté. Tu lis 60°. Cela convient car l’ouverture est inférieure à 90°.</li></ul></div></div>
+<div class="exercise extra"><h3>Je m’entraîne · avec les étapes</h3>
+<div class="practice" data-digital-exercise>
+<h4>Suis le modèle. L’angle démarre au zéro de droite et l’autre côté passe au trait 60.</h4>
+<div class="step-field"><label for="angle-guide-0">Quelle graduation marques-tu comme départ ?</label><div class="entry"><textarea id="angle-guide-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="0"></textarea><span class="paper-line" aria-hidden="true"></span><span>°</span></div></div>
+<div class="step-field"><label for="angle-guide-1">Quelle mesure lis-tu ?</label><div class="entry"><textarea id="angle-guide-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="60"></textarea><span class="paper-line" aria-hidden="true"></span><span>°</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Je place le centre au sommet. Le côté de départ aligné avec le zéro de droite indique quelle graduation suivre. Je lis 60°.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Une porte tourne d’un quart de tour, puis d’un autre quart de tour.</h4>
+<div class="step-field"><label for="angle-tour-0">Combien vaut un quart de tour ?</label><div class="entry"><textarea id="angle-tour-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="90"></textarea><span class="paper-line" aria-hidden="true"></span><span>°</span></div></div>
+<div class="step-field"><label for="angle-tour-1">Combien vaut le déplacement total ?</label><div class="entry"><textarea id="angle-tour-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="180"></textarea><span class="paper-line" aria-hidden="true"></span><span>°</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Chaque quart de tour vaut 90°. Deux quarts valent 180°.</p></details>
+</div>
+</div><div class="exercise extra"><h3>Je m’entraîne · avec un repère</h3>
+<figure class="scheme"><svg viewBox="0 0 340 135" aria-hidden="true" focusable="false"><path d="M80 120 A90 90 0 0 1 260 120" stroke="#254e5c" stroke-width="2" fill="#edf5f6"/><path d="M260 120 L248 120" stroke="#254e5c"/><text x="236" y="124" text-anchor="middle" fill="#172f38" font-size="13">0</text><path d="M258.6326977710987 104.37166400997627 L252.7238512530255 105.41355307597786" stroke="#254e5c"/><path d="M254.57233587073176 89.21818710068982 L248.9341801460163 91.27030796064383" stroke="#254e5c"/><path d="M247.94228634059948 75 L237.54998149518622 81" stroke="#254e5c"/><text x="227.15767664977295" y="91" text-anchor="middle" fill="#172f38" font-size="13">30</text><path d="M238.94399988070802 62.14911512821147 L234.34773322199413 66.00584078633071" stroke="#254e5c"/><path d="M227.85088487178854 51.05600011929198 L223.99415921366932 55.65226677800585" stroke="#254e5c"/><path d="M215 42.05771365940052 L209 52.450018504813784" stroke="#254e5c"/><text x="203" y="66.84232335022705" text-anchor="middle" fill="#172f38" font-size="13">60</text><path d="M200.78181289931018 35.42766412926825 L198.72969203935617 41.0658198539837" stroke="#254e5c"/><path d="M185.62833599002374 31.36730222890128 L184.58644692402214 37.27614874697453" stroke="#254e5c"/><path d="M170 30 L170 42" stroke="#254e5c"/><text x="170" y="58" text-anchor="middle" fill="#172f38" font-size="13">90</text><path d="M154.37166400997629 31.36730222890128 L155.41355307597786 37.27614874697453" stroke="#254e5c"/><path d="M139.21818710068982 35.42766412926824 L141.27030796064383 41.0658198539837" stroke="#254e5c"/><path d="M125.00000000000003 42.05771365940052 L131 52.450018504813784" stroke="#254e5c"/><text x="137" y="66.84232335022705" text-anchor="middle" fill="#172f38" font-size="13">120</text><path d="M112.14911512821146 51.05600011929198 L116.0058407863307 55.65226677800585" stroke="#254e5c"/><path d="M101.056000119292 62.14911512821145 L105.65226677800585 66.00584078633068" stroke="#254e5c"/><path d="M92.05771365940052 75 L102.45001850481378 81" stroke="#254e5c"/><text x="112.84232335022705" y="91" text-anchor="middle" fill="#172f38" font-size="13">150</text><path d="M85.42766412926825 89.2181871006898 L91.0658198539837 91.2703079606438" stroke="#254e5c"/><path d="M81.36730222890128 104.37166400997627 L87.27614874697453 105.41355307597786" stroke="#254e5c"/><path d="M80 119.99999999999999 L92 119.99999999999999" stroke="#254e5c"/><text x="104" y="123.99999999999999" text-anchor="middle" fill="#172f38" font-size="13">180</text><path d="M170 120L260 120" stroke="#a83721" stroke-width="3"/><path d="M170 120 L119.50000000000003 32.53143421777169" stroke="#a83721" stroke-width="3"/><circle cx="170" cy="120" r="3" fill="#172f38"/></svg><figcaption>Le sommet est au centre du rapporteur. Pars du zéro à droite. L’angle est plus ouvert qu’un angle droit.</figcaption></figure>
+<div class="practice" data-digital-exercise>
+<h4>Lis l’angle du dessin. Pars du zéro à droite.</h4>
+<div class="step-field"><label for="angle-repere-lecture-0">Donne ta réponse.</label><div class="entry"><textarea id="angle-repere-lecture-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="120"></textarea><span class="paper-line" aria-hidden="true"></span><span>°</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>La graduation du côté de départ commence à droite. Je la suis jusqu’au trait 120°.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Une porte est ouverte de 35°. On l’ouvre encore de 25°. Quelle est l’ouverture finale ?</h4>
+<div class="step-field"><label for="angle-repere-0-0">Donne ta réponse.</label><div class="entry"><textarea id="angle-repere-0-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="60"></textarea><span class="paper-line" aria-hidden="true"></span><span>°</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>35 + 25 = 60°. Elle reste inférieure à l’angle droit.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Combien manque-t-il à une ouverture de 70° pour atteindre l’angle droit ?</h4>
+<div class="step-field"><label for="angle-repere-1-0">Donne ta réponse.</label><div class="entry"><textarea id="angle-repere-1-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="20"></textarea><span class="paper-line" aria-hidden="true"></span><span>°</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>L’angle droit vaut 90°. 90 − 70 = 20°.</p></details>
+</div>
+</div><div class="exercise extra"><h3>Je m’entraîne · en autonomie</h3>
+<div class="practice" data-digital-exercise>
+<h4>Le premier côté du rapporteur commence au zéro de gauche. À l’autre côté, les deux graduations affichent 50 et 130. L’angle est plus ouvert qu’un angle droit. Quelle lecture convient ?</h4>
+<div class="step-field"><label for="angle-libre-0-0">Donne ta réponse.</label><div class="entry"><textarea id="angle-libre-0-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="130"></textarea><span class="paper-line" aria-hidden="true"></span><span>°</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>L’angle est obtus, donc supérieur à 90°. La bonne lecture est 130°.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Noireau allonge les traits d’un angle de 45° en gardant la même ouverture. Quelle est sa nouvelle mesure ?</h4>
+<div class="step-field"><label for="angle-libre-1-0">Donne ta réponse.</label><div class="entry"><textarea id="angle-libre-1-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="45"></textarea><span class="paper-line" aria-hidden="true"></span><span>°</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>La longueur des traits ne change pas l’ouverture de l’angle.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Une roue fait un demi-tour. De combien de degrés a-t-elle tourné ?</h4>
+<div class="step-field"><label for="angle-libre-2-0">Donne ta réponse.</label><div class="entry"><textarea id="angle-libre-2-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="180"></textarea><span class="paper-line" aria-hidden="true"></span><span>°</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Un tour mesure 360°. La moitié vaut 180°.</p></details>
+</div>
+</div>
+</section>
+<section id="durees" data-section="Durées · mesurer le temps écoulé"><h2>Durées · mesurer le temps écoulé</h2>
+<figure class="scene"><div class="scene-crop left"><img src="noireau-durees-mesure.jpg" alt="" loading="lazy"></div><figcaption>Noireau utilise une horloge et un minuteur pour suivre une activité.</figcaption></figure>
+<div class="theory"><h3>Je comprends</h3><div class="worked"><h4>Trouver une durée en passant par l’heure ronde</h4><figure class="scheme"><svg viewBox="0 0 360 100" aria-hidden="true" focusable="false"><path d="M32 50L327 50" stroke="#254e5c" stroke-width="2"/><path d="M32 41L32 59" stroke="#254e5c" stroke-width="2"/><path d="M157 41L157 59" stroke="#254e5c" stroke-width="2"/><path d="M327 41L327 59" stroke="#254e5c" stroke-width="2"/><text x="32" y="78" text-anchor="middle" fill="#172f38" font-size="13">8 h 45</text><text x="157" y="78" text-anchor="middle" fill="#172f38" font-size="13">9 h</text><text x="327" y="78" text-anchor="middle" fill="#172f38" font-size="13">9 h 20</text><text x="95" y="35" text-anchor="middle" fill="#172f38" font-size="13">+ 15 min</text><text x="242" y="35" text-anchor="middle" fill="#172f38" font-size="13">+ 20 min</text></svg><figcaption>De 8 h 45 à 9 h, il y a 15 min. Puis 20 min jusqu’à 9 h 20.</figcaption></figure><ul class="steps"><li><strong>Place le départ et l’arrivée.</strong> Noireau commence à 8 h 45 et finit à 9 h 20.</li><li><strong>Passe par 9 h.</strong> Il faut 15 min pour arriver à 9 h, puis encore 20 min.</li><li><strong>Additionne.</strong> 15 + 20 = 35 min. L’heure indique un moment, la durée dit combien de temps s’est écoulé.</li></ul></div><div class="worked"><h4>Convertir des heures et des minutes</h4><figure class="scheme"><svg viewBox="0 0 360 100" aria-hidden="true" focusable="false"><rect x="28" y="27" width="180" height="28" fill="#ddedf2" stroke="#254e5c" stroke-width="1.5"/><rect x="208" y="27" width="90" height="28" fill="#f2eadc" stroke="#254e5c" stroke-width="1.5"/><text x="118" y="46" text-anchor="middle" fill="#172f38" font-size="13">60 min</text><text x="253" y="46" text-anchor="middle" fill="#172f38" font-size="13">30 min</text><text x="163" y="78" text-anchor="middle" fill="#172f38" font-size="13">90 min au total</text></svg><figcaption>Une heure entière de 60 minutes suivie d’une demi-heure de 30 minutes.</figcaption></figure><ul class="steps"><li><strong>Repère.</strong> 1 h = 60 min. 1 min = 60 s.</li><li><strong>Convertis les heures.</strong> Pour 1 h 30 min, j’écris d’abord 60 min.</li><li><strong>Ajoute.</strong> 60 + 30 = 90 min. 30 min correspondent aussi à une demi-heure, donc 1 h 30 min = 1,5 h.</li></ul></div></div>
+<div class="exercise extra"><h3>Je m’entraîne · avec les étapes</h3>
+<div class="practice" data-digital-exercise>
+<h4>Une activité commence à 10 h 50 et se termine à 11 h 25.</h4>
+<div class="step-field"><label for="temps-guide-0">Compte les minutes jusqu’à 11 h.</label><div class="entry"><textarea id="temps-guide-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="10"></textarea><span class="paper-line" aria-hidden="true"></span><span>min</span></div></div>
+<div class="step-field"><label for="temps-guide-1">Compte les minutes après 11 h.</label><div class="entry"><textarea id="temps-guide-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="25"></textarea><span class="paper-line" aria-hidden="true"></span><span>min</span></div></div>
+<div class="step-field"><label for="temps-guide-2">Calcule la durée de l’activité.</label><div class="entry"><textarea id="temps-guide-2" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="35"></textarea><span class="paper-line" aria-hidden="true"></span><span>min</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>De 10 h 50 à 11 h, il y a 10 min. De 11 h à 11 h 25, il y a 25 min. 10 + 25 = 35 min.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 2 h et 15 min en minutes.</h4>
+<div class="step-field"><label for="temps-conv-guide-0">Combien de minutes y a-t-il dans une heure ?</label><div class="entry"><textarea id="temps-conv-guide-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="60"></textarea><span class="paper-line" aria-hidden="true"></span><span>min</span></div></div>
+<div class="step-field"><label for="temps-conv-guide-1">Combien de minutes dans deux heures ?</label><div class="entry"><textarea id="temps-conv-guide-1" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="120"></textarea><span class="paper-line" aria-hidden="true"></span><span>min</span></div></div>
+<div class="step-field"><label for="temps-conv-guide-2">Combien de minutes en tout ?</label><div class="entry"><textarea id="temps-conv-guide-2" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="135"></textarea><span class="paper-line" aria-hidden="true"></span><span>min</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Une heure vaut 60 min. 2 · 60 = 120 min et 120 + 15 = 135 min.</p></details>
+</div>
+</div><div class="exercise extra"><h3>Je m’entraîne · avec un repère</h3>
+<div class="practice" data-digital-exercise>
+<h4>Un match dure 95 min. Après une heure complète, combien reste-t-il de minutes ?</h4>
+<div class="step-field"><label for="temps-repere-0-0">Donne ta réponse.</label><div class="entry"><textarea id="temps-repere-0-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="35"></textarea><span class="paper-line" aria-hidden="true"></span><span>min</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>95 − 60 = 35 min. La durée totale vaut 1 h 35 min.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Un chronomètre affiche 2 min et 20 s. Donne la durée en secondes.</h4>
+<div class="step-field"><label for="temps-repere-1-0">Donne ta réponse.</label><div class="entry"><textarea id="temps-repere-1-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="140"></textarea><span class="paper-line" aria-hidden="true"></span><span>s</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>2 · 60 + 20 = 140 s.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Un train met 25 min de 14 h 35 à 15 h. Il roule 12 min de plus. Quelle est la durée totale ?</h4>
+<div class="step-field"><label for="temps-repere-2-0">Donne ta réponse.</label><div class="entry"><textarea id="temps-repere-2-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="37"></textarea><span class="paper-line" aria-hidden="true"></span><span>min</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>25 + 12 = 37 min.</p></details>
+</div>
+</div><div class="exercise extra"><h3>Je m’entraîne · en autonomie</h3>
+<div class="practice" data-digital-exercise>
+<h4>Une séance commence à 9 h 48 et finit à 10 h 17. Combien de minutes dure-t-elle ?</h4>
+<div class="step-field"><label for="temps-libre-0-0">Donne ta réponse.</label><div class="entry"><textarea id="temps-libre-0-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="29"></textarea><span class="paper-line" aria-hidden="true"></span><span>min</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>12 min jusqu’à 10 h, puis 17 min. 12 + 17 = 29 min.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 1 h 30 min en heures. Écris un nombre décimal.</h4>
+<div class="step-field"><label for="temps-libre-1-0">Donne ta réponse.</label><div class="entry"><textarea id="temps-libre-1-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="1.5"></textarea><span class="paper-line" aria-hidden="true"></span><span>h</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>30 min est la moitié d’une heure. 1 h et une demi-heure donnent 1,5 h.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 180 s en minutes.</h4>
+<div class="step-field"><label for="temps-libre-2-0">Donne ta réponse.</label><div class="entry"><textarea id="temps-libre-2-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="3"></textarea><span class="paper-line" aria-hidden="true"></span><span>min</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>180 ÷ 60 = 3 min.</p></details>
+</div>
+</div>
+</section>
+<section id="bilan" data-section="Bilan · choisir et vérifier"><h2>Bilan · choisir et vérifier</h2>
+<figure class="scene"><div class="scene-crop right"><img src="noireau-durees-mesure.jpg" alt="" loading="lazy"></div><figcaption>Noireau mesure la largeur du carton avant de comparer avec celle de l’ouverture.</figcaption></figure>
+<div class="assessment"><h3>Je montre ce que je sais</h3>
+<div class="task">
+<label for="bilan-outil"><strong>Identifie.</strong> Quelle grandeur mesures-tu pour savoir si une valise dépasse 20 kg ?</label>
+<div class="entry"><select id="bilan-outil" data-answer="Masse"><option value="">Choisir…</option><option value="Longueur">Longueur</option><option value="Masse">Masse</option><option value="Capacité">Capacité</option></select><span class="paper-line" aria-hidden="true"></span></div>
+<p class="paper-choices">Longueur · Masse · Capacité</p>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Le kilogramme est une unité de masse.</p></details>
+</div>
+<div class="task">
+<label for="bilan-long"><strong>Convertis.</strong> Une corde de 800 cm. Quelle est sa longueur en mètres ?</label>
+<div class="entry"><input id="bilan-long" type="number" step="any" min="0" inputmode="decimal" data-answer="8"><span class="paper-line" aria-hidden="true"></span><span>m</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>800 ÷ 100 = 8 m. Vérification : 8 · 100 = 800 cm.</p></details>
+</div>
+<div class="task">
+<label for="bilan-masse"><strong>Calcule.</strong> Un sac supporte 2 kg. Il contient déjà 1 500 g. Quelle masse peut-on encore ajouter ?</label>
+<div class="entry"><input id="bilan-masse" type="number" step="any" min="0" inputmode="decimal" data-answer="500"><span class="paper-line" aria-hidden="true"></span><span>g</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>2 kg = 2 000 g. Il reste 2 000 − 1 500 = 500 g.</p></details>
+</div>
+<div class="task">
+<label for="bilan-cap"><strong>Calcule.</strong> Noireau verse quatre verres de 250 mL. Quel volume obtient-il ?</label>
+<div class="entry"><input id="bilan-cap" type="number" step="any" min="0" inputmode="decimal" data-answer="1000"><span class="paper-line" aria-hidden="true"></span><span>mL</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>4 · 250 = 1 000 mL, soit 1 L.</p></details>
+</div>
+<div class="task">
+<label for="bilan-volume"><strong>Calcule.</strong> Deux couches de neuf cubes de 1 cm d’arête forment une boîte pleine. Quel est son volume ?</label>
+<div class="entry"><input id="bilan-volume" type="number" step="any" min="0" inputmode="decimal" data-answer="18"><span class="paper-line" aria-hidden="true"></span><span>cm³</span></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>2 · 9 = 18 cm³.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Une étagère mesure 1,2 m de large. La boîte mesure 95 cm. Quelle marge reste-t-il ?</h4>
+<div class="step-field"><label for="bilan-suite-0-0">Donne ta réponse.</label><div class="entry"><textarea id="bilan-suite-0-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="25"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>1,2 m = 120 cm. 120 − 95 = 25 cm.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 4 dm² en cm².</h4>
+<div class="step-field"><label for="bilan-suite-1-0">Donne ta réponse.</label><div class="entry"><textarea id="bilan-suite-1-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="400"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm²</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Chaque dm² vaut 100 cm². 4 · 100 = 400 cm².</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Convertis 4 dm³ en cm³.</h4>
+<div class="step-field"><label for="bilan-suite-2-0">Donne ta réponse.</label><div class="entry"><textarea id="bilan-suite-2-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="4000"></textarea><span class="paper-line" aria-hidden="true"></span><span>cm³</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>Chaque dm³ vaut 1 000 cm³. 4 · 1 000 = 4 000 cm³.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Une activité commence à 11 h 40 et dure 35 min. À quelle minute après 12 h se termine-t-elle ?</h4>
+<div class="step-field"><label for="bilan-suite-3-0">Donne ta réponse.</label><div class="entry"><textarea id="bilan-suite-3-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="15"></textarea><span class="paper-line" aria-hidden="true"></span><span>min</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>20 min amènent à 12 h. 35 − 20 = 15 min, donc elle se termine à 12 h 15.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Une porte ouverte à 90° se referme de 35°. Quelle ouverture reste-t-il ?</h4>
+<div class="step-field"><label for="bilan-suite-4-0">Donne ta réponse.</label><div class="entry"><textarea id="bilan-suite-4-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="55"></textarea><span class="paper-line" aria-hidden="true"></span><span>°</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>90 − 35 = 55°.</p></details>
+</div>
+<div class="practice" data-digital-exercise>
+<h4>Une carafe de 1,5 L contient 900 mL. Calcule ce qu’il manque pour la remplir.</h4>
+<div class="step-field"><label for="bilan-suite-5-0">Donne ta réponse.</label><div class="entry"><textarea id="bilan-suite-5-0" rows="1" inputmode="decimal" maxlength="16" spellcheck="false" data-orbis-added-response data-answer="600"></textarea><span class="paper-line" aria-hidden="true"></span><span>mL</span></div></div>
+<button type="button" class="check" hidden>Vérifier</button><p class="feedback" role="status"></p>
+<details><summary>Voir le corrigé</summary><p>1,5 L = 1 500 mL. 1 500 − 900 = 600 mL.</p></details>
+</div>
+</div>
+</section>
+<footer class="notes">
+<h2>Repères pour l’enseignant·e</h2>
+<p>Les comparaisons et les étalons reprennent le cycle 1. Le cahier travaille ensuite l’objectif MSN 24 du cycle 2. Les longueurs en cm et m s’installent tôt. Les aires, les angles et les volumes sont à aborder selon le degré et les acquis. Les durées complètent le parcours avec des conversions en base 60. Le prolongement sur les unités cubiques est à proposer après le comptage par couches. Le cahier garde séparées les unités en litres et celles en cubes, conformément à la prudence recommandée en 9H. <a href="https://per.ciip.ch/api/files/274#page=23">PER 2024, MSN 14</a> · <a href="https://per.ciip.ch/api/files/275#page=28">MSN 24</a> · <a href="https://per.ciip.ch/api/files/276#page=37">MSN 34</a>.</p>
+<p>Les manipulations sont reliées au dessin et au calcul. Chaque nouveau raisonnement est suivi d’un exemple résolu, puis d’exercices dans les deux sens et d’un bilan. Les méta-analyses motivent ces choix de guidage. L’ordre précis des grandeurs est une décision pédagogique du cahier. <a href="https://doi.org/10.1037/a0031084">Carbonneau, Marley et Selig (2013)</a> · <a href="https://doi.org/10.1007/s10648-023-09745-1">Barbieri et al. (2023)</a>.</p>
+<p>Les chapitres fournis sur la mesure ont inspiré le choix d’un étalon, les repères concrets, la distinction entre le contour et l’aire, le comptage par couches et la lecture du rapporteur. Les scènes illustrées sont originales. Les tableaux et schémas portent les données exactes utilisées dans les exemples.</p>
+<p>Après le bilan, proposer à distance une mesure réelle d’un objet et une conversion dans l’autre sens. Observer le choix de l’unité, la procédure et la vérification.</p>
+</footer>
+</main>
+<script>
+  document.querySelectorAll('.task, .practice').forEach((task) => {
+    const fields = [...task.querySelectorAll('[data-answer]')];
+    const button = task.querySelector('.check');
+    const feedback = task.querySelector('.feedback');
+    button.hidden = false;
+    fields.forEach((field) => {
+      field.addEventListener('input', () => {
+        if (field.hasAttribute('data-operation')) field.value = field.value.replace(/[^·×x*÷/:]/gi, '');
+        else if (field.matches('textarea')) field.value = field.value.replace(/[^0-9., ]/g, '');
+        delete task.dataset.completed;
+        feedback.textContent = '';
+      });
+    });
+    button.addEventListener('click', () => {
+      if (fields.some((field) => !field.value.trim())) {
+        feedback.textContent = 'Complète chaque réponse avant de vérifier.';
+        return;
+      }
+      const wrong = fields.find((field) => {
+        if (field.hasAttribute('data-operation')) {
+          const operation = /[÷/:]/.test(field.value) ? '÷' : '·';
+          return operation !== field.dataset.answer;
+        }
+        const value = field.matches('textarea')
+          ? Number(field.value.trim().replaceAll(' ', '').replace(',', '.'))
+          : field.type === 'number' ? field.valueAsNumber : field.value;
+        const expected = field.matches('select') ? field.dataset.answer : Number(field.dataset.answer);
+        return value !== expected;
+      });
+      task.dataset.completed = String(!wrong);
+      feedback.textContent = wrong
+        ? `Revois cette étape. ${wrong.labels[0].textContent.trim()} Tu peux ouvrir le corrigé.`
+        : 'C’est juste.';
+      fields[0].dispatchEvent(new Event('change', { bubbles:true }));
+    });
+  });
+  if (location.protocol === 'file:') {
+    const key = 'orbis:preview:mesures-premiers-pas:v1';
+    const fields = document.querySelectorAll('[data-answer]');
+    const note = document.querySelector('#save-note');
+    const catalogue = document.querySelector('[data-orbis-catalog-return]');
+    catalogue.hidden = true;
+    try {
+      const storage = window.localStorage;
+      const saved = JSON.parse(storage.getItem(key) || '{}');
+      fields.forEach((field) => {
+        if (typeof saved[field.id] === 'string') field.value = saved[field.id];
+      });
+      const save = () => {
+        try {
+          storage.setItem(key, JSON.stringify(Object.fromEntries(
+            Array.from(fields, (field) => [field.id, field.value])
+          )));
+        } catch { note.textContent = 'La sauvegarde locale est indisponible sur cet appareil.'; }
+      };
+      document.addEventListener('input', save);
+      document.addEventListener('change', save);
+      note.textContent = 'Aperçu local. Les réponses restent dans ce navigateur si le stockage est autorisé.';
+    } catch { note.textContent = 'Aperçu local. La sauvegarde est indisponible dans ce navigateur.'; }
+  }
+</script>
+<script src="../../../orbis/catalog-return.js" data-orbis-course-id="mesures-premiers-pas" data-orbis-confirmed-sync></script>
+</body>
+</html>

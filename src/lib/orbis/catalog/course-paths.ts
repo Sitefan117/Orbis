@@ -9,6 +9,7 @@ export const coursePaths = {
   },
   measures: {
     reference: '/cours/maths/mesures/reference.html',
+    premiersPas: '/cours/maths/mesures/premiers-pas-conversions.html',
     mesurovia: {
       'fondations-mesure': '/cours/maths/mesures/mesurovia/fondations.html',
       'royaume-conversions': '/cours/maths/mesures/mesurovia/conversions.html',
