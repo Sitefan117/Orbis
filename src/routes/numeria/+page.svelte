@@ -20,6 +20,9 @@
   import type { ActiveMissionSave, Grade, MissionFeedback, MissionMode, Question, QuestionOutcome, Realm, SessionResult, StudentSave } from '$lib/games/numeria/types';
   import NumericKeypad from '$lib/components/NumericKeypad.svelte';
   import { usesTouchKeypad } from '$lib/components/touch-input';
+  import { createAttemptClock } from '$lib/orbis/tracking/attempt-clock';
+
+  const attemptClock = createAttemptClock();
 
   type Screen = 'welcome' | 'hub' | 'realm' | 'game' | 'result' | 'codex';
   type Feedback = MissionFeedback;
@@ -44,6 +47,7 @@
   let feedback: Feedback = 'none';
   let feedbackText = '';
   let questionFinished = false;
+  let responseDetails: ResponseDetail[] = [];
   let outcomes: QuestionOutcome[] = [];
   let result: SessionResult | null = null;
   let previousScreen: Screen = 'hub';
@@ -101,6 +105,8 @@
     feedbackText = session.feedbackText;
     questionFinished = session.questionFinished;
     outcomes = session.outcomes;
+    responseDetails = session.responseDetails ?? [];
+    attemptClock.reset();
     result = null;
     screen = 'game';
     return true;
@@ -124,6 +130,7 @@
       feedbackText,
       questionFinished,
       outcomes,
+      responseDetails,
       savedAt: new Date().toISOString()
     };
     saveProgress(save);
@@ -269,6 +276,8 @@
     feedback = 'none';
     feedbackText = '';
     questionFinished = false;
+    responseDetails = [];
+    attemptClock.reset();
     outcomes = questions.map(() => ({ solved: false, firstTry: false, mistakes: 0 }));
     result = null;
     screen = 'game';
@@ -291,6 +300,12 @@
       ? normalizeAnswer(answer) === normalizeAnswer(currentQuestion.expected)
       : answersEqual(answer, currentQuestion.expected);
 
+    responseDetails.push({
+      questionIndex, prompt: currentQuestion.prompt, response: answer.trim(),
+      expected: currentQuestion.expected, correct: isCorrect, attempts: attemptsForQuestion + 1,
+      attemptDurationSeconds: attemptClock.measure(), hintsUsed: showHint ? 1 : 0,
+      errorFamily: isCorrect ? undefined : currentQuestion.errorFamily
+    });
     if (isCorrect) {
       outcomes[questionIndex] = { solved: true, firstTry: attemptsForQuestion === 0, mistakes: outcomes[questionIndex]?.mistakes ?? 0 };
       questionFinished = true;
@@ -325,6 +340,7 @@
     if (!questionFinished) return;
     if (questionIndex < questions.length - 1) {
       questionIndex += 1;
+      attemptClock.reset();
       answer = '';
       attemptsForQuestion = 0;
       showHint = false;
@@ -375,14 +391,16 @@
     // Prépare l'envoi vers le suivi ORBIS existant. La sauvegarde de secours reste locale.
     // L'échec de la synchronisation ne bloque jamais l'écran de résultat.
     try {
-      const responseDetails: ResponseDetail[] = questions.map((question, index) => ({
+      const tracedQuestions = new Set(responseDetails.map(detail => detail.questionIndex));
+      // Une partie ancienne peut avoir des questions déjà résolues sans réponse conservée.
+      const legacyDetails: ResponseDetail[] = questions.flatMap((question, index) => tracedQuestions.has(index) ? [] : [{
         questionIndex: index,
         prompt: question.prompt,
         expected: question.expected,
         correct: Boolean(outcomes[index]?.solved),
-        attempts: Math.max(1, Number(outcomes[index]?.mistakes ?? 0) + 1),
+        attempts: (outcomes[index]?.mistakes ?? 0) + Number(Boolean(outcomes[index]?.solved)),
         errorFamily: outcomes[index]?.solved ? undefined : question.errorFamily
-      }));
+      }]);
       const submission = recordGameActivity({
         studentName,
         gameId: 'numeria',
@@ -391,7 +409,7 @@
         questionCount: total,
         errorCount,
         errorFamilies: questions.filter((question, index) => (outcomes[index]?.mistakes ?? 0) > 0).map((question) => question.errorFamily),
-        responseDetails,
+        responseDetails: [...legacyDetails, ...responseDetails].sort((a, b) => a.questionIndex - b.questionIndex),
         metadata: { grade: selectedGrade, realmId: currentRealm.id, mode: missionMode, stars, firstTry, xpGained, guardianWon, sessionScore: correct, bestScore, errorCount }
       });
       void Promise.resolve(submission).catch((error) => console.warn('[Numéria] Résultat non synchronisé à ORBIS ; la progression locale est conservée.', error));

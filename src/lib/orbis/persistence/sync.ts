@@ -18,6 +18,7 @@ export type SyncReport = {
 };
 
 let activeSync: Promise<SyncReport> | null = null;
+let syncRequested = false;
 
 async function performSync(): Promise<SyncReport> {
   const config = getSupabasePublicConfig();
@@ -85,8 +86,24 @@ async function performSync(): Promise<SyncReport> {
 }
 
 export function syncPendingOrbisData(): Promise<SyncReport> {
-  if (activeSync) return activeSync;
-  activeSync = performSync().finally(() => { activeSync = null; });
+  syncRequested = true;
+  activeSync ??= Promise.resolve().then(async () => {
+    let eventsSynced = 0;
+    let savesSynced = 0;
+    try {
+      let report: SyncReport;
+      do {
+        syncRequested = false;
+        report = await performSync();
+        eventsSynced += report.eventsSynced;
+        savesSynced += report.savesSynced;
+        // Un bilan peut être ajouté pendant l’envoi d’une sauvegarde (ou l’inverse).
+      } while (syncRequested);
+      return { ...report, eventsSynced, savesSynced };
+    } finally {
+      activeSync = null;
+    }
+  });
   return activeSync;
 }
 

@@ -15,6 +15,9 @@
     reviewableWordIds, updateWordProgress, type EvidenceStrength, type VocabularyProgress, type WordEncounter
   } from './progress';
   import ContextLab from './ContextLab.svelte';
+  import { createAttemptClock } from '$lib/orbis/tracking/attempt-clock';
+
+  const attemptClock = createAttemptClock();
 
   export let initialMode = 'whack-image';
   export let variant: 'museum' | 'english' = 'museum';
@@ -97,6 +100,8 @@
     await tick();
   }
   async function returnToHall() {
+    flushUnfinishedRound();
+    target = undefined;
     inHall = true;
     await tick();
     hallNavigation?.querySelector<HTMLButtonElement>(`button[data-mode="${lastHallChoice}"]`)?.focus();
@@ -137,7 +142,8 @@
   let printWords: Word[] = [];
   let showKey = false;
   let printKind: 'exercise' | 'vocabulary' = 'exercise';
-  let responseDetails: ResponseDetail[] = [];
+  const wordAttempts = new Map<string, ResponseDetail[]>();
+  const wordClocks = new Map<string, ReturnType<typeof createAttemptClock>>();
   let vocabularyProgress: VocabularyProgress = {};
   let progressHydrated = false;
   let spokenAudio: HTMLAudioElement | undefined;
@@ -232,7 +238,6 @@
       }
       if (Array.isArray(state.galleryIds)) gallery = bank.filter((entry) => state.galleryIds.includes(entry.id));
       if (Array.isArray(state.recentIds)) recentIds = state.recentIds.filter((id): id is string => typeof id === 'string').slice(-12);
-      responseDetails = Array.isArray(state.responseDetails) ? state.responseDetails : [];
       vocabularyProgress = state.vocabularyProgress && typeof state.vocabularyProgress === 'object'
         ? Object.fromEntries(Object.entries(state.vocabularyProgress).map(([id, value]) => [id, normalizeWordProgress(value as any)]))
         : {};
@@ -275,17 +280,8 @@
   }
 
   function start(next: Mode) {
-    if (target && !solved) {
-      recordWordEncounter(target, {
-        correct: false,
-        errors: Math.max(1, attempts),
-        hints: hintsUsed,
-        mode,
-        sessionId,
-        strength: strengthForMode(mode)
-      });
-      target = undefined;
-    }
+    flushUnfinishedRound();
+    target = undefined;
     mode = next;
     settingsOpen = false;
     playing = activeEntries;
@@ -315,16 +311,8 @@
   }
 
   function nextRound() {
-    if (target && !solved) {
-      recordWordEncounter(target, {
-        correct: false,
-        errors: Math.max(1, attempts),
-        hints: hintsUsed,
-        mode,
-        sessionId,
-        strength: strengthForMode(mode)
-      });
-    }
+    flushUnfinishedRound();
+    attemptClock.reset();
     target = undefined;
     options = [];
     eliminated = [];
@@ -412,6 +400,40 @@
     queue = [...queue.slice(0, delay), entry, ...queue.slice(delay)];
   }
 
+  function recordWordAttempt(entry: Word, response: string, correct: boolean, expected = entry.word) {
+    const history = wordAttempts.get(entry.id) ?? [];
+    const prompt = mode === 'millionaire'
+      ? quizFormat === 'phrases' ? entry.sentence : entry.definition
+      : mode === 'whack-word' || mode === 'match' || mode === 'search'
+        ? `${opening[mode]} « ${entry.word} »`
+        : `${opening[mode]} (image : ${entry.definition})`;
+    history.push({
+      questionIndex: 0, questionId: entry.id, skillId: entry.id, category: entry.theme,
+      prompt, response, expected, correct, attempts: history.length + 1,
+      hintsUsed, attemptDurationSeconds: (wordClocks.get(entry.id) ?? attemptClock).measure()
+    });
+    wordAttempts.set(entry.id, history);
+  }
+
+  function flushUnfinishedRound() {
+    if (target && !solved && (attempts > 0 || !inHall)) {
+      recordWordEncounter(target, {
+        correct: false, errors: Math.max(1, attempts), hints: hintsUsed,
+        mode, sessionId, strength: strengthForMode(mode)
+      });
+    }
+    if (mode === 'match') {
+      for (const entry of matchWords) {
+        if (wordAttempts.has(entry.id)) recordWordEncounter(entry, {
+          correct: false, errors: roundErrorsById[entry.id] ?? 0, hints: roundHintsById[entry.id] ?? 0,
+          mode, sessionId, strength: 'recognition'
+        });
+      }
+    }
+    wordAttempts.clear();
+    wordClocks.clear();
+  }
+
   function recordWordEncounter(entry: Word, encounter: WordEncounter) {
     const previous = normalizeWordProgress(vocabularyProgress[entry.id]);
     const next = updateWordProgress(previous, encounter);
@@ -419,29 +441,17 @@
     const errorCount = Math.max(encounter.correct ? 0 : 1, encounter.errors ?? 0);
     vocabularyProgress = { ...vocabularyProgress, [entry.id]: next };
     requeueWeakWord(entry, grade);
-    const detail: ResponseDetail = {
-      questionIndex: responseDetails.length,
-      questionId: entry.id,
-      skillId: entry.id,
-      category: entry.theme,
-      prompt: opening[mode],
-      response: encounter.correct ? entry.word : '',
-      expected: entry.word,
-      correct: encounter.correct,
-      attempts: Math.max(1, errorCount + (encounter.correct ? 1 : 0)),
-      hintsUsed: encounter.hints ?? 0,
-      ...(errorCount ? { errorFamily: grade === 'again' ? 'mot-non-retrouve' : 'reponse-apres-erreur' } : {})
-    };
-    responseDetails = [...responseDetails, detail].slice(-100);
+    const history = wordAttempts.get(entry.id) ?? [];
+    wordAttempts.delete(entry.id);
     void recordGameActivity({
       studentName: student || getStudentName(), gameId, activityId: mode,
       skillId: entry.id,
       correctCount: encounter.correct ? 1 : 0,
       questionCount: 1,
       errorCount,
-      errorFamilies: errorCount ? [detail.errorFamily ?? 'vocabulaire'] : [],
+      errorFamilies: errorCount ? [grade === 'again' ? 'mot-non-retrouve' : 'reponse-apres-erreur'] : [],
       hintsUsed: encounter.hints ?? 0,
-      responseDetails: [detail],
+      responseDetails: history,
       sessionId,
       metadata: {
         wordId: entry.id, theme: entry.theme, format: mode, grade, strength: encounter.strength,
@@ -452,7 +462,8 @@
     saveRemoteProgress();
   }
 
-  function success(entry: Word) {
+  function success(entry: Word, response = entry.word) {
+    recordWordAttempt(entry, response, true, mode === 'whack-word' ? entry.definition : entry.word);
     collect(entry);
     solved = true;
     recordWordEncounter(entry, {
@@ -470,8 +481,9 @@
   function choose(entry: Word) {
     if (!target || solved || eliminated.includes(entry.id)) return;
     if (mode === 'whack-image' || mode === 'millionaire') playWord(entry);
-    if (entry.id === target.id) success(target);
+    if (entry.id === target.id) success(target, mode === 'whack-word' ? entry.definition : entry.word);
     else {
+      recordWordAttempt(target, mode === 'whack-word' ? entry.definition : entry.word, false, mode === 'whack-word' ? target.definition : target.word);
       attempts++;
       eliminated = [...eliminated, entry.id];
       report('Ce n’est pas le bon choix. Essaie encore.', 'retry');
@@ -491,6 +503,7 @@
     const answer = gridWord(target.word);
     if (Array.from(answer).every((char) => guesses.includes(char))) success(target);
     else if (!answer.includes(letter)) {
+      recordWordAttempt(target, `Lettre proposée : ${letter}`, false);
       attempts++;
       report('Cette lettre n’est pas dans le mot.', 'retry');
       if (attempts === 6) {
@@ -512,6 +525,7 @@
     const guess = typed.map((item) => item.text).join('');
     if (guess === gridWord(target.word)) success(target);
     else if (guess.length === gridWord(target.word).length) {
+      recordWordAttempt(target, guess, false);
       attempts++;
       report('Vérifie les lettres et leur ordre. Essaie encore.', 'retry');
     }
@@ -522,6 +536,7 @@
     if (!target || solved || parts.some((part) => !part)) return;
     if (parts.join('') === target.word) { playWord(target); success(target); }
     else {
+      recordWordAttempt(target, parts.join(''), false);
       attempts++;
       report('Relis ton mot. Il faut changer au moins un morceau.', 'retry');
     }
@@ -538,6 +553,7 @@
       greenCells = [...new Set([...greenCells, ...match.path])];
       selectedCells = selectedCells.filter((cell) => !greenCells.includes(cell));
       collect(match.entry);
+      recordWordAttempt(match.entry, match.entry.word, true);
       recordWordEncounter(match.entry, {
         correct: true, errors: 0, hints: hintsUsed, mode, sessionId, strength: 'practice'
       });
@@ -550,11 +566,17 @@
     if (picked?.id !== entry.id) {
       eliminated = [];
     }
+    if (!wordClocks.has(entry.id)) {
+      const clock = createAttemptClock();
+      clock.reset();
+      wordClocks.set(entry.id, clock);
+    }
     picked = entry;
   }
 
   function matchImage(entry: Word) {
     if (!picked || matched.includes(entry.id) || eliminated.includes(entry.id)) return;
+    recordWordAttempt(picked, entry.definition, picked.id === entry.id, picked.definition);
     if (picked.id !== entry.id) {
       roundErrorsById = { ...roundErrorsById, [picked.id]: (roundErrorsById[picked.id] ?? 0) + 1 };
       eliminated = [...eliminated, entry.id];

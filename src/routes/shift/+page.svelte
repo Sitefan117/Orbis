@@ -14,6 +14,9 @@
   import { recordGameActivity, recordGameProgress } from '$lib/orbis/tracking/client';
   import NumericKeypad from '$lib/components/NumericKeypad.svelte';
   import { usesTouchKeypad } from '$lib/components/touch-input';
+  import { createAttemptClock } from '$lib/orbis/tracking/attempt-clock';
+
+  const attemptClock = createAttemptClock();
 
   /*
    * SHIFT — Atelier des quantités
@@ -65,7 +68,7 @@
     recordGameProgress({
       studentName,
       gameId: 'shift',
-      state: { view, activeMissionId, selectedDifficulty, playStyle, activeTask, answerInput, decompositionInputs, selectedOrder, lineGuess, attemptCount, score, streak, lives, workbench, shipment, questionsAnswered, correctAnswers, responseDetails },
+      state: { view, activeMissionId, selectedDifficulty, playStyle, activeTask, answerInput, decompositionInputs, selectedOrder, lineGuess, attemptCount, score, streak, lives, workbench, shipment, questionsAnswered, correctAnswers, responseDetails, resultReported },
       formatVersion: 1,
       summary: { label: `Shift · ${activeMissionId} · ${correctAnswers}/${Math.max(1, questionsAnswered)}`, completed: correctAnswers, total: Math.max(1, questionsAnswered) }
     });
@@ -76,13 +79,14 @@
     studentName = getStudentName();
     void (async () => {
       const loaded = await createGameProgressService(studentName, 'shift').loadProgress();
-      if (!loaded.ok || !loaded.value?.state?.activeTask) return;
+      if (!loaded.ok || !loaded.value?.state?.activeTask || loaded.value.state.resultReported) return;
       const state = loaded.value.state;
       view = 'game';
       activeMissionId = state.activeMissionId ?? activeMissionId;
       selectedDifficulty = state.selectedDifficulty ?? selectedDifficulty;
       playStyle = state.playStyle ?? playStyle;
       activeTask = state.activeTask;
+      attemptClock.reset();
       answerInput = state.answerInput ?? '';
       decompositionInputs = state.decompositionInputs ?? {};
       selectedOrder = state.selectedOrder ?? [];
@@ -126,6 +130,7 @@
   }
 
   function goToMenu() {
+    if (view === 'game' && responseDetails.length) void reportShiftResult();
     saveShiftProgress();
     stopSpawner();
     conveyorItems = [];
@@ -146,6 +151,7 @@
     shipment = emptyCounts();
     conveyorItems = [];
     decompositionInputs = emptyCounts();
+    attemptClock.reset();
     activeTask = createShiftTask(activeMissionId, selectedDifficulty, difficulty.maxInteger);
   }
 
@@ -383,18 +389,19 @@ const pixelsPerSecond = randomInt(180, 220);
       if (playStyle === 'challenge' && lives <= 0) {
         gameOver = true;
         stopSpawner();
-        void reportShiftResult();
       }
     }
     responseDetails = [...responseDetails, {
-      questionIndex: Math.max(0, questionsAnswered - 1),
+      questionIndex: Math.max(0, questionsAnswered - attemptCount),
       prompt,
       response: answerInput || JSON.stringify({ decompositionInputs, selectedOrder, shipment }),
       expected: JSON.stringify(activeTask.expected ?? activeTask.targetTicks ?? activeTask.expectedWords ?? activeTask.values ?? activeTask.target ?? null),
       correct: isCorrect,
       attempts: attemptCount,
+      attemptDurationSeconds: attemptClock.measure(),
       errorFamily: isCorrect ? undefined : activeTask.type
     }];
+    if (gameOver) void reportShiftResult();
     saveShiftProgress();
   }
 

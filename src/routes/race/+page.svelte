@@ -23,6 +23,9 @@
     import { createGameProgressService } from '$lib/orbis/persistence/game-services';
     import { recordGameActivity, recordGameProgress } from '$lib/orbis/tracking/client';
     import type { ResponseDetail } from '$lib/orbis/results/contract';
+    import { createAttemptClock } from '$lib/orbis/tracking/attempt-clock';
+
+    const attemptClock = createAttemptClock();
     // -------------------------------------------------------------------------
     // MATH RACER — prototype amélioré
     // Le jeu reste indépendant du portail, mais son bilan peut être synchronisé
@@ -592,6 +595,7 @@ const ORBIS_HOME = catalogHref(base, 'jeux'); // Modifier cette constante si l'a
             expected: String(base.answer),
             correct: isCorrect,
             attempts: 1,
+            attemptDurationSeconds: attemptClock.measure(),
             errorFamily: isCorrect ? undefined : base.notionLabel
         }];
         saveRaceProgress();
@@ -789,6 +793,10 @@ const ORBIS_HOME = catalogHref(base, 'jeux'); // Modifier cette constante si l'a
                 .filter((gate) => !gate.userData.passed && gate.position.z < -1)
                 .sort((a, b) => b.position.z - a.position.z)[0];
             const nextPrompt = upcomingGate?.userData.questionData.questionText ?? 'Garde le cap !';
+            if (upcomingGate && !upcomingGate.userData.promptShown) {
+                upcomingGate.userData.promptShown = true;
+                attemptClock.reset();
+            }
             if (targetQuestionText !== nextPrompt) targetQuestionText = nextPrompt;
 
             for (let index = activeGates.length - 1; index >= 0; index--) {

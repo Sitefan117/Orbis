@@ -9,6 +9,9 @@
   import VisualFractionModel from '$lib/games/fractionstower2/components/fraction/VisualFractionModel.svelte';
   import { ExerciseGenerator, type Exercise } from '$lib/games/fractionstower2/engines/ExerciseGenerator';
   import type { ResponseDetail } from '$lib/orbis/results/contract';
+  import { createAttemptClock } from '$lib/orbis/tracking/attempt-clock';
+
+  const attemptClock = createAttemptClock();
 let {
   floorId = 'floor-1',
   onComplete,
@@ -40,7 +43,6 @@ let questions = $state<Exercise[]>([]);
 let lastLoadedFloorId = '';
 let responseDetails = $state<ResponseDetail[]>([]);
 let attemptCount = $state(0);
-let questionStartedAt = $state(Date.now());
 // Le bilan de l'étage 5 privilégie les étages récents dans les révisions.
 // Le bilan de l'étage 8 révise les étages 5 à 7. L'étage 9 porte uniquement
 // sur son propre contenu. Les autres boss utilisent leur étage uniquement.
@@ -138,7 +140,7 @@ function restartBoss(bossFloor: string = activeFloor) {
     locked = false;
     responseDetails = [];
     attemptCount = 0;
-    questionStartedAt = Date.now();
+    attemptClock.reset();
   }
 function normalizeAnswer(value: string): string {
 const cleaned = value.trim().toLowerCase().replace(/\s+/g, '');
@@ -220,7 +222,7 @@ const effectiveAnswer = submitted;
       answer = '';
       feedback = '';
       attemptCount = 0;
-      questionStartedAt = Date.now();
+      attemptClock.reset();
       locked = false;
     }, 900);
   }
@@ -267,7 +269,7 @@ function finishBoss() {
       expected: currentExercise.correctAnswer,
       correct,
       attempts: attemptCount,
-      durationSeconds: Math.max(1, Math.round((Date.now() - questionStartedAt) / 1000)),
+      attemptDurationSeconds: attemptClock.measure(),
       errorFamily: correct ? undefined : currentExercise.type
     };
   }

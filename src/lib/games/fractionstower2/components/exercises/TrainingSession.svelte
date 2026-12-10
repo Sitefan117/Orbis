@@ -3,6 +3,9 @@
   import { AudioManager } from '$lib/games/fractionstower2/audio/AudioManager';
   import VisualFractionModel from '$lib/games/fractionstower2/components/fraction/VisualFractionModel.svelte';
   import type { ResponseDetail } from '$lib/orbis/results/contract';
+  import { createAttemptClock } from '$lib/orbis/tracking/attempt-clock';
+
+  const attemptClock = createAttemptClock();
 // Déclare les propriétés reçues par le composant et leur type.
 let { floorId = 'floor-1', onComplete }: {
   floorId?: string;
@@ -21,7 +24,6 @@ let score = $state(0);
 let sessionCompleted = $state(false);
 let showVisualHelp = $state(false);
 let responseDetails = $state<ResponseDetail[]>([]);
-let questionStartedAt = $state(Date.now());
 // Valeur précédente utilisée uniquement pour détecter un changement d'étage.
 // Elle n'est pas initialisée depuis la prop afin d'éviter state_referenced_locally.
 let lastLoadedFloorId = '';
@@ -104,7 +106,7 @@ function startSession(sessionFloorId: string = floorId) {
     responseDetails = [];
     sessionCompleted = false;
     showVisualHelp = false;
-    questionStartedAt = Date.now();
+    attemptClock.reset();
   }
 function speakQuestion() {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -217,7 +219,7 @@ function checkAnswer(answerOverride?: string) {
         expected: currentEx.correctAnswer,
         correct: true,
         attempts: Math.min(2, 3 - attemptsLeft),
-        durationSeconds: Math.max(1, Math.round((Date.now() - questionStartedAt) / 1000))
+        attemptDurationSeconds: attemptClock.measure()
       }];
       if (typeof (AudioManager as any).play === 'function') (AudioManager as any).play('success');
       return;
@@ -241,7 +243,7 @@ const hint = currentEx.hint || 'Relis la question et vérifie ta méthode.';
         expected: currentEx.correctAnswer,
         correct: false,
         attempts: Math.min(2, 3 - attemptsLeft),
-        durationSeconds: Math.max(1, Math.round((Date.now() - questionStartedAt) / 1000)),
+        attemptDurationSeconds: attemptClock.measure(),
         errorFamily: currentEx.type
       }];
     }
@@ -264,7 +266,7 @@ function resetCurrentQuestion() {
     isAnswerChecked = false;
     isCorrect = false;
     showVisualHelp = false;
-    questionStartedAt = Date.now();
+    attemptClock.reset();
   }
 function restartSession() {
     startSession();

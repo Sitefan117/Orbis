@@ -58,6 +58,7 @@ export interface ActiveMissionSave {
   feedbackText: string;
   questionFinished: boolean;
   outcomes: QuestionOutcome[];
+  responseDetails?: import('$lib/orbis/results/contract').ResponseDetail[];
   savedAt: string;
 }
 

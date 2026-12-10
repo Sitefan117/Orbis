@@ -5,6 +5,9 @@
     import VisualFractionModel from '$lib/games/fractionstower2/components/fraction/VisualFractionModel.svelte';
     import { ExerciseGenerator, type VisualFractionOption } from '$lib/games/fractionstower2/engines/ExerciseGenerator';
     import type { ResponseDetail } from '$lib/orbis/results/contract';
+    import { createAttemptClock } from '$lib/orbis/tracking/attempt-clock';
+
+    const attemptClock = createAttemptClock();
 
     let { onComplete, onClose, game } = $props<{
         onComplete: (score?: number, responseDetails?: ResponseDetail[]) => void;
@@ -28,7 +31,6 @@
     let exercise = $state<BossExercise>(makePhase1Question());
     let responseDetails = $state<ResponseDetail[]>([]);
     let attemptCount = $state(0);
-    let questionStartedAt = $state(Date.now());
 
     type Fraction = { numerator: number; denominator: number };
     type Phase1Exercise = { kind: 'read'; fraction: Fraction };
@@ -93,7 +95,7 @@
         feedback = '';
         locked = false;
         attemptCount = 0;
-        questionStartedAt = Date.now();
+        attemptClock.reset();
         if (phase === 1) exercise = makePhase1Question();
         else if (phase === 2) exercise = makePhase2Question();
         else exercise = makePhase3Question();
@@ -253,7 +255,7 @@
         playerLives = MAX_PLAYER_LIVES;
         responseDetails = [];
         attemptCount = 0;
-        questionStartedAt = Date.now();
+        attemptClock.reset();
         loadQuestion();
     }
 
@@ -275,7 +277,7 @@
             expected,
             correct,
             attempts: attemptCount,
-            durationSeconds: Math.max(1, Math.round((Date.now() - questionStartedAt) / 1000)),
+            attemptDurationSeconds: attemptClock.measure(),
             errorFamily: correct ? undefined : exercise.kind
         };
     }

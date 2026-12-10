@@ -6,6 +6,9 @@
   import { awardConstruction, CONSTRUCTION_BADGES, EMPTY_CONSTRUCTION_PROGRESS, type ConstructionProgress } from './construction-progress';
   import { constructionTask, constructionTasksForLevel, dailyConstructionTask, evaluateConstruction, evaluateEdges, GRID_COLUMNS, GRID_ROWS, gridEdgeKey, sameGridPoint, type GridPoint } from './construction';
   import type { Level } from './types';
+  import { createAttemptClock } from '$lib/orbis/tracking/attempt-clock';
+
+  const attemptClock = createAttemptClock();
 
   export let studentName: string;
   export let level: Level;
@@ -21,6 +24,7 @@
   let drawnEdges: string[] = [];
   let firstEndpoint: number | null = null;
   let stage: 'vertices' | 'edges' | 'done' = 'vertices';
+  let responseDetails: import('$lib/orbis/results/contract').ResponseDetail[] = [];
   let vertexAttempts = 0;
   let edgeAttempts = 0;
   let usedHint = false;
@@ -87,6 +91,8 @@
     reportMessage = '';
     errorFamilies = [];
     startedAt = Date.now();
+    attemptClock.reset();
+    responseDetails = [];
   }
 
   function chooseFigure(nextId: string): void {
@@ -138,6 +144,13 @@
       if (chosen.length !== expectedPoints) return;
       vertexAttempts += 1;
       const result = evaluateConstruction(task, chosen);
+      responseDetails.push({
+        questionIndex: 0, prompt: task.instruction, category: 'Construction',
+        response: chosen.map(point => `(${point.x + 1},${point.y + 1})`).join(' ; '),
+        expected: task.points.slice(1).map(point => `(${point.x + 1},${point.y + 1})`).join(' ; '),
+        correct: result.correct, attempts: vertexAttempts, hintsUsed: usedHint ? 1 : 0,
+        attemptDurationSeconds: attemptClock.measure()
+      });
       if (!result.correct) {
         errorFamilies = [...errorFamilies, `construction.${task.figureId}.sommets`];
         feedback = `${result.correctPoints} point${result.correctPoints > 1 ? 's' : ''} bien placé${result.correctPoints > 1 ? 's' : ''} sur ${expectedPoints}. Corrige les cases cochées, puis vérifie à nouveau.`;
@@ -146,6 +159,7 @@
       }
       if (task.kind === 'solid') {
         stage = 'edges';
+        attemptClock.reset();
         feedback = 'Tous les sommets sont bien placés. Trace maintenant les arêtes du modèle : touche deux sommets par arête.';
         return;
       }
@@ -156,6 +170,12 @@
       if (drawnEdges.length !== task.edges.length) return;
       edgeAttempts += 1;
       const result = evaluateEdges(task, drawnEdges);
+      responseDetails.push({
+        questionIndex: 1, prompt: 'Trace les arêtes visibles.', category: 'Vue de solide',
+        response: drawnEdges.join(' ; '), expected: task.edges.map(([a, b]) => gridEdgeKey(a, b)).join(' ; '),
+        correct: result.correct, attempts: edgeAttempts, hintsUsed: usedHint ? 1 : 0,
+        attemptDurationSeconds: attemptClock.measure()
+      });
       if (!result.correct) {
         errorFamilies = [...errorFamilies, `construction.${task.figureId}.aretes`];
         feedback = `${result.correctEdges} arête${result.correctEdges > 1 ? 's' : ''} correcte${result.correctEdges > 1 ? 's' : ''} sur ${task.edges.length}. Compare avec le modèle, puis remplace les arêtes incorrectes.`;
@@ -180,10 +200,7 @@
           studentName, gameId: 'geometrie', activityId: `${level} croquis ${task.figureId}`,
           skillId: `geometrie.construction.${task.figureId}`, correctCount: task.kind === 'solid' ? 2 : 1, questionCount: task.kind === 'solid' ? 2 : 1,
           errorCount: errorFamilies.length, errorFamilies, hintsUsed: usedHint ? 1 : 0, durationSeconds,
-          responseDetails: [
-            { questionIndex: 0, questionId: `${task.figureId}-sommets`, skillId: `geometrie.construction.${task.figureId}`, category: 'Construction', prompt: task.instruction, response: chosen.map((point) => `(${point.x + 1},${point.y + 1})`).join(' ; '), expected: task.points.slice(1).map((point) => `(${point.x + 1},${point.y + 1})`).join(' ; '), correct: true, attempts: vertexAttempts, hintsUsed: usedHint ? 1 : 0 },
-            ...(task.kind === 'solid' ? [{ questionIndex: 1, questionId: `${task.figureId}-aretes`, skillId: `geometrie.construction.${task.figureId}`, category: 'Vue de solide', prompt: 'Trace les arêtes visibles.', response: drawnEdges.join(' ; '), expected: task.edges.map(([a,b]) => gridEdgeKey(a,b)).join(' ; '), correct: true, attempts: edgeAttempts, hintsUsed: usedHint ? 1 : 0 }] : [])
-          ],
+          responseDetails,
           metadata: { figureId: task.figureId, constructionKind: task.kind, level, vertexAttempts, edgeAttempts, totalChecks: attempts, dailyChallenge: dailyActive, badges: progress.badges, xp: progress.xp }
         });
       reportMessage = [saved.ok ? '' : 'Progression locale indisponible.', submitted.message].filter(Boolean).join(' ');

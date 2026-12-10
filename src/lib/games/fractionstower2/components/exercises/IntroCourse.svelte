@@ -4,6 +4,9 @@
   import { getStudentName } from '$lib/orbis/identity/local-student';
   import { createGameProgressService } from '$lib/orbis/persistence/game-services';
   import type { GameProgressService } from '$lib/orbis/progress/contract';
+  import { createAttemptClock } from '$lib/orbis/tracking/attempt-clock';
+
+  const attemptClock = createAttemptClock();
 let steps = [
   // ============================================================
   // ÉTAGE 1 — PARTAGE ÉQUITABLE ET VOCABULAIRE
@@ -699,13 +702,17 @@ let steps = [
       wrongAttempts = 0;
       courseSessionId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `course-${Date.now()}`;
       courseStartedAt = Date.now();
+      attemptClock.reset();
     }
   });
 
   onMount(() => {
     courseProgressService = createGameProgressService(getStudentName('Explorateur'), `fractionstower2-course-${floorNum}`);
     void courseProgressService.loadProgress().then((result) => {
-      if (result.ok && result.value?.state?.step) currentSubStepIndex = Math.min(floorSteps.length - 1, result.value.state.step);
+      if (result.ok && result.value?.state?.step) {
+        currentSubStepIndex = Math.min(floorSteps.length - 1, result.value.state.step);
+        attemptClock.reset();
+      }
     });
   });
 
@@ -733,20 +740,20 @@ let steps = [
       (expectedAnswer) => normalizeAnswer(expectedAnswer) === cleanedAnswer
     );
 
+    courseResponses = [...courseResponses, {
+      questionIndex: currentSubStepIndex,
+      questionId: `fractionstower2-course-${floorNum}-${currentSubStepIndex + 1}`,
+      skillId: `fractionstower2.fractions.floor_${floorNum}`,
+      category: activeStep.floorTitle,
+      prompt: activeStep.question,
+      response: userAnswer.trim(),
+      expected: activeStep.expected[0],
+      correct: matches,
+      attempts: attemptsForStep,
+      attemptDurationSeconds: attemptClock.measure()
+    }];
     if (matches) {
       isCorrect = true;
-      courseResponses = [...courseResponses, {
-        questionIndex: currentSubStepIndex,
-        questionId: `fractionstower2-course-${floorNum}-${currentSubStepIndex + 1}`,
-        skillId: `fractionstower2.fractions.floor_${floorNum}`,
-        category: activeStep.floorTitle,
-        prompt: activeStep.question,
-        response: userAnswer.trim(),
-        expected: activeStep.expected[0],
-        correct: true,
-        attempts: attemptsForStep,
-        durationSeconds: Math.max(0, Math.round((Date.now() - courseStartedAt) / 1000))
-      }];
       feedbackMessage = 'Bravo ! Ta réponse est correcte. Tu peux passer à la suite.';
     } else {
       wrongAttempts += 1;
@@ -761,18 +768,19 @@ let steps = [
 
     if (currentSubStepIndex < floorSteps.length - 1) {
       currentSubStepIndex += 1;
+      attemptClock.reset();
       void courseProgressService?.saveProgress({ step: currentSubStepIndex }, 1, { label: `Cours fractions — étage ${floorNum}`, completed: currentSubStepIndex, total: floorSteps.length });
       userAnswer = '';
       feedbackMessage = '';
       isCorrect = false;
-      attemptsForStep = 0;
+      attemptsForStep = courseResponses.filter(response => response.questionIndex === currentSubStepIndex).length;
     } else {
       void recordCourseActivity({
         studentName: getStudentName('Explorateur'),
         gameId: 'fractionstower2',
         activityId: `course-floor-${floorNum}`,
         skillId: `fractionstower2.fractions.floor_${floorNum}`,
-        correctCount: courseResponses.filter((response) => response.correct).length,
+        correctCount: new Set(courseResponses.filter(response => response.correct).map(response => response.questionIndex)).size,
         questionCount: floorSteps.length,
         errorCount: wrongAttempts,
         durationSeconds: Math.max(0, Math.round((Date.now() - courseStartedAt) / 1000)),
@@ -789,11 +797,12 @@ let steps = [
     if (currentSubStepIndex <= 0) return;
 
     currentSubStepIndex -= 1;
+    attemptClock.reset();
     userAnswer = '';
     feedbackMessage = '';
     // Revalider cette étape est nécessaire après y être revenu.
     isCorrect = false;
-    attemptsForStep = 0;
+    attemptsForStep = courseResponses.filter(response => response.questionIndex === currentSubStepIndex).length;
   }
 </script>
 

@@ -1,9 +1,13 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { base } from '$app/paths';
   import { recordGameActivity } from '$lib/orbis/tracking/client';
   import type { ResponseDetail } from '$lib/orbis/results/contract';
   import { normalize, shuffle, type Word } from './lexique';
   import { conversations, type ConversationLine } from './context-content';
+  import { createAttemptClock } from '$lib/orbis/tracking/attempt-clock';
+
+  const attemptClock = createAttemptClock();
 
   export let words: Word[] = [];
   export let studentName = '';
@@ -29,8 +33,10 @@
   let feedback = '';
   let solved = false;
   let correct = 0;
-  let attempts = 0;
   let responseDetails: ResponseDetail[] = [];
+  let recorded = 0;
+  let questionAttempts = 0;
+  onMount(attemptClock.reset);
 
   $: vocabulary = new Set(words.map((item) => item.word.toLocaleLowerCase('fr')));
   $: dialogues = buildDialogues(words);
@@ -89,7 +95,7 @@
 
   function choose(value: string) {
     if (!currentDialogue || solved) return;
-    attempts++;
+    questionAttempts++;
     const isCorrect = value === currentDialogue.answer;
     if (isCorrect) {
       correct++;
@@ -104,7 +110,8 @@
       response: value,
       expected: currentDialogue.answer,
       correct: isCorrect,
-      attempts: 1
+      attempts: questionAttempts,
+      attemptDurationSeconds: attemptClock.measure()
     }];
   }
 
@@ -139,8 +146,8 @@
   }
 
   function checkConversation() {
-    if (!currentConversation) return;
-    attempts++;
+    if (!currentConversation || solved) return;
+    questionAttempts++;
     const isCorrect = conversationOrder.every((line, lineIndex) => line === currentConversation.lines[lineIndex]);
     if (isCorrect) {
       correct++;
@@ -155,14 +162,15 @@
       response: conversationOrder.map((line) => `${line.speaker} : ${line.text}`).join(' / '),
       expected: currentConversation.lines.map((line) => `${line.speaker} : ${line.text}`).join(' / '),
       correct: isCorrect,
-      attempts: 1,
+      attempts: questionAttempts,
+      attemptDurationSeconds: attemptClock.measure(),
       errorFamily: isCorrect ? undefined : 'ordre-des-repliques'
     }];
   }
 
   function checkOrder() {
     if (solved) return;
-    attempts++;
+    questionAttempts++;
     const expected = currentOrder?.parts ?? [];
     const isCorrect = order.join('|') === expected.join('|');
     if (isCorrect) {
@@ -178,13 +186,16 @@
       response: order.join(' '),
       expected: expected.join(' '),
       correct: isCorrect,
-      attempts: 1,
+      attempts: questionAttempts,
+      attemptDurationSeconds: attemptClock.measure(),
       errorFamily: isCorrect ? undefined : 'ordre-des-mots'
     }];
   }
 
   function next() {
     index++;
+    questionAttempts = 0;
+    attemptClock.reset();
     answer = '';
     feedback = '';
     order = [];
@@ -193,16 +204,18 @@
   }
 
   function finish() {
-    if (!attempts) return;
-    const questionCount = new Set(responseDetails.map((item) => item.questionId ?? String(item.questionIndex))).size;
+    const details = responseDetails.slice(recorded);
+    if (!details.length) return;
+    recorded = responseDetails.length;
+    const questionCount = new Set(details.map(item => item.questionIndex)).size;
     void recordGameActivity({
       studentName,
       gameId,
       activityId: `atelier-${mode}`,
-      correctCount: correct,
+      correctCount: details.filter(item => item.correct).length,
       questionCount,
-      errorCount: responseDetails.filter((item) => !item.correct).length,
-      responseDetails,
+      errorCount: details.filter(item => !item.correct).length,
+      responseDetails: details,
       metadata: { selectedWords: words.length, mode }
     });
     feedback = 'Séance enregistrée. Tu peux continuer ou changer d’atelier.';

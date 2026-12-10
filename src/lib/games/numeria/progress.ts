@@ -106,6 +106,12 @@ function sanitizeActiveMission(value: unknown): ActiveMissionSave | undefined {
     feedbackText: value.feedbackText,
     questionFinished: value.questionFinished,
     outcomes,
+    ...(Array.isArray(value.responseDetails) ? {
+      responseDetails: value.responseDetails.filter(detail => isRecord(detail)
+        && Number.isInteger(detail.questionIndex) && typeof detail.correct === 'boolean'
+        && typeof detail.prompt === 'string' && typeof detail.response === 'string'
+        && typeof detail.expected === 'string').slice(0, 40)
+    } : {}),
     savedAt: typeof value.savedAt === 'string' ? value.savedAt : new Date().toISOString()
   };
 }

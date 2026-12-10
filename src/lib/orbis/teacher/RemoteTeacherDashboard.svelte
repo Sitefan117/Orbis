@@ -5,7 +5,9 @@
   import { skillLabel, taxonomyFor } from './learning-taxonomy';
   import { summarizeNexusConstruction } from './nexus-construction-summary';
   import { bureauActivityLabel, summarizeBureauProgress } from './bureau-progress';
-  import BureauQuestionHistory from './BureauQuestionHistory.svelte';
+  import ActivityQuestionHistory from './ActivityQuestionHistory.svelte';
+  import { activityQuestionHistory } from './activity-question-history';
+  import { worlds } from '$lib/orbis/catalog/games';
 
   let { classes, students, documents = [] }: { classes: OrbisClass[]; students: OrbisStudent[]; documents?: Array<{ student_id: string; document_kind: 'cv' | 'letter'; content: Record<string, string>; updated_at: string }> } = $props();
   let activities = $state<RemoteActivityEvent[]>([]);
@@ -56,9 +58,11 @@
   const visibleSaves = $derived(saves.filter((item) => visibleStudentIds.has(item.student_id)
     && (selectedStudentId === 'all' || item.student_id === selectedStudentId)
     && (selectedGame === 'all' || item.game_id === selectedGame)));
-  const expandedEvent = $derived(filteredActivities.slice(0, 20).find(item => item.event_id === expandedEventId && item.game_id === 'bureau_algebre'));
+  let recentLimit = $state(20);
+  const expandedEvent = $derived(filteredActivities.slice(0, recentLimit).find(item => item.event_id === expandedEventId));
+  const expandedQuestions = $derived(expandedEvent && expandedEvent.game_id !== 'bureau_algebre' ? activityQuestionHistory(expandedEvent) : []);
   const expandedRoom = $derived.by(() => {
-    if (!expandedEvent) return null;
+    if (expandedEvent?.game_id !== 'bureau_algebre') return null;
     const { student_id, activity_id, metadata } = expandedEvent;
     const ownEvents = activities.filter(item => item.student_id === student_id && item.game_id === 'bureau_algebre');
     const ownSaves = saves.filter(item => item.student_id === student_id);
@@ -171,7 +175,8 @@
   function studentName(id: string) { return students.find((item) => item.user_id === id)?.display_name ?? 'Élève'; }
   function classNameForStudent(id: string) { const student = students.find((item) => item.user_id === id); return classes.find((item) => item.id === student?.class_id)?.name ?? 'Classe'; }
   function gameName(id: string) {
-    if (id === 'bureau_algebre') return 'Le Bureau des objets introuvables';
+    const title = worlds.find(world => world.id === id)?.title;
+    if (title) return title;
     if (id === 'course-mesures-premiers-pas' || id === 'static-mesures-premiers-pas') return 'Mesures et conversions avec Noireau';
     return id.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()); }
   function duration(seconds: number) { if (seconds < 60) return `${seconds} s`; const minutes = Math.round(seconds / 60); return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`; }
@@ -342,18 +347,16 @@
       <div class="table-wrap"><table>
         <thead><tr><th>Élève</th><th>Activité</th><th>Type</th><th>Résultat</th><th>Erreurs</th><th>Durée</th><th>Date</th></tr></thead>
         <tbody>
-          {#each filteredActivities.slice(0, 20) as item (item.event_id)}
+          {#each filteredActivities.slice(0, recentLimit) as item (item.event_id)}
             <tr>
               <td>{studentName(item.student_id)}</td>
               <td>
-                {#if item.game_id === 'bureau_algebre'}
-                  <button type="button" class="activity-detail-button" aria-expanded={expandedEvent?.event_id === item.event_id}
-                    onclick={() => expandedEventId = expandedEventId === item.event_id ? null : item.event_id}>
-                    {gameName(item.game_id)} <small>{bureauActivityLabel(item)}</small><small>{expandedEvent?.event_id === item.event_id ? 'Masquer le détail' : 'Voir les questions'}</small>
-                  </button>
-                {:else}
+                <button type="button" class="activity-detail-button" aria-expanded={expandedEvent?.event_id === item.event_id}
+                  onclick={() => expandedEventId = expandedEventId === item.event_id ? null : item.event_id}>
                   {gameName(item.game_id)}
-                {/if}
+                  <small>{item.game_id === 'bureau_algebre' ? bureauActivityLabel(item) : gameName(item.activity_id)}</small>
+                  <small>{expandedEvent?.event_id === item.event_id ? 'Masquer le détail' : 'Voir les questions'}</small>
+                </button>
               </td>
               <td>{item.activity_kind === 'course' ? 'Cours' : 'Jeu'}</td>
               <td><strong>{item.correct_count}/{item.question_count}</strong></td>
@@ -365,15 +368,16 @@
               <tr class="activity-detail-row"><td colspan="7">
                 {#if expandedRoom}
                   <h4>{expandedRoom.name} · {expandedRoom.validated ? 'Validée' : 'En cours'}</h4>
-                  <BureauQuestionHistory questions={expandedRoom.questions} selectedEventId={item.event_id} />
+                  <ActivityQuestionHistory questions={expandedRoom.questions} selectedEventId={item.event_id} />
                 {:else}
-                  <p>Aucun détail de réponse synchronisé pour cette activité.</p>
+                  <ActivityQuestionHistory questions={expandedQuestions} />
                 {/if}
               </td></tr>
             {/if}
           {/each}
         </tbody>
       </table></div>
+      {#if filteredActivities.length > recentLimit}<button type="button" onclick={() => recentLimit += 20}>Afficher 20 activités de plus</button>{/if}
     {/if}
   </article>
   {#if bureauProgress.some(room => room.validated || room.questions.length)}
@@ -383,7 +387,7 @@
       {#each bureauProgress as room (room.index)}
         <details>
           <summary><strong>{room.name}</strong> · {room.validated ? 'Validée' : room.questions.length ? 'En cours' : 'Aucun essai reçu'}</summary>
-          <BureauQuestionHistory questions={room.questions} />
+          <ActivityQuestionHistory questions={room.questions} />
         </details>
       {/each}
     </section>
@@ -393,7 +397,7 @@
     <article class="panel response-detail-panel">
       <h3>Détail des réponses</h3>
       <p class="empty">Les traces servent à préparer un feedback ciblé ; elles ne remplacent pas l’observation de l’élève.</p>
-      <div class="table-wrap"><table><thead><tr><th>Jeu</th><th>Catégorie</th><th>Compétence</th><th>#</th><th>Question</th><th>Réponse</th><th>Attendu</th><th>Résultat</th><th>Essais</th><th>Indices</th><th>Temps</th></tr></thead><tbody>{#each selectedResponses as response}<tr><td>{gameName(response.game)}</td><td>{response.category ?? '—'}</td><td>{skillLabel(response.skill)}</td><td>{response.questionIndex + 1}</td><td>{response.prompt ?? '—'}</td><td>{response.response ?? '—'}</td><td>{response.expected ?? '—'}</td><td><span class:correct-response={response.correct} class:error-response={!response.correct}>{response.correct ? 'Juste' : 'À reprendre'}</span></td><td>{response.attempts ?? '—'}</td><td>{response.hintsUsed ?? '—'}</td><td>{response.durationSeconds ? `${response.durationSeconds} s` : '—'}</td></tr>{/each}</tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>Jeu</th><th>Catégorie</th><th>Compétence</th><th>#</th><th>Question</th><th>Réponse</th><th>Attendu</th><th>Résultat</th><th>Essais</th><th>Indices</th><th>Temps</th></tr></thead><tbody>{#each selectedResponses as response}<tr><td>{gameName(response.game)}</td><td>{response.category ?? '—'}</td><td>{skillLabel(response.skill)}</td><td>{response.questionIndex + 1}</td><td>{response.prompt ?? '—'}</td><td>{response.response ?? '—'}</td><td>{response.expected ?? '—'}</td><td><span class:correct-response={response.correct} class:error-response={!response.correct}>{response.correct ? 'Juste' : 'À reprendre'}</span></td><td>{response.attempts ?? '—'}</td><td>{response.hintsUsed ?? '—'}</td><td>{(response.attemptDurationSeconds ?? response.durationSeconds) != null ? `${response.attemptDurationSeconds ?? response.durationSeconds} s` : '—'}</td></tr>{/each}</tbody></table></div>
     </article>
   {/if}
 </section>

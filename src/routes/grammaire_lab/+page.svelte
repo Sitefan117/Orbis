@@ -10,6 +10,9 @@
   import { CATEGORY_LABELS, GRAMMAR_LEVELS, getGrammarLevel } from '$lib/games/grammaire-lab/curriculum';
   import { GRAMMAR_PROGRESS_VERSION, acceptedOrders, completeLevel, createInitialProgress, isAutonomousSuccess, levelMastered, matchesRepair, pickChallenges, sameSelection, sanitizeProgress, starsForLevel, transformedSentence, validNextBlocks } from '$lib/games/grammaire-lab/engine';
   import type { ActivityStats, GrammarBlock, GrammarChallenge, GrammarProgress } from '$lib/games/grammaire-lab/types';
+  import { createAttemptClock } from '$lib/orbis/tracking/attempt-clock';
+
+  const attemptClock = createAttemptClock();
 
   type Screen = 'map' | 'lego' | 'summary' | 'tetris';
   type Feedback = 'idle' | 'correct' | 'error' | 'revealed';
@@ -107,6 +110,7 @@
     responseDetails = [];
   }
   function resetChallenge() {
+    attemptClock.reset();
     selectedIds = []; repairAnswer = ''; usedHint = false; feedback = 'idle'; feedbackMessage = ''; attempts = 0; resolved = false; draggedId = '';
   }
   function clearSelection() {
@@ -163,9 +167,14 @@
     attempts += 1;
     const response = current.kind === 'repair' ? repairAnswer : selectedIds.map((id) => current.blocks.find((block) => block.id === id)?.text ?? id).join(' ');
     const expected = current.solution.map((id) => current.blocks.find((block) => block.id === id)?.text ?? id).join(' ');
-    if (current.kind === 'repair' ? matchesRepair(current, repairAnswer) : sameSelection(current, selectedIds)) {
+    const correct = current.kind === 'repair' ? matchesRepair(current, repairAnswer) : sameSelection(current, selectedIds);
+    responseDetails = [...responseDetails, {
+      questionIndex: challengeIndex, prompt: current.prompt, response, expected, correct, attempts,
+      hintsUsed: usedHint ? 1 : 0, attemptDurationSeconds: attemptClock.measure(),
+      errorFamily: correct ? undefined : current.errorFamily
+    }];
+    if (correct) {
       resolved = true; feedback = 'correct'; feedbackMessage = current.explanation;
-      responseDetails = [...responseDetails, { questionIndex: challengeIndex, prompt: current.prompt, response, expected, correct: true, attempts, hintsUsed: usedHint ? 1 : 0 }];
       stats = { ...stats, correct: stats.correct + 1, autonomousCorrect: stats.autonomousCorrect + (isAutonomousSuccess(attempts, usedHint) ? 1 : 0), questions: stats.questions + 1 };
       return;
     }
@@ -183,7 +192,6 @@
     if (resolved) return;
     selectedIds = [...current.solution]; repairAnswer = current.blocks.find((block) => block.id === current.solution[0])?.text ?? ''; resolved = true; feedback = 'revealed';
     feedbackMessage = `${current.explanation} Observe la construction, puis essaie une nouvelle phrase.`;
-    responseDetails = [...responseDetails, { questionIndex: challengeIndex, prompt: current.prompt, response: current.kind === 'repair' ? repairAnswer : selectedIds.map((id) => current.blocks.find((block) => block.id === id)?.text ?? id).join(' '), expected: current.solution.map((id) => current.blocks.find((block) => block.id === id)?.text ?? id).join(' '), correct: false, attempts: Math.max(1, attempts), hintsUsed: usedHint ? 1 : 0, errorFamily: current.errorFamily }];
     stats = { ...stats, questions: stats.questions + 1 };
   }
   function nextChallenge() {
@@ -233,7 +241,25 @@
   function flashInstruction(challenge: GrammarChallenge, round: number) {
     return `Question ${round} sur ${FLASH_ROUNDS} : ${challenge.solution.length > 1 ? `attrape les ${challenge.solution.length} bonnes réponses` : 'attrape la bonne réponse'}.`;
   }
+  const blockClock = createAttemptClock();
+  let blockResponses: ResponseDetail[] = [];
+
+  function recordBlock(block: GrammarBlock, correct: boolean, expectedIds: string[]) {
+    if (!tetrisChallenge) return;
+    blockResponses.push({
+      questionIndex: flashRound * 100 + tetrisPlaced.length,
+      questionId: tetrisChallenge.id,
+      prompt: tetrisChallenge.prompt,
+      response: block.text,
+      expected: tetrisChallenge.blocks.filter(item => expectedIds.includes(item.id)).map(item => item.text).join(' / '),
+      correct,
+      attemptDurationSeconds: blockClock.measure(),
+      errorFamily: correct ? undefined : tetrisChallenge.errorFamily
+    });
+  }
+
   function prepareTetrisChallenge(challenge: GrammarChallenge) {
+    blockClock.reset();
     const distractors = tetrisMode === 'flash' ? [] : GRAMMAR_LEVELS.filter((item) => item.id <= selectedLevelId && item.id >= selectedLevelId - 2).flatMap((item) => item.challenges)
       .filter((item) => item.id !== challenge.id)
       .flatMap((item) => item.blocks)
@@ -247,6 +273,7 @@
     tetrisPlaced = []; tetrisMissedIds = []; flashRoundErrors = 0;
   }
   function startTetris() {
+    blockResponses = [];
     stopTimer(); flashRound = 0; flashCorrect = 0; flashUsedIds = []; tetrisErrors = 0; tetrisErrorFamilies = {}; tetrisFinished = false;
     const challenge = findTetrisChallenge();
     if (!challenge) return;
@@ -273,6 +300,8 @@
   function catchTetrisBlock(block: GrammarBlock) {
     if (!tetrisChallenge || tetrisFinished) return;
     if (['flash', 'categories', 'blanks'].includes(tetrisMode)) {
+      const expected = tetrisChallenge.solution.filter(id => !tetrisPlaced.includes(id));
+      recordBlock(block, expected.includes(block.id), expected);
       if (!tetrisChallenge.solution.includes(block.id)) {
         recordTetrisError(tetrisChallenge.errorFamily);
         tetrisRemaining = tetrisRemaining.filter((item) => item.id !== block.id);
@@ -296,7 +325,9 @@
       } else tetrisMessage = 'Bonne réponse. Il en reste une autre à trouver.';
       return;
     }
-    if (!validNextBlocks(tetrisChallenge, tetrisPlaced).includes(block.id)) {
+    const expected = validNextBlocks(tetrisChallenge, tetrisPlaced);
+    recordBlock(block, expected.includes(block.id), expected);
+    if (!expected.includes(block.id)) {
       recordTetrisError(tetrisChallenge.errorFamily);
       const belongs = tetrisChallenge.blocks.some((item) => item.id === block.id);
       if (!belongs) tetrisRemaining = tetrisRemaining.filter((item) => item.id !== block.id);
@@ -333,6 +364,7 @@
       correctCount: ['flash', 'categories', 'blanks'].includes(tetrisMode) ? flashCorrect : success ? 1 : 0,
       questionCount: ['flash', 'categories', 'blanks'].includes(tetrisMode) ? FLASH_ROUNDS : 1,
       errorCount: tetrisErrors + (success ? 0 : ['flash', 'categories', 'blanks'].includes(tetrisMode) ? FLASH_ROUNDS - flashRound : 1),
+      responseDetails: blockResponses,
       errorFamilies: Object.entries(tetrisErrorFamilies).map(([family, count]) => `${family}:${count}`),
       durationSeconds: Math.max(1, Math.round((Date.now() - tetrisStartedAt) / 1000)), metadata: { mode: 'tetris', variant: tetrisMode, timed: tetrisTimed, speed: tetrisSpeed, level: selectedLevelId }
     });

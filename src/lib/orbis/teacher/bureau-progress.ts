@@ -1,5 +1,7 @@
 import type { RemoteActivityEvent, RemoteGameSave } from './remote';
 
+import { observedSeconds, type ActivityQuestion } from './activity-question-history';
+
 const bureauRooms = [
   'Salle de pesée', 'Dépôt des colis', 'Atelier de tri', 'Laboratoire des essais',
   'Bureau de l’équilibre', 'Atelier des retours', 'Quai des deux gestes', 'Fabrique des groupes',
@@ -16,30 +18,12 @@ export function bureauActivityLabel(activity: RemoteActivityEvent): string {
     ? [bureauRooms[roomIndex], phases[phase]].join(' · ') : bureauRooms[roomIndex];
 }
 
-export type BureauAttempt = {
-  eventId: string;
-  response: string;
-  correct: boolean;
-  durationSeconds: number | null;
-  blockDurationSeconds: number | null;
-};
-
-export type QuestionSummary = {
-  id: string;
+export type QuestionSummary = ActivityQuestion & {
   round: number;
   phase: string;
-  prompt: string;
   response: string;
-  expected: string;
   latestCorrect: boolean;
-  correctAttempts: number;
-  attempts: number;
-  history: BureauAttempt[];
 };
-
-function observedSeconds(value: unknown): number | null {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
-}
 
 export function summarizeBureauProgress(saves: RemoteGameSave[], events: RemoteActivityEvent[]) {
   const saved = saves.find(item => item.game_id === 'bureau_algebre')?.state?.validatedRooms;
@@ -64,7 +48,8 @@ export function summarizeBureauProgress(saves: RemoteGameSave[], events: RemoteA
     for (const detail of activity.response_details ?? []) {
       if (!detail.questionId || typeof detail.correct !== 'boolean') continue;
       const previous = questions[index].get(detail.questionId);
-      const entry: BureauAttempt = {
+      const entry = {
+        id: activity.event_id,
         eventId: activity.event_id,
         response: detail.response ?? '—',
         correct: detail.correct,
@@ -74,7 +59,7 @@ export function summarizeBureauProgress(saves: RemoteGameSave[], events: RemoteA
       const history = previous?.history ?? [];
       history.push(entry);
       questions[index].set(detail.questionId, {
-        id: detail.questionId, round, phase: phases[phase],
+        id: detail.questionId, round, phase: phases[phase], label: `Dossier ${round + 1} · ${phases[phase]}`,
         prompt: detail.prompt ?? 'Question',
         response: detail.response ?? '—', expected: detail.expected ?? '—',
         latestCorrect: detail.correct,

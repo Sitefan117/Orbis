@@ -22,6 +22,9 @@ import type { ResponseDetail } from '$lib/orbis/results/contract';
     VerbGroup,
     VerbQuestion
   } from '$lib/games/conju-lab/types';
+  import { createAttemptClock } from '$lib/orbis/tracking/attempt-clock';
+
+  const attemptClock = createAttemptClock();
 
   type Screen = 'menu' | 'study' | 'game' | 'end';
   type FeedbackKind = 'none' | 'correct' | 'retry' | 'revealed' | 'timeout';
@@ -172,6 +175,7 @@ import type { ResponseDetail } from '$lib/orbis/results/contract';
       const question = generateQuestion(makeConfig());
       if (!validateQuestion(question)) throw new Error('La question produite ne passe pas la validation.');
       currentQuestion = question;
+      attemptClock.reset();
       hintIndex = 0;
       attemptCount = 0;
       resolved = false;
@@ -292,7 +296,7 @@ import type { ResponseDetail } from '$lib/orbis/results/contract';
       feedbackKind = 'correct';
       feedbackMessage = attemptCount === 1 ? 'Bien joué : réponse correcte du premier coup.' : 'Tu as corrigé ton raisonnement. Réponse juste !';
       errorHint = '';
-      responseDetails = [...responseDetails, { questionIndex, prompt: currentQuestion.prompt, response: rawValue, expected: currentQuestion.correctAnswer, correct: true, attempts: attemptCount, hintsUsed: hintIndex }];
+      responseDetails = [...responseDetails, { questionIndex, prompt: currentQuestion.prompt, response: rawValue, expected: currentQuestion.correctAnswer, correct: true, attemptDurationSeconds: attemptClock.measure(), attempts: attemptCount, hintsUsed: hintIndex }];
       playTone(true);
       saveSession();
       return;
@@ -333,9 +337,7 @@ import type { ResponseDetail } from '$lib/orbis/results/contract';
       feedbackKind = 'revealed';
       feedbackMessage = 'La forme correcte est affichée. Compare-la à ta réponse pour repérer la différence.';
     }
-    if (resolved) {
-      responseDetails = [...responseDetails, { questionIndex, prompt: currentQuestion.prompt, response: rawValue, expected: currentQuestion.correctAnswer, correct: false, attempts: attemptCount, hintsUsed: hintIndex, errorFamily: currentQuestion.kind }];
-    }
+    responseDetails = [...responseDetails, { questionIndex, prompt: currentQuestion.prompt, response: rawValue, expected: currentQuestion.correctAnswer, correct: false, attemptDurationSeconds: attemptClock.measure(), attempts: attemptCount, hintsUsed: hintIndex, errorFamily: currentQuestion.kind }];
     saveSession();
   }
 
@@ -447,6 +449,7 @@ import type { ResponseDetail } from '$lib/orbis/results/contract';
       const state = loaded.value.state;
       ({ screen, focus, selectedTenses, selectedGroups, selectedVerbs, gameMode, currentQuestion, hintIndex, attemptCount, resolved, feedbackKind, feedbackMessage, errorHint, questionIndex, score, correctQuestions, retrySuccesses, totalErrors, timeLeft, bossHp, playerLives, combo, bestCombo, combatOutcome, responseDetails = [], startedAt, elapsedSeconds = 0 } = state);
       startedAt = Date.now();
+      attemptClock.reset();
       if (gameMode === 'rapide' && !resolved) startTimer();
     })();
   });

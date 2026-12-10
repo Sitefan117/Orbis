@@ -8,6 +8,9 @@
   import type { ResponseDetail } from '$lib/orbis/results/contract';
   import { BAZAR_THEMES, getBazarChallenges, getBazarTheme } from '$lib/games/bazar/curriculum';
   import type { BazarChallenge, BazarLevel, BazarLevelProgress, BazarProgress, BazarThemeId } from '$lib/games/bazar/types';
+  import { createAttemptClock } from '$lib/orbis/tracking/attempt-clock';
+
+  const attemptClock = createAttemptClock();
 
   type Screen = 'market' | 'play' | 'summary';
   type FeedbackKind = 'idle' | 'error' | 'success' | 'revealed';
@@ -23,7 +26,6 @@
   let challenges: BazarChallenge[] = [];
   let questionIndex = 0;
   let selectedAnswer = '';
-  let firstAnswer = '';
   let attempts = 0;
   let hintUsed = false;
   let resolved = false;
@@ -31,7 +33,6 @@
   let errorFamilies: Record<string, number> = {};
   let responseDetails: ResponseDetail[] = [];
   let startedAt = Date.now();
-  let questionStartedAt = Date.now();
   let feedback = '';
   let feedbackKind: FeedbackKind = 'idle';
   let reportMessage = '';
@@ -77,13 +78,12 @@
 
   function resetQuestion() {
     selectedAnswer = '';
-    firstAnswer = '';
     attempts = 0;
     hintUsed = false;
     resolved = false;
     feedback = '';
     feedbackKind = 'idle';
-    questionStartedAt = Date.now();
+    attemptClock.reset();
   }
 
   function showHint() {
@@ -96,12 +96,13 @@
   function validateAnswer() {
     if (!currentChallenge || !selectedAnswer || resolved) return;
     attempts += 1;
-    if (!firstAnswer) firstAnswer = selectedAnswer;
+    const correct = selectedAnswer === currentChallenge.answer;
+    recordAttempt(correct);
 
-    if (selectedAnswer === currentChallenge.answer) {
+    if (correct) {
       const autonomous = attempts === 1 && !hintUsed;
       if (autonomous) score += 1;
-      resolveChallenge(autonomous, autonomous ? 'success' : 'revealed');
+      resolveChallenge(autonomous ? 'success' : 'revealed');
       feedback = autonomous
         ? `Bien vu ! ${currentChallenge.explanation}`
         : `Tu as trouvé. ${currentChallenge.explanation}`;
@@ -116,27 +117,31 @@
       return;
     }
 
-    resolveChallenge(false, 'revealed');
+    resolveChallenge('revealed');
     feedback = `La réponse attendue était : « ${currentChallenge.answer} ». ${currentChallenge.explanation}`;
   }
 
-  function resolveChallenge(autonomous: boolean, kind: FeedbackKind) {
+  function resolveChallenge(kind: FeedbackKind) {
     if (!currentChallenge) return;
     resolved = true;
     feedbackKind = kind;
+  }
+
+  function recordAttempt(correct: boolean) {
+    if (!currentChallenge) return;
     responseDetails = [...responseDetails, {
       questionIndex,
       questionId: currentChallenge.id,
       skillId: currentChallenge.skillId,
       category: activeTheme.title,
       prompt: [currentChallenge.context, currentChallenge.prompt].filter(Boolean).join(' — '),
-      response: attempts > 1 ? `${firstAnswer} → ${selectedAnswer}` : selectedAnswer,
+      response: selectedAnswer,
       expected: currentChallenge.answer,
-      correct: autonomous,
+      correct,
       attempts,
       hintsUsed: hintUsed ? 1 : 0,
-      durationSeconds: Math.max(1, Math.round((Date.now() - questionStartedAt) / 1000)),
-      ...(autonomous ? {} : { errorFamily: currentChallenge.errorFamily })
+      attemptDurationSeconds: attemptClock.measure(),
+      ...(correct ? {} : { errorFamily: currentChallenge.errorFamily })
     }];
   }
 

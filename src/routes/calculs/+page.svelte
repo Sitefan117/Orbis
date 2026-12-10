@@ -10,6 +10,9 @@
   import { usesTouchKeypad } from '$lib/components/touch-input';
   import type { ResponseDetail } from '$lib/orbis/results/contract';
   import { generateDecimalQuestion, type DecimalQuestion } from '$lib/games/calculs/question-engine';
+  import { createAttemptClock } from '$lib/orbis/tracking/attempt-clock';
+
+  const attemptClock = createAttemptClock();
 
   type Phase = 'setup' | 'play' | 'done';
   type CalculsProgress = { phase: Phase; activeLevels: number[]; question: number; score: number; current: DecimalQuestion; errorFamilies: string[]; responseDetails: ResponseDetail[]; startedAt: number; elapsedSeconds?: number };
@@ -41,6 +44,7 @@
       if (loaded.ok && loaded.value?.state.phase === 'play') {
         ({ phase, activeLevels, question, score, current, errorFamilies, responseDetails = [], startedAt, elapsedSeconds = 0 } = loaded.value.state);
         startedAt = Date.now();
+        attemptClock.reset();
       }
     })();
     setupCanvas();
@@ -141,6 +145,7 @@
     answerInput = '';
     const next = generateDecimalQuestion(activeLevels);
     if (!next) return;
+    attemptClock.reset();
     current = next;
     clearCanvas();
     saveMission();
@@ -154,7 +159,7 @@
 
     blocked = true;
     const isCorrect = Math.abs(value - current.answer) < 0.001;
-    responseDetails = [...responseDetails, { questionIndex: question - 1, prompt: `${current.left} ${current.operation} ${current.right}`, response: answerInput.trim(), expected: String(current.answer), correct: isCorrect, attempts: 1, ...(isCorrect ? {} : { errorFamily: `niveau ${current.level}` }) }];
+    responseDetails = [...responseDetails, { questionIndex: question - 1, prompt: `${current.left} ${current.operation} ${current.right}`, response: answerInput.trim(), expected: String(current.answer), correct: isCorrect, attemptDurationSeconds: attemptClock.measure(), attempts: 1, ...(isCorrect ? {} : { errorFamily: `niveau ${current.level}` }) }];
     if (isCorrect) {
       score += 1;
       feedback = '⚡ Analyse correcte ! +1 alignement.';

@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { QuestionSummary } from './bureau-progress';
+  import type { ActivityQuestion } from './activity-question-history';
 
-  let { questions, selectedEventId }: { questions: QuestionSummary[]; selectedEventId?: string } = $props();
+  let { questions, selectedEventId }: { questions: ActivityQuestion[]; selectedEventId?: string } = $props();
 
   function time(seconds: number) {
     if (seconds < 60) return `${seconds} s`;
@@ -14,7 +14,7 @@
     {#each questions as question (question.id)}
       {@const durations = question.history.flatMap(attempt => attempt.durationSeconds === null ? [] : [attempt.durationSeconds])}
       <article class="question-card">
-        <span class="question-meta">Dossier {question.round + 1} · {question.phase}</span>
+        {#if question.label}<span class="question-meta">{question.label}</span>{/if}
         <h5>{question.prompt}</h5>
         <p><strong>Attendu</strong> {question.expected} · <strong>{question.correctAttempts} / {question.attempts}</strong> juste(s)</p>
         {#if durations.length}
@@ -22,9 +22,10 @@
             {#if durations.length < question.history.length} · {durations.length} essai(s) mesuré(s){/if}
           </p>
         {/if}
+        {#if question.incomplete}<p>Les premiers essais n’ont pas tous été enregistrés.</p>{/if}
         <ol aria-label="Essais dans l’ordre">
-          {#each question.history as attempt (attempt.eventId)}
-            <li class:chosen={attempt.eventId === selectedEventId}>
+          {#each question.history as attempt (attempt.id)}
+            <li value={attempt.recordedNumber} class:chosen={!!selectedEventId && attempt.eventId === selectedEventId}>
               <span><strong>{attempt.response}</strong> · {attempt.correct ? 'Juste' : 'Incorrect'}</span>
               {#if attempt.durationSeconds !== null}
                 <span> · {time(attempt.durationSeconds)}</span>
@@ -33,7 +34,7 @@
               {:else}
                 <span> · Temps non mesuré</span>
               {/if}
-              {#if attempt.eventId === selectedEventId}<span class="selection-label"> · Envoi sélectionné</span>{/if}
+              {#if selectedEventId && attempt.eventId === selectedEventId}<span class="selection-label"> · Envoi sélectionné</span>{/if}
             </li>
           {/each}
         </ol>

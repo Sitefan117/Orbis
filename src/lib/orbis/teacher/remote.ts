@@ -1,6 +1,8 @@
 import { getSupabasePublicConfig } from '$lib/orbis/persistence/supabase-rest';
 import { currentSession } from '$lib/orbis/auth/client';
 
+import type { ResponseDetail } from '$lib/orbis/results/contract';
+
 export type OrbisClass = { id: string; name: string; created_at: string };
 export type OrbisStudent = { user_id: string; login_id: string; display_name: string; class_id: string };
 export type RemoteActivityKind = 'game' | 'course';
@@ -16,7 +18,7 @@ export type RemoteActivityEvent = {
   error_families: string[];
   hints_used: number | null;
   duration_seconds: number | null;
-  response_details: Array<{ questionIndex: number; questionId?: string; skillId?: string; category?: string; prompt?: string; response?: string; expected?: string; correct: boolean; attempts?: number; hintsUsed?: number; durationSeconds?: number; errorFamily?: string }>;
+  response_details: ResponseDetail[];
   metadata: Record<string, unknown>;
   activity_kind: RemoteActivityKind;
   session_id: string | null;

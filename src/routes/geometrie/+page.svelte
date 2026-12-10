@@ -14,6 +14,9 @@
   import { generateQuestion, generateFocusedQuestion } from '$lib/games/geometrie/question-engine';
   import { GEOMETRY_MISSIONS, badgesForMission, challengeUnlocked, dailyMission, dailyQuestionRandom, masteryPercent, masteryRank, missionFor, updateMastery, type GeometryBadge, type GeometryMasteryMap, type GeometryMissionId } from '$lib/games/geometrie/gamification';
   import type { ErrorFamily, GeometryFigure, Level, Mode, PlayMode, Question } from '$lib/games/geometrie/types';
+  import { createAttemptClock } from '$lib/orbis/tracking/attempt-clock';
+
+  const attemptClock = createAttemptClock();
 
   type Phase = 'config' | 'play' | 'done';
   type FeedbackKind = 'success' | 'retry' | 'solution' | '';
@@ -111,6 +114,7 @@
       explanations = state.explanations ?? 0;
       explainedQuestion = state.explainedQuestion ?? false;
       startedAt = Date.now();
+      attemptClock.reset();
     })();
   });
 
@@ -154,6 +158,7 @@
       question = missionId === 'triangles' || missionId === 'solides'
         ? generateFocusedQuestion(level, missionId, random)
         : generateQuestion(level, masteryChallenge ? 'Mixte' : mode, random);
+      attemptClock.reset();
       selectedOptionIds = [];
       visibleHintCount = Math.min(question.initialHintCount ?? 1, Math.max(1, question.progressiveHints.length));
       pointsForQuestion = 30;
@@ -225,11 +230,12 @@
       response: selectedLabels.join(', '),
       expected: expectedLabels.join(', '),
       correct: isCorrect,
-      attempts: attemptsForQuestion + 1,
+      attemptDurationSeconds: attemptClock.measure(), attempts: attemptsForQuestion + 1,
       hintsUsed: Math.max(0, visibleHintCount - 1),
       errorFamily: isCorrect ? undefined : question.mode
     };
 
+    responseDetails = [...responseDetails, detail];
     if (isCorrect) {
       correctCount += 1;
       if (attemptsForQuestion === 0) firstTryCorrectCount += 1;
@@ -238,7 +244,6 @@
       feedbackKind = 'success';
       feedbackTitle = attemptsForQuestion === 0 ? `Bonne réponse ! +${Math.max(10, pointsForQuestion)} XP` : `Bien repris ! +${Math.max(10, pointsForQuestion)} XP`;
       feedbackDetails = question.explanation;
-      responseDetails = [...responseDetails, detail];
       saveMission();
       void scrollFeedbackIntoView();
       return;
@@ -273,7 +278,6 @@
     feedbackKind = 'solution';
     feedbackTitle = 'Voici comment raisonner.';
     feedbackDetails = `Réponse attendue : ${expectedLabels.join(', ')}. ${question.explanation}`;
-    responseDetails = [...responseDetails, detail];
     saveMission();
     void scrollFeedbackIntoView();
   }

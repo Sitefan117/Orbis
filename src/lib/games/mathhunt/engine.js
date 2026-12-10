@@ -1,3 +1,4 @@
+import { createAttemptClock } from '../../orbis/tracking/attempt-clock';
 import { generateQuestion } from './question-engine';
 
 const ALL_TABLES = Array.from({ length: 12 }, (_, index) => index + 1);
@@ -196,6 +197,7 @@ const TARGET_SCORE = 10;
             this.correctHits = 0;
             this.totalShots = 0;
             this.responseDetails = [];
+            this.attemptClock = createAttemptClock();
             this.targetScore = TARGET_SCORE;
             this.isPlaying = false;
             this.ducks = [];
@@ -248,6 +250,7 @@ const TARGET_SCORE = 10;
             this.transitionTimer = null;
             this.correctHits = 0;
             this.totalShots = 0;
+            this.responseDetails = [];
             this.effects = [];
             this.questionResolved = false;
             this.isPlaying = true;
@@ -264,6 +267,7 @@ const TARGET_SCORE = 10;
             this.totalShots = Number(snapshot.totalShots) || 0;
             this.responseDetails = Array.isArray(snapshot.responseDetails) ? [...snapshot.responseDetails] : [];
             this.currentQuestion = snapshot.currentQuestion;
+            this.attemptClock.reset();
             this.questionResolved = false;
             this.isPlaying = true;
             this.spawnDucks();
@@ -280,6 +284,7 @@ const TARGET_SCORE = 10;
         }
 
         nextQuestion() {
+            this.attemptClock.reset();
             this.currentQuestion = generateQuestion(this.selectedTables, this.difficulty);
             this.questionResolved = false;
             this.spawnDucks();
@@ -309,18 +314,19 @@ const TARGET_SCORE = 10;
             // Évite plusieurs réponses pour la même question pendant l'animation de réussite.
             if (!this.isPlaying || this.questionResolved) return;
             this.totalShots++;
+            const attemptDurationSeconds = this.attemptClock.measure();
             this.audio.playShoot();
             let hitSomething = false;
             for (const duck of this.ducks) {
                 if (duck.state !== 'ALIVE' || !duck.containsPoint(x, y)) continue;
                 hitSomething = true;
                 this.responseDetails.push({
-                    questionIndex: this.totalShots - 1,
+                    questionIndex: this.correctHits,
                     prompt: `${this.currentQuestion.factorA} × ${this.currentQuestion.factorB}`,
                     response: String(duck.value),
                     expected: String(this.currentQuestion.correctAnswer),
                     correct: duck.isCorrect,
-                    attempts: 1,
+                    attemptDurationSeconds,
                     errorFamily: duck.isCorrect ? undefined : 'choix de réponse'
                 });
                 if (duck.isCorrect) {
@@ -344,11 +350,12 @@ const TARGET_SCORE = 10;
             }
             if (!hitSomething) {
                 this.responseDetails.push({
-                    questionIndex: this.totalShots - 1,
+                    questionIndex: this.correctHits,
                     prompt: this.currentQuestion ? `${this.currentQuestion.factorA} × ${this.currentQuestion.factorB}` : undefined,
                     expected: this.currentQuestion ? String(this.currentQuestion.correctAnswer) : undefined,
                     correct: false,
-                    attempts: 1,
+                    attemptDurationSeconds,
+                    response: 'Tir hors cible',
                     errorFamily: 'tir hors cible'
                 });
                 this.audio.playMiss();

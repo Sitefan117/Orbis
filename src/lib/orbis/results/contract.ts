@@ -37,6 +37,8 @@ export type ResponseDetail = {
   attempts?: number;
   hintsUsed?: number;
   durationSeconds?: number;
+  /** Time before this submission, measured from opening or from the prior submission. */
+  attemptDurationSeconds?: number;
   errorFamily?: string;
 };
 

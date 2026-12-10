@@ -8,6 +8,9 @@
   import { recordGameActivity } from '$lib/orbis/tracking/client';
   import type { ResponseDetail } from '$lib/orbis/results/contract';
   import { generateMultiplicationQuestion } from '$lib/games/livrets/question-engine';
+  import { createAttemptClock } from '$lib/orbis/tracking/attempt-clock';
+
+  const attemptClock = createAttemptClock();
 
   type Phase = 'setup' | 'play' | 'done';
   type LivretsProgress = { phase: Phase; selectedTables: number[]; question: number; score: number; factorA: number; factorB: number; expected: number; errorFamilies: string[]; responseDetails: ResponseDetail[]; startedAt: number; elapsedSeconds?: number };
@@ -38,6 +41,7 @@
     if (loaded.ok && loaded.value?.state.phase === 'play') {
       ({ phase, selectedTables, question, score, factorA, factorB, expected, errorFamilies, responseDetails = [], startedAt, elapsedSeconds = 0 } = loaded.value.state);
       startedAt = Date.now();
+      attemptClock.reset();
     }
   });
 
@@ -88,6 +92,7 @@
     showTable = false;
     const next = generateMultiplicationQuestion(selectedTables);
     if (!next) return;
+    attemptClock.reset();
     ({ factorA, factorB, expected } = next);
     saveMission();
   }
@@ -104,7 +109,7 @@
     const answer = Number.parseInt(typed, 10);
 
     const isCorrect = answer === expected;
-    responseDetails = [...responseDetails, { questionIndex: question - 1, prompt: `${factorA} × ${factorB}`, response: typed, expected: String(expected), correct: isCorrect, attempts: 1, ...(isCorrect ? {} : { errorFamily: `table de ${factorA}` }) }];
+    responseDetails = [...responseDetails, { questionIndex: question - 1, prompt: `${factorA} × ${factorB}`, response: typed, expected: String(expected), correct: isCorrect, attemptDurationSeconds: attemptClock.measure(), attempts: 1, ...(isCorrect ? {} : { errorFamily: `table de ${factorA}` }) }];
     if (isCorrect) {
       score += 1;
       feedback = '⚡ Flux intègre ! +1 donnée.';

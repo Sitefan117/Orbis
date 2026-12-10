@@ -29,6 +29,9 @@
   import { getStudentName, studentStorageScope } from '$lib/orbis/identity/local-student';
   import { recordGameActivity, recordGameProgress } from '$lib/orbis/tracking/client';
   import { createGameProgressService } from '$lib/orbis/persistence/game-services';
+  import { createAttemptClock } from '$lib/orbis/tracking/attempt-clock';
+
+  const attemptClock = createAttemptClock();
 
   type View = 'welcome' | 'games-catalog' | 'courses-catalog' | 'character' | 'villages' | 'village' | 'room' | 'pretest' | 'howto';
 
@@ -388,7 +391,16 @@
     const second = session.memoryCards.find((card) => card.id === secondId);
     if (!first || !second) return;
 
-    if (first.pairId === second.pairId) {
+    const correct = first.pairId === second.pairId;
+    const partner = session.memoryCards.find(card => card.pairId === first.pairId && card.id !== first.id);
+    session.responseDetails.push({
+      questionIndex: session.questions.findIndex(pair => pair.id === first.pairId),
+      questionId: first.id,
+      prompt: `Trouve l’équivalent de ${first.label}`,
+      response: second.label, expected: partner?.label, correct,
+      attemptDurationSeconds: attemptClock.measure()
+    });
+    if (correct) {
       session.memoryCards = session.memoryCards.map((card) => card.pairId === first.pairId ? { ...card, revealed: true, matched: true } : card);
       session.memoryOpenIds = [];
       session.correct += 1;
@@ -416,6 +428,7 @@
       }
       session.memoryOpenIds = [];
       session.gameEvent = null;
+      attemptClock.reset();
       memoryFlipTimer = null;
     }, reduceMotion ? 0 : 850);
   }
@@ -484,6 +497,7 @@
       memoryCards: createMemoryCards(memoryPairs), memoryOpenIds: [], memoryMoves: 0, familyResults: {}, responseDetails: []
     };
     activeQuestion = session.questions[0];
+    attemptClock.reset();
     if (activeQuestion?.type === 'order') session.orderedItems = [...activeQuestion.items];
     currentFeedback = null;
     sessionResult = null;
@@ -607,6 +621,7 @@
       expected: typeof expected === 'string' ? expected : JSON.stringify(expected),
       correct,
       attempts: session.attempts + 1,
+      attemptDurationSeconds: attemptClock.measure(),
       hintsUsed: session.helped ? 1 : 0,
       ...(correct ? {} : { errorFamily: family })
     });
@@ -694,6 +709,7 @@
     session.gameEvent = null;
     currentFeedback = null;
     activeQuestion = session.questions[session.index] ?? null;
+    attemptClock.reset();
     session.orderedItems = activeQuestion?.type === 'order' ? [...activeQuestion.items] : [];
     if (session.index >= session.questions.length || (session.mode === 'race' && session.raceSteps >= 10)) finishSession();
   }

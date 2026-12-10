@@ -19,6 +19,7 @@ node --import tsx tests/orbis-bureau-algebra.test.ts
 node --import tsx tests/orbis-local-student.test.ts
 node --import tsx tests/orbis-remote-session.test.ts
 node --import tsx tests/orbis-result-export.test.ts
+node --import tsx tests/activity-question-history.test.ts
 node tests/orbis-multi-student-persistence.test.cjs
 node tests/orbis-student-profile-simulation.test.cjs
 node --import tsx tests/grammaire-lab-engine.test.ts

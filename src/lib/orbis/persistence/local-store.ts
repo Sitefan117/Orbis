@@ -91,6 +91,7 @@ export function createLocalActivityEvent(payload: ActivityPayload): ActivityEven
       ...(detail.attempts === undefined ? {} : { attempts: boundedInteger(detail.attempts, 0, 100) ?? 0 }),
       ...(detail.hintsUsed === undefined ? {} : { hintsUsed: boundedInteger(detail.hintsUsed, 0, 100) ?? 0 }),
       ...(detail.durationSeconds === undefined ? {} : { durationSeconds: boundedInteger(detail.durationSeconds, 0, 86_400) ?? 0 }),
+      ...(detail.attemptDurationSeconds === undefined ? {} : { attemptDurationSeconds: boundedInteger(detail.attemptDurationSeconds, 0, 86_400) }),
       ...(detail.errorFamily ? { errorFamily: detail.errorFamily.slice(0, 120) } : {})
     })) } : {}),
     occurredAt: new Date().toISOString(),
