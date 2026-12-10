@@ -117,8 +117,37 @@
     drawGuide();
   }
 
-  function activity(phase, variant, items) {
+  let measuring = false;
+  let clockStarted = null;
+  let visibleTime = 0;
+
+  function pauseClock() {
+    if (clockStarted === null) return;
+    visibleTime += performance.now() - clockStarted;
+    clockStarted = null;
+  }
+
+  function startClock(active) {
+    measuring = active;
+    visibleTime = 0;
+    clockStarted = active && !document.hidden ? performance.now() : null;
+  }
+
+  function elapsedAttempt() {
+    pauseClock();
+    const seconds = Math.ceil(visibleTime / 1000);
+    startClock(measuring);
+    return seconds;
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pauseClock();
+    else if (measuring && clockStarted === null && panel.open) clockStarted = performance.now();
+  });
+
+  function activity(phase, variant, items, isBlock = false) {
     if (!sync || !items.length) return undefined;
+    const duration = elapsedAttempt();
     const index = campaign.room;
     const round = index === 0 ? state.dossier : record().round;
     const prefix = 'r' + index + '-d' + round + '-' + phase + '-' + variant;
@@ -134,15 +163,16 @@
       return {
         questionId: prefix + '-' + field.name, questionIndex: position,
         prompt: context ? field.prompt + ' · ' + context.slice(0, 280) : field.prompt,
-        response, expected: text(field.options?.find(([id]) => id === field.answer)?.[1] ?? field.answer), correct, attempts: 1
+        response, expected: text(field.options?.find(([id]) => id === field.answer)?.[1] ?? field.answer), correct, attempts: 1,
+        ...(!isBlock ? { durationSeconds: duration } : {})
       };
     });
     const correct = detail.filter(item => item.correct).length;
     return {
       event_id: crypto.randomUUID(), activity_id: prefix, skill_id: 'algebre.salle-' + index,
       correct_count: correct, question_count: detail.length, error_count: detail.length - correct,
-      response_details: detail, activity_kind: 'game', occurred_at: new Date().toISOString(),
-      metadata: { roomIndex: index, round, phase, roomValidated: phase === 'test' && record().passed }
+      response_details: detail, activity_kind: 'game', occurred_at: new Date().toISOString(), duration_seconds: duration,
+      metadata: { roomIndex: index, round, phase, timingScope: isBlock ? 'block' : 'question', roomValidated: phase === 'test' && record().passed }
     };
   }
 
@@ -235,6 +265,7 @@
     if (!panel.open) panel.showModal();
     panel.scrollTop = 0;
     heading.focus();
+    startClock(Boolean(sync && content.querySelector('#lesson-form, #exercise-form')));
   }
 
   function navigateTo(index) {
@@ -456,8 +487,8 @@
         const correct = matchesAnswer(value, answer);
         const field = form.querySelector('[data-field="' + name + '"]');
         if (!accepted.has(name) || accepted.get(name) !== value) {
-          const context = field.querySelector('figcaption')?.textContent ??
-            $('#exercise-visual figcaption')?.textContent ?? exercise.text;
+          const context = field.querySelector('figcaption')?.innerText ??
+            $('#exercise-visual figcaption')?.innerText ?? exercise.text;
           submissions.push({ field: question, value, correct, position, context });
         }
         if (correct) accepted.set(name, value);
@@ -472,12 +503,12 @@
       });
       if (!results.every(Boolean)) {
         $('#feedback').textContent = 'Reprends les réponses marquées « À revoir ».';
-        save(activity(test ? 'test' : 'exercice', variant, submissions));
+        save(activity(test ? 'test' : 'exercice', variant, submissions, exercise.fields.length > 1));
         return;
       }
       record().practised = true;
       if (test) record().passed = true;
-      save(activity(test ? 'test' : 'exercice', variant, submissions));
+      save(activity(test ? 'test' : 'exercice', variant, submissions, exercise.fields.length > 1));
       if (test) {
         openExercise(true);
         return;
@@ -522,6 +553,7 @@
   $('#keep-character').addEventListener('click', () => chooser.close());
   chooser.addEventListener('cancel', event => { if (!state.character) event.preventDefault(); });
   panel.addEventListener('close', () => {
+    startClock(false);
     if (returnFocus?.isConnected && !returnFocus.hidden) returnFocus.focus();
     else if (!$('#follow-guide').hidden) $('#follow-guide').focus();
     else stops[2].focus();

@@ -137,7 +137,7 @@ window.bureauSync = (() => {
         try {
           const response = await request('/activity_events?on_conflict=event_id', {
             method: 'POST', headers: { prefer: 'resolution=ignore-duplicates,return=minimal' },
-            body: JSON.stringify(sent)
+            body: JSON.stringify(sent.map(event => ({ ...event, duration_seconds: event.duration_seconds ?? null })))
           });
           if (!response.ok) throw new Error('events');
           for (const { event_id: id } of sent) {

@@ -58,7 +58,7 @@ function attempt(eventId: string, correct: boolean): RemoteActivityEvent {
     skill_id: null, correct_count: Number(correct), question_count: 1, error_count: Number(!correct),
     error_families: [], hints_used: null, duration_seconds: null,
     response_details: [{ questionIndex: 0, questionId: 'r3-d0-test-0-q', prompt: 'Trouve x.',
-      response: correct ? '7' : '3', expected: '7', correct, attempts: 1 }],
+      response: correct ? '7' : '3', expected: '7', correct, attempts: 1, ...(correct ? {durationSeconds: 8} : {}) }],
     metadata: { roomIndex: 3, round: 0, phase: 'test', roomValidated: correct },
     activity_kind: 'game', session_id: null, occurred_at: correct ? '2026-12-10T10:01:00Z' : '2026-12-10T10:00:00Z'
   };
@@ -70,4 +70,12 @@ assert.equal(rooms[3].questions[0].attempts, 2);
 assert.equal(rooms[3].questions[0].correctAttempts, 1);
 assert.equal(rooms[3].questions[0].response, '7');
 assert.equal(rooms[3].questions[0].latestCorrect, true);
+assert.deepEqual(rooms[3].questions[0].history.map(item => [item.response, item.correct, item.durationSeconds]), [
+  ['3', false, null], ['7', true, 8]
+]);
+const block = { ...correct, event_id: 'block', duration_seconds: 21, metadata: { ...correct.metadata, timingScope: 'block' },
+  response_details: correct.response_details.map(({durationSeconds, ...detail}) => detail) };
+const grouped = summarizeBureauProgress([], [block]);
+assert.equal(grouped[3].questions[0].history[0].blockDurationSeconds, 21);
+assert.equal(grouped[3].questions[0].history[0].durationSeconds, null);
 console.log('Bureau d’algèbre : facteurs distincts, fusion de deux appareils et essais dédupliqués.');

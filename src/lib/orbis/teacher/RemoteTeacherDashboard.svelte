@@ -4,7 +4,8 @@
   import { resultRowsToCsv, resultRowsToPdf, safeExportPart, type ResultExportRow } from './result-export';
   import { skillLabel, taxonomyFor } from './learning-taxonomy';
   import { summarizeNexusConstruction } from './nexus-construction-summary';
-  import { summarizeBureauProgress } from './bureau-progress';
+  import { bureauActivityLabel, summarizeBureauProgress } from './bureau-progress';
+  import BureauQuestionHistory from './BureauQuestionHistory.svelte';
 
   let { classes, students, documents = [] }: { classes: OrbisClass[]; students: OrbisStudent[]; documents?: Array<{ student_id: string; document_kind: 'cv' | 'letter'; content: Record<string, string>; updated_at: string }> } = $props();
   let activities = $state<RemoteActivityEvent[]>([]);
@@ -21,6 +22,7 @@
   let transferMessage = $state('');
   let pendingTransferGameId = $state('');
   let exportingPdf = $state(false);
+  let expandedEventId = $state<string | null>(null);
   let dashboardView = $state<'today' | 'overview'>('today');
 
   const visibleStudents = $derived(selectedClass === 'all' ? students : students.filter((item) => item.class_id === selectedClass));
@@ -36,6 +38,19 @@
   const visibleSaves = $derived(saves.filter((item) => visibleStudentIds.has(item.student_id)
     && (selectedStudentId === 'all' || item.student_id === selectedStudentId)
     && (selectedGame === 'all' || item.game_id === selectedGame)));
+  const expandedEvent = $derived(filteredActivities.slice(0, 20).find(item => item.event_id === expandedEventId && item.game_id === 'bureau_algebre'));
+  const expandedRoom = $derived.by(() => {
+    if (!expandedEvent) return null;
+    const { student_id, activity_id, metadata } = expandedEvent;
+    const ownEvents = activities.filter(item => item.student_id === student_id && item.game_id === 'bureau_algebre');
+    const ownSaves = saves.filter(item => item.student_id === student_id);
+    const roomIndex = metadata?.roomIndex;
+    const room = summarizeBureauProgress(ownSaves, ownEvents).find(item => item.index === roomIndex);
+    if (!room) return null;
+    const related = ownEvents.filter(item => item.activity_id === activity_id);
+    const detail = summarizeBureauProgress([], related)[room.index];
+    return { ...room, questions: detail.questions };
+  });
   const totalQuestions = $derived(filteredActivities.reduce((sum, item) => sum + item.question_count, 0));
   const totalCorrect = $derived(filteredActivities.reduce((sum, item) => sum + item.correct_count, 0));
   const successRate = $derived(totalQuestions ? Math.round(totalCorrect / totalQuestions * 100) : 0);
@@ -138,7 +153,7 @@
     if (id === 'bureau_algebre') return 'Le Bureau des objets introuvables';
     if (id === 'course-mesures-premiers-pas' || id === 'static-mesures-premiers-pas') return 'Mesures et conversions avec Noireau';
     return id.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()); }
-  function duration(seconds: number) { const minutes = Math.round(seconds / 60); return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`; }
+  function duration(seconds: number) { if (seconds < 60) return `${seconds} s`; const minutes = Math.round(seconds / 60); return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`; }
   function chooseStudent(studentId: string) { selectedStudentId = studentId; }
   function exportRows(): ResultExportRow[] {
     return filteredActivities.map((item) => ({
@@ -292,7 +307,41 @@
   <article class="panel recent">
     <h3>Activités récentes</h3>
     {#if filteredActivities.length === 0}<p class="empty">Aucun bilan pour ces filtres.</p>{:else}
-      <div class="table-wrap"><table><thead><tr><th>Élève</th><th>Activité</th><th>Type</th><th>Résultat</th><th>Erreurs</th><th>Durée</th><th>Date</th></tr></thead><tbody>{#each filteredActivities.slice(0, 20) as item}<tr><td>{studentName(item.student_id)}</td><td>{gameName(item.game_id)}</td><td>{item.activity_kind === 'course' ? 'Cours' : 'Jeu'}</td><td><strong>{item.correct_count}/{item.question_count}</strong></td><td>{item.error_count}</td><td>{item.duration_seconds ? duration(item.duration_seconds) : '—'}</td><td>{new Date(item.occurred_at).toLocaleDateString('fr-CH')}</td></tr>{/each}</tbody></table></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Élève</th><th>Activité</th><th>Type</th><th>Résultat</th><th>Erreurs</th><th>Durée</th><th>Date</th></tr></thead>
+        <tbody>
+          {#each filteredActivities.slice(0, 20) as item (item.event_id)}
+            <tr>
+              <td>{studentName(item.student_id)}</td>
+              <td>
+                {#if item.game_id === 'bureau_algebre'}
+                  <button type="button" class="activity-detail-button" aria-expanded={expandedEvent?.event_id === item.event_id}
+                    onclick={() => expandedEventId = expandedEventId === item.event_id ? null : item.event_id}>
+                    {gameName(item.game_id)} <small>{bureauActivityLabel(item)}</small><small>{expandedEvent?.event_id === item.event_id ? 'Masquer le détail' : 'Voir les questions'}</small>
+                  </button>
+                {:else}
+                  {gameName(item.game_id)}
+                {/if}
+              </td>
+              <td>{item.activity_kind === 'course' ? 'Cours' : 'Jeu'}</td>
+              <td><strong>{item.correct_count}/{item.question_count}</strong></td>
+              <td>{item.error_count}</td>
+              <td>{item.duration_seconds === null ? '—' : item.game_id === 'bureau_algebre' ? `${item.duration_seconds} s` : duration(item.duration_seconds)}</td>
+              <td>{new Date(item.occurred_at).toLocaleDateString('fr-CH')}</td>
+            </tr>
+            {#if expandedEvent?.event_id === item.event_id}
+              <tr class="activity-detail-row"><td colspan="7">
+                {#if expandedRoom}
+                  <h4>{expandedRoom.name} · {expandedRoom.validated ? 'Validée' : 'En cours'}</h4>
+                  <BureauQuestionHistory questions={expandedRoom.questions} selectedEventId={item.event_id} />
+                {:else}
+                  <p>Aucun détail de réponse synchronisé pour cette activité.</p>
+                {/if}
+              </td></tr>
+            {/if}
+          {/each}
+        </tbody>
+      </table></div>
     {/if}
   </article>
   {#if bureauProgress.some(room => room.validated || room.questions.length)}
@@ -302,22 +351,7 @@
       {#each bureauProgress as room (room.index)}
         <details>
           <summary><strong>{room.name}</strong> · {room.validated ? 'Validée' : room.questions.length ? 'En cours' : 'Aucun essai reçu'}</summary>
-          {#if room.questions.length}
-            <div class="table-wrap"><table>
-              <thead><tr><th>Dossier</th><th>Question</th><th>Dernière réponse</th><th>Attendu</th><th>Réussites / essais</th></tr></thead>
-              <tbody>
-                {#each room.questions as question (question.id)}
-                  <tr>
-                    <td>{question.round + 1} · {question.phase}</td>
-                    <td>{question.prompt}</td><td>{question.response} · {question.latestCorrect ? 'Juste' : 'À reprendre'}</td><td>{question.expected}</td>
-                    <td>{question.correctAttempts} / {question.attempts}</td>
-                  </tr>
-                {/each}
-              </tbody>
-            </table></div>
-          {:else}
-            <p>Aucun détail de réponse synchronisé.</p>
-          {/if}
+          <BureauQuestionHistory questions={room.questions} />
         </details>
       {/each}
     </section>
@@ -333,9 +367,12 @@
 </section>
 
 <style>
+  .activity-detail-button { text-align:left; background:none!important; color:inherit!important; border:1px solid currentColor!important; }
+  .activity-detail-button small { display:block; margin-top:.2rem; }
+  .activity-detail-row td { background:#637a9d13; }
+
   .bureau-progress details { padding:.5rem .15rem; border-top:1px solid #64758b55; }
   .bureau-progress summary { min-height:44px; padding:.5rem 0; cursor:pointer; }
-  .bureau-progress td:last-child { white-space:nowrap; }
 
   .remote-dashboard{color:#21332f;background:linear-gradient(145deg,#f9fbf5,#edf4ed);border:1px solid #ceddce;border-radius:24px;padding:clamp(1rem,3vw,2rem);margin:1.5rem 0;box-shadow:0 18px 45px #0d2b2012}.remote-dashboard>header{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;border:0;margin:0 0 1.4rem;padding:0}.remote-dashboard h2{margin:.25rem 0;font-size:clamp(1.6rem,3vw,2.35rem);color:#173c31}.remote-dashboard h3{margin-top:0}.remote-dashboard h4{margin:0 0 .8rem;color:#274b40}.remote-dashboard p{margin:.35rem 0;color:#506760}.eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.15em;color:#2c7158!important}.remote-dashboard button{border:1px solid #2b6b55;border-radius:10px;background:#265f4c;color:white;padding:.7rem 1rem;font-weight:700}.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin-bottom:1rem;padding:1rem;background:#e5eee5;border-radius:14px}.filters label{font-weight:700;font-size:.82rem;color:#38564c}.filters select,.transfer-choice select{display:block;width:100%;margin-top:.35rem;padding:.65rem;border:1px solid #9fb5a7;border-radius:9px;background:white;color:#21332f}.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}.metric-grid article,.panel{background:white;border:1px solid #d9e4d8;border-radius:16px;padding:1rem}.metric-grid span,.metric-grid small{display:block;color:#60736c}.metric-grid strong{display:block;font-size:clamp(1.7rem,4vw,2.5rem);color:#173c31;margin:.25rem 0}.dashboard-columns{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}.bars{display:grid;gap:1rem}.bar-row,.student-row,.skill-row{display:grid;grid-template-columns:minmax(120px,1.4fr) minmax(90px,2fr) 3rem;align-items:center;gap:.75rem}.bar-row small,.student-row small,.skill-row small{display:block;color:#6a7c75;margin-top:.2rem}.student-row{width:100%;text-align:left;background:#f7faf7!important;color:#21332f!important;border-color:#dbe7dc!important;padding:.75rem!important}.student-row.active{outline:3px solid #87b99e}.student-row strong,.skill-row strong{font-size:1rem!important;margin:0!important}.track{display:block;height:12px;border-radius:99px;background:#e5ece6;overflow:hidden}.track span,.track i{display:block;height:100%;background:linear-gradient(90deg,#2b795b,#63b878);border-radius:inherit}.track.games span{background:linear-gradient(90deg,#2d6f91,#65b5bb)}.bar-row b,.student-row b,.skill-row b{text-align:right;color:#214b3e}.student-detail{margin-top:1rem;border-color:#9dc3ac}.detail-heading{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}.detail-heading h3{font-size:1.65rem;margin:.2rem 0}.secondary{background:white!important;color:#285f4d!important}.detail-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:1.5rem;margin-top:1.2rem}.error-list,.save-list{list-style:none;margin:0 0 1.4rem;padding:0;display:grid;gap:.5rem}.error-list li,.save-list li{display:flex;justify-content:space-between;align-items:center;gap:1rem;background:#f3f7f3;border-radius:10px;padding:.7rem}.error-list b{background:#f4d9c5;color:#783a1b;border-radius:99px;padding:.15rem .55rem}.save-list small{display:block}.transfer-choice{margin:.5rem 0 1rem}.transfer-choice label{font-weight:700;font-size:.82rem}.copy-button{padding:.4rem .65rem!important;font-size:.78rem}.copy-button.confirm{background:#9b4b24!important;border-color:#7d3718!important}.transfer-message{padding:.65rem;background:#e5f4e8;border-radius:9px}.recent{margin-top:1rem}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:.9rem}th,td{padding:.8rem;border-bottom:1px solid #e1e9e1}th{color:#52665f;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}.notice{background:#fff3d8;padding:.8rem;border-left:4px solid #b77720}.empty{padding:1rem 0}@media(max-width:800px){.filters{grid-template-columns:1fr}.metric-grid{grid-template-columns:repeat(2,1fr)}.dashboard-columns,.detail-grid{grid-template-columns:1fr}.remote-dashboard>header,.detail-heading{flex-direction:column}.bar-row,.student-row,.skill-row{grid-template-columns:1fr 3rem}.track{grid-column:1/3}}
   .visual-summary{display:grid;grid-template-columns:1.2fr 1fr;gap:1rem;margin-top:1rem}.ring-panel{display:flex;align-items:center;gap:1.2rem}.success-ring{width:116px;height:116px;flex:0 0 116px;border-radius:50%;display:grid;place-items:center;position:relative}.success-ring::before{content:"";position:absolute;inset:10px;border-radius:50%;background:white}.success-ring span{position:relative;font-weight:800;font-size:1.35rem;color:#173c31}.ring-panel h3{margin:.25rem 0}.ring-panel small{display:block;color:#718078;margin-top:.65rem;line-height:1.4}.quick-reading h3{margin-bottom:1rem}.reading-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem}.reading-grid div{background:#f3f8f3;border-radius:12px;padding:.7rem}.reading-grid strong,.reading-grid span{display:block}.reading-grid strong{font-size:1.4rem;color:#285f4d}.reading-grid span{font-size:.78rem;color:#60736c;margin-top:.2rem}@media(max-width:800px){.visual-summary{grid-template-columns:1fr}}
