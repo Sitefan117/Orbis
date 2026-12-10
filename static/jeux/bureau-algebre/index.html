@@ -9,6 +9,7 @@
   <link rel="preload" as="image" href="art/marche-2.png">
   <script src="dossiers.js" defer></script>
   <script src="suites.js" defer></script>
+  <script src="sauvegarde.js" defer></script>
   <script src="salle.js" defer></script>
 </head>
 <body>
@@ -29,6 +30,10 @@
       <label for="room-select">Choisir une salle</label>
       <select id="room-select"></select>
     </nav>
+    <div class="sync-line">
+      <p class="sync-status" id="sync-status" role="status" hidden></p>
+      <a id="sync-login" href="../../student" hidden>Connexion élève</a>
+    </div>
 
     <ol class="route" aria-label="Étapes de la salle">
       <li id="phase-0">Comprendre</li>

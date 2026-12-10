@@ -15,6 +15,7 @@ python3 tests/orbis-route-structure.py
 python3 tests/orbis-navigation-smoke.py
 node --import tsx tests/orbis-catalog-navigation.test.ts
 node tests/orbis-algebra-saves.test.cjs
+node --import tsx tests/orbis-bureau-algebra.test.ts
 node --import tsx tests/orbis-local-student.test.ts
 node --import tsx tests/orbis-remote-session.test.ts
 node --import tsx tests/orbis-result-export.test.ts

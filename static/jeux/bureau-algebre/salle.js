@@ -12,19 +12,17 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const orbisPage = /^https?:$/.test(location.protocol) && /\/jeux\/bureau-algebre\/(?:index\.html)?$/.test(location.pathname);
   const studentName = orbisPage ? new URLSearchParams(location.search).get('eleve') : '';
-  const readAccount = () => {
-    if (!orbisPage) return '';
-    try {
-      const key = 'orbis:supabase-session:v1';
-      const session = JSON.parse(localStorage.getItem(key) ?? sessionStorage.getItem(key));
-      return typeof session?.userId === 'string' && session.accessToken &&
-        (!session.expiresAt || session.expiresAt > Date.now() / 1000) ? session.userId : '';
-    } catch { return ''; }
-  };
-  const account = readAccount();
+  const account = orbisPage ? window.bureauSync.session()?.userId : '';
   const profile = account ? ':account:' + encodeURIComponent(account) : studentName ? ':name:' + encodeURIComponent(studentName) : '';
   const storageKey = 'orbis-prototype-bureau-salle-pesee-v1' + profile;
   const campaignKey = 'orbis-prototype-bureau-parcours-v1' + profile;
+  const metaKey = 'orbis:bureau-algebre:meta' + profile;
+  const syncStatus = $('#sync-status');
+  const syncLogin = $('#sync-login');
+  const sync = account ? window.bureauSync.create(account, (message, reconnect) => {
+    syncStatus.textContent = message;
+    syncLogin.hidden = !reconnect;
+  }) : null;
   const characters = [...document.querySelectorAll('[data-character]')];
   const roomSelect = $('#room-select');
   const stops = [...document.querySelectorAll('[data-stop]')];
@@ -49,26 +47,35 @@
   const readSave = key => {
     try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
   };
-  const previous = readSave(storageKey);
   const characterIds = [...characters.map(button => button.dataset.character), 'sherlock', 'watson'];
-  let state = {
-    character: characterIds.includes(previous?.character) ? previous.character : '',
-    dossier: readCounter(previous?.dossier),
-    ...readRecord(previous)
-  };
-  const previousCampaign = state.character ? readSave(campaignKey) : null;
-  const campaign = {
-    room: 0,
-    unlocked: Math.max(state.passed ? 1 : 0, Math.min(roomNames.length - 1, readCounter(previousCampaign?.unlocked))),
-    rooms: [null, ...roomNames.slice(1).map((_, offset) => {
-      const index = offset + 1;
-      return {
-        round: readCounter(previousCampaign?.rooms?.[index]?.round),
-        ...readRecord(previousCampaign?.rooms?.[index])
-      };
-    })]
-  };
-  if (canVisitRoom(previousCampaign?.room, campaign.unlocked)) campaign.room = previousCampaign.room;
+  let state;
+  let campaign;
+  let meta;
+  function restore(saved, journey, metadata) {
+    state = {
+      character: characterIds.includes(saved?.character) ? saved.character : '',
+      dossier: readCounter(saved?.dossier),
+      ...readRecord(saved)
+    };
+    const unlocked = Math.max(state.passed ? 1 : 0, Math.min(roomNames.length - 1, readCounter(journey?.unlocked)));
+    const entered = state.character && canVisitRoom(journey?.room, unlocked);
+    campaign = {
+      room: entered ? journey.room : 0, unlocked,
+      rooms: [null, ...roomNames.slice(1).map((_, i) => ({
+        round: readCounter(journey?.rooms?.[i + 1]?.round),
+        ...readRecord(journey?.rooms?.[i + 1])
+      }))]
+    };
+    const visited = Array.isArray(metadata?.validatedRooms) ? metadata.validatedRooms : [];
+    meta = {
+      updatedAt: typeof metadata?.updatedAt === 'string' ? metadata.updatedAt : new Date(0).toISOString(),
+      validatedRooms: [...new Set([
+        ...visited.filter(i => Number.isInteger(i) && i >= 0 && i < roomNames.length),
+        ...[state, ...campaign.rooms.slice(1)].flatMap((item, i) => item.passed ? [i] : [])
+      ])].sort((a, b) => a - b)
+    };
+  }
+  restore(readSave(storageKey), readSave(campaignKey), readSave(metaKey));
 
   let dossier;
   let position = [50, 92];
@@ -87,15 +94,56 @@
   roomSelect.innerHTML = roomGroups.map(([label, start, end]) => `<optgroup label="${label}">${roomNames.slice(start, end).map((name, offset) =>
     `<option value="${start + offset}">${name}</option>`).join('')}</optgroup>`).join('');
 
-  function save() {
-    if (state.passed) campaign.unlocked = Math.max(1, campaign.unlocked);
-    while (campaign.unlocked < roomNames.length - 1 &&
-      (campaign.unlocked === 0 ? state : campaign.rooms[campaign.unlocked]).passed) campaign.unlocked++;
+  const snapshot = () => JSON.parse(JSON.stringify({ state, campaign, ...meta }));
+  function persistLocal() {
     try {
       localStorage.setItem(storageKey, JSON.stringify(state));
       localStorage.setItem(campaignKey, JSON.stringify(campaign));
+      localStorage.setItem(metaKey, JSON.stringify(meta));
     } catch { /* La partie peut continuer en mémoire. */ }
+  }
+
+  function save(event) {
+    if (state.passed) campaign.unlocked = Math.max(1, campaign.unlocked);
+    while (campaign.unlocked < roomNames.length - 1 &&
+      (campaign.unlocked === 0 ? state : campaign.rooms[campaign.unlocked]).passed) campaign.unlocked++;
+    meta.updatedAt = new Date().toISOString();
+    if (record().passed && !meta.validatedRooms.includes(campaign.room)) {
+      meta.validatedRooms.push(campaign.room);
+      meta.validatedRooms.sort((a, b) => a - b);
+    }
+    persistLocal();
+    sync?.enqueue(snapshot(), event);
     drawGuide();
+  }
+
+  function activity(phase, variant, items) {
+    if (!sync || !items.length) return undefined;
+    const index = campaign.room;
+    const round = index === 0 ? state.dossier : record().round;
+    const prefix = 'r' + index + '-d' + round + '-' + phase + '-' + variant;
+    const text = value => {
+      const node = document.createElement('textarea');
+      node.innerHTML = value;
+      return node.value;
+    };
+    const detail = items.map(({ field, value, correct, position, context }) => {
+      const option = field.options?.find(([id]) => id === value);
+      const response = option ? text(option[1]) :
+        typeof value === 'string' && /^[-−+0-9/\s]{1,24}$/.test(value.trim()) ? value.trim() : 'Format non reconnu';
+      return {
+        questionId: prefix + '-' + field.name, questionIndex: position,
+        prompt: context ? field.prompt + ' · ' + context.slice(0, 280) : field.prompt,
+        response, expected: text(field.options?.find(([id]) => id === field.answer)?.[1] ?? field.answer), correct, attempts: 1
+      };
+    });
+    const correct = detail.filter(item => item.correct).length;
+    return {
+      event_id: crypto.randomUUID(), activity_id: prefix, skill_id: 'algebre.salle-' + index,
+      correct_count: correct, question_count: detail.length, error_count: detail.length - correct,
+      response_details: detail, activity_kind: 'game', occurred_at: new Date().toISOString(),
+      metadata: { roomIndex: index, round, phase, roomValidated: phase === 'test' && record().passed }
+    };
   }
 
   function drawGuide() {
@@ -227,6 +275,7 @@
     const b = sum(right);
     const relation = a === b ? '=' : a < b ? '&lt;' : '&gt;';
     return `<figure class="measure">
+      <div class="balance-illustration" aria-hidden="true"></div>
       <div class="beam" data-lean="${!reveal || a === b ? 'level' : a < b ? 'right' : 'left'}" data-action="${action}" aria-hidden="true">
         <div class="pan">${pile(left, action.startsWith('remove') ? 'remove' : '')}</div><span class="pivot">${reveal ? relation : '?'}</span><div class="pan">${pile(right, action === 'remove-both' ? 'remove' : action)}</div>
       </div>
@@ -350,16 +399,20 @@
     $('#lesson-form').addEventListener('submit', event => {
       event.preventDefault();
       const form = event.currentTarget;
-      const correct = new FormData(form).get('answer') === step.question.answer;
+      const value = new FormData(form).get('answer');
+      const correct = value === step.question.answer;
       $('#feedback').textContent = (correct ? 'Oui. ' : 'Essaie encore. ') + step.question.feedback;
-      if (!correct) return;
+      const eventData = activity('theorie', example + '-' + index, [{
+        field: step.question, value, correct, position: index, context: $('.equation')?.textContent
+      }]);
+      if (!correct) { save(eventData); return; }
       form.querySelector('fieldset').disabled = true;
       form.querySelector('button[type="submit"]').hidden = true;
       const next = $('#theory-next');
       next.hidden = false;
       next.focus();
       record().theory[example] = Math.max(record().theory[example], index + 1);
-      save();
+      save(eventData);
       if (theoryDone() && index === 2) next.textContent = 'Aller à l’exercice';
     });
     $('#theory-next').addEventListener('click', () => {
@@ -391,13 +444,24 @@
       $('#exercise-hint').addEventListener('click', () => { $('#feedback').textContent = exercise.hint; });
       $('#go-test').addEventListener('click', () => navigateTo(2));
     }
+    const accepted = new Map();
     $('#exercise-form').addEventListener('submit', event => {
       event.preventDefault();
       const form = event.currentTarget;
       const answers = new FormData(form);
-      const results = exercise.fields.map(({ name, answer }) => {
-        const correct = matchesAnswer(answers.get(name), answer);
+      const submissions = [];
+      const results = exercise.fields.map((question, position) => {
+        const { name, answer } = question;
+        const value = answers.get(name);
+        const correct = matchesAnswer(value, answer);
         const field = form.querySelector('[data-field="' + name + '"]');
+        if (!accepted.has(name) || accepted.get(name) !== value) {
+          const context = field.querySelector('figcaption')?.textContent ??
+            $('#exercise-visual figcaption')?.textContent ?? exercise.text;
+          submissions.push({ field: question, value, correct, position, context });
+        }
+        if (correct) accepted.set(name, value);
+        else accepted.delete(name);
         field.dataset.correct = String(correct);
         field.querySelector('.result-note')?.remove();
         const note = document.createElement('p');
@@ -408,11 +472,12 @@
       });
       if (!results.every(Boolean)) {
         $('#feedback').textContent = 'Reprends les réponses marquées « À revoir ».';
+        save(activity(test ? 'test' : 'exercice', variant, submissions));
         return;
       }
       record().practised = true;
       if (test) record().passed = true;
-      save();
+      save(activity(test ? 'test' : 'exercice', variant, submissions));
       if (test) {
         openExercise(true);
         return;
@@ -502,9 +567,28 @@
     $('#follow-guide').focus();
   });
 
-  showPawn();
-  showRoom();
-  if (!characters.some(button => button.dataset.character === state.character)) chooseCharacter();
+  async function start() {
+    if (sync) {
+      syncStatus.hidden = false;
+      $('.bureau').inert = true;
+      const remote = await sync.flush();
+      if (remote?.state && remote.campaign) {
+        const resumed = window.bureauSync.merge(snapshot(), remote);
+        restore(resumed.state, resumed.campaign, resumed);
+        persistLocal();
+        if (JSON.stringify(resumed) !== JSON.stringify(remote)) sync.enqueue(snapshot());
+      } else if (state.character) sync.enqueue(snapshot());
+      $('.bureau').inert = false;
+    } else if (orbisPage) {
+      syncStatus.hidden = false;
+      syncStatus.textContent = 'Connecte-toi à ton compte élève Orbis pour reprendre la partie sur un autre appareil.';
+      syncLogin.hidden = false;
+    }
+    showPawn();
+    showRoom();
+    if (!characters.some(button => button.dataset.character === state.character)) chooseCharacter();
+  }
+  void start();
 
   if (orbisPage) {
     const returnLink = $('#return-to-games');

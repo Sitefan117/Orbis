@@ -2,7 +2,7 @@
 window.bureauSuites = (() => {
   'use strict';
 
-  const { question, choice, numeric, evidence, equality, group, tokens, parcel, parcels, linkedCases: pairs } = window.bureauDossiers;
+  const { question, choice, numeric, evidence, equality, group, tokens, parcel, parcels, linkedCases: pairs, nextDistinct, object: cardboard, sachet, sachetKey } = window.bureauDossiers;
   const times = (n, value = 'x') => n === 1 ? String(value) : n + ' · ' + value;
   const roomProof = 'Preuve enregistrée dans ton carnet.';
   const plus = '<b>+</b>';
@@ -27,35 +27,39 @@ window.bureauSuites = (() => {
 
   function balance(count, units, total, rightCount = 0) {
     const formula = rightCount ? times(count) + (units ? ' + ' + units : '') + ' = ' + times(rightCount) + ' + ' + total : eq(count, units, total);
-    return equality(side(count, units), side(rightCount, total), 'Deux membres de même valeur · ' + formula);
+    return equality(side(count, units), side(rightCount, total), 'Deux membres de même valeur · ' + formula,
+      '<div class="balance-illustration" aria-hidden="true"></div>');
   }
 
   function trial(n) {
-    const a = 2 + n % 4, b = 1 + n % 3 + (forTest(n) ? 3 : 0), x = 3 + n % 4, total = a * x + b;
+    const a = 2 + n % 4;
+    const b = nextDistinct(1 + n % 3 + (forTest(n) ? 3 : 0), a);
+    const x = nextDistinct(3 + n % 4, a, a + 1, b, b + 1);
+    const total = a * x + b;
     const guess = x - 1, firstTotal = a * guess + b;
-    const draw = count => equality([
-      ...Array.from({ length: count }, () => group('Sachet', tokens(a))), plus, jetons(b)
-    ], [jetons(a * count + b)], count + ' sachets de ' + a + ' jetons et ' + b + ' jeton(s) à part.');
+    const draw = (count, added = false) => equality([
+      ...Array.from({ length: count }, (_, i) => sachet(added && i === count - 1)), plus, jetons(b)
+    ], [jetons(a * count + b)], count + ' sachets de ' + a + ' jetons et ' + b + (b === 1 ? ' jeton' : ' jetons') + ' à part.');
     const order = n % 2;
     return { steps: [
-      model('Remplace x par une valeur.', 'x compte les sachets. J’essaie d’abord avec ' + guess + ' sachets.',
-        draw(guess), times(a, guess) + ' + ' + b + ' = ' + firstTotal, 'Quel total donne le premier essai ?', String(firstTotal), String(total), 'Ce total correspond au dessin du premier essai.', order),
+      model('Remplace x par une valeur.', 'Dans ' + a + ' · x, le ' + a + ' compte les jetons par sachet. x compte les sachets. J’essaie avec ' + guess + ' sachets.',
+        sachetKey(a) + draw(guess), times(a, guess) + ' + ' + b + ' = ' + firstTotal, 'Quel total donne le premier essai ?', String(firstTotal), String(total), 'Ce total correspond au dessin du premier essai.', order),
       model('Compare l’essai au total demandé.', firstTotal + ' est plus petit que ' + total + '. J’ajoute un sachet de ' + a + ' jetons.',
-        pairs('Premier essai', draw(guess), 'Avec un sachet de plus', draw(x)),
+        sachetKey(a) + pairs('Premier essai', draw(guess), 'Avec un sachet de plus', draw(x, true)),
         firstTotal + ' + ' + a + ' = ' + total, 'Combien de sachets faut-il maintenant ?', String(x), String(guess), 'Le nombre de sachets augmente de un.', 1 - order),
       model('Vérifie dans l’équation de départ.', 'Je remplace x par ' + x + '. Le total calculé et le total demandé doivent coïncider.',
-        draw(x), times(a, x) + ' + ' + b + ' = ' + total, 'Pourquoi ' + x + ' est-il une solution ?', 'Le total obtenu vaut ' + total, 'Le total obtenu vaut ' + firstTotal, 'Une solution rend vraie l’égalité de départ.', order)
+        sachetKey(a) + draw(x), times(a, x) + ' + ' + b + ' = ' + total, 'Pourquoi ' + x + ' est-il une solution ?', 'Le total obtenu vaut ' + total, 'Le total obtenu vaut ' + firstTotal, 'Une solution rend vraie l’égalité de départ.', order)
     ], exercise: task('Le bon lot', 'Teste les valeurs proposées. Quel nombre de sachets donne le total demandé ?',
-      equality([group('x sachets de ' + a + ' jetons chacun', tokens(a)), plus, group('À part', jetons(b))],
+      sachetKey(a) + equality([group('x sachets', sachet()), plus, group('À part', jetons(b))],
         [group('Total demandé', jetons(total))], 'x compte les sachets. Chaque sachet contient ' + a + ' jetons.'),
       [calc('Quelle est la solution ?', String(x), String(x - 1), String(x + 1))],
       'Remplace x par chaque valeur et compare le total calculé.', 'Avec ' + x + ' sachets, on obtient ' + total + ' jetons.') };
   }
 
   function linear(mode, n) {
-    const x = 3 + n % 6 + (forTest(n) ? 6 : 0);
     const count = mode === 'add' ? 1 : 2 + n % 3;
-    const extra = mode === 'divide' ? 0 : 2 + n % 4;
+    const extra = mode === 'divide' ? 0 : nextDistinct(2 + n % 4, count);
+    const x = nextDistinct(3 + n % 6 + (forTest(n) ? 6 : 0), count, extra);
     const subtotal = count * x;
     const total = subtotal + extra;
     const first = balance(count, extra, total);
@@ -84,7 +88,7 @@ window.bureauSuites = (() => {
   }
 
   function distribute(n) {
-    const count = 2 + n % 3, add = 1 + n % 4 + (forTest(n) ? 4 : 0);
+    const count = 2 + n % 3, add = nextDistinct(1 + n % 4 + (forTest(n) ? 4 : 0), count);
     const row = group('Un groupe', parcel() + plus + tokens(add));
     const arrange = evidence(Array.from({ length: count }, () => row), count + ' groupes. Chacun contient x et ' + add + ' unités.');
     const simple = times(count) + ' + ' + count * add;
@@ -108,11 +112,17 @@ window.bureauSuites = (() => {
       ['carnet', 'carnets', 'badge']
     ];
     const [object, plural, fixed] = objects[n % objects.length];
-    const count = 2 + n % 3, price = 3 + n % 6 + (forTest(n) ? 6 : 0), fee = 1 + n % 4, total = count * price + fee;
+    const count = 2 + n % 3;
+    const fee = nextDistinct(1 + n % 4, count);
+    const price = nextDistinct(3 + n % 6 + (forTest(n) ? 6 : 0), count, fee);
+    const total = count * price + fee;
+    const icons = [['notebook', 'pen'], ['ticket', 'ticket'], ['notebook', 'badge']][n % objects.length];
+    const pictured = label => Array.from({ length: count }, () => cardboard(icons[0], 'purchase-object') + (label ? '<b>' + label + ' fr.</b>' : '')).join('');
+    const fixedPrice = group(fixed, cardboard(icons[1]) + '<b>' + fee + ' fr.</b>');
     const intro = count + ' ' + plural + ' identiques et un article supplémentaire à ' + fee + ' fr. coûtent ' + total + ' fr. L’article à prix connu est « ' + fixed + ' ».';
-    const before = equality([group(plural, box(count).join('')), plus, group(fixed, '<b>' + fee + ' fr.</b>')],
+    const before = equality([group(plural, pictured('')), plus, fixedPrice],
       [group('Total', '<b>' + total + ' fr.</b>')], intro);
-    const after = equality([group(plural, box(count, price).join('')), plus, group(fixed, '<b>' + fee + ' fr.</b>')],
+    const after = equality([group(plural, pictured(price)), plus, fixedPrice],
       [group('Total calculé', '<b>' + total + ' fr.</b>')], 'Chaque ' + object + ' coûte ' + price + ' fr.');
     const equation = eq(count, fee, total);
     return { steps: [
@@ -166,7 +176,9 @@ window.bureauSuites = (() => {
   }
 
   function both(n) {
-    const b = 1 + n % 2, remaining = 1 + n % 2, a = b + remaining, k = 1 + n % 3, x = 3 + n % 6 + (forTest(n) ? 6 : 0);
+    const remaining = 1 + n % 2, b = 2 + n % 2, a = b + remaining;
+    const k = nextDistinct(1 + n % 3, a, b, remaining);
+    const x = nextDistinct(3 + n % 6 + (forTest(n) ? 6 : 0), a, b, k, remaining);
     const total = remaining * x + k;
     const before = balance(a, k, total, b);
     const middle = balance(remaining, k, total);
@@ -207,7 +219,8 @@ window.bureauSuites = (() => {
   }
 
   function fractional(n, kind = n % 3) {
-    const denominator = 2 + n % 3 + (forTest(n) && kind === 2 ? 3 : 0), units = 2 + n % 5 + (forTest(n) ? 5 : 0);
+    const denominator = 2 + n % 3 + (forTest(n) && kind === 2 ? 3 : 0);
+    const units = nextDistinct(2 + n % 5 + (forTest(n) ? 5 : 0), denominator);
     const total = denominator * units;
     const half = equality([bands(denominator, 1, 'Une part de x')], [group('Longueur', '<b>' + units + ' cm</b>')],
       'Une des ' + denominator + ' parts égales de x mesure ' + units + ' cm.');

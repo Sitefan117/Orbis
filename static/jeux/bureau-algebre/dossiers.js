@@ -10,13 +10,21 @@ window.bureauDossiers = (() => {
     feedback
   });
   const f = (a, b) => a + ' · x + ' + b;
+  const nextDistinct = (start, ...reserved) => {
+    let value = start;
+    while (reserved.includes(value)) value++;
+    return value;
+  };
+  const object = (kind, extra = '') => '<span class="cardboard-object object-' + kind + (extra ? ' ' + extra : '') + '" aria-hidden="true"></span>';
+  const sachet = (incoming = false) => object('sachet', incoming ? 'incoming new-sachet' : '');
+  const sachetKey = count => '<div class="object-key"><span aria-hidden="true">' + sachet() + '</span><p><strong>Un sachet contient ' + count + ' jetons.</strong></p><span aria-hidden="true">' + tokens(count) + '</span></div>';
   const tokens = (n) => '<span class="token-group">' + '<span class="counter"></span>'.repeat(n) + '</span>';
   const parcel = (tag = '?', animate = false) => '<span class="parcel"><span' + (animate ? ' class="tag-arriving"' : '') + '>' + tag + '</span></span>';
   const strip = (parts) => '<div class="prop-row" aria-hidden="true">' + parts.join('') + '</div>';
   const evidence = (parts, caption) => '<figure class="evidence-strip">' + strip(parts) + '<figcaption>' + caption + '</figcaption></figure>';
   const group = (label, drawing, motion = '') => '<span class="parcel-group ' + motion + '"><span class="parcel-label">' + label + '</span>' + drawing + '</span>';
   const parcels = (count, tag, animate = false) => Array.from({ length: count }, () => parcel(tag, animate));
-  const equality = (left, right, caption) => '<figure class="evidence-strip"><div class="prop-row equality-strip" aria-hidden="true"><div class="member">' +
+  const equality = (left, right, caption, illustration = '') => '<figure class="evidence-strip">' + illustration + '<div class="prop-row equality-strip" aria-hidden="true"><div class="member">' +
     left.join('') + '</div><b class="equals-sign">=</b><div class="member">' + right.join('') + '</div></div><figcaption>' + caption + '</figcaption></figure>';
   const totalTokens = count => group('Total · ' + count, tokens(count));
   const linkedCases = (beforeLabel, before, afterLabel, after) => '<div class="linked-cases"><div><h4>' + beforeLabel + '</h4>' +
@@ -24,13 +32,13 @@ window.bureauDossiers = (() => {
 
   function depot(round) {
     const tape = 3 + round % 4;
-    const hidden = 6 + round % 5;
+    const hidden = nextDistinct(6 + round % 5, tape);
     const practiceCount = 2 + round % 3;
     const practiceEach = 5 + round % 5;
     const practiceTotal = practiceCount * practiceEach;
     const newTotal = 14 + round % 7;
     const lost = 3 + round % 4;
-    const shown = 7 + round % 3;
+    const shown = nextDistinct(7 + round % 3, lost, lost + 1);
     const gift = lost + 2;
     const remaining = shown + 3;
 
@@ -56,7 +64,7 @@ window.bureauDossiers = (() => {
         title: 'Vérification du bon d’expédition', text: 'Pour chaque situation, lis ce qui est connu et écris le lien avec la quantité cherchée.',
         fields: [
           choice('unknown', 'Que désigne x si on cherche le contenu du sachet ?', [['total','Le total des cartes'], ['extra','Les cartes séparées'], ['inside','Les cartes dans le sachet']], 'inside',
-            evidence([parcel(), group('Cartes à côté', '<span class="playing-card"></span>'.repeat(2)), group('Total', '<b>' + newTotal + '</b>')], 'Le sachet et les deux cartes à côté font ' + newTotal + ' cartes en tout.')),
+            evidence([parcel(), group('Cartes à côté', object('cards')), group('Total', '<b>' + newTotal + '</b>')], 'Le sachet et les deux cartes à côté font ' + newTotal + ' cartes en tout.')),
           choice('equation', 'Choisis l’équation qui décrit le don de Lou.', [['before','x − ' + gift + ' = ' + remaining], ['after','x + ' + gift + ' = ' + remaining], ['swap', remaining + ' − ' + gift + ' = x']], 'before',
             evidence([group('Avant', parcel('x')), '<b>→</b>', group('Cartes données', '<b>' + gift + '</b>'), group('Cartes restantes', '<b>' + remaining + '</b>')], 'Lou donne ' + gift + ' cartes. Il lui en reste ' + remaining + '. x compte les cartes avant le don.')),
           choice('identical', 'Choisis l’équation qui décrit les quatre boîtes.', [['sum','x + 4 = 28'], ['product','4 · x = 28'], ['other','x : 4 = 28']], 'product',
@@ -124,19 +132,19 @@ window.bureauDossiers = (() => {
   }
 
   function tri(round) {
-    const a = 3 + round % 3;
-    const b = 1 + round % 2;
+    const a = 5 + round % 3;
+    const b = 1;
     const observation = [1, 2, 3, 4];
     const diagram = (count, each, extra, animate = false) => equality([
-      ...Array.from({ length: count }, (_, i) => group(animate && i === count - 1 ? 'Nouveau' : 'Sachet', tokens(each), animate && i === count - 1 ? 'incoming new-sachet' : '')),
+      ...Array.from({ length: count }, (_, i) => sachet(animate && i === count - 1)),
       '<b>+</b>', group('À part', tokens(extra))
     ], [totalTokens(each * count + extra)], count + (count === 1 ? ' sachet de ' : ' sachets de ') + each + ' jetons et ' + extra + ' à part donnent ' + (each * count + extra) + ' jetons au total.');
-    const linkedLots = linkedCases('Avant · 2 sachets', diagram(2, a, b), 'Après · 3 sachets', diagram(3, a, b, true));
+    const linkedLots = sachetKey(a) + linkedCases('Avant · 2 sachets', diagram(2, a, b), 'Après · 3 sachets', diagram(3, a, b, true));
     const nextA = a + 1;
     const nextB = b + 1;
     const practiceA = a + 2;
     const practiceB = b;
-    const n = 8 + round % 5;
+    const n = nextDistinct(8 + round % 5, nextA, nextA + 1, nextB + 1);
     const table = (label, each, extra, counts = [1, 2, 3]) => '<table class="sorting-table"><caption>' + label + '</caption><thead><tr><th scope="col">Sachets</th><th scope="col">Jetons en tout</th></tr></thead><tbody>' +
       counts.map((count) => '<tr><th scope="row"><span class="mini-sachet" aria-hidden="true"></span> ' + count + '</th><td><span class="mini-jeton" aria-hidden="true"></span> ' + (each * count + extra) + '</td></tr>').join('') + '</tbody></table>';
     const modelTable = table('Bons observés au comptoir', a, b, observation);
@@ -145,7 +153,7 @@ window.bureauDossiers = (() => {
       art: 'tri-carton.jpg', stops: ['Bons de tri', 'Trieuse', 'Registre de tri'],
       proof: 'Tu peux prévoir un total avant de lancer la machine. Le premier lot est prêt à être livré.',
       steps: [
-        { verb: 'Lis une ligne dans le bon sens.', text: 'Lis d’abord le nombre de sachets. Le total à droite compte aussi les jetons à part.', visual: diagram(2, a, b), formula: a + ' + ' + a + ' + ' + b + ' = ' + (2 * a + b) },
+        { verb: 'Lis une ligne dans le bon sens.', text: 'Lis d’abord le nombre de sachets. Le total à droite compte aussi les jetons à part.', visual: sachetKey(a) + diagram(2, a, b), formula: a + ' + ' + a + ' + ' + b + ' = ' + (2 * a + b) },
         { verb: 'Compare les deux livraisons.', text: 'Les deux premiers sachets et les jetons à part sont dans les deux dessins. Ce qui change, c’est le nouveau sachet.', visual: linkedLots, formula: 'Total après − total avant : ' + (3 * a + b) + ' − ' + (2 * a + b) + ' = ' + a + ' jetons dans le nouveau sachet' },
         { verb: 'Écris une règle valable pour plusieurs livraisons.', text: 'Pour x sachets, je prends ' + a + ' jetons par sachet, puis j’ajoute les ' + b + ' jetons à part. Je peux prévoir le total sans compter tous les objets.', visual: modelTable, formula: 'Total = ' + f(a, b) }
       ],
@@ -163,24 +171,24 @@ window.bureauDossiers = (() => {
         fields: [
           choice('rule', 'Quelle règle donne le total pour x sachets ?', [['zero',(nextA + 1) + ' · x'], ['swap',f(nextB + 1,nextA + 1)], ['right',f(nextA + 1,nextB + 1)]], 'right'),
           { ...numeric('forecast', 'Prévois le total pour ' + n + ' sachets.', (nextA + 1) * n + nextB + 1),
-            visual: evidence([group('Sachets commandés', '<span class="mini-sachet"></span>'.repeat(n)), group('Jetons à part', '<b>?</b>')], n + ' sachets, avec les jetons à part indiqués par la règle.') }
+            visual: evidence([group('Sachets commandés', sachet().repeat(n)), group('Jetons à part', '<b>?</b>')], n + ' sachets, avec les jetons à part indiqués par la règle.') }
         ]
       }
     };
-    const each = 2 + round % 3;
-    const extra = 3 + round % 2;
-    const forecastCount = 6;
+    const each = 3 + round % 3;
+    const extra = nextDistinct(3 + round % 2, each);
+    const forecastCount = nextDistinct(6, nextA, nextB);
     dossier.examples = [
       { title: 'Un sachet en plus', steps: dossier.steps },
       { title: 'Les jetons à part', steps: [
-        { verb: 'Fais passer un sachet.', text: 'Le bon compte tous les jetons, y compris ceux à part. Je repère ce que contient le sachet.', visual: diagram(1, each, extra, true), formula: '1 sachet → ' + (each + extra) + ' jetons au total' },
+        { verb: 'Fais passer un sachet.', text: 'Le bon compte tous les jetons, y compris ceux à part. Je repère ce que contient le sachet.', visual: sachetKey(each) + diagram(1, each, extra, true), formula: '1 sachet → ' + (each + extra) + ' jetons au total' },
         { verb: 'Mets le sachet de côté.', text: 'Je retire du total les jetons du sachet. Les jetons qui restent constituent le supplément fixe.', visual: evidence([group('Dans le sachet', tokens(each), 'removed-group'), group('À part', tokens(extra))], 'Du total de ' + (each + extra) + ', j’enlève les ' + each + ' jetons du sachet.'), formula: (each + extra) + ' − ' + each + ' = ' + extra },
-        { verb: 'Vérifie avec deux sachets.', text: 'Le nombre de sachets change. Je garde le même nombre de jetons à part.', visual: linkedCases('Un sachet', diagram(1, each, extra), 'Deux sachets', diagram(2, each, extra, true)), formula: 'Total = ' + f(each, extra) }
+        { verb: 'Vérifie avec deux sachets.', text: 'Le nombre de sachets change. Je garde le même nombre de jetons à part.', visual: sachetKey(each) + linkedCases('Un sachet', diagram(1, each, extra), 'Deux sachets', diagram(2, each, extra, true)), formula: 'Total = ' + f(each, extra) }
       ] },
       { title: 'Prévoir une livraison', steps: [
-        { verb: 'Relis les quantités du nouveau réglage.', text: 'Chaque sachet contient ' + nextA + ' jetons et la trieuse laisse ' + nextB + ' jetons à part. x désigne le nombre de sachets.', visual: diagram(1, nextA, nextB), formula: 'Total = ' + f(nextA, nextB) },
-        { verb: 'Remplace x par le nombre demandé.', text: 'La mairie commande ' + forecastCount + ' sachets. Je prends donc ' + forecastCount + ' fois le contenu d’un sachet.', visual: evidence(parcels(forecastCount, nextA, true), forecastCount + ' sachets contenant chacun ' + nextA + ' jetons.'), formula: nextA + ' · ' + forecastCount + ' = ' + (nextA * forecastCount) },
-        { verb: 'Ajoute les jetons à part une seule fois.', text: 'J’additionne les jetons de tous les sachets et ceux à part pour compléter le bon de livraison.', visual: evidence([...parcels(forecastCount, nextA), '<b>+</b>', group('À part', tokens(nextB), 'incoming')], (nextA * forecastCount) + ' jetons dans les sachets et ' + nextB + ' à part.'), formula: (nextA * forecastCount) + ' + ' + nextB + ' = ' + (nextA * forecastCount + nextB) }
+        { verb: 'Relis les quantités du nouveau réglage.', text: 'Chaque sachet contient ' + nextA + ' jetons et la trieuse laisse ' + nextB + ' jetons à part. x désigne le nombre de sachets.', visual: sachetKey(nextA) + diagram(1, nextA, nextB), formula: 'Total = ' + f(nextA, nextB) },
+        { verb: 'Remplace x par le nombre demandé.', text: 'La mairie commande ' + forecastCount + ' sachets. Je prends donc ' + forecastCount + ' fois le contenu d’un sachet.', visual: sachetKey(nextA) + evidence(Array.from({ length: forecastCount }, () => sachet()), forecastCount + ' sachets contenant chacun ' + nextA + ' jetons.'), formula: nextA + ' · ' + forecastCount + ' = ' + (nextA * forecastCount) },
+        { verb: 'Ajoute les jetons à part une seule fois.', text: 'J’additionne les jetons de tous les sachets et ceux à part pour compléter le bon de livraison.', visual: sachetKey(nextA) + evidence([...Array.from({ length: forecastCount }, () => sachet()), '<b>+</b>', group('À part', tokens(nextB), 'incoming')], (nextA * forecastCount) + ' jetons dans les sachets et ' + nextB + ' à part.'), formula: (nextA * forecastCount) + ' + ' + nextB + ' = ' + (nextA * forecastCount + nextB) }
       ] }
     ];
     dossier.practices = [
@@ -197,7 +205,7 @@ window.bureauDossiers = (() => {
       },
       {
         title: 'La commande de la mairie', text: 'Chaque sachet contient ' + (a + 1) + ' jetons. Il y a ' + b + ' jetons à part. La mairie commande ' + n + ' sachets.',
-        visual: diagram(1, a + 1, b),
+        visual: sachetKey(a + 1) + diagram(1, a + 1, b),
         fields: [
           numeric('forecast', 'Combien de jetons y a-t-il au total ?', (a + 1) * n + b)
         ],
@@ -226,5 +234,5 @@ window.bureauDossiers = (() => {
     return dossier;
   }
 
-  return Object.freeze({ depot, tri, question, choice, numeric, evidence, equality, group, tokens, parcel, parcels, linkedCases });
+  return Object.freeze({ depot, tri, question, choice, numeric, evidence, equality, group, tokens, parcel, parcels, linkedCases, nextDistinct, object, sachet, sachetKey });
 })();

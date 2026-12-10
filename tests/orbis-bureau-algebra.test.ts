@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createContext, runInContext } from 'node:vm';
+import { summarizeBureauProgress } from '../src/lib/orbis/teacher/bureau-progress';
+import type { RemoteActivityEvent } from '../src/lib/orbis/teacher/remote';
+
+const context = createContext({ window: {} });
+for (const file of ['dossiers.js', 'suites.js', 'sauvegarde.js']) {
+  runInContext(readFileSync(join('static', 'jeux', 'bureau-algebre', file), 'utf8'), context);
+}
+const { bureauSuites, bureauSync } = context.window;
+for (let round = 0; round < 144; round++) {
+  const laboratory = bureauSuites[0].build(round);
+  for (const example of laboratory.examples) {
+    for (const step of [example.steps[0], example.steps[2]]) {
+      const [factor, count] = step.formula.split(' + ')[0].split(' · ').map(Number);
+      assert.notEqual(factor, count);
+      assert(step.visual.includes('object-key'));
+    }
+  }
+}
+
+const local = {
+  updatedAt: '2026-12-10T10:00:00Z', validatedRooms: [0],
+  state: { dossier: 0, character: 'ada', theory: [2, 0, 0], practised: false, passed: false },
+  campaign: { room: 0, unlocked: 0, rooms: [null] }
+};
+const remote = {
+  updatedAt: '2026-12-10T10:01:00Z', validatedRooms: [3],
+  state: { dossier: 0, character: 'mina', theory: [0, 3, 0], practised: false, passed: false },
+  campaign: { room: 3, unlocked: 0, rooms: [null] }
+};
+const merged = bureauSync.merge(local, remote);
+assert.deepEqual(Array.from(merged.state.theory), [2, 3, 0]);
+assert.deepEqual(Array.from(merged.validatedRooms), [0, 3]);
+assert.equal(merged.campaign.room, 3);
+
+function attempt(eventId: string, correct: boolean): RemoteActivityEvent {
+  return {
+    event_id: eventId, student_id: 'test', game_id: 'bureau_algebre', activity_id: 'test-quai',
+    skill_id: null, correct_count: Number(correct), question_count: 1, error_count: Number(!correct),
+    error_families: [], hints_used: null, duration_seconds: null,
+    response_details: [{ questionIndex: 0, questionId: 'r3-d0-test-0-q', prompt: 'Trouve x.',
+      response: correct ? '7' : '3', expected: '7', correct, attempts: 1 }],
+    metadata: { roomIndex: 3, round: 0, phase: 'test', roomValidated: correct },
+    activity_kind: 'game', session_id: null, occurred_at: correct ? '2026-12-10T10:01:00Z' : '2026-12-10T10:00:00Z'
+  };
+}
+const correct = attempt('correct', true);
+const rooms = summarizeBureauProgress([], [correct, attempt('incorrect', false), correct]);
+assert.equal(rooms[3].validated, true);
+assert.equal(rooms[3].questions[0].attempts, 2);
+assert.equal(rooms[3].questions[0].correctAttempts, 1);
+assert.equal(rooms[3].questions[0].response, '7');
+assert.equal(rooms[3].questions[0].latestCorrect, true);
+console.log('Bureau d’algèbre : facteurs distincts, fusion de deux appareils et essais dédupliqués.');
