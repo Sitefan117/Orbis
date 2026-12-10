@@ -5,6 +5,13 @@ import { createContext, runInContext } from 'node:vm';
 import { summarizeBureauProgress } from '../src/lib/orbis/teacher/bureau-progress';
 import type { RemoteActivityEvent } from '../src/lib/orbis/teacher/remote';
 
+const restClient = readFileSync('src/lib/orbis/persistence/supabase-rest.ts', 'utf8');
+const bureauClient = readFileSync('static/jeux/bureau-algebre/sauvegarde.js', 'utf8');
+const supabaseHost = /https:\/\/([a-z0-9]+\.supabase\.co)/;
+const orbisHost = restClient.match(supabaseHost)?.[1];
+assert(orbisHost);
+assert.equal(bureauClient.match(supabaseHost)?.[1], orbisHost, 'Le jeu doit utiliser le même projet Supabase qu’Orbis.');
+
 const context = createContext({ window: {} });
 for (const file of ['dossiers.js', 'suites.js', 'sauvegarde.js']) {
   runInContext(readFileSync(join('static', 'jeux', 'bureau-algebre', file), 'utf8'), context);

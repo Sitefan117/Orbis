@@ -3,7 +3,7 @@ window.bureauSync = (() => {
   'use strict';
 
   const gameId = 'bureau_algebre';
-  const endpoint = 'https://tnoyoleonpnwjujtpdc.supabase.co/rest/v1';
+  const endpoint = 'https://tnoyoleonpnwjujktpdc.supabase.co/rest/v1';
   const publicKey = 'sb_publishable_ZbvCrE0wm-FLqUCww-VvRg_gSMTTakX';
   const sessionKey = 'orbis:supabase-session:v1';
 
