@@ -46,6 +46,7 @@
   const arcadeCategories = ['TOUS', 'MATHS', 'FRANÇAIS', 'ANGLAIS', 'ALLEMAND', 'SCIENCES', 'ÉDUCATION NUMÉRIQUE', 'AUTRES', 'À CLASSER'];
   const categoryLabels: Record<string, string> = { TOUS: 'Toutes', MATHS: 'Maths', FRANÇAIS: 'Français', ANGLAIS: 'Anglais', ALLEMAND: 'Allemand', SCIENCES: 'Sciences', 'ÉDUCATION NUMÉRIQUE': 'Éducation numérique', AUTRES: 'Autres', 'À CLASSER': 'À découvrir' };
   const gamePresentation: Record<WorldId, { notion: string; goal: string }> = {
+    bureau_algebre: { notion: 'Algèbre', goal: 'Enquête avec Noireau, de la balance aux équations et aux fractions.' },
     race: { notion: 'Calcul mental', goal: 'Calcule juste pour avancer.' },
     livrets: { notion: 'Multiplications', goal: 'Entraîne-toi aux tables.' },
     geometrie: { notion: 'Figures et solides', goal: 'Reconnais les formes et leurs propriétés.' },

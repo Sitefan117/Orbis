@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le Bureau des objets introuvables</title>
+  <link rel="stylesheet" href="salle.css">
+  <link rel="preload" as="image" href="art/marche-1.png">
+  <link rel="preload" as="image" href="art/marche-2.png">
+  <script src="dossiers.js" defer></script>
+  <script src="suites.js" defer></script>
+  <script src="salle.js" defer></script>
+</head>
+<body>
+  <main class="bureau">
+    <header class="masthead">
+      <div>
+        <p class="stamp">Bureau des objets introuvables</p>
+        <h1 id="room-title">Salle de pesée</h1>
+      </div>
+      <div class="header-tools">
+        <a class="catalog-return" id="return-to-games" href="../../?vue=jeux" hidden>Retour aux jeux</a>
+        <button class="quiet" id="change-character" type="button">Changer de Sherlock</button>
+        <button class="notebook" id="open-notes" type="button">Carnet d’enquête</button>
+      </div>
+    </header>
+
+    <nav class="room-map" aria-label="Plan du bureau">
+      <label for="room-select">Choisir une salle</label>
+      <select id="room-select"></select>
+    </nav>
+
+    <ol class="route" aria-label="Étapes de la salle">
+      <li id="phase-0">Comprendre</li>
+      <li id="phase-1">S’entraîner</li>
+      <li id="phase-2">Faire le test</li>
+    </ol>
+
+    <aside class="dispatch" aria-label="Conseil de Noireau">
+      <div>
+        <p class="guide-name">Noireau</p>
+        <p id="scene-status" role="status">Choisis ton détective.</p>
+      </div>
+      <div class="guide-actions">
+        <button id="follow-guide" type="button" hidden>Suivre Noireau</button>
+        <button id="speak-guide" type="button" class="quiet" hidden>Écouter</button>
+      </div>
+    </aside>
+
+    <section class="room" aria-label="Maquette de la salle de pesée" id="room" tabindex="0">
+      <div class="backdrop" id="room-art" aria-hidden="true"></div>
+      <button type="button" id="desk" class="hotspot desk" data-stop="desk">Étiquettes</button>
+      <button type="button" id="scale" class="hotspot scale" data-stop="scale">Balance</button>
+      <button type="button" id="report" class="hotspot report" data-stop="report">Registre</button>
+      <span class="assistant noireau-sprite" id="assistant" data-pose="point" aria-hidden="true"></span>
+      <span class="pawn avatar-sprite" id="pawn" aria-hidden="true" hidden></span>
+    </section>
+
+    <p class="controls">Touche un objet pour t’en approcher. Au clavier, utilise les flèches pour marcher.</p>
+    <div class="finish" id="finish" hidden>
+      <p id="finish-text"></p>
+      <div class="actions">
+        <button id="next-room" type="button">Entrer dans la pièce suivante</button>
+        <button id="replay" type="button" class="quiet">Refaire un dossier</button>
+      </div>
+    </div>
+
+    <dialog id="chooser" aria-labelledby="chooser-title">
+      <div class="sheet choice-sheet">
+        <p class="stamp">Affaire du colis mal étiqueté</p>
+        <h2 id="chooser-title">Choisis ton Sherlock</h2>
+        <div class="choices">
+          <button type="button" data-character="yanis"><span class="avatar-sprite" data-avatar="yanis" aria-hidden="true"></span>Yanis</button>
+          <button type="button" data-character="ada"><span class="avatar-sprite" data-avatar="ada" aria-hidden="true"></span>Ada</button>
+          <button type="button" data-character="noe"><span class="avatar-sprite" data-avatar="noe" aria-hidden="true"></span>Noé</button>
+          <button type="button" data-character="mina"><span class="avatar-sprite" data-avatar="mina" aria-hidden="true"></span>Mina</button>
+          <button type="button" data-character="eliott"><span class="avatar-sprite" data-avatar="eliott" aria-hidden="true"></span>Éliott</button>
+          <button type="button" data-character="lea"><span class="avatar-sprite" data-avatar="lea" aria-hidden="true"></span>Léa</button>
+        </div>
+        <div class="actions"><button class="quiet" id="keep-character" type="button" hidden>Garder mon personnage</button></div>
+      </div>
+    </dialog>
+
+    <dialog id="panel" aria-labelledby="panel-title">
+      <div class="sheet">
+        <header class="sheet-head">
+          <p class="stamp" id="panel-kicker"></p>
+          <form method="dialog"><button class="quiet" aria-label="Retour à la pièce">Fermer</button></form>
+        </header>
+        <h2 id="panel-title" tabindex="-1"></h2>
+        <div id="panel-content"></div>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>

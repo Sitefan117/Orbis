@@ -13,7 +13,10 @@ image_paths = re.findall(r"\bimage:\s*'([^']+)'", worlds)
 
 missing = []
 for route in route_paths:
-    path = ROOT / "src/routes" / route.lstrip("/") / "+page.svelte"
+    if route.endswith(".html"):
+        path = ROOT / "static" / route.lstrip("/")
+    else:
+        path = ROOT / "src/routes" / route.lstrip("/") / "+page.svelte"
     if not path.is_file():
         missing.append(f"route {route}")
 

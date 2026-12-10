@@ -17,7 +17,8 @@ export type WorldId =
   | 'grammaire_lab'
   | 'musee_vocabulaire'
   | 'bazar'
-  | 'english_lab';
+  | 'english_lab'
+  | 'bureau_algebre';
 
 export type WorldSubject =
   | 'MATHS'
@@ -49,6 +50,18 @@ export interface World extends CatalogDates {
 
 // Les pages d’accueil s’appuient sur ces fiches pour afficher les tuiles et leurs routes.
 export const worlds: World[] = [
+  {
+    id: 'bureau_algebre',
+    releaseDate: '2026-12-10',
+    image: 'bureau-algebre.jpg',
+    title: 'Le Bureau des objets introuvables',
+    subtitle: 'Mène une enquête en seize salles pour apprendre l’algèbre.',
+    route: '/jeux/bureau-algebre/index.html',
+    emoji: '🔎',
+    color: 'amber',
+    subject: 'MATHS',
+    status: 'prototype'
+  },
   {
     id: 'race',
     releaseDate: '2026-09-17',
@@ -259,5 +272,6 @@ export const worldLabels: Record<WorldId, string> = {
   grammaire_lab: 'L’Atelier des phrases',
   musee_vocabulaire: 'Le musée des mots',
   bazar: 'Le Bazar',
-  english_lab: 'English Lab'
+  english_lab: 'English Lab',
+  bureau_algebre: 'Le Bureau des objets introuvables'
 };

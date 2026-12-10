@@ -1,0 +1,530 @@
+(() => {
+  'use strict';
+
+  const $ = (selector) => document.querySelector(selector);
+  const room = $('#room');
+  const chooser = $('#chooser');
+  const panel = $('#panel');
+  const content = $('#panel-content');
+  const pawn = $('#pawn');
+  const assistant = $('#assistant');
+  const sceneStatus = $('#scene-status');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const orbisPage = /^https?:$/.test(location.protocol) && /\/jeux\/bureau-algebre\/(?:index\.html)?$/.test(location.pathname);
+  const studentName = orbisPage ? new URLSearchParams(location.search).get('eleve') : '';
+  const readAccount = () => {
+    if (!orbisPage) return '';
+    try {
+      const key = 'orbis:supabase-session:v1';
+      const session = JSON.parse(localStorage.getItem(key) ?? sessionStorage.getItem(key));
+      return typeof session?.userId === 'string' && session.accessToken &&
+        (!session.expiresAt || session.expiresAt > Date.now() / 1000) ? session.userId : '';
+    } catch { return ''; }
+  };
+  const account = readAccount();
+  const profile = account ? ':account:' + encodeURIComponent(account) : studentName ? ':name:' + encodeURIComponent(studentName) : '';
+  const storageKey = 'orbis-prototype-bureau-salle-pesee-v1' + profile;
+  const campaignKey = 'orbis-prototype-bureau-parcours-v1' + profile;
+  const characters = [...document.querySelectorAll('[data-character]')];
+  const roomSelect = $('#room-select');
+  const stops = [...document.querySelectorAll('[data-stop]')];
+  const ids = ['desk', 'scale', 'report'];
+  const spots = [[27, 76], [49, 72], [79, 78]];
+  const laterRooms = window.bureauSuites;
+  const roomNames = ['Salle de pesée', 'Dépôt des colis', 'Atelier de tri', ...laterRooms.map(entry => entry.name)];
+  const generators = [weighing, window.bureauDossiers.depot, window.bureauDossiers.tri, ...laterRooms.map(entry => entry.build)];
+  const phases = ['Je comprends', 'Je m’entraîne', 'Je montre ce que je sais'];
+  const signs = [['lt', '&lt; · plus petit'], ['eq', '= · même valeur'], ['gt', '&gt; · plus grand']];
+  const { question, choice, numeric, linkedCases } = window.bureauDossiers;
+  const previewAllRooms = true;
+  const canVisitRoom = (index, unlocked) => Number.isInteger(index) && index >= 0 &&
+    index < roomNames.length && (previewAllRooms || index <= unlocked);
+  const readCounter = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
+  const freshRecord = () => ({ theory: [0, 0, 0], practised: false, passed: false });
+  const readRecord = saved => ({
+    theory: [0, 1, 2].map(index => Math.min(3, readCounter(saved?.theory?.[index]))),
+    practised: saved?.practised === true || saved?.passed === true,
+    passed: saved?.passed === true
+  });
+  const readSave = key => {
+    try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+  };
+  const previous = readSave(storageKey);
+  const characterIds = [...characters.map(button => button.dataset.character), 'sherlock', 'watson'];
+  let state = {
+    character: characterIds.includes(previous?.character) ? previous.character : '',
+    dossier: readCounter(previous?.dossier),
+    ...readRecord(previous)
+  };
+  const previousCampaign = state.character ? readSave(campaignKey) : null;
+  const campaign = {
+    room: 0,
+    unlocked: Math.max(state.passed ? 1 : 0, Math.min(roomNames.length - 1, readCounter(previousCampaign?.unlocked))),
+    rooms: [null, ...roomNames.slice(1).map((_, offset) => {
+      const index = offset + 1;
+      return {
+        round: readCounter(previousCampaign?.rooms?.[index]?.round),
+        ...readRecord(previousCampaign?.rooms?.[index])
+      };
+    })]
+  };
+  if (canVisitRoom(previousCampaign?.room, campaign.unlocked)) campaign.room = previousCampaign.room;
+
+  let dossier;
+  let position = [50, 92];
+  let movementTimer;
+  let guideTimer;
+  let lastGuideTarget = '';
+  let returnFocus;
+  const record = () => campaign.room === 0 ? state : campaign.rooms[campaign.room];
+  const theoryDone = () => record().practised || record().theory.every(count => count === 3);
+  const currentPhase = () => record().passed ? -1 : record().practised ? 2 : theoryDone() ? 1 : 0;
+  const exampleToResume = () => Math.max(0, record().theory.findIndex(count => count < 3));
+  const sum = numbers => numbers.reduce((total, number) => total + number, 0);
+  const roomGroups = [
+    ['Découvrir les écritures', 0, 3], ['Résoudre et modéliser', 3, 10], ['Aller plus loin', 10, 16]
+  ];
+  roomSelect.innerHTML = roomGroups.map(([label, start, end]) => `<optgroup label="${label}">${roomNames.slice(start, end).map((name, offset) =>
+    `<option value="${start + offset}">${name}</option>`).join('')}</optgroup>`).join('');
+
+  function save() {
+    if (state.passed) campaign.unlocked = Math.max(1, campaign.unlocked);
+    while (campaign.unlocked < roomNames.length - 1 &&
+      (campaign.unlocked === 0 ? state : campaign.rooms[campaign.unlocked]).passed) campaign.unlocked++;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      localStorage.setItem(campaignKey, JSON.stringify(campaign));
+    } catch { /* La partie peut continuer en mémoire. */ }
+    drawGuide();
+  }
+
+  function drawGuide() {
+    const phase = currentPhase();
+    const done = [theoryDone(), record().practised, record().passed];
+    [...roomSelect.options].forEach((option, index) => { option.disabled = !canVisitRoom(index, campaign.unlocked); });
+    roomSelect.value = String(campaign.room);
+    ['Comprendre', 'S’entraîner', 'Faire le test'].forEach((label, index) => {
+      const item = $('#phase-' + index);
+      item.textContent = label + (done[index] ? ' ✓' : '');
+      if (index === phase) item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
+      stops[index].dataset.target = String(index === phase && Boolean(state.character));
+      stops[index].dataset.visited = String(done[index]);
+    });
+    const guideTarget = campaign.room + ':' + phase;
+    if (guideTarget !== lastGuideTarget) {
+      clearTimeout(guideTimer);
+      lastGuideTarget = guideTarget;
+      assistant.dataset.pose = phase < 0 ? 'read' : 'idle';
+      if (phase >= 0) {
+        if (reducedMotion.matches) assistant.dataset.pose = 'point';
+        else guideTimer = setTimeout(() => { assistant.dataset.pose = 'point'; }, 260);
+      }
+    }
+    assistant.style.setProperty('--guide-x', ['33%', '60%', '71%'][phase] ?? '69%');
+    assistant.dataset.direction = phase === 2 ? 'right' : 'left';
+    const next = $('#follow-guide');
+    next.hidden = phase < 0 || !state.character;
+    if (phase >= 0) next.textContent = 'Aller · ' + dossier.stops[phase];
+    const guidance = !state.character ? 'Choisis ton détective.' : phase < 0 ? dossier.proof : [
+      'On commence avec « ' + dossier.stops[0] + ' ». Je te montre les gestes.',
+      'Va vers « ' + dossier.stops[1] + ' » pour t’entraîner.',
+      'Le test t’attend ici : « ' + dossier.stops[2] + ' ».'
+    ][phase];
+    if (sceneStatus.textContent !== guidance) sceneStatus.textContent = guidance;
+    $('#finish').hidden = !record().passed;
+    $('#finish-text').textContent = record().passed ? 'Test réussi · ' + dossier.competence : '';
+    $('#next-room').hidden = campaign.room === roomNames.length - 1;
+    if (campaign.room < roomNames.length - 1) {
+      $('#next-room').textContent = 'Entrer · ' + roomNames[campaign.room + 1];
+    }
+  }
+
+  function showRoom() {
+    dossier = generators[campaign.room](campaign.room ? record().round : state.dossier);
+    $('#room-title').textContent = roomNames[campaign.room];
+    room.setAttribute('aria-label', 'Maquette · ' + roomNames[campaign.room]);
+    const backdrop = $('#room-art');
+    backdrop.style.backgroundImage = 'url("art/' + dossier.art + '")';
+    backdrop.style.backgroundSize = dossier.atlas ? '200% 200%' : '100% 100%';
+    backdrop.style.backgroundPosition = dossier.atlas ?? '0% 0%';
+    stops.forEach((stop, index) => { stop.textContent = dossier.stops[index]; });
+    drawGuide();
+  }
+
+  function walk(x, y, arrived) {
+    clearTimeout(movementTimer);
+    const target = [Math.max(10, Math.min(90, x)), Math.max(66, Math.min(95, y))];
+    const moved = target[0] !== position[0] || target[1] !== position[1];
+    if (target[0] !== position[0]) pawn.dataset.direction = target[0] < position[0] ? 'left' : 'right';
+    position = target;
+    room.style.setProperty('--x', target[0] + '%');
+    room.style.setProperty('--y', target[1] + '%');
+    const animated = moved && !reducedMotion.matches;
+    pawn.classList.toggle('walking', animated);
+    movementTimer = setTimeout(() => {
+      pawn.classList.remove('walking');
+      arrived?.();
+    }, animated ? 520 : 0);
+  }
+
+  function goToRoom(index) {
+    if (!state.character || !canVisitRoom(index, campaign.unlocked) || index === campaign.room) return;
+    if (panel.open) panel.close();
+    campaign.room = index;
+    showRoom();
+    walk(50, 92);
+    save();
+    $('#follow-guide').hidden ? stops[0].focus() : $('#follow-guide').focus();
+  }
+
+  function openPanel(phase, title, html) {
+    $('#panel-kicker').textContent = typeof phase === 'number' ? phases[phase] : phase;
+    panel.dataset.phase = typeof phase === 'number' ? String(phase) : '';
+    const heading = $('#panel-title');
+    heading.textContent = title;
+    content.innerHTML = html;
+    if (!panel.open) panel.showModal();
+    panel.scrollTop = 0;
+    heading.focus();
+  }
+
+  function navigateTo(index) {
+    const wasOpen = panel.open;
+    if (wasOpen) {
+      panel.addEventListener('close', () => visit(index, stops[index]), { once: true });
+      panel.close();
+    } else visit(index, stops[index]);
+  }
+
+  function visit(index, source) {
+    if (!state.character || index < 0) return;
+    returnFocus = source;
+    walk(...spots[index], () => {
+      if (index === 1 && !theoryDone()) {
+        missingStep(0, 'On commence ensemble', 'Réponds aux petites questions avec moi avant l’exercice.');
+      } else if (index === 2 && !record().practised) {
+        const next = theoryDone() ? 1 : 0;
+        missingStep(next, 'Encore un peu de pratique', next ? 'Fais un exercice avant le test.' : 'Je te montre les gestes avant ton premier exercice.');
+      } else if (index === 0) {
+        openTheory();
+      } else openExercise(index === 2);
+    });
+  }
+
+  function missingStep(index, title, message) {
+    openPanel('Noireau', title, `<p>${message}</p><button id="go-stage" type="button">Aller · ${dossier.stops[index]}</button>`);
+    $('#go-stage').addEventListener('click', () => navigateTo(index));
+  }
+
+  function pile(numbers, motion) {
+    return numbers.map((count, index) => `<span class="token-group">${Array.from({ length: count }, (_, token) =>
+      `<span class="counter${motion === 'add' && index === numbers.length - 1 && token === count - 1 ? ' arriving' : ''}"></span>`).join('')}${motion === 'remove' && index === numbers.length - 1 ? '<span class="counter leaving"></span>' : ''}</span>`).join('');
+  }
+
+  function balance(left, right, action = 'none', reveal = true) {
+    const a = sum(left);
+    const b = sum(right);
+    const relation = a === b ? '=' : a < b ? '&lt;' : '&gt;';
+    return `<figure class="measure">
+      <div class="beam" data-lean="${!reveal || a === b ? 'level' : a < b ? 'right' : 'left'}" data-action="${action}" aria-hidden="true">
+        <div class="pan">${pile(left, action.startsWith('remove') ? 'remove' : '')}</div><span class="pivot">${reveal ? relation : '?'}</span><div class="pan">${pile(right, action === 'remove-both' ? 'remove' : action)}</div>
+      </div>
+      <figcaption>Gauche · ${left.join(' + ')}${reveal && left.length > 1 ? ' = ' + a : ''}<br>Droite · ${right.join(' + ')}${reveal && right.length > 1 ? ' = ' + b : ''}</figcaption>
+    </figure>`;
+  }
+
+  function weighing(round) {
+    const { left, right } = [
+      { left: [2, 3], right: [4, 1] }, { left: [1, 3], right: [2, 2] },
+      { left: [3, 3], right: [2, 4] }, { left: [3, 4], right: [5, 2] }
+    ][round % 4];
+    const total = sum(left);
+    const after = total - 1;
+    const model = (verb, text, visual, formula, check) => ({ verb, text, visual, formula, question: check });
+    const examples = [
+      { title: 'Même valeur', steps: [
+        model('Compte de chaque côté.', 'Chaque jeton a le même poids. Je calcule le total de chaque plateau.', balance(left, right), left.join(' + ') + ' = ' + right.join(' + '),
+          question('Quel est le total à gauche ?', String(total), String(left[1]), 'Additionne les deux groupes du plateau gauche.')),
+        model('Compare les deux totaux.', 'Les groupes ont des formes différentes. Les deux totaux sont égaux.', balance(left, right), total + ' = ' + total,
+          question('Que dit le signe égal ici ?', 'Les deux côtés ont la même valeur', 'Les deux côtés ont les mêmes groupes', 'Le signe égal compare les valeurs des deux côtés.', 1)),
+        model('Retire un jeton de chaque côté.', 'J’enlève la même quantité aux deux côtés. L’égalité reste vraie.', linkedCases('Avant', balance([total], [total]), 'Après le retrait', balance([after], [after], 'remove-both')), total + ' − 1 = ' + total + ' − 1',
+          question('Pourquoi la balance reste-t-elle à niveau ?', 'J’ai retiré la même quantité des deux côtés', 'J’ai retiré un jeton d’un seul côté', 'Chaque plateau a perdu un jeton. Les nouveaux totaux sont égaux.'))
+      ] },
+      { title: 'Plus petit', steps: [
+        model('Observe le départ.', 'Les plateaux sont à niveau. Chacun a le même nombre de jetons.', balance([total], [total]), total + ' = ' + total,
+          question('Quel signe convient avant le geste ?', '=', '&lt;', 'Avec le même nombre de jetons sur chaque plateau, j’écris le signe égal.', 1)),
+        model('Ajoute un jeton à droite.', 'Le total de droite augmente. À gauche, le total reste le même.', linkedCases('Avant', balance([total], [total]), 'Après l’ajout', balance([total], [total, 1], 'add')), total + ' &lt; ' + (total + 1),
+          question('Quel plateau a changé ?', 'Le plateau de droite', 'Le plateau de gauche', 'Le jeton qui arrive s’ajoute à droite.')),
+        model('Lis de gauche à droite.', 'La pointe du signe regarde la plus petite valeur. Ici, elle est à gauche.', balance([total], [total + 1]), total + ' &lt; ' + (total + 1),
+          question('Quel signe place la plus petite valeur à gauche ?', '&lt;', '&gt;', '« Plus petit que » s’écrit avec la pointe du côté gauche.', 1))
+      ] },
+      { title: 'Plus grand', steps: [
+        model('Retire un jeton à gauche.', 'Si je ne touche qu’à un plateau, les deux valeurs deviennent différentes.', balance([after], [total], 'remove-left'), after + ' &lt; ' + total,
+          question('Quel plateau a le plus de jetons ?', 'Celui de droite', 'Celui de gauche', 'À droite, aucun jeton n’a été retiré.')),
+        model('Échange les deux groupes.', 'Le groupe le plus lourd passe à gauche. L’ordre de lecture compte.', linkedCases('Avant l’échange', balance([after], [total]), 'Après l’échange', balance([total], [after], 'swap')), total + ' &gt; ' + after,
+          question('Où est le plus grand total maintenant ?', 'À gauche', 'À droite', 'Le groupe le plus lourd a changé de côté.', 1)),
+        model('Choisis le signe dans le bon sens.', '« Plus grand que » se lit de gauche à droite. L’ouverture du signe est du côté de la plus grande valeur.', balance([total], [after]), total + ' &gt; ' + after,
+          question('Quel signe convient quand la gauche est plus grande ?', '&gt;', '&lt;', 'L’ouverture du signe est à gauche, du côté de la plus grande valeur.'))
+      ] }
+    ];
+    const practices = [0, 1, 2].map(index => {
+      const a = total + 1 + index;
+      const b = a + [0, 1, -1][(index + round % 3) % 3];
+      const lhs = [2 + index, a - 2 - index];
+      const rhs = [1, b - 1];
+      const sign = a === b ? 'eq' : a < b ? 'lt' : 'gt';
+      const fields = [choice('sign', 'Quel signe relie les deux totaux ?', signs, sign)];
+      if (!index) fields.unshift(numeric('left', 'Quel est le total à gauche ?', a));
+      return { title: 'Deux nouvelles pesées', text: 'Compare les deux plateaux.', visual: balance(lhs, rhs, 'none', false),
+        fields, hint: 'Calcule chaque côté. La pointe du signe se tourne vers la plus petite valeur.',
+        good: `À gauche, ${a}. À droite, ${b}.`, correction: balance(lhs, rhs) };
+    });
+    const n = round % 7;
+    const pairs = [[n + 3, 3, n + 4, 2, 'eq'], [n + 4, 4, n + 5, 1, 'gt'], [n + 2, 2, n + 3, 3, 'lt']];
+    if (n % 2) pairs.reverse();
+    const report = {
+      title: 'Le registre des comparaisons', text: 'Choisis le signe de chaque pesée.',
+      fields: pairs.map(([a, b, c, d, sign], index) =>
+        choice('comparison' + index, 'Quel signe convient ?', signs, sign, balance([a, b], [c, d], 'none', false)))
+    };
+    return { art: 'pesee.jpg', stops: ['Étiquettes', 'Balance', 'Registre'], competence: 'Comparer deux valeurs',
+      proof: 'Affaire classée. Tu as comparé les deux poids.', examples, practices, report };
+  }
+
+  function options(question) {
+    const answers = question.options?.map(([value, label]) => `
+      <label class="answer"><input type="radio" name="${question.name}" value="${value}" required><span>${label}</span></label>`).join('');
+    const plainInteger = /^\d+$/.test(question.answer);
+    return `<fieldset class="check-field" data-field="${question.name}">
+      <legend>${question.prompt}</legend>${question.visual ?? ''}
+      ${answers ?? `<input type="text" name="${question.name}" inputmode="${plainInteger ? 'numeric' : 'text'}"
+        ${plainInteger ? 'pattern="[0-9]+"' : 'autocomplete="off"'} aria-label="${question.prompt}" required>`}
+    </fieldset>`;
+  }
+
+  function matchesAnswer(value, expected) {
+    const actual = value?.trim();
+    if (!/^-?\d+(?:\/\d+)?$/.test(expected) || !actual) return actual === expected;
+    const normalized = actual.replace(/−/g, '-').replace(/\s*\/\s*/g, '/');
+    if (!/^-?\d+(?:\/\d+)?$/.test(normalized)) return false;
+    const [a, b = '1'] = normalized.split('/');
+    const [c, d = '1'] = expected.split('/');
+    return BigInt(b) !== 0n && BigInt(a) * BigInt(d) === BigInt(c) * BigInt(b);
+  }
+
+  function picker(labels, current, callback) {
+    content.querySelector('.example-picker').innerHTML = labels.map((label, index) =>
+      `<button class="quiet" type="button" data-example="${index}" aria-pressed="${index === current}">${label}</button>`).join('');
+    content.querySelectorAll('[data-example]').forEach(button => {
+      button.addEventListener('click', () => callback(Number(button.dataset.example)));
+    });
+  }
+
+  function openTheory(example = exampleToResume(), index = Math.min(2, record().theory[example])) {
+    const { title, steps } = dossier.examples[example];
+    const step = steps[index];
+    const nextLabel = index < 2 ? 'Geste suivant' : example < 2 ? 'Exemple suivant' : 'Continuer';
+    openPanel(0, title, `
+      <div class="lesson-lead">
+        <span class="noireau-sprite demo-guide" data-pose="read" aria-hidden="true"></span>
+        <div><p class="lesson-step">Geste ${index + 1} sur ${steps.length}</p>
+        <h3>${step.verb}</h3><p>${step.text}</p></div>
+      </div>
+      <div class="lesson-visual">${step.visual}</div>
+      <p class="equation">${step.formula}</p>
+      <button type="button" class="quiet" id="replay-visual" ${/arriving|incoming|removed-group|data-action="(?:add|swap|remove)/.test(step.visual) ? '' : 'hidden'}>Revoir le geste</button>
+      <form id="lesson-form">
+        ${options(step.question)}
+        <button type="submit">Valider</button>
+        <p id="feedback" class="feedback" role="status"></p>
+        <button type="button" id="theory-next" hidden>${nextLabel}</button>
+      </form>
+      <div class="lesson-nav">
+        ${index ? '<button type="button" class="quiet" id="theory-back">Geste précédent</button>' : ''}
+        <div class="example-picker" role="group" aria-label="Exemples"></div>
+      </div>`);
+    picker(dossier.examples.map((item, i) => item.title + (record().theory[i] === 3 ? ' ✓' : '')), example, openTheory);
+    $('#replay-visual').addEventListener('click', () => { content.querySelector('.lesson-visual').innerHTML = step.visual; });
+    $('#theory-back')?.addEventListener('click', () => openTheory(example, index - 1));
+    $('#lesson-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const correct = new FormData(form).get('answer') === step.question.answer;
+      $('#feedback').textContent = (correct ? 'Oui. ' : 'Essaie encore. ') + step.question.feedback;
+      if (!correct) return;
+      form.querySelector('fieldset').disabled = true;
+      form.querySelector('button[type="submit"]').hidden = true;
+      const next = $('#theory-next');
+      next.hidden = false;
+      next.focus();
+      record().theory[example] = Math.max(record().theory[example], index + 1);
+      save();
+      if (theoryDone() && index === 2) next.textContent = 'Aller à l’exercice';
+    });
+    $('#theory-next').addEventListener('click', () => {
+      if (index < 2) openTheory(example, index + 1);
+      else if (theoryDone()) navigateTo(1);
+      else openTheory();
+    });
+  }
+
+  function openExercise(test = false, variant = 0) {
+    if (test && record().passed) {
+      openPanel(2, 'Test réussi', `<p>${dossier.proof}</p><p>Tu peux refaire le dossier depuis la salle.</p>`);
+      return;
+    }
+    const exercise = test ? dossier.report : dossier.practices[variant];
+    openPanel(test ? 2 : 1, exercise.title, `
+      <p>${exercise.text}</p>
+      <div id="exercise-visual">${exercise.visual ?? ''}</div>
+      <form id="exercise-form">
+        ${exercise.fields.map(options).join('')}
+        <div class="actions"><button type="submit">${test ? 'Vérifier le test' : 'Valider'}</button>
+        ${test ? '' : '<button type="button" class="quiet" id="exercise-hint">Un indice</button>'}</div>
+        <p id="feedback" class="feedback" role="status"></p>
+        ${test ? '' : '<button type="button" id="go-test" hidden>Aller au test</button>'}
+      </form>
+      ${test ? '' : '<div class="example-picker" role="group" aria-label="Autres exercices"></div>'}`);
+    if (!test) {
+      picker(['Situation A', 'Situation B', 'Situation C'], variant, selected => openExercise(false, selected));
+      $('#exercise-hint').addEventListener('click', () => { $('#feedback').textContent = exercise.hint; });
+      $('#go-test').addEventListener('click', () => navigateTo(2));
+    }
+    $('#exercise-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const answers = new FormData(form);
+      const results = exercise.fields.map(({ name, answer }) => {
+        const correct = matchesAnswer(answers.get(name), answer);
+        const field = form.querySelector('[data-field="' + name + '"]');
+        field.dataset.correct = String(correct);
+        field.querySelector('.result-note')?.remove();
+        const note = document.createElement('p');
+        note.className = 'result-note';
+        note.textContent = correct ? 'Juste.' : 'À revoir.';
+        field.append(note);
+        return correct;
+      });
+      if (!results.every(Boolean)) {
+        $('#feedback').textContent = 'Reprends les réponses marquées « À revoir ».';
+        return;
+      }
+      record().practised = true;
+      if (test) record().passed = true;
+      save();
+      if (test) {
+        openExercise(true);
+        return;
+      }
+      form.querySelectorAll('fieldset').forEach(field => { field.disabled = true; });
+      form.querySelector('button[type="submit"]').hidden = true;
+      $('#exercise-hint').hidden = true;
+      if (exercise.correction) $('#exercise-visual').innerHTML = exercise.correction;
+      $('#feedback').textContent = exercise.good;
+      $('#go-test').hidden = false;
+      $('#go-test').focus();
+    });
+  }
+
+  function chooseCharacter() {
+    characters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.character === state.character)));
+    $('#keep-character').hidden = !state.character;
+    chooser.showModal();
+  }
+
+  function showPawn() {
+    pawn.dataset.avatar = state.character;
+    pawn.hidden = !state.character;
+  }
+
+  stops.forEach((button, index) => button.addEventListener('click', () => visit(index, button)));
+  roomSelect.addEventListener('change', () => {
+    goToRoom(Number(roomSelect.value));
+    roomSelect.value = String(campaign.room);
+  });
+  $('#follow-guide').addEventListener('click', event => visit(currentPhase(), event.currentTarget));
+  $('#next-room').addEventListener('click', () => goToRoom(campaign.room + 1));
+  characters.forEach(button => button.addEventListener('click', () => {
+    state.character = button.dataset.character;
+    showPawn();
+    save();
+    chooser.close();
+    if ($('#follow-guide').hidden) $('#change-character').focus();
+    else $('#follow-guide').focus();
+  }));
+  $('#change-character').addEventListener('click', chooseCharacter);
+  $('#keep-character').addEventListener('click', () => chooser.close());
+  chooser.addEventListener('cancel', event => { if (!state.character) event.preventDefault(); });
+  panel.addEventListener('close', () => {
+    if (returnFocus?.isConnected && !returnFocus.hidden) returnFocus.focus();
+    else if (!$('#follow-guide').hidden) $('#follow-guide').focus();
+    else stops[2].focus();
+  });
+
+  room.addEventListener('click', event => {
+    if (!state.character || event.target.closest('button')) return;
+    const rect = room.getBoundingClientRect();
+    walk(100 * (event.clientX - rect.left) / rect.width, 100 * (event.clientY - rect.top) / rect.height);
+  });
+  room.addEventListener('keydown', event => {
+    const delta = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] }[event.key];
+    if (!state.character || !delta || event.target !== room) return;
+    event.preventDefault();
+    walk(position[0] + delta[0], position[1] + delta[1]);
+  });
+
+  $('#speak-guide').hidden = !('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window);
+  $('#speak-guide').addEventListener('click', () => {
+    window.speechSynthesis.cancel();
+    const message = new window.SpeechSynthesisUtterance(sceneStatus.textContent);
+    message.lang = 'fr-CH';
+    message.rate = 0.9;
+    const voices = window.speechSynthesis.getVoices();
+    message.voice = voices.find(voice => voice.lang === 'fr-CH') ?? voices.find(voice => voice.lang.startsWith('fr')) ?? null;
+    window.speechSynthesis.speak(message);
+  });
+  $('#open-notes').addEventListener('click', event => {
+    returnFocus = event.currentTarget;
+    const entries = [state, ...campaign.rooms.slice(1)].map((item, index) => {
+      const status = item.passed ? 'Test réussi' : item.practised ? 'Test disponible'
+        : item.theory.every(count => count === 3) ? 'Exercice disponible' : 'Théorie à découvrir';
+      return `<li><strong>${roomNames[index]}</strong><br>${status}</li>`;
+    });
+    openPanel('Carnet d’enquête', 'Ton enquête', `<ul class="case-list">${entries.join('')}</ul>`);
+  });
+  $('#replay').addEventListener('click', () => {
+    if (campaign.room === 0) state = { character: state.character, dossier: state.dossier + 1, ...freshRecord() };
+    else campaign.rooms[campaign.room] = { round: record().round + 1, ...freshRecord() };
+    showRoom();
+    save();
+    walk(50, 92);
+    $('#follow-guide').focus();
+  });
+
+  showPawn();
+  showRoom();
+  if (!characters.some(button => button.dataset.character === state.character)) chooseCharacter();
+
+  if (orbisPage) {
+    const returnLink = $('#return-to-games');
+    const root = new URL('../../', location.href);
+    let target = new URL('?vue=jeux', root);
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('orbis-catalog-jeux'));
+      if (typeof saved?.href === 'string') {
+        const candidate = new URL(saved.href, root);
+        if (candidate.origin === root.origin && candidate.pathname === root.pathname &&
+          candidate.searchParams.get('vue') === 'jeux') target = candidate;
+      }
+    } catch { /* Le lien de retour reste utilisable. */ }
+    if (studentName) target.searchParams.set('eleve', studentName);
+    returnLink.href = target.href;
+    returnLink.hidden = false;
+    returnLink.addEventListener('click', event => {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      location.replace(returnLink.href);
+    });
+  }
+})();
