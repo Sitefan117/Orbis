@@ -26,7 +26,11 @@ window.bureauDossiers = (() => {
   const parcels = (count, tag, animate = false) => Array.from({ length: count }, () => parcel(tag, animate));
   const equality = (left, right, caption, illustration = '') => '<figure class="evidence-strip">' + illustration + '<div class="prop-row equality-strip" aria-hidden="true"><div class="member">' +
     left.join('') + '</div><b class="equals-sign">=</b><div class="member">' + right.join('') + '</div></div><figcaption>' + caption + '</figcaption></figure>';
-  const totalTokens = count => group('Total · ' + count, tokens(count));
+  const tokenBox = count => {
+    const columns = count <= 16 ? Math.min(4, count) : 5;
+    return '<span class="token-box"><strong>' + count + (count === 1 ? ' jeton' : ' jetons') +
+      '</strong><span class="token-box-grid" style="--columns:' + columns + '">' + '<span class="counter"></span>'.repeat(count) + '</span></span>';
+  };
   const linkedCases = (beforeLabel, before, afterLabel, after) => '<div class="linked-cases"><div><h4>' + beforeLabel + '</h4>' +
     before + '</div><div><h4>' + afterLabel + '</h4>' + after + '</div></div>';
 
@@ -47,13 +51,13 @@ window.bureauDossiers = (() => {
       art: 'depot-carton.jpg', stops: ['Bordereau', 'Colis scellés', 'Bon d’expédition'],
       proof: 'Le cachet du colis vient de l’atelier de tri. Tu as distingué le contenu caché du total connu.',
       steps: [
-        { verb: 'Sépare ce qu’on voit et ce qu’on cherche.', text: 'Le total inscrit est ' + (hidden + tape) + '. Je cherche le nombre de jetons cachés dans le colis.', visual: evidence([parcel(), group('À côté', tokens(tape))], tape + ' jetons visibles. Le bordereau annonce ' + (hidden + tape) + ' jetons en tout.'), formula: tape + ' visibles sur ' + (hidden + tape) + ' au total' },
-        { verb: 'Pose une étiquette sur le colis.', text: 'J’écris x sur le colis. Ici, x désigne le nombre de jetons qu’il contient.', visual: evidence([parcel('x', true), group('À côté', tokens(tape))], 'x renvoie au contenu du colis fermé.'), formula: 'x = nombre de jetons dans le colis' },
-        { verb: 'Traduis le bordereau.', text: 'Le contenu du colis plus les jetons à côté donne le total inscrit.', visual: equality([parcel('x'), '<b>+</b>', tokens(tape)], [totalTokens(hidden + tape)], 'Contenu caché + jetons visibles = ' + (hidden + tape) + ' jetons au total.'), formula: 'x + ' + tape + ' = ' + (hidden + tape) }
+        { verb: 'Sépare ce qu’on voit et ce qu’on cherche.', text: 'Le total inscrit est ' + (hidden + tape) + '. Je cherche le nombre de jetons cachés dans le colis.', visual: equality([parcel(), '<b>+</b>', tokens(tape)], [tokenBox(hidden + tape)], tape + ' jetons visibles. Le bordereau annonce ' + (hidden + tape) + ' jetons en tout.'), formula: tape + ' visibles sur ' + (hidden + tape) + ' au total' },
+        { verb: 'Pose une étiquette sur le colis.', text: 'J’écris x sur le colis. Ici, x désigne le nombre de jetons qu’il contient.', visual: equality([parcel('x', true), '<b>+</b>', tokens(tape)], [tokenBox(hidden + tape)], 'x renvoie au contenu du colis fermé.'), formula: 'x = nombre de jetons dans le colis' },
+        { verb: 'Traduis le bordereau.', text: 'Le contenu du colis plus les jetons à côté donne le total inscrit.', visual: equality([parcel('x'), '<b>+</b>', tokens(tape)], [tokenBox(hidden + tape)], 'Contenu caché + jetons visibles = ' + (hidden + tape) + ' jetons au total.'), formula: 'x + ' + tape + ' = ' + (hidden + tape) }
       ],
       practice: {
         title: 'Des colis identiques', text: practiceCount + ' colis identiques contiennent ensemble ' + practiceTotal + ' jetons. On cherche le contenu d’un seul colis.',
-        visual: equality(parcels(practiceCount), [totalTokens(practiceTotal)], practiceCount + ' colis de même contenu valent ensemble ' + practiceTotal + ' jetons.'),
+        visual: equality(parcels(practiceCount), [tokenBox(practiceTotal)], practiceCount + ' colis de même contenu valent ensemble ' + practiceTotal + ' jetons.'),
         fields: [
           choice('equation', 'Quelle équation décrit les colis ?', [['add','x + ' + practiceCount + ' = ' + practiceTotal], ['mul',practiceCount + ' · x = ' + practiceTotal], ['divide','x : ' + practiceCount + ' = ' + practiceTotal]], 'mul')
         ],
@@ -68,7 +72,7 @@ window.bureauDossiers = (() => {
           choice('equation', 'Choisis l’équation qui décrit le don de Lou.', [['before','x − ' + gift + ' = ' + remaining], ['after','x + ' + gift + ' = ' + remaining], ['swap', remaining + ' − ' + gift + ' = x']], 'before',
             evidence([group('Avant', parcel('x')), '<b>→</b>', group('Cartes données', '<b>' + gift + '</b>'), group('Cartes restantes', '<b>' + remaining + '</b>')], 'Lou donne ' + gift + ' cartes. Il lui en reste ' + remaining + '. x compte les cartes avant le don.')),
           choice('identical', 'Choisis l’équation qui décrit les quatre boîtes.', [['sum','x + 4 = 28'], ['product','4 · x = 28'], ['other','x : 4 = 28']], 'product',
-            evidence([...parcels(4, 'x'), group('Total', '<b>28</b>')], 'Quatre boîtes identiques contiennent 28 jetons. x est le contenu d’une boîte.'))
+            equality(parcels(4, 'x'), [tokenBox(28)], 'Quatre boîtes identiques contiennent 28 jetons. x est le contenu d’une boîte.'))
         ]
       }
     };
@@ -78,9 +82,9 @@ window.bureauDossiers = (() => {
     dossier.examples = [
       { title: 'Un colis et des jetons', steps: dossier.steps },
       { title: 'Des colis identiques', steps: [
-        { verb: 'Repère le total.', text: 'Noireau reçoit trois colis identiques. Le bordereau donne le nombre de jetons dans les trois colis réunis.', visual: evidence(parcels(count), count + ' colis et ' + total + ' jetons au total.'), formula: total + ' jetons au total' },
+        { verb: 'Repère le total.', text: 'Noireau reçoit trois colis identiques. Le bordereau donne le nombre de jetons dans les trois colis réunis.', visual: equality(parcels(count), [tokenBox(total)], count + ' colis et ' + total + ' jetons au total.'), formula: total + ' jetons au total' },
         { verb: 'Étiquette un contenu, puis répète.', text: 'x désigne le nombre de jetons dans un seul colis. Les trois colis ont le même contenu, alors je pose trois étiquettes x.', visual: evidence(parcels(count, 'x', true), 'Chaque étiquette x représente la même quantité de jetons.'), formula: 'x + x + x' },
-        { verb: 'Écris la quantité répétée.', text: 'Je compte trois fois le contenu d’un colis. La somme x + x + x s’écrit aussi 3 · x.', visual: equality(parcels(count, 'x'), [totalTokens(total)], 'Trois fois le contenu d’un colis donne ' + total + ' jetons.'), formula: '3 · x = ' + total }
+        { verb: 'Écris la quantité répétée.', text: 'Je compte trois fois le contenu d’un colis. La somme x + x + x s’écrit aussi 3 · x.', visual: equality(parcels(count, 'x'), [tokenBox(total)], 'Trois fois le contenu d’un colis donne ' + total + ' jetons.'), formula: '3 · x = ' + total }
       ] },
       { title: 'Un retrait', steps: [
         { verb: 'Cherche la quantité de départ.', text: 'Noireau a retiré ' + lost + ' jetons d’un colis avant de le fermer. Il reste ' + shown + ' jetons. On cherche le contenu avant le retrait.', visual: evidence([group('Avant', parcel())], 'Le contenu de départ est inconnu.'), formula: 'x = nombre de jetons avant le retrait' },
@@ -91,7 +95,7 @@ window.bureauDossiers = (() => {
     dossier.practices = [
       {
         title: 'Le bordereau taché', text: 'Un colis scellé et ' + (tape + 1) + ' jetons à côté donnent ' + (stock + tape + 1) + ' jetons en tout.',
-        visual: equality([parcel(), '<b>+</b>', group('À côté', tokens(tape + 1))], [totalTokens(stock + tape + 1)], 'Le contenu du colis et les ' + (tape + 1) + ' jetons à côté valent ensemble ' + (stock + tape + 1) + ' jetons.'),
+        visual: equality([parcel(), '<b>+</b>', tokens(tape + 1)], [tokenBox(stock + tape + 1)], 'Le contenu du colis et les ' + (tape + 1) + ' jetons à côté valent ensemble ' + (stock + tape + 1) + ' jetons.'),
         fields: [
           choice('unknown', 'Que doit désigner x ?', [['total', 'Le total'], ['inside', 'Les jetons du colis'], ['outside', 'Les jetons à côté']], 'inside'),
           choice('equation', 'Comment relier ces données ?', [['minus', 'x − ' + (tape + 1) + ' = ' + (stock + tape + 1)], ['plus', 'x + ' + (tape + 1) + ' = ' + (stock + tape + 1)], ['times', (tape + 1) + ' · x = ' + (stock + tape + 1)]], 'plus')
@@ -137,8 +141,8 @@ window.bureauDossiers = (() => {
     const observation = [1, 2, 3, 4];
     const diagram = (count, each, extra, animate = false) => equality([
       ...Array.from({ length: count }, (_, i) => sachet(animate && i === count - 1)),
-      '<b>+</b>', group('À part', tokens(extra))
-    ], [totalTokens(each * count + extra)], count + (count === 1 ? ' sachet de ' : ' sachets de ') + each + ' jetons et ' + extra + ' à part donnent ' + (each * count + extra) + ' jetons au total.');
+      '<b>+</b>', tokens(extra)
+    ], [tokenBox(each * count + extra)], count + (count === 1 ? ' sachet de ' : ' sachets de ') + each + ' jetons et ' + extra + ' à part donnent ' + (each * count + extra) + ' jetons au total.');
     const linkedLots = sachetKey(a) + linkedCases('Avant · 2 sachets', diagram(2, a, b), 'Après · 3 sachets', diagram(3, a, b, true));
     const nextA = a + 1;
     const nextB = b + 1;
@@ -188,7 +192,7 @@ window.bureauDossiers = (() => {
       { title: 'Prévoir une livraison', steps: [
         { verb: 'Relis les quantités du nouveau réglage.', text: 'Chaque sachet contient ' + nextA + ' jetons et la trieuse laisse ' + nextB + ' jetons à part. x désigne le nombre de sachets.', visual: sachetKey(nextA) + diagram(1, nextA, nextB), formula: 'Total = ' + f(nextA, nextB) },
         { verb: 'Remplace x par le nombre demandé.', text: 'La mairie commande ' + forecastCount + ' sachets. Je prends donc ' + forecastCount + ' fois le contenu d’un sachet.', visual: sachetKey(nextA) + evidence(Array.from({ length: forecastCount }, () => sachet()), forecastCount + ' sachets contenant chacun ' + nextA + ' jetons.'), formula: nextA + ' · ' + forecastCount + ' = ' + (nextA * forecastCount) },
-        { verb: 'Ajoute les jetons à part une seule fois.', text: 'J’additionne les jetons de tous les sachets et ceux à part pour compléter le bon de livraison.', visual: sachetKey(nextA) + evidence([...Array.from({ length: forecastCount }, () => sachet()), '<b>+</b>', group('À part', tokens(nextB), 'incoming')], (nextA * forecastCount) + ' jetons dans les sachets et ' + nextB + ' à part.'), formula: (nextA * forecastCount) + ' + ' + nextB + ' = ' + (nextA * forecastCount + nextB) }
+        { verb: 'Ajoute les jetons à part une seule fois.', text: 'J’additionne les jetons de tous les sachets et ceux à part pour compléter le bon de livraison.', visual: sachetKey(nextA) + equality([...Array.from({ length: forecastCount }, () => sachet()), '<b>+</b>', tokens(nextB)], [tokenBox(nextA * forecastCount + nextB)], (nextA * forecastCount) + ' jetons dans les sachets et ' + nextB + ' à part.'), formula: (nextA * forecastCount) + ' + ' + nextB + ' = ' + (nextA * forecastCount + nextB) }
       ] }
     ];
     dossier.practices = [
@@ -234,5 +238,5 @@ window.bureauDossiers = (() => {
     return dossier;
   }
 
-  return Object.freeze({ depot, tri, question, choice, numeric, evidence, equality, group, tokens, parcel, parcels, linkedCases, nextDistinct, object, sachet, sachetKey });
+  return Object.freeze({ depot, tri, question, choice, numeric, evidence, equality, group, tokens, tokenBox, parcel, parcels, linkedCases, nextDistinct, object, sachet, sachetKey });
 })();

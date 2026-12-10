@@ -2,18 +2,18 @@
 window.bureauSuites = (() => {
   'use strict';
 
-  const { question, choice, numeric, evidence, equality, group, tokens, parcel, parcels, linkedCases: pairs, nextDistinct, object: cardboard, sachet, sachetKey } = window.bureauDossiers;
+  const { question, choice, numeric, evidence, equality, group, tokens, tokenBox, parcel, parcels, linkedCases: pairs, nextDistinct, object: cardboard, sachet, sachetKey } = window.bureauDossiers;
   const times = (n, value = 'x') => n === 1 ? String(value) : n + ' · ' + value;
   const roomProof = 'Preuve enregistrée dans ton carnet.';
   const plus = '<b>+</b>';
   const arrow = '<b>→</b>';
   const forTest = n => n >= 120;
-  const jetons = count => group(count + ' jeton' + (count > 1 ? 's' : ''), count <= 14 ? tokens(count) : '<span class="bulk-token">Lot de ' + count + '</span>');
+  const quantity = (...parts) => '<span class="visual-quantity">' + parts.join('') + '</span>';
   const box = (count, label = 'x') => count < 5 ? parcels(count, label) : [group(count + ' colis identiques', parcel(label))];
   const tiles = (count, label) => count <= 8
     ? Array.from({ length: count }, () => '<span class="math-tile' + (label === 'x' ? ' x-tile' : '') + (label === '−1' ? ' negative-tile' : '') + '">' + label + '</span>').join('')
     : group(count + ' tuiles ' + label, '<span class="math-tile">' + label + '</span>');
-  const side = (count, units = 0) => [...box(count), ...(units ? [count ? plus : '', jetons(units)] : [])];
+  const side = (count, units) => [...box(count), ...(units ? [plus, tokens(units)] : [])];
   const eq = (count, units, total) => times(count) + (units ? ' + ' + units : '') + ' = ' + total;
   const model = (verb, text, visual, formula, prompt, right, other, feedback, order = 0) =>
     ({ verb, text, visual, formula, question: question(prompt, right, other, feedback, order) });
@@ -27,7 +27,8 @@ window.bureauSuites = (() => {
 
   function balance(count, units, total, rightCount = 0) {
     const formula = rightCount ? times(count) + (units ? ' + ' + units : '') + ' = ' + times(rightCount) + ' + ' + total : eq(count, units, total);
-    return equality(side(count, units), side(rightCount, total), 'Deux membres de même valeur · ' + formula,
+    const right = rightCount ? side(rightCount, total) : [tokenBox(total)];
+    return equality(side(count, units), right, 'Deux membres de même valeur · ' + formula,
       '<div class="balance-illustration" aria-hidden="true"></div>');
   }
 
@@ -38,8 +39,8 @@ window.bureauSuites = (() => {
     const total = a * x + b;
     const guess = x - 1, firstTotal = a * guess + b;
     const draw = (count, added = false) => equality([
-      ...Array.from({ length: count }, (_, i) => sachet(added && i === count - 1)), plus, jetons(b)
-    ], [jetons(a * count + b)], count + ' sachets de ' + a + ' jetons et ' + b + (b === 1 ? ' jeton' : ' jetons') + ' à part.');
+      ...Array.from({ length: count }, (_, i) => sachet(added && i === count - 1)), quantity(plus, tokens(b))
+    ], [tokenBox(a * count + b)], count + ' sachets de ' + a + ' jetons et ' + b + (b === 1 ? ' jeton' : ' jetons') + ' à part.');
     const order = n % 2;
     return { steps: [
       model('Remplace x par une valeur.', 'Dans ' + a + ' · x, le ' + a + ' compte les jetons par sachet. x compte les sachets. J’essaie avec ' + guess + ' sachets.',
@@ -50,8 +51,8 @@ window.bureauSuites = (() => {
       model('Vérifie dans l’équation de départ.', 'Je remplace x par ' + x + '. Le total calculé et le total demandé doivent coïncider.',
         sachetKey(a) + draw(x), times(a, x) + ' + ' + b + ' = ' + total, 'Pourquoi ' + x + ' est-il une solution ?', 'Le total obtenu vaut ' + total, 'Le total obtenu vaut ' + firstTotal, 'Une solution rend vraie l’égalité de départ.', order)
     ], exercise: task('Le bon lot', 'Teste les valeurs proposées. Quel nombre de sachets donne le total demandé ?',
-      sachetKey(a) + equality([group('x sachets', sachet()), plus, group('À part', jetons(b))],
-        [group('Total demandé', jetons(total))], 'x compte les sachets. Chaque sachet contient ' + a + ' jetons.'),
+      sachetKey(a) + equality([quantity('<b>x</b>', sachet()), quantity(plus, tokens(b))],
+        [tokenBox(total)], 'x compte les sachets. ' + b + (b === 1 ? ' jeton libre s’ajoute' : ' jetons libres s’ajoutent') + '.'),
       [calc('Quelle est la solution ?', String(x), String(x - 1), String(x + 1))],
       'Remplace x par chaque valeur et compare le total calculé.', 'Avec ' + x + ' sachets, on obtient ' + total + ' jetons.') };
   }
@@ -75,7 +76,7 @@ window.bureauSuites = (() => {
       pairs('Avant le partage', middle, 'Une part de chaque côté', last), subtotal + ' : ' + count + ' = ' + x,
       'Que vaut le contenu d’un colis ?', String(x), String(subtotal), 'Divise le total par le nombre de colis.', n % 2);
     const check = model('Vérifie en reconstruisant.', 'Je remplace x par le contenu trouvé et je reconstruis la situation de départ.',
-      equality([jetons(subtotal), ...(extra ? [plus, jetons(extra)] : [])], [jetons(total)], 'Les deux membres valent ' + total + ' jetons.'),
+      equality([tokens(subtotal), ...(extra ? [plus, tokens(extra)] : [])], [tokenBox(total)], 'Les deux membres valent ' + total + ' jetons.'),
       times(count, x) + (extra ? ' + ' + extra : '') + ' = ' + total, 'Quel est le total après vérification ?', String(total), String(total + x), 'La solution redonne le total annoncé.', 1 - n % 2);
     const begin = model('Repère les deux membres.', 'Les colis identiques représentent tous la quantité x. Les jetons libres sont à part.',
       first, start, 'Que désigne x ?', 'Le contenu d’un colis', 'Le total de tous les jetons', 'x compte la quantité dans un seul colis.', 1 - n % 2);
@@ -93,7 +94,7 @@ window.bureauSuites = (() => {
     const arrange = evidence(Array.from({ length: count }, () => row), count + ' groupes. Chacun contient x et ' + add + ' unités.');
     const simple = times(count) + ' + ' + count * add;
     const expression = count + ' · (x + ' + add + ')';
-    const grouped = equality(Array.from({ length: count }, () => row), [...box(count), plus, jetons(count * add)], 'Les mêmes objets ont été regroupés autrement.');
+    const grouped = equality(Array.from({ length: count }, () => row), [...box(count), plus, tokens(count * add)], 'Les mêmes objets ont été regroupés autrement.');
     return { steps: [
       model('Lis un groupe entier.', 'Les parenthèses entourent tout le contenu d’un groupe.',
         evidence([row], 'Un colis et ' + add + ' unité(s) forment un groupe.'), 'x + ' + add, 'Que contient un groupe ?', 'Un colis et ' + add + ' unité(s)', 'Seulement un colis', 'Les parenthèses incluent les deux quantités.', n % 2),
@@ -144,7 +145,7 @@ window.bureauSuites = (() => {
     const spread = evidence(box(count), count + ' groupes de x jetons.');
     const shortened = equality(box(count), [group('Écriture courte', '<b>' + count + 'x</b>')], 'Les deux écritures décrivent les mêmes groupes.');
     const expression = times(count) + ' + ' + units;
-    const compare = equality([...box(count), plus, jetons(units)], [group('Écriture courte', '<b>' + count + 'x + ' + units + '</b>')], 'Le point peut être omis dans un produit avec une lettre.');
+    const compare = equality([...box(count), plus, tokens(units)], [group('Écriture courte', '<b>' + count + 'x + ' + units + '</b>')], 'Le point peut être omis dans un produit avec une lettre.');
     return { steps: [
       model('Compte les groupes identiques.', 'Chaque sachet contient x jetons.', spread, Array(count).fill('x').join(' + '),
         'Combien de fois prends-tu x ?', String(count), String(count + 1), 'Compte un x par groupe.', n % 2),

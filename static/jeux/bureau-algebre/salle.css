@@ -116,8 +116,19 @@ dialog::backdrop { background:#271b25a8; }
 .member { min-width:0; display:flex; flex-wrap:wrap; gap:.35rem; align-content:center; align-items:center; }
 .member:last-child { border-left:1px dashed var(--line); padding-left:.35rem; }
 .member .token-group,.member .parcel-group { max-width:100%; }
+.member .token-group { border:0; padding:0; }
+.visual-quantity { display:inline-flex; gap:.3rem; align-items:center; max-width:100%; min-width:0; }
+.token-box { display:grid; grid-template-columns:minmax(0,1fr); justify-items:start; min-width:0; max-width:100%; gap:.16rem; }
+.token-box-grid {
+  display:grid; grid-template-columns:repeat(var(--columns), minmax(0, 1fr)); gap:.14rem;
+  width:calc(var(--columns) * 1.35rem + .75rem); max-width:100%; padding:.22rem;
+  background:linear-gradient(135deg,#fff9e7c7 0 30%,#fff9e755 48%,#fffdf0a6 100%),#e6c994;
+  border:.25rem ridge #ab7d47; border-radius:.23rem;
+  box-shadow:0 .13rem 0 #785335,inset 0 0 .18rem #73503265;
+}
+.token-box-grid .counter { width:100%; max-width:1.25rem; height:auto; aspect-ratio:1; }
 .equals-sign { align-self:center; font-size:1.2rem; }
-.bulk-token,.math-tile { display:inline-grid; place-items:center; padding:.08rem .3rem; min-height:1.55rem; min-width:1.55rem; border:1px solid var(--line); background:#fff4dc; box-shadow:.1rem .1rem 0 #9c744d; font-weight:bold; }
+.math-tile { display:inline-grid; place-items:center; padding:.08rem .3rem; min-height:1.55rem; min-width:1.55rem; border:1px solid var(--line); background:#fff4dc; box-shadow:.1rem .1rem 0 #9c744d; font-weight:bold; }
 .math-tile.x-tile { min-width:2.25rem; background:#d8e3cf; }
 .math-tile.negative-tile { background:#f1d2c6; }
 .fraction-band { display:inline-flex; border:1px solid var(--line); }
@@ -190,6 +201,7 @@ dialog::backdrop { background:#271b25a8; }
 .case-list { padding-left:1.25rem; }
 .case-list li + li { margin-top:.65rem; }
 @media (max-width:470px) {
+  .equality-strip { grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr); padding-inline:.4rem; gap:.3rem; }
   .room { border-width:.25rem; }
   .hotspot { font-size:.88rem; padding:.2rem; }
   .assistant,.pawn { width:21%; }

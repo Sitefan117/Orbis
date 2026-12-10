@@ -21,6 +21,15 @@ for (let round = 0; round < 144; round++) {
   }
 }
 
+const layout = bureauSuites[0].build(0).report.fields[0].visual as string;
+const [, equation] = layout.split('class="prop-row equality-strip"');
+const [left, right] = equation.split('class="equals-sign"');
+assert.match(left, /<b>x<\/b>/);
+assert.equal((left.match(/class="counter"/g) ?? []).length, 4);
+assert.doesNotMatch(left, /x sachets|À part|4 jetons/);
+assert.match(right, /<strong>16 jetons<\/strong>/);
+assert.equal((right.match(/class="counter"/g) ?? []).length, 16);
+
 const local = {
   updatedAt: '2026-12-10T10:00:00Z', validatedRooms: [0],
   state: { dossier: 0, character: 'ada', theory: [2, 0, 0], practised: false, passed: false },
