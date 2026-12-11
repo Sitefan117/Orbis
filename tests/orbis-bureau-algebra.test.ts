@@ -28,6 +28,34 @@ for (let round = 0; round < 144; round++) {
   }
 }
 
+for (const build of [context.window.bureauDossiers.depot, context.window.bureauDossiers.tri,
+  ...bureauSuites.map((room: {build: (round: number) => unknown}) => room.build)]) {
+  for (let round = 0; round < 12; round++) {
+    const room = build(round);
+    assert.equal(room.examples.length, 3);
+    for (const example of room.examples) {
+      assert.equal(example.steps.length, 3);
+      for (const step of example.steps) {
+        assert(step.clue.visual, 'Le premier essai doit avoir un support visuel.');
+        const correctLabel = step.question.options.find(([key]: [string]) => key === step.question.answer)[1];
+        if (/^[-−]?\d+(?:\/\d+)?$/.test(correctLabel) && step.formula.endsWith(' = ' + correctLabel)) {
+          assert(!step.clue.visual.includes(step.formula), 'Le calcul du résultat demandé doit rester dans la correction.');
+        }
+      }
+    }
+  }
+}
+const firstTrial = bureauSuites[0].build(0).examples[0].steps[0];
+assert.match(firstTrial.clue.text, /Calcule 2 · 3 \+ 1\./);
+assert.doesNotMatch(firstTrial.clue.visual, /7 jetons|token-box/);
+assert.match(firstTrial.visual, /7 jetons/);
+const shortNotation = bureauSuites.find((room: {name: string}) => room.name === 'Imprimerie des symboles').build(0);
+for (const practice of shortNotation.practices) {
+  const correctLabel = practice.fields[0].options.find(([key]: [string]) => key === 'right')[1];
+  assert(!practice.visual.includes(correctLabel));
+  assert(practice.correction.includes(correctLabel));
+}
+
 const layout = bureauSuites[0].build(0).report.fields[0].visual as string;
 const [, equation] = layout.split('class="prop-row equality-strip"');
 const [left, right] = equation.split('class="equals-sign"');
@@ -51,6 +79,13 @@ const merged = bureauSync.merge(local, remote);
 assert.deepEqual(Array.from(merged.state.theory), [2, 3, 0]);
 assert.deepEqual(Array.from(merged.validatedRooms), [0, 3]);
 assert.equal(merged.campaign.room, 3);
+
+const outOfOrder = bureauSync.merge(
+  { ...local, state: { ...local.state, theory: [1, 0, 0], theoryBits: [5, 0, 0] } },
+  { ...remote, state: { ...remote.state, theory: [0, 0, 0], theoryBits: [2, 0, 0] } }
+);
+assert.deepEqual(Array.from(outOfOrder.state.theoryBits), [7, 0, 0]);
+assert.deepEqual(Array.from(outOfOrder.state.theory), [3, 0, 0]);
 
 function attempt(eventId: string, correct: boolean): RemoteActivityEvent {
   return {

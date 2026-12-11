@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Le Bureau des objets introuvables</title>
-  <link rel="stylesheet" href="salle.css">
+  <link rel="stylesheet" href="salle.css?v=gestes">
   <link rel="preload" as="image" href="art/marche-1.png">
   <link rel="preload" as="image" href="art/marche-2.png">
-  <script src="dossiers.js" defer></script>
-  <script src="suites.js" defer></script>
-  <script src="sauvegarde.js" defer></script>
-  <script src="salle.js" defer></script>
+  <script src="dossiers.js?v=gestes" defer></script>
+  <script src="suites.js?v=gestes" defer></script>
+  <script src="sauvegarde.js?v=gestes" defer></script>
+  <script src="salle.js?v=gestes" defer></script>
 </head>
 <body>
   <main class="bureau">
@@ -36,9 +36,9 @@
     </div>
 
     <ol class="route" aria-label="Étapes de la salle">
-      <li id="phase-0">Comprendre</li>
-      <li id="phase-1">S’entraîner</li>
-      <li id="phase-2">Faire le test</li>
+      <li><button type="button" id="phase-0">Comprendre</button></li>
+      <li><button type="button" id="phase-1">S’entraîner</button></li>
+      <li><button type="button" id="phase-2">Faire le test</button></li>
     </ol>
 
     <aside class="dispatch" aria-label="Conseil de Noireau">

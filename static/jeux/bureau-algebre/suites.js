@@ -2,7 +2,7 @@
 window.bureauSuites = (() => {
   'use strict';
 
-  const { question, choice, numeric, evidence, equality, group, tokens, tokenBox, parcel, parcels, linkedCases: pairs, nextDistinct, object: cardboard, sachet, sachetKey } = window.bureauDossiers;
+  const { question, choice, numeric, guided, evidence, equality, group, tokens, tokenBox, parcel, parcels, linkedCases: pairs, nextDistinct, object: cardboard, sachet, sachetKey } = window.bureauDossiers;
   const times = (n, value = 'x') => n === 1 ? String(value) : n + ' · ' + value;
   const roomProof = 'Preuve enregistrée dans ton carnet.';
   const plus = '<b>+</b>';
@@ -42,7 +42,11 @@ window.bureauSuites = (() => {
       ...Array.from({ length: count }, (_, i) => sachet(added && i === count - 1)), quantity(plus, tokens(b))
     ], [tokenBox(a * count + b)], count + ' sachets de ' + a + ' jetons et ' + b + (b === 1 ? ' jeton' : ' jetons') + ' à part.');
     const order = n % 2;
-    return { steps: [
+    const startingLot = evidence([
+      ...Array.from({ length: guess }, () => sachet()), plus, tokens(b)
+    ], guess + ' sachets fermés et ' + b + ' à part.');
+    const requested = evidence([tokenBox(total)], 'Total demandé par le bordereau.');
+    return { steps: guided([
       model('Remplace x par une valeur.', 'Dans ' + a + ' · x, le ' + a + ' compte les jetons par sachet. x compte les sachets. J’essaie avec ' + guess + ' sachets.',
         sachetKey(a) + draw(guess), times(a, guess) + ' + ' + b + ' = ' + firstTotal, 'Quel total donne le premier essai ?', String(firstTotal), String(total), 'Ce total correspond au dessin du premier essai.', order),
       model('Compare l’essai au total demandé.', firstTotal + ' est plus petit que ' + total + '. J’ajoute un sachet de ' + a + ' jetons.',
@@ -50,7 +54,17 @@ window.bureauSuites = (() => {
         firstTotal + ' + ' + a + ' = ' + total, 'Combien de sachets faut-il maintenant ?', String(x), String(guess), 'Le nombre de sachets augmente de un.', 1 - order),
       model('Vérifie dans l’équation de départ.', 'Je remplace x par ' + x + '. Le total calculé et le total demandé doivent coïncider.',
         sachetKey(a) + draw(x), times(a, x) + ' + ' + b + ' = ' + total, 'Pourquoi ' + x + ' est-il une solution ?', 'Le total obtenu vaut ' + total, 'Le total obtenu vaut ' + firstTotal, 'Une solution rend vraie l’égalité de départ.', order)
-    ], exercise: task('Le bon lot', 'Teste les valeurs proposées. Quel nombre de sachets donne le total demandé ?',
+    ], [
+      [sachetKey(a) + startingLot, 'Calcule ' + times(a, guess) + ' + ' + b + '.'],
+      [sachetKey(a) + pairs('Premier essai', draw(guess), 'Total demandé', requested),
+        'Observe l’écart. Tu peux ajouter des sachets entiers.'],
+      [sachetKey(a) + evidence([
+          ...Array.from({ length: x }, () => sachet()), plus, tokens(b)
+        ], x + ' sachets fermés et ' + b + ' à part.') + requested,
+        'Le bordereau indique le total demandé. Calcule celui du lot, puis compare.',
+        question('Ce lot atteint-il le total demandé ?', 'Oui, le lot donne le total demandé', 'Non, un sachet manque encore',
+          'Vérifie en calculant ' + times(a, x) + ' + ' + b + '.', order)]
+    ]), exercise: task('Le bon lot', 'Teste les valeurs proposées. Quel nombre de sachets donne le total demandé ?',
       sachetKey(a) + equality([quantity('<b>x</b>', sachet()), quantity(plus, tokens(b))],
         [tokenBox(total)], 'x compte les sachets. ' + b + (b === 1 ? ' jeton libre s’ajoute' : ' jetons libres s’ajoutent') + '.'),
       [calc('Quelle est la solution ?', String(x), String(x - 1), String(x + 1))],
@@ -80,7 +94,15 @@ window.bureauSuites = (() => {
       times(count, x) + (extra ? ' + ' + extra : '') + ' = ' + total, 'Quel est le total après vérification ?', String(total), String(total + x), 'La solution redonne le total annoncé.', 1 - n % 2);
     const begin = model('Repère les deux membres.', 'Les colis identiques représentent tous la quantité x. Les jetons libres sont à part.',
       first, start, 'Que désigne x ?', 'Le contenu d’un colis', 'Le total de tous les jetons', 'x compte la quantité dans un seul colis.', 1 - n % 2);
-    const steps = mode === 'add' ? [begin, remove, check] : mode === 'divide' ? [begin, split, check] : [remove, split, check];
+    const prepared = guided([begin, remove, split, check], [
+      [first, 'Lis l’équation : ' + start + '.'],
+      [first, 'Que peux-tu faire sans déséquilibrer la balance ?'],
+      [middle, 'Partage les jetons à droite en ' + count + ' groupes égaux.'],
+      [evidence(side(count, extra), 'Reviens à la situation de départ.'), 'Vérifie avec x = ' + x + '. Calcule ' + times(count, x) + (extra ? ' + ' + extra : '') + '.']
+    ]);
+    const [beginning, removing, splitting, checking] = prepared;
+    const steps = mode === 'add' ? [beginning, removing, checking]
+      : mode === 'divide' ? [beginning, splitting, checking] : [removing, splitting, checking];
     const labels = { add: 'La boîte à isoler', divide: 'Trouver la part', two: 'Le bon ordre' };
     return { steps, exercise: task(labels[mode], 'Trouve x. Le dessin et l’équation décrivent la même pesée.', first,
       [number('Quelle est la valeur de x ?', x)],
@@ -95,14 +117,20 @@ window.bureauSuites = (() => {
     const simple = times(count) + ' + ' + count * add;
     const expression = count + ' · (x + ' + add + ')';
     const grouped = equality(Array.from({ length: count }, () => row), [...box(count), plus, tokens(count * add)], 'Les mêmes objets ont été regroupés autrement.');
-    return { steps: [
+    return { steps: guided([
       model('Lis un groupe entier.', 'Les parenthèses entourent tout le contenu d’un groupe.',
         evidence([row], 'Un colis et ' + add + ' unité(s) forment un groupe.'), 'x + ' + add, 'Que contient un groupe ?', 'Un colis et ' + add + ' unité(s)', 'Seulement un colis', 'Les parenthèses incluent les deux quantités.', n % 2),
       model('Répète le groupe entier.', 'Le nombre devant les parenthèses indique combien de fois on prend tout le groupe.',
         arrange, expression, 'Que compte le nombre ' + count + ' ?', 'Les groupes complets', 'Seulement les unités', 'Chaque groupe apporte un colis et des unités.', 1 - n % 2),
       model('Regroupe par sorte.', 'Je réunis les colis puis les unités. On retrouve la même quantité.',
         grouped, expression + ' = ' + simple, 'Combien d’unités a-t-on en tout ?', String(count * add), String(count * add + add), 'Chaque groupe apporte ' + add + ' unité(s).', n % 2)
-    ], exercise: task('Ouvrir les groupes', 'Réécris le contenu sans parenthèses.', arrange,
+    ], [
+      [evidence([row], 'Observe les objets de ce groupe.'), 'Le colis représente x.',
+        question('Quelle expression décrit un seul groupe ?', 'x + ' + add, add + ' · x',
+          'On additionne le contenu du colis et les unités posées à côté.', n % 2)],
+      [arrange, 'Lis l’expression ' + expression + '.'],
+      [arrange, 'Rassemble seulement les unités que tu vois dans les groupes.']
+    ]), exercise: task('Ouvrir les groupes', 'Réécris le contenu sans parenthèses.', arrange,
       [calc('Quelle expression donne le même total ?', simple, times(count) + ' + ' + (count * add + add), 'x + ' + count * add)],
       'Compte séparément les colis et les unités.', expression + ' = ' + simple + '.') };
   }
@@ -126,14 +154,19 @@ window.bureauSuites = (() => {
     const after = equality([group(plural, pictured(price)), plus, fixedPrice],
       [group('Total calculé', '<b>' + total + ' fr.</b>')], 'Chaque ' + object + ' coûte ' + price + ' fr.');
     const equation = eq(count, fee, total);
-    return { steps: [
+    return { steps: guided([
       model('Nomme ce qu’on cherche.', 'Je cherche le prix d’un seul article répété. J’appelle ce prix x.', before,
         'x = prix d’un ' + object, 'Que compte x ?', 'Le prix d’un ' + object, 'Le prix de tous les achats', 'x désigne un prix en francs pour un seul article.', n % 2),
       model('Relie les prix au total.', 'Je prends le prix inconnu ' + count + ' fois et j’ajoute le prix connu une seule fois.', before,
         equation, 'Quel prix faut-il ajouter une seule fois ?', fee + ' fr. pour « ' + fixed + ' »', total + ' fr. pour la commande entière', 'Le prix fixe figure à part dans le dessin.', 1 - n % 2),
       model('Vérifie ton prix.', 'Je remplace x par ' + price + ' dans l’égalité. Le prix calculé correspond au prix payé.', pairs('Prix inconnu', before, 'Prix vérifié', after),
         times(count, price) + ' + ' + fee + ' = ' + total, 'Quel prix par article peux-tu annoncer ?', price + ' fr.', total + ' fr.', 'Le prix d’un seul article redonne le bon total.', n % 2)
-    ], exercise: review ? task('Vérifier le ticket', 'Une personne propose un prix pour un seul ' + object + '. Choisis celui qui rend le ticket juste.', before,
+    ], [
+      [before],
+      [before, '', question('Quelle équation relie les prix au montant payé ?', equation,
+        times(count) + ' − ' + fee + ' = ' + total, 'On ajoute le prix fixe au prix des articles identiques.', 1 - n % 2)],
+      [before, 'Pars du montant payé. Retire le prix fixe, puis partage le reste entre les articles identiques.']
+    ]), exercise: review ? task('Vérifier le ticket', 'Une personne propose un prix pour un seul ' + object + '. Choisis celui qui rend le ticket juste.', before,
       [number('Quel prix en francs rend le ticket juste ?', price)], 'Soustrais le prix fixe, partage, puis vérifie dans la situation.', 'Le prix de ' + price + ' fr. redonne le total de ' + total + ' fr.')
       : task('Le ticket de Noireau', 'x désigne le prix d’un ' + object + '. Écris l’égalité qui relie les prix.', before,
       [calc('Quelle équation décrit le ticket ?', equation, times(count) + ' − ' + fee + ' = ' + total, 'x + ' + fee + ' = ' + total)],
@@ -145,17 +178,23 @@ window.bureauSuites = (() => {
     const spread = evidence(box(count), count + ' groupes de x jetons.');
     const shortened = equality(box(count), [group('Écriture courte', '<b>' + count + 'x</b>')], 'Les deux écritures décrivent les mêmes groupes.');
     const expression = times(count) + ' + ' + units;
-    const compare = equality([...box(count), plus, tokens(units)], [group('Écriture courte', '<b>' + count + 'x + ' + units + '</b>')], 'Le point peut être omis dans un produit avec une lettre.');
-    return { steps: [
+    const compare = equality([...box(count), plus, tokens(units)], [group('Écriture courte', '<b>' + count + 'x + ' + units + '</b>')], 'Le point peut être omis dans un produit avec une lettre. Avec le point médian : ' + expression + '.');
+    const shortLabel = evidence([group('Étiquette', '<b>' + count + 'x + ' + units + '</b>')],
+      'Lis l’écriture abrégée sur cette étiquette.');
+    return { steps: guided([
       model('Compte les groupes identiques.', 'Chaque sachet contient x jetons.', spread, Array(count).fill('x').join(' + '),
         'Combien de fois prends-tu x ?', String(count), String(count + 1), 'Compte un x par groupe.', n % 2),
       model('Lis le produit court.', 'On peut omettre le point entre un nombre et une lettre. Ce nombre s’appelle le coefficient.',
         shortened, times(count) + ' = ' + count + 'x', 'Quel est le coefficient dans ' + count + 'x ?', String(count), 'x', 'Le coefficient dit combien de fois la lettre est prise.', 1 - n % 2),
       model('Garde les unités à part.', 'Le signe + sépare les unités du produit.', compare, count + 'x + ' + units + ' = ' + expression,
         'Quel geste permet de retrouver le point médian ?', 'Écrire ' + times(count), 'Écrire ' + count + ' + x', 'L’écriture courte conserve la multiplication.', n % 2)
-    ], exercise: task('Lire une étiquette courte', 'Traduis l’étiquette avec le point médian.', compare,
+    ], [
+      [evidence(box(count), 'Chaque colis représente une quantité x.')],
+      [evidence([group('Étiquette', '<b>' + count + 'x</b>')], 'Repère le nombre collé à la lettre.')],
+      [shortLabel, 'Remets le signe de multiplication entre le coefficient et x.']
+    ]), exercise: { ...task('Lire une étiquette courte', 'Traduis l’étiquette avec le point médian.', shortLabel,
       [calc('Quelle écriture est équivalente à ' + count + 'x + ' + units + ' ?', expression, count + ' + x + ' + units, times(count + units))],
-      'Le nombre collé à x indique une multiplication. Les unités ajoutées restent à part.', count + 'x + ' + units + ' = ' + expression + '.') };
+      'Le nombre collé à x indique une multiplication. Les unités ajoutées restent à part.', count + 'x + ' + units + ' = ' + expression + '.'), correction: compare } };
   }
 
   function combine(n) {
@@ -164,14 +203,19 @@ window.bureauSuites = (() => {
     const after = equality([tiles(a, 'x'), tiles(c, '1'), tiles(b, 'x'), tiles(d, '1')], [tiles(a + b, 'x'), tiles(c + d, '1')],
       'Les mêmes tuiles sont rangées par sorte à droite.');
     const short = times(a + b) + ' + ' + (c + d);
-    return { steps: [
+    return { steps: guided([
       model('Distingue les deux sortes de tuiles.', 'Une tuile longue représente x. Un petit carré représente 1.',
         before, times(a) + ' + ' + c + ' + ' + times(b) + ' + ' + d, 'Une tuile longue représente…', 'x', '1', 'Le dessin distingue les x et les unités.', n % 2),
       model('Rassemble les tuiles en x.', 'Leur nombre s’additionne. Les unités restent à part.', after, a + ' + ' + b + ' = ' + (a + b) + ' tuiles x',
         'Combien de tuiles x restent ensemble ?', String(a + b), String(a + b + 1), 'Additionne seulement les deux groupes de x.', 1 - n % 2),
       model('Rassemble les unités.', 'La quantité totale ne change pas quand on range les tuiles.', after, short,
         'Combien d’unités y a-t-il ?', String(c + d), String(c + d + 1), 'Additionne seulement les unités.', n % 2)
-    ], exercise: task('Ranger le plateau de tuiles', 'Réduis l’expression du dessin.', before,
+    ], [
+      [before, '', question('Quelles tuiles regrouper pour retrouver tous les x ?', 'Les tuiles longues', 'Les petits carrés',
+        'Chaque tuile longue vaut x. Les petits carrés représentent des unités.', n % 2)],
+      [before, 'Ne réunis que les tuiles longues.'],
+      [before, 'Ne réunis que les petits carrés.']
+    ]), exercise: task('Ranger le plateau de tuiles', 'Réduis l’expression du dessin.', before,
       [calc('Quelle est son écriture réduite ?', short, times(a + b + 1) + ' + ' + (c + d), times(a + b) + ' + ' + (c + d + 1))],
       'Compte les tuiles longues et les unités séparément.', 'On obtient ' + short + '.') };
   }
@@ -185,7 +229,7 @@ window.bureauSuites = (() => {
     const middle = balance(remaining, k, total);
     const withoutUnits = balance(remaining, 0, total - k);
     const final = balance(1, 0, x);
-    return { steps: [
+    return { steps: guided([
       model('Repère les colis des deux côtés.', 'Tous les colis marqués x ont le même contenu.', before,
         times(a) + ' + ' + k + ' = ' + times(b) + ' + ' + total,
         'Les colis marqués x représentent-ils la même valeur ?', 'Oui', 'Non', 'La même lettre représente la même valeur.', n % 2),
@@ -195,7 +239,12 @@ window.bureauSuites = (() => {
         pairs(remaining === 1 ? 'Avant le retrait' : 'Après avoir retiré les jetons libres', remaining === 1 ? middle : withoutUnits, 'Un colis', final),
         remaining === 1 ? total + ' − ' + k + ' = ' + x : '(' + total + ' − ' + k + ') : ' + remaining + ' = ' + x,
         'Quelle est la valeur de x ?', String(x), String(total), 'Un colis vaut ' + x + ' jetons.', n % 2)
-    ], exercise: task('Une balance, deux groupes de colis', 'Trouve le contenu d’un colis.', before,
+    ], [
+      [before],
+      [before, 'Retire ' + b + ' colis à gauche et ' + b + ' colis à droite.'],
+      [middle, 'Retire les jetons à gauche et enlève la même quantité à droite.' +
+        (remaining > 1 ? ' Puis partage en ' + remaining + ' parts égales.' : '')]
+    ]), exercise: task('Une balance, deux groupes de colis', 'Trouve le contenu d’un colis.', before,
       [number('Quelle est la valeur de x ?', x)], 'Enlève d’abord autant de colis à gauche qu’à droite.', 'x = ' + x + '. Les deux membres valent ' + (a * x + k) + '.') };
   }
 
@@ -208,14 +257,18 @@ window.bureauSuites = (() => {
     const first = equality([parcel('x'), plus, tiles(p, '+1')], [tiles(d, '−1')],
       'x augmenté de ' + p + ' vaut −' + d + '.');
     const last = equality([parcel('x')], [tiles(q, '−1')], 'Il reste ' + q + ' tuiles −1 à droite.');
-    return { steps: [
+    return { steps: guided([
       model('Associe les opposés.', 'Une tuile +1 et une tuile −1 forment une paire qui vaut zéro.', pairs('Tuiles de départ', signs, 'Paires de zéro', removed),
         '+1 + (−1) = 0', 'Que vaut une paire d’opposés ?', '0', '2', 'Les deux valeurs de signes opposés se compensent.', n % 2),
       model('Annule l’ajout de tuiles positives.', 'J’ajoute ' + p + ' tuiles −1 à chaque membre. À gauche, elles annulent les tuiles +1.', pairs('Avant le geste', first, 'Après le geste', last),
         'x = −' + d + ' − ' + p, 'Quelle tuile annule une tuile +1 ?', '−1', '+1', 'La somme de +1 et −1 vaut zéro.', 1 - n % 2),
       model('Lis le résultat signé.', 'Les tuiles qui restent sont toutes négatives. Je compte combien il en reste.', last,
         'x = −' + q, 'x est-il positif ou négatif ?', 'Négatif', 'Positif', 'Chaque tuile restante vaut −1.', n % 2)
-    ], exercise: task('Le relevé sous zéro', 'Trouve x dans l’égalité.', first,
+    ], [
+      [evidence([tiles(1, '+1'), plus, tiles(1, '−1')], 'Une tuile +1 et une tuile −1.')],
+      [first, 'Pour faire disparaître les tuiles +1, complète chaque paire avec son opposé.'],
+      [first, 'Enlève les tuiles positives de gauche et applique le même retrait à droite.']
+    ]), exercise: task('Le relevé sous zéro', 'Trouve x dans l’égalité.', first,
       [number('Quelle est la valeur de x ?', -q)], 'Soustrais la quantité positive dans les deux membres.', 'x = −' + q + '. En ajoutant ' + p + ', on obtient −' + d + '.') };
   }
 
@@ -232,21 +285,34 @@ window.bureauSuites = (() => {
     const piece = equality([bands(denominator, 1, 'Une des parts')], [group('Fraction', '<b>1/' + denominator + '</b>')],
       'Une part de l’unité découpée en ' + denominator + ' parts égales.');
     const isUnit = kind === 2;
-    return { steps: isUnit ? [
+    const splitBand = evidence([bands(denominator, denominator, 'Unité découpée')],
+      'Chaque segment représente une part de même taille.');
+    const wholeGiven = evidence([bands(denominator, denominator, 'Bande entière'), group('Longueur totale', '<b>' + total + ' cm</b>')],
+      'La bande complète mesure ' + total + ' cm et comporte ' + denominator + ' parts égales.');
+    return { steps: isUnit ? guided([
       model('Repère les parts égales.', 'Les bandes ont toutes la même longueur. Réunies, elles forment une unité.', share, denominator + ' · x = 1',
         'Combien de bandes forment une unité ?', String(denominator), String(denominator + 1), 'Le dessin indique combien de bandes identiques on réunit.', n % 2),
       model('Partage l’unité.', 'J’écris 1 au numérateur pour une part. Le dénominateur donne le nombre total de parts.', pairs('L’unité partagée', share, 'Une part', piece), '1 : ' + denominator + ' = 1/' + denominator,
         'Quel nombre va au dénominateur ?', String(denominator), '1', 'Le dénominateur compte toutes les parts égales.', 1 - n % 2),
       model('Vérifie en reformant l’unité.', 'Je réunis autant de parts que le dénominateur l’indique.', share, denominator + ' · (1/' + denominator + ') = 1',
         'Quel total retrouves-tu ?', '1 unité', denominator + ' unités', 'Toutes les parts réunies reconstituent une unité.', n % 2)
-    ] : [
+    ], [
+      [splitBand, 'Compte les bandes qui reconstituent l’unité.'],
+      [splitBand, 'La fraction à compléter est 1 / ?.'],
+      [evidence([bands(denominator, denominator, 'Parts réunies')], 'Chaque part vaut 1/' + denominator + ' d’unité.')]
+    ]) : guided([
       model('Lis la part connue.', 'Le dénominateur dit en combien de parts égales la bande x est découpée.', half, 'x/' + denominator + ' = ' + units,
         'Quelle longueur connaît-on ?', units + ' cm pour une part', units + ' cm pour toute la bande', 'Une seule part est mise en évidence.', n % 2),
       model('Reconstitue la bande.', 'Je prends une copie de la part connue pour chaque part de la bande entière.', pairs('Une part', half, 'Toutes les parts', whole), times(denominator, units) + ' = ' + total,
         'Combien de parts faut-il réunir ?', String(denominator), String(denominator + 1), 'On réunit le nombre de parts indiqué par le dénominateur.', 1 - n % 2),
       model('Vérifie en repartageant.', 'Je partage la bande entière et je vérifie la longueur d’une part.', pairs('Bande entière', whole, 'Une part', half), total + ' : ' + denominator + ' = ' + units,
         'Combien mesure une part après vérification ?', units + ' cm', total + ' cm', 'On retrouve la longueur annoncée pour une part.', n % 2)
-    ], exercise: isUnit ? task('Une unité en bandes', 'Trouve la longueur x d’une bande en fraction de l’unité.', share,
+    ], [
+      [evidence([bands(denominator, 1, 'Bande x'), group('Part colorée', '<b>' + units + ' cm</b>')],
+        'La mesure indiquée correspond à ce qui est coloré.')],
+      [evidence([bands(denominator, 1, 'Une part colorée')], 'Chaque segment de la bande représente une part.')],
+      [wholeGiven]
+    ]), exercise: isUnit ? task('Une unité en bandes', 'Trouve la longueur x d’une bande en fraction de l’unité.', share,
       [number('Quelle fraction d’unité vaut x ?', '1/' + denominator)], 'Écris une part sur le nombre de parts égales.', 'x = 1/' + denominator + ' d’unité.')
       : task('La bande à reconstituer', 'Trouve la longueur de toute la bande, en centimètres.', half,
       [number('Quelle longueur mesure x ?', total)], 'Rassemble toutes les parts égales.', 'x = ' + total + ' cm.') };

@@ -33,15 +33,17 @@
   const generators = [weighing, window.bureauDossiers.depot, window.bureauDossiers.tri, ...laterRooms.map(entry => entry.build)];
   const phases = ['Je comprends', 'Je m’entraîne', 'Je montre ce que je sais'];
   const signs = [['lt', '&lt; · plus petit'], ['eq', '= · même valeur'], ['gt', '&gt; · plus grand']];
-  const { question, choice, numeric, linkedCases } = window.bureauDossiers;
+  const { question, choice, numeric, guided, linkedCases } = window.bureauDossiers;
   const previewAllRooms = true;
+  const { theoryMask, theoryPrefix } = window.bureauSync;
   const canVisitRoom = (index, unlocked) => Number.isInteger(index) && index >= 0 &&
     index < roomNames.length && (previewAllRooms || index <= unlocked);
   const readCounter = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
-  const freshRecord = () => ({ theory: [0, 0, 0], practised: false, passed: false });
+  const freshRecord = () => ({ theory: [0, 0, 0], theoryBits: [0, 0, 0], practised: false, passed: false });
   const readRecord = saved => ({
-    theory: [0, 1, 2].map(index => Math.min(3, readCounter(saved?.theory?.[index]))),
-    practised: saved?.practised === true || saved?.passed === true,
+    theory: [0, 1, 2].map(index => theoryPrefix(theoryMask(saved, index))),
+    theoryBits: [0, 1, 2].map(index => theoryMask(saved, index)),
+    practised: saved?.practised === true || (saved?.practised === undefined && saved?.passed === true),
     passed: saved?.passed === true
   });
   const readSave = key => {
@@ -84,7 +86,7 @@
   let lastGuideTarget = '';
   let returnFocus;
   const record = () => campaign.room === 0 ? state : campaign.rooms[campaign.room];
-  const theoryDone = () => record().practised || record().theory.every(count => count === 3);
+  const theoryDone = () => record().theory.every(count => count === 3);
   const currentPhase = () => record().passed ? -1 : record().practised ? 2 : theoryDone() ? 1 : 0;
   const exampleToResume = () => Math.max(0, record().theory.findIndex(count => count < 3));
   const sum = numbers => numbers.reduce((total, number) => total + number, 0);
@@ -161,7 +163,7 @@
       const response = option ? text(option[1]) :
         typeof value === 'string' && /^[-−+0-9/\s]{1,24}$/.test(value.trim()) ? value.trim() : 'Format non reconnu';
       return {
-        questionId: prefix + '-' + field.name, questionIndex: position,
+        questionId: prefix + '-' + field.name + (field.revised ? '-rev2' : ''), questionIndex: position,
         prompt: context ? field.prompt + ' · ' + context.slice(0, 280) : field.prompt,
         response, expected: text(field.options?.find(([id]) => id === field.answer)?.[1] ?? field.answer), correct, attempts: 1,
         ...(!isBlock ? { durationSeconds: duration } : {})
@@ -183,6 +185,7 @@
     roomSelect.value = String(campaign.room);
     ['Comprendre', 'S’entraîner', 'Faire le test'].forEach((label, index) => {
       const item = $('#phase-' + index);
+      item.disabled = !state.character;
       item.textContent = label + (done[index] ? ' ✓' : '');
       if (index === phase) item.setAttribute('aria-current', 'step');
       else item.removeAttribute('aria-current');
@@ -280,9 +283,9 @@
     if (!state.character || index < 0) return;
     returnFocus = source;
     walk(...spots[index], () => {
-      if (index === 1 && !theoryDone()) {
+      if (!previewAllRooms && index === 1 && !theoryDone()) {
         missingStep(0, 'On commence ensemble', 'Réponds aux petites questions avec moi avant l’exercice.');
-      } else if (index === 2 && !record().practised) {
+      } else if (!previewAllRooms && index === 2 && !record().practised) {
         const next = theoryDone() ? 1 : 0;
         missingStep(next, 'Encore un peu de pratique', next ? 'Fais un exercice avant le test.' : 'Je te montre les gestes avant ton premier exercice.');
       } else if (index === 0) {
@@ -348,6 +351,18 @@
           question('Quel signe convient quand la gauche est plus grande ?', '&gt;', '&lt;', 'L’ouverture du signe est à gauche, du côté de la plus grande valeur.'))
       ] }
     ];
+    const before = balance([total], [total], 'none', false);
+    const lighter = balance([after], [total], 'remove-left', false);
+    const heavier = balance([total], [after], 'none', false);
+    const clues = [
+      [[balance(left, right, 'none', false)], [balance(left, right), 'Observe ce que compare le signe égal.'],
+        [linkedCases('Avant', before, 'Après le retrait', balance([after], [after], 'remove-both', false))]],
+      [[before], [linkedCases('Avant', before, 'Après l’ajout', balance([total], [total, 1], 'add', false))],
+        [balance([total], [total + 1], 'none', false), 'Lis de gauche à droite. Compare les jetons des deux plateaux.']],
+      [[lighter], [linkedCases('Avant l’échange', lighter, 'Après l’échange', heavier)],
+        [heavier, 'Lis de gauche à droite.']]
+    ];
+    examples.forEach((example, index) => { example.steps = guided(example.steps, clues[index]); });
     const practices = [0, 1, 2].map(index => {
       const a = total + 1 + index;
       const b = a + [0, 1, -1][(index + round % 3) % 3];
@@ -405,59 +420,77 @@
     const { title, steps } = dossier.examples[example];
     const step = steps[index];
     const nextLabel = index < 2 ? 'Geste suivant' : example < 2 ? 'Exemple suivant' : 'Continuer';
+    const clue = step.clue;
     openPanel(0, title, `
-      <div class="lesson-lead">
-        <span class="noireau-sprite demo-guide" data-pose="read" aria-hidden="true"></span>
-        <div><p class="lesson-step">Geste ${index + 1} sur ${steps.length}</p>
-        <h3>${step.verb}</h3><p>${step.text}</p></div>
-      </div>
-      <div class="lesson-visual">${step.visual}</div>
-      <p class="equation">${step.formula}</p>
-      <button type="button" class="quiet" id="replay-visual" ${/arriving|incoming|removed-group|data-action="(?:add|swap|remove)/.test(step.visual) ? '' : 'hidden'}>Revoir le geste</button>
+      <p class="lesson-step">Geste ${index + 1} sur ${steps.length}</p>
+      ${clue.text ? `<p>${clue.text}</p>` : ''}
+      <div class="lesson-visual">${clue.visual}</div>
       <form id="lesson-form">
         ${options(step.question)}
         <button type="submit">Valider</button>
         <p id="feedback" class="feedback" role="status"></p>
+        <section class="lesson-correction" id="lesson-correction" aria-label="Correction du geste" hidden></section>
         <button type="button" id="theory-next" hidden>${nextLabel}</button>
       </form>
       <div class="lesson-nav">
-        ${index ? '<button type="button" class="quiet" id="theory-back">Geste précédent</button>' : ''}
+        ${previewAllRooms ? `<div class="gesture-nav" role="group" aria-label="Gestes de cet exemple">${steps.map((_, i) =>
+          `<button type="button" class="quiet" data-gesture="${i}" aria-pressed="${i === index}">Geste ${i + 1}</button>`).join('')}</div>`
+          : index ? '<button type="button" class="quiet" data-gesture="' + (index - 1) + '">Geste précédent</button>' : ''}
         <div class="example-picker" role="group" aria-label="Exemples"></div>
       </div>`);
     picker(dossier.examples.map((item, i) => item.title + (record().theory[i] === 3 ? ' ✓' : '')), example, openTheory);
-    $('#replay-visual').addEventListener('click', () => { content.querySelector('.lesson-visual').innerHTML = step.visual; });
-    $('#theory-back')?.addEventListener('click', () => openTheory(example, index - 1));
+    content.querySelectorAll('[data-gesture]').forEach(button => {
+      button.addEventListener('click', () => openTheory(example, Number(button.dataset.gesture)));
+    });
     $('#lesson-form').addEventListener('submit', event => {
       event.preventDefault();
       const form = event.currentTarget;
       const value = new FormData(form).get('answer');
       const correct = value === step.question.answer;
-      $('#feedback').textContent = (correct ? 'Oui. ' : 'Essaie encore. ') + step.question.feedback;
+      $('#feedback').textContent = correct ? 'Oui. ' + step.question.feedback
+        : 'Essaie encore. Reprends les données une à une.';
       const eventData = activity('theorie', example + '-' + index, [{
-        field: step.question, value, correct, position: index, context: $('.equation')?.textContent
+        field: step.question, value, correct, position: index, context: clue.context ?? $('.lesson-visual figcaption')?.innerText ?? clue.text
       }]);
       if (!correct) { save(eventData); return; }
+      const correction = $('#lesson-correction');
+      const animated = /arriving|incoming|removed-group|data-action="(?:add|swap|remove)/.test(step.visual);
+      correction.innerHTML = `<div class="lesson-lead">
+        <span class="noireau-sprite demo-guide" data-pose="read" aria-hidden="true"></span>
+        <div><h3 tabindex="-1">${step.verb}</h3><p>${step.text}</p></div>
+      </div>
+      <div class="solution-drawing">${step.visual}</div><p class="equation">${step.formula}</p>
+      ${animated ? '<button type="button" class="quiet" id="replay-visual">Revoir le geste</button>' : ''}`;
+      correction.hidden = false;
+      $('#replay-visual')?.addEventListener('click', () => {
+        correction.querySelector('.solution-drawing').innerHTML = step.visual;
+      });
       form.querySelector('fieldset').disabled = true;
       form.querySelector('button[type="submit"]').hidden = true;
       const next = $('#theory-next');
       next.hidden = false;
-      next.focus();
-      record().theory[example] = Math.max(record().theory[example], index + 1);
+      correction.querySelector('h3').focus();
+      record().theoryBits[example] |= 1 << index;
+      record().theory[example] = theoryPrefix(record().theoryBits[example]);
       save(eventData);
-      if (theoryDone() && index === 2) next.textContent = 'Aller à l’exercice';
+      if ((theoryDone() || (previewAllRooms && example === dossier.examples.length - 1)) && index === 2) next.textContent = 'Aller à l’exercice';
     });
     $('#theory-next').addEventListener('click', () => {
       if (index < 2) openTheory(example, index + 1);
-      else if (theoryDone()) navigateTo(1);
+      else if (theoryDone() || (previewAllRooms && example === dossier.examples.length - 1)) navigateTo(1);
+      else if (previewAllRooms) openTheory(example + 1, 0);
       else openTheory();
     });
   }
 
+  function showTestResult() {
+    openPanel(2, 'Test réussi', `<p>${dossier.proof}</p>
+      <button type="button" id="retry-test">Refaire le test</button>`);
+    $('#retry-test').addEventListener('click', () => openExercise(true));
+  }
+
   function openExercise(test = false, variant = 0) {
-    if (test && record().passed) {
-      openPanel(2, 'Test réussi', `<p>${dossier.proof}</p><p>Tu peux refaire le dossier depuis la salle.</p>`);
-      return;
-    }
+    if (test && record().passed && !previewAllRooms) { showTestResult(); return; }
     const exercise = test ? dossier.report : dossier.practices[variant];
     openPanel(test ? 2 : 1, exercise.title, `
       <p>${exercise.text}</p>
@@ -506,11 +539,11 @@
         save(activity(test ? 'test' : 'exercice', variant, submissions, exercise.fields.length > 1));
         return;
       }
-      record().practised = true;
       if (test) record().passed = true;
+      else record().practised = true;
       save(activity(test ? 'test' : 'exercice', variant, submissions, exercise.fields.length > 1));
       if (test) {
-        openExercise(true);
+        showTestResult();
         return;
       }
       form.querySelectorAll('fieldset').forEach(field => { field.disabled = true; });
@@ -538,6 +571,10 @@
   roomSelect.addEventListener('change', () => {
     goToRoom(Number(roomSelect.value));
     roomSelect.value = String(campaign.room);
+  });
+  [0, 1, 2].forEach(index => {
+    const button = $('#phase-' + index);
+    button.addEventListener('click', () => visit(index, button));
   });
   $('#follow-guide').addEventListener('click', event => visit(currentPhase(), event.currentTarget));
   $('#next-room').addEventListener('click', () => goToRoom(campaign.room + 1));
@@ -584,8 +621,8 @@
   $('#open-notes').addEventListener('click', event => {
     returnFocus = event.currentTarget;
     const entries = [state, ...campaign.rooms.slice(1)].map((item, index) => {
-      const status = item.passed ? 'Test réussi' : item.practised ? 'Test disponible'
-        : item.theory.every(count => count === 3) ? 'Exercice disponible' : 'Théorie à découvrir';
+      const status = item.passed ? 'Test réussi' : item.practised ? 'Exercice réussi'
+        : item.theory.every(count => count === 3) ? 'Théorie terminée' : 'À explorer';
       return `<li><strong>${roomNames[index]}</strong><br>${status}</li>`;
     });
     openPanel('Carnet d’enquête', 'Ton enquête', `<ul class="case-list">${entries.join('')}</ul>`);

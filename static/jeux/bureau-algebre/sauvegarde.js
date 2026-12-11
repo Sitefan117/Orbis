@@ -14,13 +14,23 @@ window.bureauSync = (() => {
     } catch { return null; }
   }
 
+  function theoryMask(record, example) {
+    const count = Math.max(0, Math.min(3, Number(record?.theory?.[example]) || 0));
+    return ((1 << count) - 1) | ((record?.theoryBits?.[example] ?? 0) & 7);
+  }
+
+  function theoryPrefix(mask) {
+    return (mask & 7) === 7 ? 3 : (mask & 3) === 3 ? 2 : mask & 1 ? 1 : 0;
+  }
+
   function mergeRecord(older, newer, roundKey) {
     if (!older) return newer;
     if (!newer) return older;
     if (older[roundKey] !== newer[roundKey]) return (older[roundKey] ?? 0) > (newer[roundKey] ?? 0) ? older : newer;
+    const theoryBits = [0, 1, 2].map(i => theoryMask(older, i) | theoryMask(newer, i));
     return {
       ...newer,
-      theory: [0, 1, 2].map(i => Math.max(older.theory?.[i] ?? 0, newer.theory?.[i] ?? 0)),
+      theoryBits, theory: theoryBits.map(theoryPrefix),
       practised: Boolean(older.practised || newer.practised),
       passed: Boolean(older.passed || newer.passed)
     };
@@ -203,5 +213,5 @@ window.bureauSync = (() => {
     return { enqueue, flush };
   }
 
-  return Object.freeze({ session, create, merge });
+  return Object.freeze({ session, create, merge, theoryMask, theoryPrefix });
 })();

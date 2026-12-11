@@ -9,6 +9,11 @@ window.bureauDossiers = (() => {
     ...choice('answer', prompt, order % 2 ? [['other', other], ['right', answer]] : [['right', answer], ['other', other]], 'right'),
     feedback
   });
+  const guided = (steps, clues) => steps.map((step, index) => {
+    const [visual, text, revisedQuestion] = clues[index];
+    return { ...step, clue: { visual, text },
+      ...(revisedQuestion ? { question: { ...revisedQuestion, revised: true } } : {}) };
+  });
   const f = (a, b) => a + ' · x + ' + b;
   const nextDistinct = (start, ...reserved) => {
     let value = start;
@@ -67,7 +72,7 @@ window.bureauDossiers = (() => {
       report: {
         title: 'Vérification du bon d’expédition', text: 'Pour chaque situation, lis ce qui est connu et écris le lien avec la quantité cherchée.',
         fields: [
-          choice('unknown', 'Que désigne x si on cherche le contenu du sachet ?', [['total','Le total des cartes'], ['extra','Les cartes séparées'], ['inside','Les cartes dans le sachet']], 'inside',
+          choice('unknown', 'Quelle quantité ne peut-on ni lire ni compter ?', [['total','Le total des cartes'], ['extra','Les cartes séparées'], ['inside','Les cartes dans le sachet']], 'inside',
             evidence([parcel(), group('Cartes à côté', object('cards')), group('Total', '<b>' + newTotal + '</b>')], 'Le sachet et les deux cartes à côté font ' + newTotal + ' cartes en tout.')),
           choice('equation', 'Choisis l’équation qui décrit le don de Lou.', [['before','x − ' + gift + ' = ' + remaining], ['after','x + ' + gift + ' = ' + remaining], ['swap', remaining + ' − ' + gift + ' = x']], 'before',
             evidence([group('Avant', parcel('x')), '<b>→</b>', group('Cartes données', '<b>' + gift + '</b>'), group('Cartes restantes', '<b>' + remaining + '</b>')], 'Lou donne ' + gift + ' cartes. Il lui en reste ' + remaining + '. x compte les cartes avant le don.')),
@@ -100,7 +105,7 @@ window.bureauDossiers = (() => {
           choice('unknown', 'Que doit désigner x ?', [['total', 'Le total'], ['inside', 'Les jetons du colis'], ['outside', 'Les jetons à côté']], 'inside'),
           choice('equation', 'Comment relier ces données ?', [['minus', 'x − ' + (tape + 1) + ' = ' + (stock + tape + 1)], ['plus', 'x + ' + (tape + 1) + ' = ' + (stock + tape + 1)], ['times', (tape + 1) + ' · x = ' + (stock + tape + 1)]], 'plus')
         ],
-        hint: 'Montre d’abord la boîte x, puis les jetons à côté. Les deux quantités ensemble donnent le total.',
+        hint: 'Repère ce que tu peux compter ou lire. Quelle quantité demande d’ouvrir le colis ? Ensuite, suis le trajet des jetons vers le total.',
         good: 'Tu as relié le contenu caché et les jetons visibles au total.'
       },
       dossier.practice,
@@ -110,7 +115,7 @@ window.bureauDossiers = (() => {
         fields: [
           choice('equation', 'Quelle équation raconte le retrait ?', [['add', 'x + ' + (lost + 1) + ' = ' + (shown + 2)], ['swap', (shown + 2) + ' − ' + (lost + 1) + ' = x'], ['minus', 'x − ' + (lost + 1) + ' = ' + (shown + 2)]], 'minus')
         ],
-        hint: 'Pars du colis avant le retrait. Soustrais les jetons retirés pour arriver aux jetons restants.',
+        hint: 'Commence au colis avant l’envoi. Suis le déplacement des jetons et repère à quel moment le bordereau les compte.',
         good: 'Ton équation suit le retrait, du contenu de départ à la quantité restante.'
       }
     ];
@@ -131,7 +136,24 @@ window.bureauDossiers = (() => {
         question('Que représente ' + shown + ' dans l’équation ?', 'Les jetons restants', 'Les jetons retirés', 'À droite du signe égal, on lit combien il reste après le retrait.')
       ]
     ];
-    dossier.examples.forEach((example, i) => example.steps.forEach((step, j) => { step.question = checks[i][j]; }));
+    const sealed = evidence([parcel(), group('Jetons à côté', tokens(tape)), tokenBox(hidden + tape)],
+      'Un colis fermé, des jetons visibles et le total inscrit sur le bon.');
+    const withX = evidence([parcel('x'), group('Jetons à côté', tokens(tape)), tokenBox(hidden + tape)],
+      'Le colis est étiqueté x. Le bordereau indique le total.');
+    const identical = evidence([...parcels(count, 'x'), tokenBox(total)], 'Le bordereau indique ' + total + ' jetons.');
+    const withdrawal = evidence([group('Avant', parcel('x')), '<b>→</b>', group('Jetons retirés', tokens(lost)),
+      group('Après', tokens(shown))], 'Au départ, le colis porte x. Après avoir retiré ' + lost + ' jetons, il en reste ' + shown + '.');
+    const clues = [
+      [[sealed], [withX], [withX, 'Le bon affiche le total. Quel geste permet de le calculer ?']],
+      [[identical], [identical, 'Noireau a reçu trois colis identiques. Il écrit x sur chacun.'],
+        [identical, 'Lis cette écriture : 3 · x.']],
+      [[withdrawal], [withdrawal], [withdrawal, 'Le résultat du calcul doit raconter ce que devient le contenu du colis.',
+          question('Quelle égalité décrit le bordereau ?', 'x − ' + lost + ' = ' + shown,
+            'x − ' + shown + ' = ' + lost, 'On retire ' + lost + ' jetons et on en compte ' + shown + ' après le retrait.')]]
+    ];
+    dossier.examples.forEach((example, i) => {
+      example.steps = guided(example.steps.map((step, j) => ({ ...step, question: checks[i][j] })), clues[i]);
+    });
     return dossier;
   }
 
@@ -234,9 +256,25 @@ window.bureauDossiers = (() => {
         question('Quelle quantité ajoute-t-on aux jetons des sachets ?', nextB + ' jetons à part', nextA + ' jetons d’un sachet', 'Les sachets sont déjà comptés. Il reste à ajouter les jetons à part une fois.')
       ]
     ];
-    dossier.examples.forEach((example, i) => example.steps.forEach((step, j) => { step.question = checks[i][j]; }));
+    const one = table('Premier bon de tri', each, extra, [1]);
+    const two = table('Deux bons de tri', each, extra, [1, 2]);
+    const newRule = table('Nouveau réglage', nextA, nextB);
+    const orderClue = sachetKey(nextA) + evidence(Array.from({ length: forecastCount }, () => sachet()),
+      'La mairie commande ' + forecastCount + ' sachets identiques.');
+    const clues = [
+      [[table('Bon de tri', a, b, [2])], [linkedLots], [modelTable, 'La règle du total s’écrit ' + f(a, b) + '.']],
+      [[one, 'Le bon donne le total pour un sachet. À côté de la machine, on voit aussi des jetons libres.'],
+        [sachetKey(each) + one], [two, 'La machine ajoute la même quantité de jetons libres à chaque livraison.']],
+      [[newRule, 'La trieuse calcule le total avec ' + f(nextA, nextB) + '.'],
+        [orderClue, 'Dans la règle, x compte le nombre de sachets commandés.'],
+        [orderClue + evidence([tokens(nextB)], 'Jetons libres sur le comptoir.'), 'Les jetons des sachets ont déjà été comptés.',
+          question('Combien de jetons faut-il encore ajouter ?', String(nextB), String(nextA), 'On compte les jetons à part une seule fois.')]]
+    ];
+    dossier.examples.forEach((example, i) => {
+      example.steps = guided(example.steps.map((step, j) => ({ ...step, question: checks[i][j] })), clues[i]);
+    });
     return dossier;
   }
 
-  return Object.freeze({ depot, tri, question, choice, numeric, evidence, equality, group, tokens, tokenBox, parcel, parcels, linkedCases, nextDistinct, object, sachet, sachetKey });
+  return Object.freeze({ depot, tri, question, choice, numeric, guided, evidence, equality, group, tokens, tokenBox, parcel, parcels, linkedCases, nextDistinct, object, sachet, sachetKey });
 })();
