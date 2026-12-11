@@ -32,6 +32,7 @@ node tests/numeria-progress-smoke.cjs
 bash tests/run-conju-lab-smoke.sh
 
 node tests/mental-math-workshop.test.cjs
+node --import tsx tests/mental-math-tracking.test.ts
 node --import tsx tests/shift-task-generator.test.ts
 node --import tsx tests/musee-vocabulaire-progress.test.ts
 node --import tsx tests/musee-vocabulaire.test.ts

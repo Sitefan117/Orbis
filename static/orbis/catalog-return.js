@@ -51,6 +51,8 @@
     });
   }
 
+  if (script.dataset.orbisNavigationOnly !== undefined) return;
+
   // Suivi commun des cours HTML : les cours historiques partagent ce script.
   // Le contenu libre reste dans la sauvegarde de l'élève ; Supabase ne reçoit
   // que la progression, les champs remplis et des métadonnées pédagogiques.

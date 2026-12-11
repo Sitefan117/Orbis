@@ -1,5 +1,6 @@
 (function (g) {
  'use strict';
+ const applied=typeof module!=='undefined'&&module.exports?require('./applied.js'):g.MentalApplied;
 
  const chapters = [
   {prefix:'FR', title:'Calculs avec des fractions'},
@@ -74,6 +75,7 @@
  lesson('PA01','Calculer une expression avec parenthèses',['PC06','LM01'],{type:'parentheses'},
   'Calculer d’abord dans les parenthèses','3 × (4 + 2) = 3 × 6 = 18.',
   'Représenter des groupes','Dessine 3 groupes de 4 + 2 objets. Chaque groupe contient 6 objets.','Compare 3 groupes de 4 auxquels tu ajoutes 2 objets, et 3 groupes qui contiennent chacun 4 + 2 objets.');
+ applied.register(chapters,lesson);
 
  const prior = {PC03:['PC01'],PC04:['PC03'],PC05:['PC01'],PC06:['PC05'],PC07:['PC02','PC05'],
   DC02:['DC01'],DC03:['PC05','DC01'],DC04:['PC06','DC01'],DC05:['PC07','DC02'],
@@ -98,6 +100,7 @@
  const fmt=n=>String(Math.round(n*10000)/10000).replace('.',',');
  const signed=n=>n<0?`(−${-n})`:String(n);
  function pool(s,level){
+  if(['conversion','equation','geometry'].includes(s.type))return applied.pool(s,level);
   const out=[];
   if(s.type==='exchange'){
    const {subtract,noExchange}=s,rank=s.rank??(level===3?100:10);
@@ -151,6 +154,7 @@
   return out;
  }
  function question(s,spec,level){
+  if(['conversion','equation','geometry'].includes(s.type))return applied.question(s,spec,level);
   const {a,b,c,d,left,right,upper,amount,percent}=spec;
   let prompt,answer,detail,model,context,labels=['Réponse'],answers;
   if(s.type==='exchange'){

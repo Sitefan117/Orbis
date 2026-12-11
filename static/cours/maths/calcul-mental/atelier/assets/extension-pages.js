@@ -1,14 +1,28 @@
 (function (g) {
  'use strict';
  const E=g.MentalEngine, esc=E.esc;
+ function spread(pool,count,s){
+  const groups=new Map();
+  for(const spec of pool){
+   const key=spec.shape??(s.type==='conversion'?(spec.h===undefined?spec.from+' → '+spec.to:spec.reverse?'durée à décomposer':'durée à regrouper'):s.type==='equation'?Math.sign(spec.b):'');
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(spec);
+  }
+  const bands=[...groups.entries()].sort(([a],[b])=>Number(String(b).startsWith('durée'))-Number(String(a).startsWith('durée'))).map(([,items])=>items);
+  // Start with one item of each structure, then vary its numbers.
+  const first=[];
+  for(let i=0;i<count;i++)for(const band of bands){
+   const pick=band[Math.floor(band.length*(i+1)/(count+1))];
+   if(pick)first.push(pick);
+  }
+  return [...first,...pool];
+ }
  function dossierQuestions(s){
   const seen=new Set();
   const take=(level,count,phase)=>{
    const pool=E.poolFor(s.code,level);
    const items=[];
-   // Spread the examples over the available operands.
-   const stride=Math.max(1,Math.floor(pool.length/(count+1)));
-   for(const spec of [...pool.filter((_,i)=>i%stride===0),...pool]){
+   for(const spec of spread(pool,count,s)){
     const p=E.makeProblem(s.code,spec,level);
     if(seen.has(p.key))continue;
     seen.add(p.key);
@@ -23,8 +37,10 @@
   const generated=dossierQuestions(s);
   const questions=problems?E.includeProblems(generated):generated;
   const practice=questions.filter(p=>p.phase==='practice'), validation=questions.filter(p=>p.phase==='validation');
-  const list=items=>`<ul>${items.map(p=>`<li><strong>${esc(p.statement||p.prompt)}</strong><div class="paper-answers">${p.labels.map(l=>`<span>${esc(l)} : <i class="paper-blank"></i></span>`).join('')}</div><div class="paper-work"></div></li>`).join('')}</ul>`;
-  const key=items=>`<ol>${items.map(p=>`<li><strong>${esc(p.prompt)} → ${esc(p.expected)}</strong><ol>${E.strategy(p).steps.slice(0,2).map(step=>`<li>${esc(step)}</li>`).join('')}</ol></li>`).join('')}</ol>`;
+  const used=new Set(questions.map(p=>p.key));
+  const example=s.type==='geometry'&&E.poolFor(s.code,1).map(spec=>E.makeProblem(s.code,spec,1)).find(p=>!used.has(p.key));
+  const list=items=>`<ul>${items.map(p=>`<li><strong>${esc(p.statement||p.prompt)}</strong>${p.figure||''}<div class="paper-answers">${p.labels.map(l=>`<span>${esc(l)} : <i class="paper-blank"></i></span>`).join('')}</div><div class="paper-work"></div></li>`).join('')}</ul>`;
+  const key=items=>`<ul>${items.map(p=>`<li><strong>${esc(p.statement||p.prompt)} → ${esc(p.expected)}</strong>${p.figure||''}<ul>${E.strategy(p).steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ul></li>`).join('')}</ul>`;
   const title=`<span class="code">${s.code}</span> ${esc(s.title)}`;
   const requirements=s.prerequisites.length?`<p>À travailler avant : ${s.prerequisites.map(code=>`<a href="aide-memoire.html#${code}">${code}</a>`).join(', ')}.</p>`:'';
   return `<article class="memo-page" id="${s.code}" data-chapter="${s.chapter}">
@@ -36,6 +52,7 @@
      <div class="method"><strong>${esc(s.method2)}</strong><p>${esc(s.example2)}</p></div>
     </section>
     <section class="manipulate"><h3>Je représente le calcul</h3><p>${esc(s.manipulation)}</p></section>
+    ${example?`<section class="memo-example"><h3>J’observe un autre exemple</h3>${example.figure}<p>${esc(example.detail)}</p></section>`:''}
    </div>
    <section class="course-exercises"><h3>${title} · Je m’entraîne</h3>${[1,2,3].map(level=>`<h4>Niveau ${level}</h4>${list(practice.filter(p=>p.level===level))}`).join('')}</section>
    <section class="course-validation"><h3>${title} · Je montre ce que je sais</h3><p>Calcule sans consulter les aides.</p>${list(validation)}</section>

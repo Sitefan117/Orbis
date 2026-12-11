@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=process.argv[2]?path.resolve(process.argv[2]):path.resolve(__dirname,'../static/cours/maths/calcul-mental/atelier');
-const ctx=vm.createContext({});for(const file of ['catalogue','extensions','engine','extension-pages'])vm.runInContext(fs.readFileSync(path.join(root,'assets',file+'.js'),'utf8'),ctx);const E=ctx.MentalEngine;
+const ctx=vm.createContext({});for(const file of ['catalogue','applied','extensions','engine','extension-pages'])vm.runInContext(fs.readFileSync(path.join(root,'assets',file+'.js'),'utf8'),ctx);const E=ctx.MentalEngine;
 const legacy=E.catalog.skills.filter(s=>!s.extension), extensions=E.catalog.skills.filter(s=>s.extension);
-let cases=0;assert.equal(legacy.length,52);assert.equal(extensions.length,21);assert.equal(new Set(E.catalog.skills.map(s=>s.code)).size,E.catalog.skills.length);
+let cases=0;assert.equal(legacy.length,52);assert.equal(extensions.length,35);assert.equal(new Set(E.catalog.skills.map(s=>s.code)).size,E.catalog.skills.length);
 for(const s of legacy){assert(s.method1&&s.method2&&s.manipulation);for(const level of [1,2,3]){
  const pool=E.poolFor(s.code,level);assert(pool.length>0);
  for(const spec of pool){const p=E.makeProblem(s.code,spec);cases++;assert(p.answers.every(n=>Number.isFinite(n)&&n>=0),p.key);assert(!(p.op==='/'&&p.b===0));
@@ -114,5 +114,46 @@ for(const code of customCodes){
  assert(group.slice(4).every(question=>question.statement));
 }
 assert.throws(()=>E.printExercises(['FR01'],1,501,'both'),/1000 exercices/);
+const applied=extensions.filter(s=>['CV','EQ','GE'].includes(s.chapter));
+assert.equal(applied.length,14);
+const compoundPractice=ctx.MentalExtensionPages.dossierQuestions(E.byCode.get('GE06')).filter(p=>p.level===3&&p.phase==='practice');
+assert.deepEqual([...new Set(compoundPractice.map(p=>p.spec.shape))].sort(),['L','U','house']);
+const durationPractice=ctx.MentalExtensionPages.dossierQuestions(E.byCode.get('CV04')).filter(p=>p.phase==='practice');
+assert(durationPractice.some(p=>p.spec.reverse&&p.labels.length===2));
+for(const s of applied)for(const level of [1,2,3])for(const spec of E.poolFor(s.code,level)){
+ const p=E.makeProblem(s.code,spec,level);
+ assert(p.context&&p.labels.length===p.answers.length,p.key);
+ assert.deepEqual([...E.contextualize(p).answers],[...p.answers],p.key);
+ if(s.chapter==='EQ'){
+  const {x,a,b,c,d}=spec;
+  assert.notEqual(a,c,p.key);
+  assert.equal(a*x+b,c*x+d,p.key);
+  assert(!/x\s*=\s*[-−]?\d/.test(E.hints(p).join(' ')),p.key);
+ }else if(s.chapter==='CV'){
+  if(spec.h!==undefined)assert.deepEqual([...p.answers],spec.reverse?[spec.h,spec.min]:[spec.h*60+spec.min],p.key);
+  else assert(Math.abs(p.answers[0]-(spec.from===spec.big?spec.n*spec.factor:spec.n/spec.factor))<1e-6,p.key);
+ }else{
+  const points=p.figure.match(/points="([^"]+)"/)[1].split(' ').map(point=>point.split(',').map(Number));
+  const len=points.length, scale=Math.abs(points[1][0]-points[0][0])/spec.w;
+  let perimeter=0,area=0;
+  points.forEach(([x,y],i)=>{const [u,v]=points[(i+1)%len];perimeter+=Math.hypot(u-x,v-y)/scale;area+=x*v-y*u;});
+  const expected=['GE02','GE04','GE06'].includes(s.code)?Math.abs(area)/(2*scale**2):perimeter;
+  assert(Math.abs(p.answers[0]-expected)<1e-7,p.key);
+ }
+}
+for(const s of legacy){
+ const body=memo.match(new RegExp(`<article class="memo-page" id="${s.code}"[^>]*>([\\s\\S]*?)</article>`))[1];
+ const exercises=body.match(/<section class="course-exercises">([\s\S]*?)<\/section>/)[1];
+ const items=[...exercises.matchAll(/<li><strong>(.*?)<\/strong>/g)].map(m=>({textContent:m[1]}));
+ const initial=items.map(i=>i.textContent);
+ ctx.MentalExtensionPages.contextualizeStaticPage({id:s.code,querySelectorAll:()=>items});
+ assert.equal(items.filter((item,i)=>item.textContent!==initial[i]).length,4,s.code);
+}
+
 assert.equal(E.generate(E.catalog.skills.map(s=>s.code),1,E.catalog.skills.length).length,E.catalog.skills.length);
+for(const file of ['catalogue','applied','extensions','engine','extension-pages','tracking','app']){
+ assert.match(index,new RegExp(`<script defer src="assets/${file}\\.js(?:\\?[^"<>]+)?"></script>`));
+}
+assert(index.includes('value="assessment"'));
+assert(index.includes('data-orbis-navigation-only'));
 console.log(`Calcul mental : ${cases} calculs historiques vérifiés, ${E.catalog.skills.length} compétences × 3 niveaux, nouveaux échanges, fractions, problèmes et suivi enseignant.`);

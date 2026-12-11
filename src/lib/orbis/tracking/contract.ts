@@ -1,9 +1,10 @@
 import type { WorldId } from '$lib/orbis/catalog/games';
+import type { ActivitySourceId } from '$lib/orbis/results/contract';
 
 /** Bilan commun : tous les jeux emploient ces mêmes noms de champs. */
 export type GameActivityInput = {
   studentName: string;
-  gameId: WorldId;
+  gameId: ActivitySourceId;
   activityId: string;
   correctCount: number;
   questionCount: number;

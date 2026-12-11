@@ -93,7 +93,7 @@ function checkDocuments(directory: string): number {
     const href = html.match(/<a[^>]*href="([^"]+)"[^>]*data-orbis-catalog-return/);
     assert(href, `Missing explicit return in ${path}`);
     assert.equal(new URL(href[1], `${origin}/ma-classeV3/${path.slice(resolve(root, 'static').length + 1)}`).pathname, '/ma-classeV3/');
-    const script = html.match(/<script src="([^"]*catalog-return\.js)"/);
+    const script = html.match(/<script src="([^"]*catalog-return\.js)(?:\?[^"]+)?"/);
     assert(script, `Missing course return helper in ${path}`);
     assert.equal(resolve(dirname(path), script[1]), returnScript);
     count++;

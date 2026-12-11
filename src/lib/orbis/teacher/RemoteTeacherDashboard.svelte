@@ -175,6 +175,7 @@
   function studentName(id: string) { return students.find((item) => item.user_id === id)?.display_name ?? 'Élève'; }
   function classNameForStudent(id: string) { const student = students.find((item) => item.user_id === id); return classes.find((item) => item.id === student?.class_id)?.name ?? 'Classe'; }
   function gameName(id: string) {
+    if (id === 'atelier_calcul_mental') return 'Atelier de calcul mental';
     const title = worlds.find(world => world.id === id)?.title;
     if (title) return title;
     if (id === 'course-mesures-premiers-pas' || id === 'static-mesures-premiers-pas') return 'Mesures et conversions avec Noireau';

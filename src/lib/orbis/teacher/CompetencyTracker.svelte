@@ -35,7 +35,21 @@
     ['PO02','Calculer un prix après une réduction','Maths'],
     ['NE01','Additionner des nombres négatifs et positifs','Maths'],
     ['NE02','Soustraire des nombres négatifs et positifs','Maths'],
-    ['PA01','Calculer une expression avec parenthèses','Maths']
+    ['PA01','Calculer une expression avec parenthèses','Maths'],
+    ['CV01','Convertir des longueurs','Maths'],
+    ['CV02','Convertir des contenances','Maths'],
+    ['CV03','Convertir des masses','Maths'],
+    ['CV04','Convertir des durées','Maths'],
+    ['CV05','Convertir des aires','Maths'],
+    ['EQ01','Résoudre une équation en une étape','Maths'],
+    ['EQ02','Résoudre une équation en deux étapes','Maths'],
+    ['EQ03','Résoudre une équation avec x des deux côtés','Maths'],
+    ['GE01','Calculer le périmètre d’un carré ou d’un rectangle','Maths'],
+    ['GE02','Calculer l’aire d’un carré ou d’un rectangle','Maths'],
+    ['GE03','Calculer le périmètre d’un triangle','Maths'],
+    ['GE04','Calculer l’aire d’un triangle','Maths'],
+    ['GE05','Calculer le périmètre d’une figure composée','Maths'],
+    ['GE06','Calculer l’aire d’une figure composée','Maths']
   ].map(([code, label, branch]) => ({ code, label, branch }));
   const defaultStudents: Student[] = ['KB','DM','TD','DR','ND','TJ'].map(name => ({ id: name, name }));
   let students = $state<Student[]>(defaultStudents);

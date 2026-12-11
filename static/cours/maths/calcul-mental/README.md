@@ -11,3 +11,17 @@
 - `mathracer-course.js` : correction en ligne, sauvegarde locale des réponses, progression et impression.
 
 Le cours est déclaré dans `src/lib/orbis/catalog/course-paths.ts`, puis dans `src/lib/orbis/catalog/courses.ts`. Les liens vers le jeu utilisent un chemin relatif afin de respecter le sous-dossier de déploiement GitHub Pages.
+
+## Couverture PER de l’atelier
+
+Périmètre vérifié le 11 décembre 2026, sur les attentes liées aux exercices de calcul, de mesure et d’équations.
+
+| Attente ou progression | Couverture dans l’atelier |
+| --- | --- |
+| [MSN 23, cycle 2 — calculs et problèmes](https://portail.ciip.ch/per/learning-objectives/42) | Calcul réfléchi, opérations, ordre donné par des parenthèses et traduction de problèmes courts sont exercés. Le répertoire ne couvre pas tous les algorithmes écrits, les critères de divisibilité, le choix d’un outil ni la justification d’une stratégie. |
+| [MSN 24, cycle 2 — conversions](https://per.ciip.ch/api/files/275#page=30) | Les couples km↔m, m↔cm et kg↔g des attentes fondamentales sont travaillés dans les deux sens. Les durées, les capacités et des unités d’aire sont aussi proposées. Le choix d’une unité dans une situation ouverte et le mesurage avec de vrais instruments restent à observer séparément. |
+| [MSN 24, cycle 2 — périmètres et aires](https://per.ciip.ch/api/files/275#page=31) | L’atelier travaille les périmètres de polygones, l’aire du carré et du rectangle et l’aire du triangle, y compris rectangle. Les figures composées entraînent le découpage, la recomposition et la recherche de cotes. La ligne brisée ouverte et l’aire du parallélogramme ou du losange ne sont pas exercées directement. L’atelier évalue le résultat numérique, sans observer la manipulation ou la déduction écrite à partir du rectangle. |
+| [MSN 33, cycle 3 — équations](https://portail.ciip.ch/per/learning-objectives/51/) | Une ou deux étapes, inconnue dans les deux membres et situations à solution entière. Les équations à coefficients fractionnaires, les formes plus complexes, les cas sans solution ou à solutions multiples et la rédaction de la mise en équation ne sont pas couverts. |
+| [MSN 34, cycle 3 — grandeurs et mesures](https://portail.ciip.ch/per/learning-objectives/54/) | Conversions usuelles, notamment d’aires, et décomposition de surfaces simples. Les volumes, le cercle, les grandeurs composées telles que la vitesse et les théorèmes de calcul de longueurs sont hors du champ de ces séries. |
+
+Le mode **Contrôle** reprend la sélection de compétences, le niveau et le nombre de questions. Le corrigé et le bilan arrivent à la fin. Pour un élève connecté, le bilan passe par le suivi Orbis. Il contient le code, la question, la correction attendue, le résultat et le temps visible, sans conserver le texte saisi. Une fermeture avant le bilan peut laisser la séance non transmise.

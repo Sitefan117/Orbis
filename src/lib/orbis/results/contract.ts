@@ -1,9 +1,11 @@
 import type { WorldId } from '$lib/orbis/catalog/games';
 
+export type ActivitySourceId = WorldId | 'atelier_calcul_mental';
+
 /** Format de transition utilisé par les activités qui envoient un bilan. */
 export type ActivityPayload = {
   studentName: string;
-  world: WorldId;
+  world: ActivitySourceId;
   mission: string;
   score: number;
   total: number;
@@ -48,7 +50,7 @@ export type ActivityEvent = {
   /** Lie une file hors ligne au compte authentifié qui l'a produite. */
   remoteStudentId?: string;
   studentName: string;
-  gameId: WorldId;
+  gameId: ActivitySourceId;
   activityId: string;
   skillId?: string;
   correctCount: number;

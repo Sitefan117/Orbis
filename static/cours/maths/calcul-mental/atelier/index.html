@@ -6,8 +6,14 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/worksheet.css">
 <link rel="stylesheet" href="assets/course-print.css">
-<link rel="stylesheet" href="assets/extensions.css?v=contenu">
-<script defer src="assets/catalogue.js?v=73"></script><script defer src="assets/extensions.js?v=73"></script><script defer src="assets/engine.js?v=contenu"></script><script defer src="assets/extension-pages.js?v=73"></script><script defer src="assets/app.js?v=reprise-fiches"></script>
+<link rel="stylesheet" href="assets/extensions.css?v=87">
+<script defer src="assets/catalogue.js"></script>
+<script defer src="assets/applied.js?v=87"></script>
+<script defer src="assets/extensions.js?v=87"></script>
+<script defer src="assets/engine.js?v=87"></script>
+<script defer src="assets/extension-pages.js?v=87"></script>
+<script defer src="assets/tracking.js?v=87"></script>
+<script defer src="assets/app.js?v=87"></script>
 </head>
 <body>
 <aside class="rotate-notice" role="alert" aria-label="Orientation portrait nécessaire">
@@ -26,11 +32,13 @@
 </div>
 <noscript><p class="notice">Active JavaScript pour utiliser le générateur. L’<a href="aide-memoire.html">aide-mémoire</a> reste consultable et imprimable.</p></noscript>
 <section id="configuration" aria-labelledby="config-title">
+ <p class="small-note">Pour partager tes résultats avec ton enseignant·e, ouvre l’atelier depuis ton compte élève et termine la séance. Orbis relève les exercices traités, les réponses justes ou fausses et le temps passé avec l’atelier visible.</p>
  <div class="config-card">
   <p class="eyebrow">1 · JE PRÉPARE MA SÉANCE</p><h2 id="config-title">Comment veux-tu travailler ?</h2>
   <fieldset class="mode-picker"><legend class="visually-hidden">Mode de travail</legend>
    <label><input type="radio" name="mode" value="course" checked><span><strong>Séance complète</strong><small>Choisis plusieurs séquences à enchaîner : théorie, exercices progressifs et validation.</small></span></label>
    <label><input type="radio" name="mode" value="drill"><span><strong>Entraînement en ligne</strong><small>Les compétences choisies sont mélangées dans une série de calculs.</small></span></label>
+   <label><input type="radio" name="mode" value="assessment"><span><strong>Contrôle</strong><small>Réponds sans indice. Le corrigé s’affiche dans le bilan final.</small></span></label>
    <label><input type="radio" name="mode" value="theory-print"><span><strong>Dossier complet</strong><small>Sélectionne ci-dessous les compétences à imprimer sur cette page.</small></span></label>
    <label><input type="radio" name="mode" value="print"><span><strong>Fiches d’exercices imprimables</strong><small>Une fiche de calculs par compétence, avec le corrigé séparé.</small></span></label>
   </fieldset>
@@ -70,4 +78,4 @@
 <section id="workspace" hidden aria-live="off"></section>
 </main>
 <footer class="site-footer">Calcul mental · Une aide est disponible pour chaque code.<br><a href="aide-memoire.html">Consulter l’aide-mémoire</a></footer>
-<script src="../../../../orbis/catalog-return.js" data-orbis-course-id="calcul-mental-atelier"></script><script src="assets/context.js"></script></body></html>
+<script src="../../../../orbis/catalog-return.js?v=atelier-suivi" data-orbis-course-id="calcul-mental-atelier" data-orbis-navigation-only></script><script src="assets/context.js"></script></body></html>

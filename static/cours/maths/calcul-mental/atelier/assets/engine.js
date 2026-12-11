@@ -370,25 +370,30 @@ function recommended(codes){
  return [...order];
 }
 function contextualize(p){
- if(p.context)return {...p,statement:p.context};
+ if(p.context)return {...p,statement:p.context,labels:p.contextualLabels??p.labels};
  const a=fmt(p.a),b=fmt(p.b);
- let text=p.context;
- if(!text){
-  if(p.kind==='estimate')text=p.op==='+'?`Deux trajets font ${a} m et ${b} m. Estime puis calcule la distance totale.`:`Deux trajets font ${a} m et ${b} m. Estime puis calcule l’écart entre les deux distances.`;
-  else if(p.kind==='complement')text=`Il faut ${a} points pour atteindre le but. Tu en as ${b}. Combien en manque-t-il ?`;
-  else if(p.kind==='remainder')text=`Tu ranges ${a} cartes par paquets de ${b}. Combien de paquets complets peux-tu former et combien de cartes restent ?`;
-  else if(p.family==='decimal-times10')text=`Un ruban mesure ${a} m. Quelle longueur, en mètres, font ${b} rubans identiques ?`;
-  else if(p.family==='decimal-divide10'||p.family==='divide-power')text=`On coupe ${a} m de ruban en ${b} morceaux égaux. Combien de mètres mesure un morceau ?`;
-  else if(p.op==='*')text=`Il y a ${a} boîtes contenant chacune ${b} jetons. Combien de jetons y a-t-il en tout ?`;
-  else if(p.op==='/')text=`On partage ${a} jetons entre ${b} personnes à parts égales. Combien de jetons chacun reçoit-il ?`;
-  else {
-   const decimal=p.family.startsWith('decimal-');
-   const unit=decimal?'litres':'jetons';
-   const quantity=n=>decimal?`${n} L d’eau`:`${n} jeton${n==='0'||n==='1'?'':'s'}`;
-   text=p.op==='+'?`On réunit ${quantity(a)} et ${quantity(b)}. Quel est le total en ${unit} ?`:`On a ${quantity(a)}. On retire ${quantity(b)}. Combien en reste-t-il en ${unit} ?`;
-  }
- }
+ let text;
+ if(p.kind==='estimate')text=p.op==='+'?`Il reste ${a} m jusqu’au parc puis ${b} m jusqu’à l’école. Estime puis calcule la distance restante.`:`Deux chemins vers le parc mesurent ${a} m et ${b} m. Estime puis calcule l’écart entre les distances.`;
+ else if(p.kind==='complement')text=p.a<=100?`Un jeu se termine à ${a} points. Tu en as ${b}. Combien de points te manquent ?`:`Il te faut ${a} CHF pour ton vélo. Tu as économisé ${b} CHF. Combien te manque-t-il ?`;
+ else if(p.kind==='remainder')text=`Pour la sortie, on range ${a} bouteilles par caisses de ${b}. Combien de caisses entières remplit-on et combien de bouteilles restent ?`;
+ else if(p.family==='decimal-times10')text=`Une bande de tissu mesure ${a} m. Quelle longueur totale, en mètres, font ${b} bandes identiques ?`;
+ else if(['decimal-divide10','divide-power'].includes(p.family))text=`Un fichier de ${a} Mo est divisé en ${b} parties de même taille. Quelle est la taille d’une partie, en Mo ?`;
+ else if(p.family==='times-power')text=`Une association prépare ${a} lots de ${b} feuilles. Combien de feuilles faut-il en tout ?`;
+ else if(p.family.startsWith('double-'))text=`Une équipe a vendu ${a} billets samedi et autant dimanche. Combien en a-t-elle vendu en tout ?`;
+ else if(p.family.startsWith('half-'))text=`Deux amis partagent une note de ${a} CHF en deux parts égales. Combien chacun paie-t-il ?`;
+ else if(p.op==='*')text=p.a%2===0?`Il y a ${a} tables de ${b} places. Combien de personnes peuvent s’asseoir ?`:`Tu achètes ${a} cahiers à ${b} CHF pièce. Combien paies-tu ?`;
+ else if(p.op==='/')text=p.a%2===0?`On répartit ${a} autocollants dans ${b} enveloppes à parts égales. Combien y en a-t-il par enveloppe ?`:`On prépare des sachets de ${b} biscuits avec ${a} biscuits. Combien de sachets peut-on remplir ?`;
+ else if(p.family.startsWith('decimal-'))text=p.op==='+'?`On verse ${a} L puis ${b} L d’eau dans un arrosoir. Combien de litres contient-il maintenant ?`:`Un arrosoir contient ${a} L d’eau. On utilise ${b} L pour les plantes. Combien de litres reste-t-il ?`;
+ else if(p.a%2===0)text=p.op==='+'?`Pour une sortie, l’entrée coûte ${a} CHF et le transport ${b} CHF. Quel est le coût total ?`:`Tu as ${a} CHF. Tu dépenses ${b} CHF. Combien d’argent te reste-t-il ?`;
+ else text=p.op==='+'?`Une bibliothèque a ${a} livres sur un rayon et ${b} sur un autre. Combien y en a-t-il en tout ?`:`Il y a ${a} livres sur un rayon. On en emprunte ${b}. Combien de livres restent sur le rayon ?`;
  return {...p,statement:text};
+}
+function hints(p){
+ const skill=byCode.get(p.code);
+ if(p.kind==='geometry')return ['Repère les mesures utiles sur le plan.',p.model,'Écris une opération ou découpe le plan en figures connues, puis vérifie l’unité demandée.'];
+ if(p.kind==='conversion')return ['Repère l’unité de départ et celle demandée.','Cherche le lien entre les deux unités.','Décide si tu regroupes ou si tu comptes de plus petites unités. Pour les durées mixtes, traite les heures et les minutes séparément.'];
+ if(p.kind==='equation')return ['Quel nombre cherches-tu ?',p.model,'Isole les termes en x, puis vérifie ta valeur en la remplaçant dans l’égalité.'];
+ return ['Relis ce qu’il faut trouver.',`Essaie la méthode « ${skill.method1} ».`,'Effectue le calcul, puis vérifie si ta réponse est plausible.'];
 }
 function includeProblems(questions){
  const perSkill=new Map();
@@ -409,6 +414,6 @@ function printExercises(codes,level,count,content){
  for(const question of questions)groups.get(question.code).push(question);
  return [...groups.values()].flat();
 }
-const api={catalog,byCode,fmt,esc,poolFor,makeProblem,generate,completeSession,grade,answerText,strategy,diagram,summary,numeric,recommended,includeProblems,contextualize,printLimit,printExercises};
+const api={catalog,byCode,fmt,esc,poolFor,makeProblem,generate,completeSession,grade,answerText,strategy,diagram,summary,numeric,recommended,includeProblems,contextualize,hints,printLimit,printExercises};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else g.MentalEngine=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

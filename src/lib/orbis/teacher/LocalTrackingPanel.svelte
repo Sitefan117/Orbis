@@ -2,13 +2,14 @@
   import { onMount } from 'svelte';
   import { worldLabels } from '$lib/orbis/catalog/games';
   import { clearLocalActivityEvents, getLocalActivityEvents, getLocalGameSaves, type LocalSaveEnvelope } from '$lib/orbis/persistence/local-store';
-  import type { ActivityEvent } from '$lib/orbis/results/contract';
+  import type { ActivityEvent, ActivitySourceId } from '$lib/orbis/results/contract';
   import { studentStorageScope } from '$lib/orbis/identity/local-student';
   import { GEOMETRY_FIGURES } from '$lib/games/geometrie/figures';
   import { csvCell } from './csv';
 
   let events = $state<ActivityEvent[]>([]);
   let saves = $state<LocalSaveEnvelope[]>([]);
+  const activityLabel = (id: ActivitySourceId) => id === 'atelier_calcul_mental' ? 'Atelier de calcul mental' : worldLabels[id];
 
   const totals = $derived.by(() => {
     const questions = events.reduce((sum, event) => sum + event.questionCount, 0);
@@ -82,7 +83,7 @@
     const header = ['Élève', 'Jeu', 'Activité', 'Notion', 'Date', 'Durée (s)', 'Questions', 'Réussites', 'Erreurs', 'Types d’erreurs', 'Aides', 'Synchronisation'];
     const rows = sortedEvents.map((event) => [
       event.studentName,
-      worldLabels[event.gameId],
+      activityLabel(event.gameId),
       event.activityId,
       event.skillId ?? '',
       event.occurredAt,
@@ -186,7 +187,7 @@
           {#each sortedEvents as event (event.eventId)}
             <tr>
               <td><strong>{event.studentName}</strong></td>
-              <td><strong>{worldLabels[event.gameId]}</strong><small>{event.activityId}{event.skillId ? ` · ${event.skillId}` : ''}</small></td>
+              <td><strong>{activityLabel(event.gameId)}</strong><small>{event.activityId}{event.skillId ? ` · ${event.skillId}` : ''}</small></td>
               <td>{formatDate(event.occurredAt)}{#if event.durationSeconds !== undefined}<small>{event.durationSeconds} s</small>{/if}</td>
               <td><strong class:low={percentage(event) < 60}>{event.correctCount}/{event.questionCount} · {percentage(event)}%</strong></td>
               <td>{event.errorCount} erreur(s){#if event.hintsUsed !== undefined}<small>{event.hintsUsed} aide(s)</small>{/if}{#if event.errorFamilies.length}<small>{event.errorFamilies.join(', ')}</small>{/if}</td>
