@@ -19,8 +19,8 @@ window.bureauQuotidien = (() => {
       (a, b, c) => `Noa rassemble ${a} enveloppes qui contiennent la même somme. Après avoir payé ${b} francs pour son stand, il lui reste ${c} francs.`, -1],
     [2, 'La sortie en bus', 'francs', 'le prix du billet d’un élève',
       (a, b, c) => `Le groupe paie ${b} francs de réservation, puis le même prix pour chacun des ${a} billets. Le total est de ${c} francs.`],
-    [3, 'Le rangement du matériel', 'balles', 'le nombre de balles par filet',
-      (a, b, c) => `L’équipe vide ${a} filets qui contiennent le même nombre de balles. Elle en écarte ${b} qui sont abîmées. Il reste ${c} balles utilisables.`, -1],
+    [3, 'Le rangement du matériel', 'ballons', 'le nombre de ballons par filet',
+      (a, b, c) => `L’équipe vide ${a} filets qui contiennent le même nombre de ballons. Elle en écarte ${b} qui sont abîmés. Il reste ${c} ballons utilisables.`, -1],
     [4, 'Les semis du jardin', 'graines', 'le nombre de graines par godet',
       (a, b, c) => `Des élèves mettent le même nombre de graines dans chacun des ${a} godets et gardent ${b} graines de côté. Ils utilisent ainsi ${c} graines en tout, réserve comprise.`],
     [5, 'Le retour des livres', 'livres', 'le nombre de livres par chariot',
@@ -43,8 +43,9 @@ window.bureauQuotidien = (() => {
     const [theme, title, unit, role, describe, sign = 1] = stories[index];
     const [category, alt, scene] = scenes[theme];
     const a = 2 + ((seed + index) % 4);
-    const b = 3 + ((seed * 2 + index) % 7);
-    const x = 6 + ((seed * 3 + index * 2) % 13);
+    const scale = theme === 0 ? 10 : 1;
+    const b = scale * (3 + ((seed * 2 + index) % 7));
+    const x = scale * (6 + ((seed * 3 + index * 2) % 13));
     const total = a * x + sign * b;
     const operator = sign === 1 ? '+' : '−';
     return {
