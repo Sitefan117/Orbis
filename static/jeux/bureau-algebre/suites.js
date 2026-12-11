@@ -2,6 +2,7 @@
 window.bureauSuites = (() => {
   'use strict';
 
+  const dailyRooms = new Map([['Quai des deux gestes', 'quai'], ['Papeterie des indices', 'papeterie'], ['Archives de l’enquête', 'archives']]);
   const { question, choice, numeric, guided, evidence, equality, group, tokens, tokenBox, parcel, parcels, linkedCases: pairs, nextDistinct, object: cardboard, sachet, sachetKey } = window.bureauDossiers;
   const times = (n, value = 'x') => n === 1 ? String(value) : n + ' · ' + value;
   const roomProof = 'Preuve enregistrée dans ton carnet.';
@@ -330,14 +331,18 @@ window.bureauSuites = (() => {
     return { name, build(round) {
       const seed = round % 12;
       const cases = labels.map((title, i) => ({ title, steps: generate(3 * seed + i, i).steps }));
-      const practices = labels.map((_, i) => generate(3 * seed + 3 + i, i).exercise);
+      const daily = dailyRooms.get(name);
+      const practices = labels.map((_, i) => daily
+        ? window.bureauQuotidien.practice(daily, i, seed)
+        : generate(3 * seed + 3 + i, i).exercise);
       const fields = Array.from({ length: testCount }, (_, i) => {
         const sample = generate(120 + 3 * seed + i, i).exercise;
         return sample.fields.map((field, j) => ({ ...field, name: 'proof' + i + '-' + j,
           visual: '<p>' + sample.text + '</p>' + sample.visual }));
       }).flat();
+      const report = { title: 'Le dossier à vérifier', text: 'Résous chaque situation à partir du dessin.', fields };
       return { art: art + '.jpg', atlas, stops, competence, proof: roomProof, examples: cases, practices,
-        report: { title: 'Le dossier à vérifier', text: 'Résous chaque situation à partir du dessin.', fields } };
+        report: daily ? window.bureauQuotidien.report(daily, seed, report) : report };
     } };
   }
 

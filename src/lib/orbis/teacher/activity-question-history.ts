@@ -8,6 +8,7 @@ export type ActivityAttempt = {
   durationSeconds: number | null;
   blockDurationSeconds: number | null;
   recordedNumber?: number;
+  stage?: 'first' | 'retry';
 };
 
 export type ActivityQuestion = {

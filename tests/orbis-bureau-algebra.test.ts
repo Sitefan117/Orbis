@@ -13,7 +13,7 @@ assert(orbisHost);
 assert.equal(bureauClient.match(supabaseHost)?.[1], orbisHost, 'Le jeu doit utiliser le même projet Supabase qu’Orbis.');
 
 const context = createContext({ window: {} });
-for (const file of ['dossiers.js', 'suites.js', 'sauvegarde.js']) {
+for (const file of ['dossiers.js', 'ecritures.js', 'quotidien.js', 'suites.js', 'sauvegarde.js']) {
   runInContext(readFileSync(join('static', 'jeux', 'bureau-algebre', file), 'utf8'), context);
 }
 const { bureauSuites, bureauSync } = context.window;
@@ -45,6 +45,33 @@ for (const build of [context.window.bureauDossiers.depot, context.window.bureauD
     }
   }
 }
+const written = context.window.bureauEcritures;
+assert(written.matches('34 = 6 + 4x', '4 · x + 6 = 34', 'equation'));
+assert(written.matches('4x + 6 − 6 = 34 − 6', '4 · x = 28', 'equation'));
+assert(!written.matches('x = 7', '4 · x = 28', 'equation'));
+assert(written.matches('34 = 6 + 7 × 4', '4 · 7 + 6 = 34', 'verification'));
+assert(!written.matches('34 = 34', '4 · 7 + 6 = 34', 'verification'));
+assert(!written.isEquality('x//3 = 0'));
+const dailyScenes = new Set<string>();
+for (const name of ['Quai des deux gestes', 'Papeterie des indices', 'Archives de l’enquête']) {
+  const room = bureauSuites.find((entry: {name: string}) => entry.name === name);
+  for (let seed = 0; seed < 12; seed++) {
+    const { practices, report } = room.build(seed);
+    assert(report.autonomous);
+    assert(report.fields.some((field: {format?: string}) => field.format === 'verification'));
+    for (const task of [...practices, report]) {
+      const scene = task.visual.match(/daily-picture daily-(\w+)/)?.[1];
+      assert(scene);
+      dailyScenes.add(scene);
+      for (const field of task.fields) {
+        if (field.format) assert(written.matches(field.answer, field.answer, field.format));
+        if (field.name === 'model' || field.name === 'verify') assert(!task.visual.includes(field.answer));
+      }
+    }
+  }
+}
+assert.equal(dailyScenes.size, 6);
+
 const firstTrial = bureauSuites[0].build(0).examples[0].steps[0];
 assert.match(firstTrial.clue.text, /Calcule 2 · 3 \+ 1\./);
 assert.doesNotMatch(firstTrial.clue.visual, /7 jetons|token-box/);
@@ -113,4 +140,6 @@ const block = { ...correct, event_id: 'block', duration_seconds: 21, metadata: {
 const grouped = summarizeBureauProgress([], [block]);
 assert.equal(grouped[3].questions[0].history[0].blockDurationSeconds, 21);
 assert.equal(grouped[3].questions[0].history[0].durationSeconds, null);
+const firstRendition = { ...block, metadata: { ...block.metadata, submissionStage: 'first' } };
+assert.equal(summarizeBureauProgress([], [firstRendition])[3].questions[0].history[0].stage, 'first');
 console.log('Bureau d’algèbre : facteurs distincts, fusion de deux appareils et essais dédupliqués.');

@@ -27,6 +27,7 @@
           {#each question.history as attempt (attempt.id)}
             <li value={attempt.recordedNumber} class:chosen={!!selectedEventId && attempt.eventId === selectedEventId}>
               <span><strong>{attempt.response}</strong> · {attempt.correct ? 'Juste' : 'Incorrect'}</span>
+              {#if attempt.stage}<span> · {attempt.stage === 'first' ? 'Premier rendu' : 'Reprise'}</span>{/if}
               {#if attempt.durationSeconds !== null}
                 <span> · {time(attempt.durationSeconds)}</span>
               {:else if attempt.blockDurationSeconds !== null}

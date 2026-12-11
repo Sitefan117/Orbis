@@ -31,6 +31,7 @@ window.bureauSync = (() => {
     return {
       ...newer,
       theoryBits, theory: theoryBits.map(theoryPrefix),
+      autonomySubmitted: Boolean(older.autonomySubmitted || newer.autonomySubmitted),
       practised: Boolean(older.practised || newer.practised),
       passed: Boolean(older.passed || newer.passed)
     };

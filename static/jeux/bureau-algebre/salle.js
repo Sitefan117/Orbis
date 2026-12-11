@@ -39,10 +39,11 @@
   const canVisitRoom = (index, unlocked) => Number.isInteger(index) && index >= 0 &&
     index < roomNames.length && (previewAllRooms || index <= unlocked);
   const readCounter = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
-  const freshRecord = () => ({ theory: [0, 0, 0], theoryBits: [0, 0, 0], practised: false, passed: false });
+  const freshRecord = () => ({ theory: [0, 0, 0], theoryBits: [0, 0, 0], autonomySubmitted: false, practised: false, passed: false });
   const readRecord = saved => ({
     theory: [0, 1, 2].map(index => theoryPrefix(theoryMask(saved, index))),
     theoryBits: [0, 1, 2].map(index => theoryMask(saved, index)),
+    autonomySubmitted: saved?.autonomySubmitted === true,
     practised: saved?.practised === true || (saved?.practised === undefined && saved?.passed === true),
     passed: saved?.passed === true
   });
@@ -147,7 +148,7 @@
     else if (measuring && clockStarted === null && panel.open) clockStarted = performance.now();
   });
 
-  function activity(phase, variant, items, isBlock = false) {
+  function activity(phase, variant, items, isBlock = false, submissionStage) {
     if (!sync || !items.length) return undefined;
     const duration = elapsedAttempt();
     const index = campaign.room;
@@ -160,7 +161,8 @@
     };
     const detail = items.map(({ field, value, correct, position, context }) => {
       const option = field.options?.find(([id]) => id === value);
-      const response = option ? text(option[1]) :
+      const response = option ? text(option[1]) : field.format
+        ? window.bureauEcritures.writtenResponse(value) :
         typeof value === 'string' && /^[-−+0-9/\s]{1,24}$/.test(value.trim()) ? value.trim() : 'Format non reconnu';
       return {
         questionId: prefix + '-' + field.name + (field.revised ? '-rev2' : ''), questionIndex: position,
@@ -174,7 +176,7 @@
       event_id: crypto.randomUUID(), activity_id: prefix, skill_id: 'algebre.salle-' + index,
       correct_count: correct, question_count: detail.length, error_count: detail.length - correct,
       response_details: detail, activity_kind: 'game', occurred_at: new Date().toISOString(), duration_seconds: duration,
-      metadata: { roomIndex: index, round, phase, timingScope: isBlock ? 'block' : 'question', roomValidated: phase === 'test' && record().passed }
+      metadata: { roomIndex: index, round, phase, ...(submissionStage ? { submissionStage } : {}), timingScope: isBlock ? 'block' : 'question', roomValidated: phase === 'test' && record().passed }
     };
   }
 
@@ -387,8 +389,15 @@
       proof: 'Affaire classée. Tu as comparé les deux poids.', examples, practices, report };
   }
 
-  function options(question) {
-    const answers = question.options?.map(([value, label]) => `
+  function options(question, shuffle = false) {
+    const choices = question.options?.slice();
+    if (shuffle && choices) {
+      for (let i = choices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [choices[i], choices[j]] = [choices[j], choices[i]];
+      }
+    }
+    const answers = choices?.map(([value, label]) => `
       <label class="answer"><input type="radio" name="${question.name}" value="${value}" required><span>${label}</span></label>`).join('');
     const plainInteger = /^\d+$/.test(question.answer);
     return `<fieldset class="check-field" data-field="${question.name}">
@@ -398,7 +407,9 @@
     </fieldset>`;
   }
 
-  function matchesAnswer(value, expected) {
+  function matchesAnswer(value, question) {
+    const expected = question.answer;
+    if (question.format) return window.bureauEcritures.matches(value, expected, question.format);
     const actual = value?.trim();
     if (!/^-?\d+(?:\/\d+)?$/.test(expected) || !actual) return actual === expected;
     const normalized = actual.replace(/−/g, '-').replace(/\s*\/\s*/g, '/');
@@ -492,11 +503,13 @@
   function openExercise(test = false, variant = 0) {
     if (test && record().passed && !previewAllRooms) { showTestResult(); return; }
     const exercise = test ? dossier.report : dossier.practices[variant];
+    const autonomous = test && exercise.autonomous;
+    const activityVariant = autonomous ? 'autonomie' : exercise.variant ?? variant;
     openPanel(test ? 2 : 1, exercise.title, `
       <p>${exercise.text}</p>
       <div id="exercise-visual">${exercise.visual ?? ''}</div>
       <form id="exercise-form">
-        ${exercise.fields.map(options).join('')}
+        ${exercise.fields.map(field => options(field, test)).join('')}
         <div class="actions"><button type="submit">${test ? 'Vérifier le test' : 'Valider'}</button>
         ${test ? '' : '<button type="button" class="quiet" id="exercise-hint">Un indice</button>'}</div>
         <p id="feedback" class="feedback" role="status"></p>
@@ -514,10 +527,12 @@
       const form = event.currentTarget;
       const answers = new FormData(form);
       const submissions = [];
+      const submissionStage = autonomous ? record().autonomySubmitted ? 'retry' : 'first' : undefined;
+      if (autonomous) record().autonomySubmitted = true;
       const results = exercise.fields.map((question, position) => {
-        const { name, answer } = question;
+        const { name } = question;
         const value = answers.get(name);
-        const correct = matchesAnswer(value, answer);
+        const correct = matchesAnswer(value, question);
         const field = form.querySelector('[data-field="' + name + '"]');
         if (!accepted.has(name) || accepted.get(name) !== value) {
           const context = field.querySelector('figcaption')?.innerText ??
@@ -536,12 +551,12 @@
       });
       if (!results.every(Boolean)) {
         $('#feedback').textContent = 'Reprends les réponses marquées « À revoir ».';
-        save(activity(test ? 'test' : 'exercice', variant, submissions, exercise.fields.length > 1));
+        save(activity(test ? 'test' : 'exercice', activityVariant, submissions, exercise.fields.length > 1, submissionStage));
         return;
       }
       if (test) record().passed = true;
       else record().practised = true;
-      save(activity(test ? 'test' : 'exercice', variant, submissions, exercise.fields.length > 1));
+      save(activity(test ? 'test' : 'exercice', activityVariant, submissions, exercise.fields.length > 1, submissionStage));
       if (test) {
         showTestResult();
         return;

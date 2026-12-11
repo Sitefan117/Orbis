@@ -187,6 +187,19 @@ dialog::backdrop { background:#271b25a8; }
 .counter.leaving { position:absolute; top:.1rem; right:-.45rem; animation:lift .55s ease both; }
 @keyframes lift { to { transform:translateY(-1.35rem); opacity:0; } }
 .measure figcaption { margin-top:.55rem; font-size:.96rem; }
+.daily-case { display:grid; grid-template-columns:minmax(8rem,13rem) minmax(0,1fr); gap:.8rem; margin:.65rem 0 1rem; padding:.6rem; background:#e8d2aa; border:1px solid #8d6949; }
+.daily-picture { background-image:url('art/quotidien-carton.jpg'); background-size:300% 200%; aspect-ratio:1; border:1px solid #8d6949; }
+.daily-kitchen { background-position:0 0; }
+.daily-money { background-position:50% 0; }
+.daily-bus { background-position:100% 0; }
+.daily-sport { background-position:0 100%; }
+.daily-garden { background-position:50% 100%; }
+.daily-books { background-position:100% 100%; }
+.daily-case figcaption { display:grid; align-content:center; gap:.35rem; }
+@media (max-width:540px) {
+  .daily-case { grid-template-columns:minmax(0,1fr); }
+  .daily-picture { width:min(100%,10rem); }
+}
 .equation { padding:.28rem .55rem; border-left:.24rem solid #315a4b; background:#f3e4bb; font-weight:bold; font-size:1.16rem; }
 .actions { display:flex; flex-wrap:wrap; gap:.65rem; margin:.65rem 0; align-items:center; }
 .feedback { font-weight:bold; }

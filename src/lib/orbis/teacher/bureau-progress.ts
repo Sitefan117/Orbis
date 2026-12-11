@@ -1,6 +1,6 @@
 import type { RemoteActivityEvent, RemoteGameSave } from './remote';
 
-import { observedSeconds, type ActivityQuestion } from './activity-question-history';
+import { observedSeconds, type ActivityAttempt, type ActivityQuestion } from './activity-question-history';
 
 const bureauRooms = [
   'Salle de pesée', 'Dépôt des colis', 'Atelier de tri', 'Laboratoire des essais',
@@ -48,8 +48,10 @@ export function summarizeBureauProgress(saves: RemoteGameSave[], events: RemoteA
     for (const detail of activity.response_details ?? []) {
       if (!detail.questionId || typeof detail.correct !== 'boolean') continue;
       const previous = questions[index].get(detail.questionId);
-      const entry = {
+      const stage = metadata.submissionStage;
+      const entry: ActivityAttempt = {
         id: activity.event_id,
+        ...(stage === 'first' || stage === 'retry' ? { stage } : {}),
         eventId: activity.event_id,
         response: detail.response ?? '—',
         correct: detail.correct,
