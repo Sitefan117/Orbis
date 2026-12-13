@@ -24,6 +24,11 @@
   ['GE05','Calculer le périmètre d’une figure composée',['GE01','GE03'],'geometry','Pour un contour en L inscrit dans un rectangle de 8 m sur 6 m, retire un coin de 3 m sur 2 m. Les longueurs restantes sur ces côtés valent 8 − 3 = 5 m et 6 − 2 = 4 m. Le tour mesure 8 + 6 + 5 + 2 + 3 + 4 = 28 m.','Suis le contour en L au doigt. Repère les côtés non inscrits et cherche-les par différence.'],
   ['GE06','Calculer l’aire d’une figure composée',['GE02','GE04'],'geometry','Pour un sol en L, complète d’abord le rectangle de 8 m sur 6 m. Retire le coin vide de 3 m sur 2 m : 48 − 6 = 42 m².','Trace une ligne pour découper un L en deux rectangles. Vérifie qu’aucune partie n’est comptée deux fois.']
  ];
+ definitions.push(
+  ['GE07','Calculer la longueur d’une ligne brisée',['DC04'],'geometry','Une promenade suit trois chemins de 3 m, 4 m et 2 m. Additionne chaque segment une fois : 3 + 4 + 2 = 9 m.','Suis le trajet ouvert du départ à l’arrivée avec ton doigt. Sur papier, repasse chaque segment déjà compté.'],
+  ['GE08','Calculer l’aire d’un parallélogramme',['GE02'],'geometry','Un parallélogramme a une base de 8 m et une hauteur de 3 m. Découpe le triangle à gauche et déplace-le à droite. Tu obtiens un rectangle de 8 m sur 3 m, de même aire : 24 m².','Sur papier, découpe le triangle situé à gauche de la hauteur et déplace-le à droite. À l’écran, repère la hauteur en pointillés et imagine ce déplacement.'],
+  ['GE09','Calculer l’aire d’un losange',['GE04','PC04'],'geometry','Un losange a des diagonales de 8 m et de 6 m. Ses quatre triangles occupent la moitié du rectangle de 8 m sur 6 m. Calcule 8 × 6 = 48, puis 48 ÷ 2 = 24 m².','Trace les deux diagonales. Sur papier, découpe les quatre triangles pour les comparer au rectangle qui entoure le losange.']
+ );
  function register(chapters,lesson){
   chapters.push({prefix:'CV',title:'Conversions de mesures'},{prefix:'EQ',title:'Équations à une inconnue'},{prefix:'GE',title:'Aires et périmètres'});
   for(const [code,title,pre,type,example,manipulation] of definitions){
@@ -69,6 +74,9 @@
    return out;
   }
   for(let i=2;i<=9;i++)for(let j=2;j<=7;j++){
+   if(s.code==='GE07')out.push({shape:'line',w:i,h:j,lengths:level===1?[i,j,2]:level===2?[i,j,i+1,3]:[i,j,i+1,3,j+2]});
+   if(s.code==='GE08')out.push({shape:'parallelogram',w:i+2,h:j,offset:level===1?1:level===2?2:3});
+   if(s.code==='GE09')out.push({shape:'rhombus',w:2*i,h:2*j});
    const delta=level===3?0.5:0;
    if(['GE01','GE02'].includes(s.code))out.push({shape:'rect',w:i+level+delta,h:j+delta});
    if(s.code==='GE03'){
@@ -142,11 +150,26 @@
  }
  function geometry(s,v){
   const {shape,w,h,cutW,cutH,roof,side}=v;
-  const area=['GE02','GE04','GE06'].includes(s.code),compound=['L','U','house'].includes(shape);
+  const area=['GE02','GE04','GE06','GE08','GE09'].includes(s.code),compound=['L','U','house'].includes(shape);
   const unit=area?'m²':'m',what=area?'aire':'périmètre';
   const n=fmt;
   let prompt,calc,answer,detail,context, shapeLabel;
-  if(shape==='rect'){
+  if(shape==='line'){
+   shapeLabel='ligne brisée ouverte';
+   prompt='Calcule la longueur totale de la ligne brisée.';
+   answer=v.lengths.reduce((sum,n)=>sum+n,0);
+   calc=v.lengths.map(n).join(' + ');
+   detail='Pars du départ et additionne chaque segment une fois, jusqu’à l’arrivée.';
+   context='Le plan montre le trajet d’une guirlande le long de plusieurs murs. Quelle longueur de guirlande faut-il pour suivre ce trajet ?';
+  }else if(shape==='parallelogram'||shape==='rhombus'){
+   const parallelogram=shape==='parallelogram';
+   shapeLabel=parallelogram?'parallélogramme':'losange';
+   prompt=`Calcule l’aire du ${shapeLabel}.`;
+   answer=parallelogram?w*h:w*h/2;
+   calc=parallelogram?`${n(w)} × ${n(h)}`:`(${n(w)} × ${n(h)}) ÷ 2`;
+   detail=parallelogram?'Découpe le triangle le long de la hauteur et déplace-le à droite pour former un rectangle de même aire. Multiplie la base par la hauteur perpendiculaire.':'Les diagonales partagent le losange en quatre triangles. Ils occupent la moitié du rectangle qui l’entoure. Multiplie les deux diagonales, puis divise par deux.';
+   context=parallelogram?'Voici le plan d’un massif en parallélogramme. Quelle surface faut-il recouvrir de paillis ?':'Le plan montre un décor en losange. Quelle surface de papier faut-il pour couvrir ce décor ?';
+  }else if(shape==='rect'){
    shapeLabel=w===h?'carré':'rectangle';
    prompt=`Calcule ${area?'l’aire':'le périmètre'} du ${shapeLabel} de ${n(w)} m sur ${n(h)} m.`;
    calc=area?`${n(w)} × ${n(h)}`:`2 × (${n(w)} + ${n(h)})`;
@@ -184,10 +207,11 @@
    context=area?'Voici le plan d’un massif triangulaire. Quelle surface faut-il recouvrir de paillis ?':'Voici le plan d’un jardin triangulaire. Quelle longueur de bordure faut-il pour en faire le tour ?';
   }
   const model=area?(compound?'Repère les surfaces simples que tu peux réunir ou retirer.':'Repère les mesures perpendiculaires.'):'Repère le contour extérieur.';
-  return {prompt,answers:[answer],labels:[`${area?'Aire':'Périmètre'} en ${unit}`],expected:`${n(answer)} ${unit}`,model,
+  return {prompt,answers:[answer],labels:[`${area?'Aire':shape==='line'?'Longueur':'Périmètre'} en ${unit}`],expected:`${n(answer)} ${unit}`,model,
    detail:`${detail} ${calc} = ${n(answer)} ${unit}.`,context,figure:draw(v,area,shapeLabel)};
  }
  function draw(v,area,label){
+  if(['line','parallelogram','rhombus'].includes(v.shape))return drawAdded(v);
   const {shape,w,h,cutW,cutH,roof,side,offset}=v;
   const pts=shape==='rect'?[[0,0],[w,0],[w,h],[0,h]]:
    shape==='L'?[[0,0],[w,0],[w,h-cutH],[w-cutW,h-cutH],[w-cutW,h],[0,h]]:
@@ -225,6 +249,39 @@
    spoken.push(`autres côtés ${fmt(iso?side:h)} m et ${fmt(side)} m`);
   }
   return `<svg class="math-figure" viewBox="0 0 330 175" role="img" aria-label="${label} : ${spoken.join(', ')}"><polygon points="${pts.map(([x,y])=>X(x)+','+Y(y)).join(' ')}"/>${extra}${labels}</svg>`;
+ }
+ function drawAdded(v){
+  const {shape,w,h,offset=0,lengths=[]}=v;
+  const text=(x,y,value)=>`<text x="${x}" y="${y}" text-anchor="middle">${value}</text>`;
+  if(shape==='line'){
+   const points=[[0,0]];
+   const directions=[[1,0],[0,1],[1,0],[0,-1],[1,0]];
+   lengths.forEach((length,i)=>{
+    const [x,y]=points.at(-1),[dx,dy]=directions[i];
+    points.push([x+dx*length,y+dy*length]);
+   });
+   const minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));
+   const scale=Math.min(240/points.at(-1)[0],85/Math.max(1,maxY-minY));
+   const X=x=>40+x*scale,Y=y=>115-(y-minY)*scale;
+   const labels=lengths.map((n,i)=>{
+    const [x,y]=points[i],[u,z]=points[i+1];
+    return text(X((x+u)/2)+(x===u?24:0),Y((y+z)/2)-(x===u?0:12),fmt(n)+' m');
+   }).join('');
+   return `<svg class="math-figure" viewBox="0 0 330 175" role="img" aria-label="Trajet ouvert, segments successifs de ${lengths.map(fmt).join(', ')} m"><polyline fill="none" stroke="currentColor" stroke-width="2" points="${points.map(([x,y])=>X(x)+','+Y(y)).join(' ')}"/>${labels}${text(40,150,'Départ')}${text(X(points.at(-1)[0]),150,'Arrivée')}</svg>`;
+  }
+  const para=shape==='parallelogram',span=w+offset,scale=Math.min(215/span,95/h);
+  const X=x=>55+x*scale,Y=y=>135-y*scale;
+  const points=para?[[0,0],[w,0],[w+offset,h],[offset,h]]:[[w/2,0],[w,h/2],[w/2,h],[0,h/2]];
+  const path=(a,b,c,d)=>`<path class="math-guide" d="M${X(a)},${Y(b)} L${X(c)},${Y(d)}"/>`;
+  let guides,labels;
+  if(para){
+   guides=path(offset,0,offset,h)+`<path class="math-guide" d="M${X(offset)},${Y(0)-8} h8 v8"/>`;
+   labels=text(X(w/2),157,fmt(w)+' m')+text(X(offset)+26,Y(h/2),fmt(h)+' m');
+  }else{
+   guides=path(0,h/2,w,h/2)+path(w/2,0,w/2,h);
+   labels=text(X(w/2)-30,Y(h/2)-9,fmt(w)+' m')+text(X(w/2)+26,Y(h*0.75),fmt(h)+' m');
+  }
+  return `<svg class="math-figure" viewBox="0 0 330 175" role="img" aria-label="${para?'Parallélogramme, base et hauteur perpendiculaire':'Losange, diagonales perpendiculaires'} de ${fmt(w)} m et ${fmt(h)} m"><polygon points="${points.map(([x,y])=>X(x)+','+Y(y)).join(' ')}"/>${guides}${labels}</svg>`;
  }
  function question(s,spec,level){
   const data=s.type==='conversion'?convert(s,spec):s.type==='equation'?equation(spec):geometry(s,spec);

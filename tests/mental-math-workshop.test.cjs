@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=process.argv[2]?path.resolve(process.argv[2]):path.resolve(__dirname,'../static/cours/maths/calcul-mental/atelier');
 const ctx=vm.createContext({});for(const file of ['catalogue','applied','extensions','engine','extension-pages'])vm.runInContext(fs.readFileSync(path.join(root,'assets',file+'.js'),'utf8'),ctx);const E=ctx.MentalEngine;
 const legacy=E.catalog.skills.filter(s=>!s.extension), extensions=E.catalog.skills.filter(s=>s.extension);
-let cases=0;assert.equal(legacy.length,52);assert.equal(extensions.length,35);assert.equal(new Set(E.catalog.skills.map(s=>s.code)).size,E.catalog.skills.length);
+let cases=0;assert.equal(legacy.length,52);assert.equal(extensions.length,38);assert.equal(new Set(E.catalog.skills.map(s=>s.code)).size,E.catalog.skills.length);
 for(const s of legacy){assert(s.method1&&s.method2&&s.manipulation);for(const level of [1,2,3]){
  const pool=E.poolFor(s.code,level);assert(pool.length>0);
  for(const spec of pool){const p=E.makeProblem(s.code,spec);cases++;assert(p.answers.every(n=>Number.isFinite(n)&&n>=0),p.key);assert(!(p.op==='/'&&p.b===0));
@@ -115,7 +115,7 @@ for(const code of customCodes){
 }
 assert.throws(()=>E.printExercises(['FR01'],1,501,'both'),/1000 exercices/);
 const applied=extensions.filter(s=>['CV','EQ','GE'].includes(s.chapter));
-assert.equal(applied.length,14);
+assert.equal(applied.length,17);
 const compoundPractice=ctx.MentalExtensionPages.dossierQuestions(E.byCode.get('GE06')).filter(p=>p.level===3&&p.phase==='practice');
 assert.deepEqual([...new Set(compoundPractice.map(p=>p.spec.shape))].sort(),['L','U','house']);
 const durationPractice=ctx.MentalExtensionPages.dossierQuestions(E.byCode.get('CV04')).filter(p=>p.phase==='practice');
@@ -133,11 +133,16 @@ for(const s of applied)for(const level of [1,2,3])for(const spec of E.poolFor(s.
   if(spec.h!==undefined)assert.deepEqual([...p.answers],spec.reverse?[spec.h,spec.min]:[spec.h*60+spec.min],p.key);
   else assert(Math.abs(p.answers[0]-(spec.from===spec.big?spec.n*spec.factor:spec.n/spec.factor))<1e-6,p.key);
  }else{
+  if(s.code==='GE07'){
+   assert.equal(p.answers[0],spec.lengths.reduce((sum,n)=>sum+n,0));
+   assert(p.figure.includes('<polyline'));
+   continue;
+  }
   const points=p.figure.match(/points="([^"]+)"/)[1].split(' ').map(point=>point.split(',').map(Number));
-  const len=points.length, scale=Math.abs(points[1][0]-points[0][0])/spec.w;
+  const len=points.length, scale=s.code==='GE09'?Math.abs(points[1][0]-points[3][0])/spec.w:Math.abs(points[1][0]-points[0][0])/spec.w;
   let perimeter=0,area=0;
   points.forEach(([x,y],i)=>{const [u,v]=points[(i+1)%len];perimeter+=Math.hypot(u-x,v-y)/scale;area+=x*v-y*u;});
-  const expected=['GE02','GE04','GE06'].includes(s.code)?Math.abs(area)/(2*scale**2):perimeter;
+  const expected=['GE02','GE04','GE06','GE08','GE09'].includes(s.code)?Math.abs(area)/(2*scale**2):perimeter;
   assert(Math.abs(p.answers[0]-expected)<1e-7,p.key);
  }
 }

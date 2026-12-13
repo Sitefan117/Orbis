@@ -49,7 +49,10 @@
     ['GE03','Calculer le périmètre d’un triangle','Maths'],
     ['GE04','Calculer l’aire d’un triangle','Maths'],
     ['GE05','Calculer le périmètre d’une figure composée','Maths'],
-    ['GE06','Calculer l’aire d’une figure composée','Maths']
+    ['GE06','Calculer l’aire d’une figure composée','Maths'],
+    ['GE07','Calculer la longueur d’une ligne brisée','Maths'],
+    ['GE08','Calculer l’aire d’un parallélogramme','Maths'],
+    ['GE09','Calculer l’aire d’un losange','Maths']
   ].map(([code, label, branch]) => ({ code, label, branch }));
   const defaultStudents: Student[] = ['KB','DM','TD','DR','ND','TJ'].map(name => ({ id: name, name }));
   let students = $state<Student[]>(defaultStudents);
