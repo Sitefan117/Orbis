@@ -241,3 +241,6 @@ input[type="text"] { max-width:100%; min-width:min(100%,16rem); }
 .help-members { justify-content:space-between; margin:.6rem 0; }
 .help-groups { display:flex; flex-wrap:wrap; gap:.3rem; }
 .help-fixed { display:flex; align-items:center; gap:.35rem; padding:.3rem; border:1px dashed #8d6949; }
+
+.daily-case figcaption span { line-height:1.75; }
+#panel-content p, .evidence-strip figcaption { line-height:1.65; }

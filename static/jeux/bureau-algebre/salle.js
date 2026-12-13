@@ -271,12 +271,33 @@
     $('#follow-guide').hidden ? stops[0].focus() : $('#follow-guide').focus();
   }
 
+  function separateInformation() {
+    const nodes = [];
+    for (const block of content.querySelectorAll('p:not(.equation), figcaption')) {
+      if (block.closest('.equation, fieldset, .feedback')) continue;
+      const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+    }
+    for (const node of new Set(nodes)) {
+      // Les deux reçus « Pour 1… Pour 2… » restent regroupés pour la comparaison.
+      const parts = node.textContent.split(/(?<=\.)\s+(?!(?:Pour 2)\b)(?=[\p{Lu}\d]|x\b)/u);
+      if (parts.length < 2) continue;
+      const fragment = document.createDocumentFragment();
+      parts.forEach((part, index) => {
+        if (index) fragment.append(document.createElement('br'));
+        fragment.append(document.createTextNode(part));
+      });
+      node.replaceWith(fragment);
+    }
+  }
+
   function openPanel(phase, title, html) {
     $('#panel-kicker').textContent = typeof phase === 'number' ? phases[phase] : phase;
     panel.dataset.phase = typeof phase === 'number' ? String(phase) : '';
     const heading = $('#panel-title');
     heading.textContent = title;
     content.innerHTML = html;
+    separateInformation();
     if (!panel.open) panel.showModal();
     panel.scrollTop = 0;
     heading.focus();
