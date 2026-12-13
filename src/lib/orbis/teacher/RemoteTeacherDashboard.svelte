@@ -7,6 +7,7 @@
   import { bureauActivityLabel, summarizeBureauProgress } from './bureau-progress';
   import ActivityQuestionHistory from './ActivityQuestionHistory.svelte';
   import { activityQuestionHistory } from './activity-question-history';
+  import { activityDurationSeconds, formatActivityDuration } from './activity-duration';
   import { worlds } from '$lib/orbis/catalog/games';
 
   let { classes, students, documents = [] }: { classes: OrbisClass[]; students: OrbisStudent[]; documents?: Array<{ student_id: string; document_kind: 'cv' | 'letter'; content: Record<string, string>; updated_at: string }> } = $props();
@@ -78,7 +79,7 @@
   const successRate = $derived(totalQuestions ? Math.round(totalCorrect / totalQuestions * 100) : 0);
   const activitiesWithDuration = $derived(filteredActivities.filter((item) => item.duration_seconds !== null));
   const activitiesWithHints = $derived(filteredActivities.filter((item) => item.hints_used !== null));
-  const totalDuration = $derived(activitiesWithDuration.reduce((sum, item) => sum + (item.duration_seconds ?? 0), 0));
+  const totalDuration = $derived(activitiesWithDuration.reduce((sum, item) => sum + (activityDurationSeconds(item) ?? 0), 0));
   const totalErrors = $derived(filteredActivities.reduce((sum, item) => sum + item.error_count, 0));
   const totalHints = $derived(activitiesWithHints.reduce((sum, item) => sum + (item.hints_used ?? 0), 0));
   const successRing = $derived(`conic-gradient(#2b795b ${successRate}%, #dfe9df 0)`);
@@ -180,13 +181,13 @@
     if (title) return title;
     if (id === 'course-mesures-premiers-pas' || id === 'static-mesures-premiers-pas') return 'Mesures et conversions avec Noireau';
     return id.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()); }
-  function duration(seconds: number) { if (seconds < 60) return `${seconds} s`; const minutes = Math.round(seconds / 60); return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`; }
+  const duration = formatActivityDuration;
   function chooseStudent(studentId: string) { selectedStudentId = studentId; }
   function exportRows(): ResultExportRow[] {
     return filteredActivities.map((item) => ({
       student: studentName(item.student_id), classroom: classNameForStudent(item.student_id), game: gameName(item.game_id),
       activity: gameName(item.activity_id), skill: item.skill_id ? gameName(item.skill_id) : '', correct: item.correct_count,
-      questions: item.question_count, errors: item.error_count, hints: item.hints_used, durationSeconds: item.duration_seconds, occurredAt: item.occurred_at
+      questions: item.question_count, errors: item.error_count, hints: item.hints_used, durationSeconds: activityDurationSeconds(item), occurredAt: item.occurred_at
     }));
   }
   function exportScope() {
@@ -362,7 +363,7 @@
               <td>{item.activity_kind === 'course' ? 'Cours' : 'Jeu'}</td>
               <td><strong>{item.correct_count}/{item.question_count}</strong></td>
               <td>{item.error_count}</td>
-              <td>{item.duration_seconds === null ? '—' : item.game_id === 'bureau_algebre' ? `${item.duration_seconds} s` : duration(item.duration_seconds)}</td>
+              <td>{activityDurationSeconds(item) === null ? '—' : duration(activityDurationSeconds(item)!)}</td>
               <td>{new Date(item.occurred_at).toLocaleDateString('fr-CH', { timeZone: 'Europe/Zurich' })}</td>
             </tr>
             {#if expandedEvent?.event_id === item.event_id}
@@ -398,7 +399,7 @@
     <article class="panel response-detail-panel">
       <h3>Détail des réponses</h3>
       <p class="empty">Les traces servent à préparer un feedback ciblé ; elles ne remplacent pas l’observation de l’élève.</p>
-      <div class="table-wrap"><table><thead><tr><th>Jeu</th><th>Catégorie</th><th>Compétence</th><th>#</th><th>Question</th><th>Réponse</th><th>Attendu</th><th>Résultat</th><th>Essais</th><th>Indices</th><th>Temps</th></tr></thead><tbody>{#each selectedResponses as response}<tr><td>{gameName(response.game)}</td><td>{response.category ?? '—'}</td><td>{skillLabel(response.skill)}</td><td>{response.questionIndex + 1}</td><td>{response.prompt ?? '—'}</td><td>{response.response ?? '—'}</td><td>{response.expected ?? '—'}</td><td><span class:correct-response={response.correct} class:error-response={!response.correct}>{response.correct ? 'Juste' : 'À reprendre'}</span></td><td>{response.attempts ?? '—'}</td><td>{response.hintsUsed ?? '—'}</td><td>{(response.attemptDurationSeconds ?? response.durationSeconds) != null ? `${response.attemptDurationSeconds ?? response.durationSeconds} s` : '—'}</td></tr>{/each}</tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>Jeu</th><th>Catégorie</th><th>Compétence</th><th>#</th><th>Question</th><th>Réponse</th><th>Attendu</th><th>Résultat</th><th>Essais</th><th>Indices</th><th>Temps</th></tr></thead><tbody>{#each selectedResponses as response}<tr><td>{gameName(response.game)}</td><td>{response.category ?? '—'}</td><td>{skillLabel(response.skill)}</td><td>{response.questionIndex + 1}</td><td>{response.prompt ?? '—'}</td><td>{response.response ?? '—'}</td><td>{response.expected ?? '—'}</td><td><span class:correct-response={response.correct} class:error-response={!response.correct}>{response.correct ? 'Juste' : 'À reprendre'}</span></td><td>{response.attempts ?? '—'}</td><td>{response.hintsUsed ?? '—'}</td><td>{(response.attemptDurationSeconds ?? response.durationSeconds) != null ? duration((response.attemptDurationSeconds ?? response.durationSeconds)!) : '—'}</td></tr>{/each}</tbody></table></div>
     </article>
   {/if}
 </section>

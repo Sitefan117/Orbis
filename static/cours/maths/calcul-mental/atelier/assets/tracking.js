@@ -34,15 +34,16 @@
   }
   return {
    beginQuestion(){questionTime=clock();},
-   questionSeconds(){return Math.min(86400,Math.round((clock()-questionTime)/1000));},
+   questionSeconds(){return Math.min(86400,Math.max(0,clock()-questionTime)/1000);},
    finish(mode,planned,items,update){
     if(finished)return;
     finished=true;
-    const durationSeconds=Math.min(86400,Math.round(clock()/1000));
+    const activeDurationMilliseconds=Math.min(86400000,Math.max(0,clock()));
+    const durationSeconds=Math.round(activeDurationMilliseconds/1000);
     document.removeEventListener('visibilitychange',visibility);
     if(!items.length){update('Aucune réponse à transmettre.');dispose();return;}
     if(!frame||!g.crypto?.randomUUID){update('Ouvre l’atelier depuis Orbis pour transmettre ton bilan.');dispose();return;}
-    report={id:g.crypto.randomUUID(),mode,planned,items,durationSeconds};
+    report={id:g.crypto.randomUUID(),mode,planned,items,durationSeconds,activeDurationMilliseconds};
     acknowledge=update;
     update('Transmission du bilan en cours…');
     timer=setTimeout(()=>update('La transmission du bilan n’a pas encore été confirmée.'),10000);

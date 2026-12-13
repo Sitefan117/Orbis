@@ -1,12 +1,9 @@
 <script lang="ts">
   import type { ActivityQuestion } from './activity-question-history';
+  import { formatActivityDuration as time } from './activity-duration';
 
   let { questions, selectedEventId }: { questions: ActivityQuestion[]; selectedEventId?: string } = $props();
 
-  function time(seconds: number) {
-    if (seconds < 60) return `${seconds} s`;
-    return `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
-  }
 </script>
 
 {#if questions.length}

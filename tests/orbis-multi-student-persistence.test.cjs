@@ -51,6 +51,16 @@ for (const [userId, name, completed] of pupils) {
   }
 }
 const events = store.getPendingActivityEvents();
+const before = JSON.stringify(events);
+const precise = store.createLocalActivityEvent({ studentName: 'Test', world: 'atelier_calcul_mental',
+  mission: 'Entraînement', score: 0, total: 1, durationSeconds: 0,
+  metadata: { activeDurationMilliseconds: 123.45 },
+  responseDetails: [{ questionIndex: 0, prompt: '1,2 + 0,9', response: '99999', expected: '2,1',
+    correct: false, durationSeconds: 0, attemptDurationSeconds: 0.12345 }] });
+assert.equal(precise.responseDetails[0].response, '99999');
+assert.equal(precise.responseDetails[0].attemptDurationSeconds, 0.12345);
+assert.equal(precise.metadata.activeDurationMilliseconds, 123.45);
+assert.equal(JSON.stringify(store.getPendingActivityEvents()), before);
 assert.equal(events.length, pupils.length * games.length);
 for (const [userId, name] of pupils) {
   const own = events.find((event) => event.studentName === name);
