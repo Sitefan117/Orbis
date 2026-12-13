@@ -228,3 +228,8 @@ dialog::backdrop { background:#271b25a8; }
   *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
   .pawn.walking { animation:none; }
 }
+
+.review-choices { display:grid; gap:.7rem; }
+.review-choices label { min-height:44px; display:flex; align-items:center; gap:.6rem; }
+.review-choices input { width:1.3rem; height:1.3rem; }
+input[type="text"] { max-width:100%; min-width:min(100%,16rem); }

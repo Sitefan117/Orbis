@@ -42,6 +42,7 @@ window.bureauSync = (() => {
     const [older, newer] = (local.updatedAt ?? '') > (remote.updatedAt ?? '') ? [remote, local] : [local, remote];
     return {
       ...newer,
+      history: [...new Map([...(older.history ?? []), ...(newer.history ?? [])].map(event => [event.event_id, event])).values()].sort((a,b) => a.occurred_at.localeCompare(b.occurred_at)).slice(-200),
       state: {
         ...mergeRecord(older.state, newer.state, 'dossier'),
         character: newer.state.character || older.state.character

@@ -44,6 +44,7 @@ window.bureauEcritures = (() => {
   }
 
   function matches(value, expected, mode) {
+    if (mode === 'expression') { value += '=0'; expected += '=0'; }
     const actual = equality(value, mode);
     const target = equality(expected, mode);
     if (!actual || !target) return false;

@@ -115,5 +115,62 @@ window.bureauQuotidien = (() => {
     };
   }
 
-  return Object.freeze({ practice, report });
+  function extra(room, variant, seed) {
+    const n = 2 + (seed + variant) % 4;
+    const x = 5 + (seed * 3 + variant) % 8;
+    const b = 2 + variant;
+    const theme = ({0:4,1:5,2:3,3:0,4:1,5:4,7:4,9:2,10:1,11:4,12:2,13:1,14:0})[room] ?? 0;
+    const [category, alt, scene] = scenes[theme];
+    const picture = text => `<figure class="daily-case"><div class="daily-picture daily-${scene}" role="img" aria-label="${alt}"></div><figcaption><strong>${category}</strong><span>${text}</span></figcaption></figure>`;
+    let text, fields;
+    const written = (prompt, answer) => equation('answer', prompt, answer);
+    if (room === 0) {
+      text = `Au marché, un panier contient ${n} pommes et ${b} poires. L’autre contient ${n + b - 1} fruits et un fruit supplémentaire. Compare les nombres de fruits.`;
+      fields = [choice('sign', 'Quel signe relie les deux quantités ?', [['lt', '<'], ['eq', '='], ['gt', '>']], 'eq')];
+    } else if (room === 1) {
+      text = `La bibliothèque reçoit ${n} cartons identiques et ${b} livres séparés. Il y a ${n * x + b} livres en tout. x représente le contenu d’un carton.`;
+      fields = [written('Écris l’équation qui décrit cette livraison.', `${n} · x + ${b} = ${n * x + b}`)];
+    } else if (room === 2) {
+      text = `Au club de sport, la réservation coûte ${b} francs et chaque entrée coûte le même prix. Pour 1 entrée, on paie ${n + b} francs. Pour 2 entrées, on paie ${2 * n + b} francs. x représente le nombre d’entrées.`;
+      fields = [written('Écris la règle du total, sous la forme y = …', `y = ${n} · x + ${b}`)];
+      fields[0].prompt = 'Écris une égalité donnant le total de 5 entrées, avec les calculs.';
+      fields[0].answer = `${n} · 5 + ${b} = ${n * 5 + b}`;
+      fields[0].format = 'verification';
+    } else if (room === 3) {
+      text = `Une recette utilise ${n * 50} g de farine par fournée et ${b * 10} g pour le plan de travail. On dispose de ${n * 50 * x + b * 10} g. Combien de fournées peut-on préparer exactement ?`;
+      fields = [numeric('answer', 'Combien de fournées ?', x)];
+    } else if (room === 4) {
+      text = `Après avoir reçu ${b} francs, Lina possède ${x + b} francs. x représente la somme qu’elle avait au départ.`;
+      fields = [numeric('answer', 'Quelle était sa somme de départ ?', x)];
+    } else if (room === 5) {
+      text = `On partage ${n * x} graines équitablement entre ${n} godets. x représente le nombre de graines dans un godet.`;
+      fields = [numeric('answer', 'Combien de graines par godet ?', x)];
+    } else if (room === 7) {
+      text = `On prépare ${n} paniers. Chaque panier contient x pommes et ${b} poires. T désigne le nombre total de fruits.`;
+      fields = [{ name: 'answer', prompt: 'Écris le total sous forme réduite, sans parenthèses.', answer: `${n} · x + ${n * b}`, format: 'expression' }];
+    } else if (room === 9) {
+      text = `Pour ${n} billets de bus et ${b} francs de réservation, le groupe paie ${n * x + b} francs. Trouve le prix d’un billet.`;
+      fields = [numeric('answer', 'Quel est le prix d’un billet en francs ?', x)];
+    } else if (room === 10) {
+      text = `Une entrée coûte x francs. La caisse reçoit une commande de ${n} entrées et ${b} francs de réservation. L’étiquette du calcul indique ${n}x + ${b}.`;
+      fields = [{name:'answer',prompt:'Réécris cette expression avec le point de multiplication.',answer:`${n} · x + ${b}`,format:'expression'}];
+    } else if (room === 11) {
+      text = `Le matin, on remplit ${n} paniers de x pommes chacun et on pose ${b} pommes à côté. L’après-midi, on ajoute 2 paniers identiques et 3 pommes séparées.`;
+      fields = [{name:'answer',prompt:'Écris la quantité totale de pommes sous forme réduite.',answer:`${n + 2} · x + ${b + 3}`,format:'expression'}];
+    } else if (room === 12) {
+      text = `Deux clubs facturent le même prix pour cette sortie. Le premier facture ${n + 2} billets à x francs et ${b} francs de réservation. Le second facture 2 billets à x francs et ${n * x + b} francs de réservation.`;
+      fields = [numeric('answer','Quel est le prix commun d’un billet en francs ?',x)];
+    } else if (room === 13) {
+      text = `Après un dépôt de ${b} francs, le solde d’un porte-monnaie est de −${x} francs. x désigne ici le solde avant le dépôt.`;
+      text = text.replace('x désigne ici', 'La lettre x désigne');
+      fields = [numeric('answer','Quel était le solde avant le dépôt ?',-x-b)];
+    } else if (room === 14) {
+      text = `Une recette partage une quantité de lait x en ${n} parts égales. Une part contient ${50 * x} ml.`;
+      fields = [numeric('answer','Quelle quantité de lait x y avait-il en tout, en ml ?',n * 50 * x)];
+    } else return practice('archives',variant,seed);
+    return {title:category + ' · Cas ' + String.fromCharCode(65 + variant),text:'Lis la situation et réponds.',visual:picture(text),fields,variant:'vie-' + variant,
+      hint:'Repère la quantité cherchée, les quantités répétées et les ajouts ou retraits.',good:'Réponse correcte. Tu as relié les données de la situation.'};
+  }
+
+  return Object.freeze({ practice, report, extra });
 })();

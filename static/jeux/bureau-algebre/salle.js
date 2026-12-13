@@ -38,6 +38,7 @@
   const { theoryMask, theoryPrefix } = window.bureauSync;
   const canVisitRoom = (index, unlocked) => Number.isInteger(index) && index >= 0 &&
     index < roomNames.length && (previewAllRooms || index <= unlocked);
+  const escapeText = value => String(value ?? '').replace(/[&<>"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
   const readCounter = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
   const freshRecord = () => ({ theory: [0, 0, 0], theoryBits: [0, 0, 0], autonomySubmitted: false, practised: false, passed: false });
   const readRecord = saved => ({
@@ -72,6 +73,9 @@
     const visited = Array.isArray(metadata?.validatedRooms) ? metadata.validatedRooms : [];
     meta = {
       updatedAt: typeof metadata?.updatedAt === 'string' ? metadata.updatedAt : new Date(0).toISOString(),
+      lastScreen: metadata?.lastScreen ?? null,
+      revision: Array.isArray(metadata?.revision) ? metadata.revision.filter(i => Number.isInteger(i) && i >= 0 && i < 16) : [],
+      history: Array.isArray(metadata?.history) ? metadata.history.slice(-200) : [],
       validatedRooms: [...new Set([
         ...visited.filter(i => Number.isInteger(i) && i >= 0 && i < roomNames.length),
         ...[state, ...campaign.rooms.slice(1)].flatMap((item, i) => item.passed ? [i] : [])
@@ -107,6 +111,7 @@
   }
 
   function save(event) {
+    if (event) meta.history = [...meta.history.filter(item => item.event_id !== event.event_id), event].slice(-200);
     if (state.passed) campaign.unlocked = Math.max(1, campaign.unlocked);
     while (campaign.unlocked < roomNames.length - 1 &&
       (campaign.unlocked === 0 ? state : campaign.rooms[campaign.unlocked]).passed) campaign.unlocked++;
@@ -149,7 +154,7 @@
   });
 
   function activity(phase, variant, items, isBlock = false, submissionStage) {
-    if (!sync || !items.length) return undefined;
+    if (!items.length) return undefined;
     const duration = elapsedAttempt();
     const index = campaign.room;
     const round = index === 0 ? state.dossier : record().round;
@@ -225,6 +230,10 @@
 
   function showRoom() {
     dossier = generators[campaign.room](campaign.room ? record().round : state.dossier);
+    if (![6, 8, 15].includes(campaign.room)) {
+      const round = campaign.room ? record().round : state.dossier;
+      dossier.practices = [...dossier.practices, ...[0, 1, 2].map(i => window.bureauQuotidien.extra(campaign.room, i, round))];
+    }
     $('#room-title').textContent = roomNames[campaign.room];
     room.setAttribute('aria-label', 'Maquette · ' + roomNames[campaign.room]);
     const backdrop = $('#room-art');
@@ -255,6 +264,7 @@
     if (!state.character || !canVisitRoom(index, campaign.unlocked) || index === campaign.room) return;
     if (panel.open) panel.close();
     campaign.room = index;
+    meta.lastScreen = null;
     showRoom();
     walk(50, 92);
     save();
@@ -427,7 +437,13 @@
     });
   }
 
+  function rememberScreen(screen) {
+    meta.lastScreen = screen;
+    save();
+  }
+
   function openTheory(example = exampleToResume(), index = Math.min(2, record().theory[example])) {
+    rememberScreen({ kind: 'theory', example, index });
     const { title, steps } = dossier.examples[example];
     const step = steps[index];
     const nextLabel = index < 2 ? 'Geste suivant' : example < 2 ? 'Exemple suivant' : 'Continuer';
@@ -502,6 +518,8 @@
 
   function openExercise(test = false, variant = 0) {
     if (test && record().passed && !previewAllRooms) { showTestResult(); return; }
+    const screen = {kind: 'exercise', test, variant, answers: meta.lastScreen?.kind === 'exercise' && meta.lastScreen.test === test && meta.lastScreen.variant === variant ? meta.lastScreen.answers ?? {} : {}};
+    rememberScreen(screen);
     const exercise = test ? dossier.report : dossier.practices[variant];
     const autonomous = test && exercise.autonomous;
     const activityVariant = autonomous ? 'autonomie' : exercise.variant ?? variant;
@@ -517,10 +535,21 @@
       </form>
       ${test ? '' : '<div class="example-picker" role="group" aria-label="Autres exercices"></div>'}`);
     if (!test) {
-      picker(['Situation A', 'Situation B', 'Situation C'], variant, selected => openExercise(false, selected));
+      picker(dossier.practices.map((task, i) => i < 3 ? ['Situation A','Situation B','Situation C'][i] : task.title), variant, selected => openExercise(false, selected));
       $('#exercise-hint').addEventListener('click', () => { $('#feedback').textContent = exercise.hint; });
       $('#go-test').addEventListener('click', () => navigateTo(2));
     }
+    const formElement = $('#exercise-form');
+    for (const input of formElement.querySelectorAll('input')) {
+      const value = screen.answers[input.name];
+      if (value === undefined) continue;
+      if (input.type === 'radio') input.checked = input.value === value;
+      else input.value = value;
+    }
+    formElement.addEventListener('input', () => {
+      screen.answers = Object.fromEntries(new FormData(formElement));
+      rememberScreen(screen);
+    });
     const accepted = new Map();
     $('#exercise-form').addEventListener('submit', event => {
       event.preventDefault();
@@ -606,6 +635,7 @@
   chooser.addEventListener('cancel', event => { if (!state.character) event.preventDefault(); });
   panel.addEventListener('close', () => {
     startClock(false);
+    if (!panel.open) { meta.lastScreen = null; save(); }
     if (returnFocus?.isConnected && !returnFocus.hidden) returnFocus.focus();
     else if (!$('#follow-guide').hidden) $('#follow-guide').focus();
     else stops[2].focus();
@@ -638,9 +668,33 @@
     const entries = [state, ...campaign.rooms.slice(1)].map((item, index) => {
       const status = item.passed ? 'Test réussi' : item.practised ? 'Exercice réussi'
         : item.theory.every(count => count === 3) ? 'Théorie terminée' : 'À explorer';
-      return `<li><strong>${roomNames[index]}</strong><br>${status}</li>`;
+      const events = meta.history.filter(event => event.metadata?.roomIndex === index);
+      const responses = events.flatMap(event => event.response_details ?? []);
+      return `<li><strong>${roomNames[index]}</strong><br>${status}<br>${responses.filter(r => r.correct).length} réponses justes · ${responses.length} essais enregistrés<details><summary>Mes réponses</summary><ul>${responses.map(response => `<li>${escapeText(response.prompt)}<br>Ma réponse : ${escapeText(response.response)} · ${response.correct ? 'Juste' : 'À reprendre'}</li>`).join('')}</ul></details></li>`;
     });
-    openPanel('Carnet d’enquête', 'Ton enquête', `<ul class="case-list">${entries.join('')}</ul>`);
+    openPanel('Carnet d’enquête', 'Ton enquête', `<ul class="case-list">${entries.join('')}</ul><button id="choose-review" type="button">Choisir mes révisions</button>`);
+    $('#choose-review').addEventListener('click', openReview);
+  });
+  function openReview() {
+    openPanel('Révision', 'Choisis les salles à réviser', `<form id="review-form"><div class="review-choices">${roomNames.map((name,i) => `<label><input type="checkbox" name="rooms" value="${i}" ${meta.revision.includes(i) ? 'checked' : ''}> ${name}</label>`).join('')}</div><p id="review-message" role="status"></p><button>Commencer la révision</button></form>`);
+    $('#review-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const selected = new FormData(event.currentTarget).getAll('rooms').map(Number);
+      if (!selected.length) { $('#review-message').textContent = 'Choisis au moins une salle.'; return; }
+      meta.revision = selected;
+      startReview(selected[0]);
+    });
+  }
+  function startReview(index) {
+    campaign.room = index;
+    showRoom();
+    openExercise(false, dossier.practices.length - 1);
+  }
+  $('#review-rooms').addEventListener('click', openReview);
+  $('#next-review').addEventListener('click', () => {
+    if (!meta.revision.length) return openReview();
+    const position = meta.revision.indexOf(campaign.room);
+    startReview(meta.revision[(position + 1) % meta.revision.length]);
   });
   $('#replay').addEventListener('click', () => {
     if (campaign.room === 0) state = { character: state.character, dossier: state.dossier + 1, ...freshRecord() };
@@ -671,6 +725,8 @@
     showPawn();
     showRoom();
     if (!characters.some(button => button.dataset.character === state.character)) chooseCharacter();
+    else if (meta.lastScreen?.kind === 'theory') openTheory(Math.min(2, readCounter(meta.lastScreen.example)), Math.min(2, readCounter(meta.lastScreen.index)));
+    else if (meta.lastScreen?.kind === 'exercise') openExercise(Boolean(meta.lastScreen.test), Math.min(dossier.practices.length - 1, readCounter(meta.lastScreen.variant)));
   }
   void start();
 
