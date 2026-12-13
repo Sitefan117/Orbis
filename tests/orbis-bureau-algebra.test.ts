@@ -58,7 +58,7 @@ for (const name of ['Quai des deux gestes', 'Papeterie des indices', 'Archives d
   for (let seed = 0; seed < 12; seed++) {
     const { practices, report } = room.build(seed);
     assert(report.autonomous);
-    assert(report.fields.some((field: {format?: string}) => field.format === 'verification'));
+    assert(report.fields.some((field: {name: string; options?: unknown[]}) => field.name === 'verify' && field.options?.length === 3));
     for (const task of [...practices, report]) {
       const scene = task.visual.match(/daily-picture daily-(\w+)/)?.[1];
       assert(scene);

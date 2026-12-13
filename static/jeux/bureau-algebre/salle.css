@@ -233,3 +233,11 @@ dialog::backdrop { background:#271b25a8; }
 .review-choices label { min-height:44px; display:flex; align-items:center; gap:.6rem; }
 .review-choices input { width:1.3rem; height:1.3rem; }
 input[type="text"] { max-width:100%; min-width:min(100%,16rem); }
+
+.example-picker.two-rows { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem; }
+.example-picker.two-rows button { min-width:0; width:100%; }
+.equation-help { margin:.6rem 0; padding:.8rem; border:2px solid #8d6949; background:#e8d2aa; }
+.help-members, .help-members > div { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
+.help-members { justify-content:space-between; margin:.6rem 0; }
+.help-groups { display:flex; flex-wrap:wrap; gap:.3rem; }
+.help-fixed { display:flex; align-items:center; gap:.35rem; padding:.3rem; border:1px dashed #8d6949; }

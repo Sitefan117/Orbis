@@ -49,7 +49,7 @@ window.bureauQuotidien = (() => {
     const total = a * x + sign * b;
     const operator = sign === 1 ? '+' : '−';
     return {
-      title, unit, role, x,
+      title, unit, role, x, help: drawing(a, b, total, sign === -1, role),
       equation: `${a} · x ${operator} ${b} = ${total}`,
       simplified: `${a} · x = ${a * x}`,
       substitution: `${a} · ${x} ${operator} ${b} = ${total}`,
@@ -78,7 +78,7 @@ window.bureauQuotidien = (() => {
       title: item.category + ' · ' + item.title, variant: 'quotidien-' + index,
       text: resolve ? `x représente ${item.role}. Équation de départ : ${item.equation}.`
         : 'Choisis ce que x représente. Écris ensuite l’équation et trouve le résultat.',
-      visual: item.visual,
+      visual: item.visual, help: item.help,
       fields: resolve ? [step(item), solution(item), verification(item)] : [meaning(item), model(item), solution(item)],
       hint: resolve ? 'Quel geste annule le terme constant ? Applique-le aux deux membres, puis partage si nécessaire.'
         : 'Repère la quantité répétée et la quantité fixe. Le total vient après tous les ajouts ou retraits.',
@@ -122,7 +122,7 @@ window.bureauQuotidien = (() => {
     const theme = ({0:4,1:5,2:3,3:0,4:1,5:4,7:4,9:2,10:1,11:4,12:2,13:1,14:0})[room] ?? 0;
     const [category, alt, scene] = scenes[theme];
     const picture = text => `<figure class="daily-case"><div class="daily-picture daily-${scene}" role="img" aria-label="${alt}"></div><figcaption><strong>${category}</strong><span>${text}</span></figcaption></figure>`;
-    let text, fields;
+    let text, fields, help;
     const written = (prompt, answer) => equation('answer', prompt, answer);
     if (room === 0) {
       text = `Au marché, un panier contient ${n} pommes et ${b} poires. L’autre contient ${n + b - 1} fruits et un fruit supplémentaire. Compare les nombres de fruits.`;
@@ -136,6 +136,7 @@ window.bureauQuotidien = (() => {
       fields[0].prompt = 'Écris une égalité donnant le total de 5 entrées, avec les calculs.';
       fields[0].answer = `${n} · 5 + ${b} = ${n * 5 + b}`;
       fields[0].format = 'verification';
+      help = drawing(5, b, '?', false, 'Une entrée par groupe. Le prix d’une entrée reste à retrouver avec les deux reçus.');
     } else if (room === 3) {
       text = `Une recette utilise ${n * 50} g de farine par fournée et ${b * 10} g pour le plan de travail. On dispose de ${n * 50 * x + b * 10} g. Combien de fournées peut-on préparer exactement ?`;
       fields = [numeric('answer', 'Combien de fournées ?', x)];
@@ -168,9 +169,50 @@ window.bureauQuotidien = (() => {
       text = `Une recette partage une quantité de lait x en ${n} parts égales. Une part contient ${50 * x} ml.`;
       fields = [numeric('answer','Quelle quantité de lait x y avait-il en tout, en ml ?',n * 50 * x)];
     } else return practice('archives',variant,seed);
-    return {title:category + ' · Cas ' + String.fromCharCode(65 + variant),text:'Lis la situation et réponds.',visual:picture(text),fields,variant:'vie-' + variant,
+    if (room === 1) help = drawing(n, b, n * x + b, false, 'Livraison de livres : même contenu dans chaque carton.');
+    if (room === 7) help = `<figure class="equation-help"><figcaption>Chaque panier entier est répété ${n} fois.</figcaption><div class="help-groups">${Array.from({length:n}, () => `<span class="help-fixed"><span class="parcel"><span>x</span></span> + ${b} poires</span>`).join('')}</div></figure>`;
+    if (room === 10) help = drawing(n, b, '?', false, 'Chaque groupe représente le prix x d’une entrée.');
+    if (room === 11) help = drawing(n, b, '?', false, 'Le matin') + drawing(2, 3, '?', false, 'L’après-midi : additionne les paniers ensemble, puis les fruits isolés ensemble.');
+    return {title:category + ' · Cas ' + String.fromCharCode(65 + variant),text:'Lis la situation et réponds.',visual:picture(text),fields,help,variant:'vie-' + variant,
       hint:'Repère la quantité cherchée, les quantités répétées et les ajouts ou retraits.',good:'Réponse correcte. Tu as relié les données de la situation.'};
   }
 
-  return Object.freeze({ practice, report, extra });
+  function multipleChoice(field) {
+    if (!field.format) return field;
+    const expected = field.answer;
+    const variants = [];
+    // Les erreurs correspondent à un signe inversé, une quantité oubliée ou un coefficient modifié.
+    if (expected.includes(' + ')) variants.push(expected.replace(' + ', ' − '));
+    if (expected.includes(' − ')) variants.push(expected.replace(' − ', ' + '));
+    const product = expected.match(/^(\d+) · (x|\d+) ([+−]) (\d+) = (\d+)$/);
+    if (product && product[2] !== 'x') {
+      const [, a, count, sign, fixed] = product;
+      const value = Number(a) * Number(count);
+      variants.push(`${a} · ${count} = ${value}`);
+      variants.push(`(${a} ${sign} ${fixed}) · ${count} = ${(Number(a) + (sign === '+' ? 1 : -1) * Number(fixed)) * Number(count)}`);
+    }
+    variants.push(expected.replace(/\d+/, number => String(Number(number) + 1)));
+    variants.push(expected.replace(/\d+$/, number => String(Number(number) + 1)));
+    const wrong = [...new Set(variants)].filter(value => value !== expected &&
+      !window.bureauEcritures.matches(value, expected, field.format)).slice(0, 2);
+    if (wrong.length !== 2) throw new Error('Deux distracteurs distincts sont nécessaires.');
+    const { format, answer, ...rest } = field;
+    return { ...rest, revised: true, prompt: field.prompt.replace(/^Écris/, 'Choisis').replace(/^Réécris/, 'Choisis'),
+      options: [['right', expected], ...wrong.map((value, i) => ['error-' + i, value])], answer: 'right' };
+  }
+
+  function drawing(count, fixed, total, subtraction = false, label = 'Quantité inconnue dans chaque groupe') {
+    const packet = '<span class="parcel"><span>?</span></span>';
+    return `<figure class="equation-help"><figcaption>${label}</figcaption>
+      <div class="help-members"><div><span class="help-groups">${packet.repeat(count)}</span>
+      <strong>${subtraction ? '−' : '+'}</strong><span class="help-fixed">${fixed}<span class="counter" aria-hidden="true"></span></span></div>
+      <strong>=</strong><strong>${total}</strong></div>
+      <p>${count} groupes identiques. ${fixed} unités ${subtraction ? 'retirées' : 'ajoutées'} une seule fois.</p></figure>`;
+  }
+
+  function prepare(task) {
+    return {...task, fields: task.fields.map(multipleChoice)};
+  }
+
+  return Object.freeze({ practice: (...args) => prepare(practice(...args)), report: (...args) => prepare(report(...args)), extra: (...args) => prepare(extra(...args)) });
 })();

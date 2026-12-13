@@ -430,7 +430,9 @@
   }
 
   function picker(labels, current, callback) {
-    content.querySelector('.example-picker').innerHTML = labels.map((label, index) =>
+    const target = content.querySelector('.example-picker');
+    target.classList.toggle('two-rows', labels.length > 3);
+    target.innerHTML = labels.map((label, index) =>
       `<button class="quiet" type="button" data-example="${index}" aria-pressed="${index === current}">${label}</button>`).join('');
     content.querySelectorAll('[data-example]').forEach(button => {
       button.addEventListener('click', () => callback(Number(button.dataset.example)));
@@ -526,10 +528,12 @@
     openPanel(test ? 2 : 1, exercise.title, `
       <p>${exercise.text}</p>
       <div id="exercise-visual">${exercise.visual ?? ''}</div>
+      <div id="equation-model" hidden></div>
       <form id="exercise-form">
-        ${exercise.fields.map(field => options(field, test)).join('')}
+        ${exercise.fields.map(field => options(field, true)).join('')}
         <div class="actions"><button type="submit">${test ? 'Vérifier le test' : 'Valider'}</button>
-        ${test ? '' : '<button type="button" class="quiet" id="exercise-hint">Un indice</button>'}</div>
+        ${test ? '' : '<button type="button" class="quiet" id="exercise-hint">Un indice</button>'}
+        ${!test && exercise.help ? '<button type="button" class="quiet" id="equation-help" aria-expanded="false">Voir le schéma</button>' : ''}</div>
         <p id="feedback" class="feedback" role="status"></p>
         ${test ? '' : '<button type="button" id="go-test" hidden>Aller au test</button>'}
       </form>
@@ -539,6 +543,12 @@
       $('#exercise-hint').addEventListener('click', () => { $('#feedback').textContent = exercise.hint; });
       $('#go-test').addEventListener('click', () => navigateTo(2));
     }
+    $('#equation-help')?.addEventListener('click', event => {
+      const model = $('#equation-model');
+      model.hidden = !model.hidden;
+      model.innerHTML = model.hidden ? '' : exercise.help;
+      event.currentTarget.setAttribute('aria-expanded', String(!model.hidden));
+    });
     const formElement = $('#exercise-form');
     for (const input of formElement.querySelectorAll('input')) {
       const value = screen.answers[input.name];
