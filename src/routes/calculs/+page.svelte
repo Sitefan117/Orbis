@@ -9,16 +9,17 @@
   import NumericKeypad from '$lib/components/NumericKeypad.svelte';
   import { usesTouchKeypad } from '$lib/components/touch-input';
   import type { ResponseDetail } from '$lib/orbis/results/contract';
-  import { generateDecimalQuestion, type DecimalQuestion } from '$lib/games/calculs/question-engine';
+  import { generateDecimalQuestion, type DecimalQuestion, type Operation } from '$lib/games/calculs/question-engine';
   import { createAttemptClock } from '$lib/orbis/tracking/attempt-clock';
 
   const attemptClock = createAttemptClock();
 
   type Phase = 'setup' | 'play' | 'done';
-  type CalculsProgress = { phase: Phase; activeLevels: number[]; question: number; score: number; current: DecimalQuestion; errorFamilies: string[]; responseDetails: ResponseDetail[]; startedAt: number; elapsedSeconds?: number };
+  type CalculsProgress = { phase: Phase; activeLevels: number[]; activeOperations?: Operation[]; question: number; score: number; current: DecimalQuestion; errorFamilies: string[]; responseDetails: ResponseDetail[]; startedAt: number; elapsedSeconds?: number };
   let studentName = 'Explorateur';
   let phase: Phase = 'setup';
   let activeLevels: number[] = [1];
+  let activeOperations: Operation[] = ['+', '−'];
   let question = 1;
   let score = 0;
   let current: DecimalQuestion = { left: '12', right: '4.5', operation: '+', answer: 16.5, level: 1 };
@@ -43,6 +44,9 @@
       const loaded = await createGameProgressService<CalculsProgress>(studentName, 'calculs').loadProgress();
       if (loaded.ok && loaded.value?.state.phase === 'play') {
         ({ phase, activeLevels, question, score, current, errorFamilies, responseDetails = [], startedAt, elapsedSeconds = 0 } = loaded.value.state);
+        activeOperations = loaded.value.state.activeOperations ?? ['+', '−'];
+        // Convertit le signe moins des anciennes sauvegardes vers le signe affiché actuel.
+        if ((current.operation as string) === '-') current = { ...current, operation: '−' };
         startedAt = Date.now();
         attemptClock.reset();
       }
@@ -103,8 +107,8 @@
 
   // Le parcours alterne génération de questions, validation et bilan de séance.
   function startMission() {
-    if (activeLevels.length === 0) {
-      feedback = 'Activation impossible : choisis au moins un niveau.';
+    if (activeLevels.length === 0 || activeOperations.length === 0) {
+      feedback = 'Choisis au moins un niveau et une opération.';
       return;
     }
 
@@ -122,8 +126,8 @@
     if (phase !== 'play') return;
     checkpointElapsed();
     void createGameProgressService<CalculsProgress>(studentName, 'calculs').saveProgress(
-      { phase, activeLevels, question, score, current, errorFamilies, responseDetails, startedAt, elapsedSeconds }, 1,
-      { label: `Calculs : question ${Math.min(question, 10)}/10`, completed: Math.max(0, question - 1), total: 10 }
+      { phase, activeLevels, activeOperations, question, score, current, errorFamilies, responseDetails, startedAt, elapsedSeconds }, 1,
+      { label: `Calculs : ${Math.max(0, question - 1)} réponses`, completed: Math.max(0, question - 1) }
     );
   }
 
@@ -135,15 +139,10 @@
 
   // Demande une question au moteur et remet à zéro les champs de la question précédente.
   function nextQuestion() {
-    if (question > 10) {
-      finishMission();
-      return;
-    }
-
     blocked = false;
     feedback = '';
     answerInput = '';
-    const next = generateDecimalQuestion(activeLevels);
+    const next = generateDecimalQuestion(activeLevels, activeOperations);
     if (!next) return;
     attemptClock.reset();
     current = next;
@@ -159,12 +158,12 @@
 
     blocked = true;
     const isCorrect = Math.abs(value - current.answer) < 0.001;
-    responseDetails = [...responseDetails, { questionIndex: question - 1, prompt: `${current.left} ${current.operation} ${current.right}`, response: answerInput.trim(), expected: String(current.answer), correct: isCorrect, attemptDurationSeconds: attemptClock.measure(), attempts: 1, ...(isCorrect ? {} : { errorFamily: `niveau ${current.level}` }) }];
+    responseDetails = [...responseDetails, { questionIndex: question - 1, skillId: `calculs-${current.operation}`, category: current.operation, prompt: `${current.left} ${current.operation} ${current.right}`, response: answerInput.trim(), expected: String(current.answer), correct: isCorrect, attemptDurationSeconds: attemptClock.measure(), attempts: 1, ...(isCorrect ? {} : { errorFamily: `niveau ${current.level} · ${current.operation}` }) }];
     if (isCorrect) {
       score += 1;
       feedback = '⚡ Analyse correcte ! +1 alignement.';
     } else {
-      errorFamilies = [...errorFamilies, `niveau ${current.level}`];
+      errorFamilies = [...errorFamilies, `niveau ${current.level} · ${current.operation}`];
       feedback = `❌ Anomalie détectée. La cible était ${current.answer}.`;
     }
 
@@ -178,10 +177,10 @@
     const report = await recordGameActivity({
       studentName,
       gameId: 'calculs',
-      activityId: `Niveaux ${activeLevels.join(', ')}`,
+      activityId: `${activeOperations.join(' ')} · niveaux ${activeLevels.join(', ')}`,
       correctCount: score,
-      questionCount: 10,
-      errorCount: 10 - score,
+      questionCount: Math.max(1, question - 1),
+      errorCount: Math.max(0, question - 1 - score),
       errorFamilies: Array.from(new Set(errorFamilies)),
       responseDetails,
       durationSeconds: Math.max(1, elapsedSeconds + Math.round((Date.now() - startedAt) / 1000))
@@ -207,7 +206,16 @@
     <section class="stack">
       {#if phase === 'setup'}
         <div class="dark-card stack">
-          <h2>🛰️ Configuration des paramètres de vol</h2>
+          <h2>🛰️ Configuration de ta séance</h2>
+          <p class="muted">Choisis les opérations et les niveaux. Les calculs continueront jusqu’à ce que tu arrêtes.</p>
+          <div class="operation-options" aria-label="Opérations à entraîner">
+            {#each [{ value: '+', label: 'Addition +' }, { value: '−', label: 'Soustraction −' }, { value: '×', label: 'Multiplication ×' }, { value: '÷', label: 'Division ÷' }] as operation}
+              <label class="dark-option operation-option" class:selected={activeOperations.includes(operation.value as Operation)}>
+                <input type="checkbox" bind:group={activeOperations} value={operation.value as Operation} />
+                <strong>{operation.label}</strong>
+              </label>
+            {/each}
+          </div>
           <p class="muted">Sélectionne un ou plusieurs niveaux de difficulté.</p>
           {#each [1, 2, 3] as level}
             <label class="dark-option" class:selected={activeLevels.includes(level)}>
@@ -223,7 +231,7 @@
         </div>
       {:else if phase === 'play'}
         <div class="dark-card stack">
-          <div class="mission-top"><span class="badge">Question {Math.min(question, 10)} / 10</span><span class="badge">Score : {score}</span></div>
+          <div class="mission-top"><span class="badge">Calculs résolus : {question - 1}</span><span class="badge">Score : {score}</span></div>
           <div class="center">
             <p class="kicker">Résous l’opération suivante</p>
             <div style="font-size: 2.7rem; font-weight: 1000; font-family: ui-monospace, monospace; background: #090d16; display: inline-block; padding: 1rem 2rem; border-radius: 1rem; border: 1px solid #25314a;">
@@ -235,7 +243,8 @@
             <input class="dark-input" style="text-align: center; font-size: 1.7rem; font-weight: 1000;" bind:value={answerInput} on:keydown={(event) => event.key === 'Enter' && validateAnswer()} inputmode={touchKeypad ? 'none' : 'decimal'} readonly={touchKeypad} placeholder="0.00" />
           </label>
           <NumericKeypad bind:value={answerInput} disabled={blocked} onSubmit={validateAnswer} />
-          <button class="btn warn" disabled={blocked} type="button" on:click={validateAnswer}>Soumettre le calcul ⚔️</button>
+          <button class="btn warn" disabled={blocked} type="button" on:click={validateAnswer}>Valider le calcul ⚔️</button>
+          <button class="btn dark" disabled={blocked || question === 1} type="button" on:click={finishMission}>Terminer la séance</button>
           <p class:good={feedback.startsWith('⚡')} class:bad={!feedback.startsWith('⚡')} class="feedback">{feedback}</p>
         </div>
       {:else}
