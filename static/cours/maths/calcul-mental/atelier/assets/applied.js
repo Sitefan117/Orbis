@@ -2,11 +2,11 @@
  'use strict';
 
  const tables={
-  CV01:[['m','cm',100],['km','m',1000],['cm','mm',10],['m','mm',1000]],
-  CV02:[['L','mL',1000],['L','cL',100],['cL','mL',10],['L','dL',10]],
-  CV03:[['kg','g',1000],['g','mg',1000],['t','kg',1000]],
+  CV01:[['m','cm',100],['km','m',1000],['cm','mm',10],['m','mm',1000],['dm','cm',10],['dam','m',10],['hm','m',100]],
+  CV02:[['L','mL',1000],['L','cL',100],['cL','mL',10],['L','dL',10],['hL','L',100],['daL','L',10]],
+  CV03:[['kg','g',1000],['g','mg',1000],['t','kg',1000],['hg','g',100],['dag','g',10],['dg','mg',100],['cg','mg',10]],
   CV04:[['h','min',60],['min','s',60],['h','s',3600]],
-  CV05:[['m²','dm²',100],['dm²','cm²',100],['m²','cm²',10000]]
+  CV05:[['m²','dm²',100],['dm²','cm²',100],['m²','cm²',10000],['cm²','mm²',100],['km²','m²',1000000]]
  };
  const definitions=[
   ['CV01','Convertir des longueurs',['LM07','DM06'],'conversion','1 m = 100 cm. Pour convertir 2,3 m en centimètres, multiplie 2,3 par 100. Tu obtiens 230 cm.','Sur un mètre ruban, trouve le repère 100 cm et compare-le à 1 m.'],
@@ -93,7 +93,9 @@
     if(level===3)out.push({shape:'U',w,h,cutW:j,cutH:2,offset:2});
    }
   }
-  return [...new Map(out.map(spec=>[JSON.stringify(spec),spec])).values()];
+  const units=level===1?['m','cm']:level===2?['m','cm','dm']:['m','cm','dm','mm'];
+  const unique=[...new Map(out.map(spec=>[JSON.stringify(spec),spec])).values()];
+  return unique.flatMap(spec=>units.map(unit=>({...spec,unit})));
  }
  const contextByCode={
   CV01:['Une notice de montage indique','pour la découpe'],
@@ -118,7 +120,9 @@
   const {from,to,n,factor,big,small}=v, multiply=from===big;
   const answer=Number((multiply?n*factor:n/factor).toFixed(6));
   let [scenario,reason]=contextByCode[s.code];
-  if(s.code==='CV01'&&big==='km')[scenario,reason]=['Sur la carte, le parcours jusqu’au refuge mesure','pour noter la distance'];
+  if(s.code==='CV01'&&['km','hm','dam'].includes(big))[scenario,reason]=['Sur la carte, le parcours jusqu’au refuge mesure','pour noter la distance'];
+  if(s.code==='CV02'&&['hL','daL'].includes(big))[scenario,reason]=['Une cuve de récupération d’eau contient','pour noter le volume disponible'];
+  if(s.code==='CV05'&&big==='km²')[scenario,reason]=['Le plan d’une réserve naturelle indique une superficie de','pour préparer une carte'];
   if(s.code==='CV03'&&big==='t')[scenario,reason]=['La masse du véhicule indiquée sur sa fiche est de','pour comparer avec la limite du pont'];
   if(s.code==='CV03'&&small==='mg')[scenario,reason]=['La fiche d’un échantillon indique une masse de','pour reporter la mesure'];
   return {
@@ -138,7 +142,7 @@
   steps.push(`Vérifie avec x = ${x} : chaque membre vaut ${fmt(a*x+b)}.`);
   let context;
   if(c){
-   context=`Une salle propose deux tarifs. Tarif A : ${a} CHF par partie et ${b} CHF de frais fixes. Tarif B : ${c} CHF par partie et ${d} CHF de frais fixes. Pour combien de parties paie-t-on le même prix ?`;
+   context=`Une salle propose deux tarifs.\n\nTarif A\n${a} CHF par partie.\n${b} CHF de frais fixes.\n\nTarif B\n${c} CHF par partie.\n${d} CHF de frais fixes.\n\nPour combien de parties paie-t-on le même prix ?`;
   }else if(b<0){
    context=`Tu achètes ${a===1?'un article':a+' articles identiques'}. Un bon retire ${-b} CHF du total. Tu paies ${fmt(d)} CHF. Quel est le prix d’un article avant la réduction ?`;
   }else{
@@ -151,7 +155,7 @@
  function geometry(s,v){
   const {shape,w,h,cutW,cutH,roof,side}=v;
   const area=['GE02','GE04','GE06','GE08','GE09'].includes(s.code),compound=['L','U','house'].includes(shape);
-  const unit=area?'m²':'m',what=area?'aire':'périmètre';
+  const lengthUnit=v.unit||'m',unit=area?lengthUnit+'²':lengthUnit,what=area?'aire':'périmètre';
   const n=fmt;
   let prompt,calc,answer,detail,context, shapeLabel;
   if(shape==='line'){
@@ -171,11 +175,11 @@
    context=parallelogram?'Voici le plan d’un massif en parallélogramme. Quelle surface faut-il recouvrir de paillis ?':'Le plan montre un décor en losange. Quelle surface de papier faut-il pour couvrir ce décor ?';
   }else if(shape==='rect'){
    shapeLabel=w===h?'carré':'rectangle';
-   prompt=`Calcule ${area?'l’aire':'le périmètre'} du ${shapeLabel} de ${n(w)} m sur ${n(h)} m.`;
+   prompt=`Calcule ${area?'l’aire':'le périmètre'} du ${shapeLabel} de ${n(w)} ${lengthUnit} sur ${n(h)} ${lengthUnit}.`;
    calc=area?`${n(w)} × ${n(h)}`:`2 × (${n(w)} + ${n(h)})`;
    answer=area?w*h:2*(w+h);
    detail=area?'Compte la surface par rangées.':'Additionne les quatre longueurs du contour.';
-   context=`Un jardin mesure ${n(w)} m sur ${n(h)} m. ${area?'Quelle surface de jardin faut-il couvrir de gazon ?':'Quelle longueur de bordure faut-il pour en faire le tour ?'}`;
+   context=`Un jardin mesure ${n(w)} ${lengthUnit} sur ${n(h)} ${lengthUnit}. ${area?'Quelle surface de jardin faut-il couvrir de gazon ?':'Quelle longueur de bordure faut-il pour en faire le tour ?'}`;
   }else if(compound){
    shapeLabel=shape==='L'?'figure en L':shape==='U'?'figure avec une encoche':'rectangle surmonté d’un triangle';
    if(shape==='L'){
@@ -183,7 +187,7 @@
     const x=w-cutW,y=h-cutH;
     answer=area?w*h-cutW*cutH:2*(w+h);
     calc=area?`${n(w)} × ${n(h)} − ${n(cutW)} × ${n(cutH)}`:`${n(w)} + ${n(y)} + ${n(cutW)} + ${n(cutH)} + ${n(x)} + ${n(h)}`;
-    detail=area?'Complète le grand rectangle et retire l’aire du coin absent.':`Retrouve les deux segments non cotés par différence : ${n(w)} − ${n(cutW)} = ${n(x)} m et ${n(h)} − ${n(cutH)} = ${n(y)} m. Suis ensuite le bord.`;
+    detail=area?'Complète le grand rectangle et retire l’aire du coin absent.':`Retrouve les deux segments non cotés par différence : ${n(w)} − ${n(cutW)} = ${n(x)} ${lengthUnit} et ${n(h)} − ${n(cutH)} = ${n(y)} ${lengthUnit}. Suis ensuite le bord.`;
     context=`Une terrasse a la forme du plan en L. ${area?'Quelle surface faut-il recouvrir de dalles ?':'Quelle longueur de bordure faut-il pour en faire le tour ?'}`;
    }else if(shape==='U'){
     prompt=`Calcule ${area?'l’aire':'le périmètre'} de la figure avec une encoche.`;
@@ -200,12 +204,13 @@
    }
   }else{
    shapeLabel='triangle';
-   prompt=area?`Calcule l’aire du triangle. Sa base mesure ${n(w)} m et sa hauteur ${n(h)} m.`:`Calcule le périmètre du triangle dont les côtés mesurent ${n(w)} m, ${n(shape==='iso'?side:h)} m et ${n(side)} m.`;
+   prompt=area?`Calcule l’aire du triangle. Sa base mesure ${n(w)} ${lengthUnit} et sa hauteur ${n(h)} ${lengthUnit}.`:`Calcule le périmètre du triangle dont les côtés mesurent ${n(w)} ${lengthUnit}, ${n(shape==='iso'?side:h)} ${lengthUnit} et ${n(side)} ${lengthUnit}.`;
    answer=area?w*h/2:w+(shape==='iso'?side:h)+side;
    calc=area?`(${n(w)} × ${n(h)}) ÷ 2`:`${n(w)} + ${n(shape==='iso'?side:h)} + ${n(side)}`;
    detail=area?'Utilise la hauteur perpendiculaire à la base. Deux triangles identiques forment un parallélogramme, donc divise l’aire par deux.':'Suis les trois côtés du triangle.';
    context=area?'Voici le plan d’un massif triangulaire. Quelle surface faut-il recouvrir de paillis ?':'Voici le plan d’un jardin triangulaire. Quelle longueur de bordure faut-il pour en faire le tour ?';
   }
+  if(lengthUnit!=='m')context=`Un atelier prépare une pièce d’après ce dessin.\nLes longueurs sont données en ${lengthUnit}.\n${shape==='line'?'Quelle longueur de fil faut-il pour suivre le trajet ?':area?'Quelle est la surface de matière nécessaire ?':'Quelle longueur de fil faut-il pour suivre le contour extérieur ?'}`;
   const model=area?(compound?'Repère les surfaces simples que tu peux réunir ou retirer.':'Repère les mesures perpendiculaires.'):'Repère le contour extérieur.';
   return {prompt,answers:[answer],labels:[`${area?'Aire':shape==='line'?'Longueur':'Périmètre'} en ${unit}`],expected:`${n(answer)} ${unit}`,model,
    detail:`${detail} ${calc} = ${n(answer)} ${unit}.`,context,figure:draw(v,area,shapeLabel)};
@@ -213,45 +218,47 @@
  function draw(v,area,label){
   if(['line','parallelogram','rhombus'].includes(v.shape))return drawAdded(v);
   const {shape,w,h,cutW,cutH,roof,side,offset}=v;
+  const unit=v.unit||'m';
   const pts=shape==='rect'?[[0,0],[w,0],[w,h],[0,h]]:
    shape==='L'?[[0,0],[w,0],[w,h-cutH],[w-cutW,h-cutH],[w-cutW,h],[0,h]]:
    shape==='U'?[[0,0],[w,0],[w,h],[offset+cutW,h],[offset+cutW,h-cutH],[offset,h-cutH],[offset,h],[0,h]]:
    shape==='house'?[[0,0],[w,0],[w,h],[w/2,h+roof],[0,h]]:
    [[0,0],[w,0],[shape==='right'?0:shape==='iso'?w/2:offset,h]];
   const ly=Math.max(...pts.map(p=>p[1])),scale=Math.min(230/w,105/ly),X=x=>165+(x-w/2)*scale,Y=y=>138-y*scale;
-  const measure=(x,y,dx,dy,n)=>`<text x="${X(x)+dx}" y="${Y(y)+dy}" text-anchor="middle">${fmt(n)} m</text>`;
+  const measure=(x,y,dx,dy,n)=>`<text x="${X(x)+dx}" y="${Y(y)+dy}" text-anchor="middle">${fmt(n)} ${unit}</text>`;
   const edge=(x1,y1,x2,y2)=>`<path class="math-guide" d="M${X(x1)},${Y(y1)} L${X(x2)},${Y(y2)}"/>`;
-  let labels=measure(w/2,0,0,22,w),extra='',spoken=[`base ${fmt(w)} m`];
+  let labels=measure(w/2,0,0,22,w),extra='',spoken=[`base ${fmt(w)} ${unit}`];
   if(shape==='L'){
    labels+=measure(0,h/2,-28,4,h)+measure(w-cutW/2,h-cutH,0,17,cutW)+measure(w-cutW,h-cutH/2,28,0,cutH);
-   spoken.push(`hauteur totale ${fmt(h)} m`,`coin retiré en haut à droite de ${fmt(cutW)} m de large et ${fmt(cutH)} m de haut`);
+   spoken.push(`hauteur totale ${fmt(h)} ${unit}`,`coin retiré en haut à droite de ${fmt(cutW)} ${unit} de large et ${fmt(cutH)} ${unit} de haut`);
   }else if(shape==='U'){
    labels+=measure(0,h/2,-28,4,h)+measure(offset+cutW/2,h-cutH,0,17,cutW)+measure(offset+cutW,h-cutH/2,29,2,cutH);
-   spoken.push(`hauteur totale ${fmt(h)} m`,`encoche rectangulaire de ${fmt(cutW)} m de large et ${fmt(cutH)} m de profondeur`);
+   spoken.push(`hauteur totale ${fmt(h)} ${unit}`,`encoche rectangulaire de ${fmt(cutW)} ${unit} de large et ${fmt(cutH)} ${unit} de profondeur`);
   }else if(shape==='house'){
    labels+=measure(0,h/2,-26,4,h);
    if(area)extra+=edge(0,h,w,h);
    const r=area?roof:side;
    if(area)extra+=edge(w/2,h,w/2,h+roof);
    labels+=measure(area?w/2:w*0.75,h+roof/2,area?29:36,area?4:-2,r);
-   spoken.push(`rectangle de hauteur ${fmt(h)} m`,area?`triangle de hauteur ${fmt(r)} m`:`toit avec deux côtés égaux de ${fmt(r)} m`);
+   spoken.push(`rectangle de hauteur ${fmt(h)} ${unit}`,area?`triangle de hauteur ${fmt(r)} ${unit}`:`toit avec deux côtés égaux de ${fmt(r)} ${unit}`);
   }else if(shape==='rect'){
-   labels+=measure(0,h/2,-25,4,h);spoken.push(`hauteur ${fmt(h)} m`);
+   labels+=measure(0,h/2,-25,4,h);spoken.push(`hauteur ${fmt(h)} ${unit}`);
   }else if(area){
    const ox=shape==='right'?0:offset;
    if(ox)extra+=edge(ox,0,ox,h);
    const corner=Math.min(9,h*scale/3,(w-ox)*scale/3);
    extra+=`<path class="math-guide" d="M${X(ox)},${Y(0)-corner} h${corner} v${corner}"/>`;
-   labels+=measure(ox,h/2,-23,3,h);spoken.push(`hauteur perpendiculaire ${fmt(h)} m`);
+   labels+=measure(ox,h/2,-23,3,h);spoken.push(`hauteur perpendiculaire ${fmt(h)} ${unit}`);
   }else{
    const iso=shape==='iso';
    labels+=measure(iso?w/4:0,h/2,-23,-3,iso?side:h)+measure(iso?w*0.75:w/2,h/2,25,-3,side);
-   spoken.push(`autres côtés ${fmt(iso?side:h)} m et ${fmt(side)} m`);
+   spoken.push(`autres côtés ${fmt(iso?side:h)} ${unit} et ${fmt(side)} ${unit}`);
   }
   return `<svg class="math-figure" viewBox="0 0 330 175" role="img" aria-label="${label} : ${spoken.join(', ')}"><polygon points="${pts.map(([x,y])=>X(x)+','+Y(y)).join(' ')}"/>${extra}${labels}</svg>`;
  }
  function drawAdded(v){
   const {shape,w,h,offset=0,lengths=[]}=v;
+  const unit=v.unit||'m';
   const text=(x,y,value)=>`<text x="${x}" y="${y}" text-anchor="middle">${value}</text>`;
   if(shape==='line'){
    const points=[[0,0]];
@@ -265,9 +272,9 @@
    const X=x=>40+x*scale,Y=y=>115-(y-minY)*scale;
    const labels=lengths.map((n,i)=>{
     const [x,y]=points[i],[u,z]=points[i+1];
-    return text(X((x+u)/2)+(x===u?24:0),Y((y+z)/2)-(x===u?0:12),fmt(n)+' m');
+    return text(X((x+u)/2)+(x===u?24:0),Y((y+z)/2)-(x===u?0:12),fmt(n)+' '+unit);
    }).join('');
-   return `<svg class="math-figure" viewBox="0 0 330 175" role="img" aria-label="Trajet ouvert, segments successifs de ${lengths.map(fmt).join(', ')} m"><polyline fill="none" stroke="currentColor" stroke-width="2" points="${points.map(([x,y])=>X(x)+','+Y(y)).join(' ')}"/>${labels}${text(40,150,'Départ')}${text(X(points.at(-1)[0]),150,'Arrivée')}</svg>`;
+   return `<svg class="math-figure" viewBox="0 0 330 175" role="img" aria-label="Trajet ouvert, segments successifs de ${lengths.map(fmt).join(', ')} ${unit}"><polyline fill="none" stroke="currentColor" stroke-width="2" points="${points.map(([x,y])=>X(x)+','+Y(y)).join(' ')}"/>${labels}${text(40,150,'Départ')}${text(X(points.at(-1)[0]),150,'Arrivée')}</svg>`;
   }
   const para=shape==='parallelogram',span=w+offset,scale=Math.min(215/span,95/h);
   const X=x=>55+x*scale,Y=y=>135-y*scale;
@@ -276,16 +283,16 @@
   let guides,labels;
   if(para){
    guides=path(offset,0,offset,h)+`<path class="math-guide" d="M${X(offset)},${Y(0)-8} h8 v8"/>`;
-   labels=text(X(w/2),157,fmt(w)+' m')+text(X(offset)+26,Y(h/2),fmt(h)+' m');
+   labels=text(X(w/2),157,fmt(w)+' '+unit)+text(X(offset)+26,Y(h/2),fmt(h)+' '+unit);
   }else{
    guides=path(0,h/2,w,h/2)+path(w/2,0,w/2,h);
-   labels=text(X(w/2)-30,Y(h/2)-9,fmt(w)+' m')+text(X(w/2)+26,Y(h*0.75),fmt(h)+' m');
+   labels=text(X(w/2)-30,Y(h/2)-9,fmt(w)+' '+unit)+text(X(w/2)+26,Y(h*0.75),fmt(h)+' '+unit);
   }
-  return `<svg class="math-figure" viewBox="0 0 330 175" role="img" aria-label="${para?'Parallélogramme, base et hauteur perpendiculaire':'Losange, diagonales perpendiculaires'} de ${fmt(w)} m et ${fmt(h)} m"><polygon points="${points.map(([x,y])=>X(x)+','+Y(y)).join(' ')}"/>${guides}${labels}</svg>`;
+  return `<svg class="math-figure" viewBox="0 0 330 175" role="img" aria-label="${para?'Parallélogramme, base et hauteur perpendiculaire':'Losange, diagonales perpendiculaires'} de ${fmt(w)} ${unit} et ${fmt(h)} ${unit}"><polygon points="${points.map(([x,y])=>X(x)+','+Y(y)).join(' ')}"/>${guides}${labels}</svg>`;
  }
  function question(s,spec,level){
   const data=s.type==='conversion'?convert(s,spec):s.type==='equation'?equation(spec):geometry(s,spec);
-  return {...data,code:s.code,family:s.family,kind:s.type,level,extension:true,spec,
+  return {...data,prompt:data.prompt.replace(/([.!?])[ \t]+(?=[A-ZÀ-ÖØ-Þ])/g,'$1\n'),code:s.code,family:s.family,kind:s.type,level,extension:true,spec,
    key:`${s.code}:${JSON.stringify(spec)}`};
  }
  const api={register,pool,question};

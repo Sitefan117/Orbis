@@ -70,6 +70,23 @@ function makeProblem(code,spec,level=2){
  return {code,family:s.family,factor:s.factor||0,level,a,b,op,kind,unit,answers,labels,prompt,key:`${code}:${a}:${op}:${b}:${kind}`};
 }
 function shuffled(xs,rng=Math.random){const a=[...xs];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function practiceBag(code,level,rng){
+ const pool=shuffled(poolFor(code,level),rng);
+ if(['NE03','NE04'].includes(code)){
+  const signs=new Map();
+  for(const spec of pool){const key=`${Math.sign(spec.a)},${Math.sign(spec.b)}`;if(!signs.has(key))signs.set(key,[]);signs.get(key).push(spec);}
+  const groups=shuffled([...signs.values()],rng),mixed=[];
+  while(groups.some(group=>group.length))for(const group of groups)if(group.length)mixed.push(group.pop());
+  return mixed;
+ }
+ if(level!==2||!['DC04','DC05'].includes(code))return pool;
+ const groups=[[],[]];
+ for(const spec of pool){const crosses=spec.op==='+'?spec.a%10+spec.b%10>=10:spec.a%10<spec.b%10;groups[Number(crosses)].push(spec);}
+ // Alternate structures while both are available: difficulty is not left to a random draw.
+ const mixed=[];
+ while(groups.some(group=>group.length))for(const group of groups)if(group.length)mixed.push(group.pop());
+ return mixed;
+}
 function generate(codes,level,count,mode='drill',rng=Math.random){
  if(mode==='print'){
   if(!Number.isSafeInteger(count)||count<1||count>printLimit)throw Error(`Choisis entre 1 et ${printLimit} calculs.`);
@@ -82,17 +99,21 @@ function generate(codes,level,count,mode='drill',rng=Math.random){
  if(selected.length>count)throw Error(`Tu as coché ${selected.length} compétences pour ${count} calculs. Augmente le nombre de calculs ou réduis la sélection.`);
  const extras=new Set(shuffled(selected.map(s=>s.code),rng).slice(0,count%selected.length));let qs=[];
  for(const s of selected){const n=Math.floor(count/selected.length)+(extras.has(s.code)?1:0);let bag=[],last='';for(let i=0;i<n;i++){
-  if(!bag.length){bag=shuffled(poolFor(s.code,level),rng);if(bag.length>1){let item=makeProblem(s.code,bag[bag.length-1],level);if(item.key===last)[bag[0],bag[bag.length-1]]=[bag[bag.length-1],bag[0]];}}
+  if(!bag.length){bag=practiceBag(s.code,level,rng).reverse();if(bag.length>1){let item=makeProblem(s.code,bag[bag.length-1],level);if(item.key===last)[bag[0],bag[bag.length-1]]=[bag[bag.length-1],bag[0]];}}
   const p=makeProblem(s.code,bag.pop(),level);qs.push(p);last=p.key;
  }}
- if(mode==='drill'){qs=shuffled(qs,rng);for(let i=1;i<qs.length;i++)if(qs[i].key===qs[i-1].key){const j=qs.findIndex((q,j)=>j>i&&q.key!==qs[i-1].key&&(j===qs.length-1||qs[j+1].key!==qs[i].key));if(j>i)[qs[i],qs[j]]=[qs[j],qs[i]];}}
+ if(mode==='drill'){
+  const signed=new Map(selected.filter(s=>['NE03','NE04'].includes(s.code)).map(s=>[s.code,qs.filter(q=>q.code===s.code)]));
+  qs=shuffled(qs,rng).map(q=>signed.has(q.code)?signed.get(q.code).shift():q);
+  for(let i=1;i<qs.length;i++)if(qs[i].key===qs[i-1].key){const j=qs.findIndex((q,j)=>j>i&&q.key!==qs[i-1].key&&(j===qs.length-1||qs[j+1].key!==qs[i].key));if(j>i)[qs[i],qs[j]]=[qs[j],qs[i]];}
+ }
  return qs;
 }
 function completeSession(code,rng=Math.random){
  if(!byCode.has(code))throw Error('Choisis une compétence connue.');
  const seen=new Set(),questions=[];
  const take=(level,count,phase)=>{
-  let bag=shuffled(poolFor(code,level),rng),chosen=[];
+  let bag=practiceBag(code,level,rng),chosen=[];
   for(const spec of bag){const p=makeProblem(code,spec,level);if(!seen.has(p.key)){seen.add(p.key);chosen.push({...p,phase});if(chosen.length===count)break;}}
   if(chosen.length<count){for(const spec of bag){const p=makeProblem(code,spec,level);chosen.push({...p,phase});if(chosen.length===count)break;}}
   questions.push(...chosen);
@@ -370,13 +391,17 @@ function recommended(codes){
  return [...order];
 }
 function contextualize(p){
- if(p.context)return {...p,statement:p.context,labels:p.contextualLabels??p.labels};
+ const spaced=text=>text.replace(/([.!?])[ \t]+(?=[A-ZÀ-ÖØ-Þ])/g,'$1\n');
+ if(p.context)return {...p,statement:spaced(p.context),labels:p.contextualLabels??p.labels};
  const a=fmt(p.a),b=fmt(p.b);
  let text;
  if(p.kind==='estimate')text=p.op==='+'?`Il reste ${a} m jusqu’au parc puis ${b} m jusqu’à l’école. Estime puis calcule la distance restante.`:`Deux chemins vers le parc mesurent ${a} m et ${b} m. Estime puis calcule l’écart entre les distances.`;
  else if(p.kind==='complement')text=p.a<=100?`Un jeu se termine à ${a} points. Tu en as ${b}. Combien de points te manquent ?`:`Il te faut ${a} CHF pour ton vélo. Tu as économisé ${b} CHF. Combien te manque-t-il ?`;
  else if(p.kind==='remainder')text=`Pour la sortie, on range ${a} bouteilles par caisses de ${b}. Combien de caisses entières remplit-on et combien de bouteilles restent ?`;
- else if(p.family==='decimal-times10')text=`Une bande de tissu mesure ${a} m. Quelle longueur totale, en mètres, font ${b} bandes identiques ?`;
+ else if(p.family==='decimal-times10'){
+  const unit=['m','cm','dm'][Math.round(p.a*10)%3];
+  text=`Une bande de tissu mesure ${a} ${unit}. Quelle longueur totale, en ${unit}, font ${b} bandes identiques ?`;
+ }
  else if(['decimal-divide10','divide-power'].includes(p.family))text=`Un fichier de ${a} Mo est divisé en ${b} parties de même taille. Quelle est la taille d’une partie, en Mo ?`;
  else if(p.family==='times-power')text=`Une association prépare ${a} lots de ${b} feuilles. Combien de feuilles faut-il en tout ?`;
  else if(p.family.startsWith('double-'))text=`Une équipe a vendu ${a} billets samedi et autant dimanche. Combien en a-t-elle vendu en tout ?`;
@@ -386,7 +411,7 @@ function contextualize(p){
  else if(p.family.startsWith('decimal-'))text=p.op==='+'?`On verse ${a} L puis ${b} L d’eau dans un arrosoir. Combien de litres contient-il maintenant ?`:`Un arrosoir contient ${a} L d’eau. On utilise ${b} L pour les plantes. Combien de litres reste-t-il ?`;
  else if(p.a%2===0)text=p.op==='+'?`Pour une sortie, l’entrée coûte ${a} CHF et le transport ${b} CHF. Quel est le coût total ?`:`Tu as ${a} CHF. Tu dépenses ${b} CHF. Combien d’argent te reste-t-il ?`;
  else text=p.op==='+'?`Une bibliothèque a ${a} livres sur un rayon et ${b} sur un autre. Combien y en a-t-il en tout ?`:`Il y a ${a} livres sur un rayon. On en emprunte ${b}. Combien de livres restent sur le rayon ?`;
- return {...p,statement:text};
+ return {...p,statement:spaced(text)};
 }
 function hints(p){
  const skill=byCode.get(p.code);

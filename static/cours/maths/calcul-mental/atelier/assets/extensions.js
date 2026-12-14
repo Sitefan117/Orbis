@@ -12,7 +12,7 @@
  function skill(code,title,prerequisites,config){
   const chapter=code.slice(0,2), cycle3=['FR','PO','NE'].includes(chapter);
   skills.push({code,chapter,title,prerequisites,objective:title+'.',extension:true,
-   per:cycle3?'9H · Cycle 3 · MSN 33':'7H–8H · Cycle 2 · MSN 23',
+   per:cycle3?`9H · Cycle 3 · ${['FR','NE'].includes(chapter)?'MSN 32':'MSN 33'}`:'7H–8H · Cycle 2 · MSN 23',
    family:config.type,...config});
  }
  function exchange(code,title,pre,rank,subtract,example){
@@ -72,6 +72,20 @@
  lesson('NE02','Soustraire des nombres négatifs et positifs',['NE01'],{type:'signed-sub'},
   'Ajouter l’opposé','2 − (−3) revient à 2 + 3, donc 5.',
   'Vérifier avec l’opération inverse','Si 2 − (−3) = 5, alors 5 + (−3) = 2.','Sur une droite, compare les déplacements +3 et −3.');
+ lesson('NE03','Multiplier des nombres négatifs et positifs',['NE01','LM01'],{type:'signed-multiply'},
+  'Déterminer le signe, puis calculer','(−3) × 4 = −12. Deux facteurs de même signe donnent un produit positif ; de signes différents, un produit négatif.',
+  'S’appuyer sur une suite de produits','3 × (−2) = −6 ; 2 × (−2) = −4 ; 1 × (−2) = −2 ; 0 × (−2) = 0 ; (−1) × (−2) = 2.',
+  'Dessine des groupes de jetons positifs ou négatifs. Compare ajouter des débits et annuler des débits.');
+ lesson('NE04','Diviser des nombres négatifs et positifs',['NE03','DM01'],{type:'signed-divide'},
+  'Déterminer le signe du quotient','(−24) ÷ 6 = −4. Deux nombres de même signe donnent un quotient positif ; de signes différents, un quotient négatif.',
+  'Vérifier par multiplication','(−24) ÷ (−6) = 4 car 4 × (−6) = −24. On ne divise jamais par zéro.',
+  'Sur une droite, représente plusieurs déplacements identiques et retrouve la valeur signée d’un déplacement.');
+ for(const subtract of [false,true])lesson(subtract?'DC16':'DC15',
+  subtract?'Soustraire avec des emprunts successifs':'Additionner avec des retenues successives',
+  subtract?['DC12','DC14']:['DC11','DC13'],{type:'cascade',subtract},
+  'Décomposer le deuxième nombre',subtract?'302 − 178 : retire 100, puis 70, puis 8. Tu obtiens 124.':'268 + 157 : ajoute 100, puis 50, puis 7. Tu obtiens 425.',
+  'Passer par un nombre rond',subtract?'302 − 178 = 302 − 180 + 2 = 124.':'268 + 157 = 268 + 160 − 3 = 425.',
+  'Utilise un tableau de numération. Représente chaque regroupement ou échange, y compris lorsque tu traverses un zéro.');
  lesson('PA01','Calculer une expression avec parenthèses',['PC06','LM01'],{type:'parentheses'},
   'Calculer d’abord dans les parenthèses','3 × (4 + 2) = 3 × 6 = 18.',
   'Représenter des groupes','Dessine 3 groupes de 4 + 2 objets. Chaque groupe contient 6 objets.','Compare 3 groupes de 4 auxquels tu ajoutes 2 objets, et 3 groupes qui contiennent chacun 4 + 2 objets.');
@@ -124,6 +138,17 @@
      out.push({left:a+tenth,right:b,a,b,rank:1});
     }
    }
+  }else if(s.type==='cascade'){
+   for(let h=1;h<=2+level;h++)for(let t=0;t<=3;t++)for(let u=0;u<=3;u++)for(let bt=5;bt<=8;bt++)for(let bu=6;bu<=9;bu++){
+    const left=s.subtract?(level===3?h*1000:h*100)+10*t+u:(level===3?h*1000+700:h*100)+10*(t+6)+u+6;
+    const right=(level>=2?100:0)+10*bt+bu;
+    if(left>right)out.push({left,right});
+   }
+  }else if(['signed-multiply','signed-divide'].includes(s.type)){
+   const signs=level===1?[[-1,1],[1,1]]:[[-1,1],[1,-1],[-1,-1],[1,1]];
+   for(let x=1;x<=[5,9,12][level-1];x++)for(let y=2;y<=[5,9,12][level-1];y++)for(const [sa,sb] of signs){
+    out.push({a:sa*(s.type==='signed-divide'?x*y:x),b:sb*y});
+   }
   }else if(s.type==='fraction'){
    for(let b=2;b<=4+2*level;b++)for(let d=2;d<=4+2*level;d++){
     if(['+','−'].includes(s.op)){
@@ -157,7 +182,14 @@
   if(['conversion','equation','geometry'].includes(s.type))return applied.question(s,spec,level);
   const {a,b,c,d,left,right,upper,amount,percent}=spec;
   let prompt,answer,detail,model,context,labels=['Réponse'],answers;
-  if(s.type==='exchange'){
+  if(s.type==='cascade'){
+   const op=s.subtract?'−':'+';
+   prompt=`${fmt(left)} ${op} ${fmt(right)}`;answer=s.subtract?left-right:left+right;
+   const rounded=Math.ceil(right/10)*10,adjust=rounded-right;
+   model='Plusieurs rangs changent : garde la valeur de chaque chiffre.';
+   detail=`Passe par un nombre rond : ${fmt(left)} ${op} ${rounded} ${s.subtract?'+':'−'} ${adjust} = ${answer}. Vérifie avec l’opération inverse.`;
+   context=s.subtract?`La bibliothèque possède ${left} livres.\n${right} livres sont empruntés.\nCombien de livres restent disponibles ?`:`Une bibliothèque possède ${left} livres.\nElle reçoit ${right} nouveaux livres.\nCombien de livres possède-t-elle maintenant ?`;
+  }else if(s.type==='exchange'){
    const {subtract,noExchange}=s,rank=spec.rank??s.rank??(level===3?100:10),sign=subtract?'−':'+';
    const units=rank===100?'centièmes':rank===10?'dixièmes':rank===1?'unités':'dizaines';
    const upperUnit=rank===100?'dixième':rank===10?'unité':rank===1?'dizaine':'centaine';
@@ -172,11 +204,14 @@
     model=`${fmt(left)} = ${fmt(left-a/rank)} + ${fmt(a/rank)}`;
     detail=`Calcule ${a} ${sign} ${b} dans le rang des ${units}. Les autres rangs restent identiques.`;
    }
-   context=subtract?`Un ruban mesure ${fmt(left)} m. On coupe ${fmt(right)} m. Combien de mètres restent-ils ?`:`Un ruban mesure ${fmt(left)} m et un autre ${fmt(right)} m. Quelle est leur longueur totale en mètres ?`;
+   const measures=[['m','Un ruban','On en coupe'],['cm','Un fil','On en coupe'],['L','Un réservoir','On en utilise'],['kg','Un sac de farine','On en utilise'],['g','Un sachet de graines','On en utilise']];
+   const [unit,object,action]=measures[(a+b+Math.round(left*rank))%measures.length];
+   context=subtract?`${object} ${['L'].includes(unit)?'contient':'mesure'} ${fmt(left)} ${unit}.\n${action} ${fmt(right)} ${unit}.\nQuelle quantité reste-t-il en ${unit} ?`:`On utilise une première quantité de ${fmt(left)} ${unit}, puis une deuxième de ${fmt(right)} ${unit}.\nQuelle est la quantité totale en ${unit} ?`;
+   if(['kg','g'].includes(unit)&&subtract)context=`${object} contient ${fmt(left)} ${unit}.\n${action} ${fmt(right)} ${unit}.\nQuelle masse reste-t-il en ${unit} ?`;
   }else if(s.type==='fraction'){
    const {op}=s, common=b*d/gcd(b,d), x=a*(common/b), y=c*(common/d);
    prompt=`${a}/${b} ${op} ${c}/${d}`;
-   labels=['Réponse (fraction ou entier)'];
+   labels=['Réponse'];
    if(op==='+'||op==='−'){
     model=`Même taille de part · ${a}/${b} = ${x}/${common} et ${c}/${d} = ${y}/${common}`;
     detail=`Calcule ${x} ${op} ${y}, puis garde ${common} au dénominateur. Simplifie si possible.`;
@@ -208,6 +243,13 @@
    model=`Dans chaque groupe : ${b} ${spec.op} ${c}`;
    detail=`Calcule d’abord ${b} ${spec.op} ${c} = ${inner}, puis multiplie ${inner} par ${a}.`;
    context=`Il y a ${a} boîtes de ${b} jetons. On ${spec.op==='+'?'ajoute':'retire'} ${c} jetons dans chaque boîte. Combien de jetons y a-t-il en tout maintenant ?`;
+  }else if(['signed-multiply','signed-divide'].includes(s.type)){
+   const divide=s.type==='signed-divide';
+   prompt=`${signed(a)} ${divide?'÷':'×'} ${signed(b)}`;answer=divide?a/b:a*b;
+   model=`${(a<0)===(b<0)?'Même signe : résultat positif.':'Signes différents : résultat négatif.'}`;
+   detail=`Calcule d’abord ${Math.abs(a)} ${divide?'÷':'×'} ${Math.abs(b)} = ${Math.abs(answer)}, puis applique le signe. ${divide?`Vérifie : ${signed(answer)} × ${signed(b)} = ${signed(a)}.`:''}`;
+   if(divide)context=b>0?`Après ${b} opérations identiques, le solde d’un compte a varié de ${fmt(a)} CHF.\nQuelle variation signée produit une seule opération, en CHF ?`:`On annule ${-b} opérations identiques.\nLe solde varie alors de ${fmt(a)} CHF.\nQuelle variation signée produisait une opération avant son annulation, en CHF ?`;
+   else context=b>0?`Chaque opération fait varier le solde d’un compte de ${fmt(a)} CHF.\nOn effectue ${b} opérations identiques.\nQuelle est la variation totale signée, en CHF ?`:`Un compte comporte ${-b} ${a<0?'débits':'crédits'} de ${Math.abs(a)} CHF chacun.\nOn annule ces ${a<0?'débits':'crédits'}.\nQuelle est la variation signée du solde, en CHF ?`;
   }else{
    const subtract=s.type==='signed-sub',delta=subtract?-b:b;
    prompt=`${a<0?'−'+(-a):a} ${subtract?'−':'+'} ${signed(b)}`;answer=a+delta;

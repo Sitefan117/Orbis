@@ -11,6 +11,8 @@
 #recommended-path li { padding-block: .35rem; }
 .skill-row small { display: block; line-height: 1.4; margin-top: .2rem; }
 .drill-card #calculation.word-problem { text-align: left; font-size: clamp(1.25rem, 3vw, 1.65rem); line-height: 1.45; }
+.word-problem, .paper-question > strong, .course-exercises li > strong, .course-validation li > strong, .course-answer-key li > strong { white-space: pre-line; line-height: 1.6; text-align: left; }
+#calculation { white-space: pre-line; }
 .number-pad button[data-key="/"], .number-pad button[data-key="-"] { grid-column: 4; grid-row: 4; }
 .number-pad .zero-key:has(+ button) { grid-column: span 3; }
 .math-figure { display: block; width: min(100%, 26rem); height: auto; margin: .5rem auto; color: #203344; }

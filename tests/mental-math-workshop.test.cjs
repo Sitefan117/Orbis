@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=process.argv[2]?path.resolve(process.argv[2]):path.resolve(__dirname,'../static/cours/maths/calcul-mental/atelier');
 const ctx=vm.createContext({});for(const file of ['catalogue','applied','extensions','engine','extension-pages'])vm.runInContext(fs.readFileSync(path.join(root,'assets',file+'.js'),'utf8'),ctx);const E=ctx.MentalEngine;
 const legacy=E.catalog.skills.filter(s=>!s.extension), extensions=E.catalog.skills.filter(s=>s.extension);
-let cases=0;assert.equal(legacy.length,52);assert.equal(extensions.length,38);assert.equal(new Set(E.catalog.skills.map(s=>s.code)).size,E.catalog.skills.length);
+let cases=0;assert.equal(legacy.length,52);assert.equal(extensions.length,42);assert.equal(new Set(E.catalog.skills.map(s=>s.code)).size,E.catalog.skills.length);
 for(const s of legacy){assert(s.method1&&s.method2&&s.manipulation);for(const level of [1,2,3]){
  const pool=E.poolFor(s.code,level);assert(pool.length>0);
  for(const spec of pool){const p=E.makeProblem(s.code,spec);cases++;assert(p.answers.every(n=>Number.isFinite(n)&&n>=0),p.key);assert(!(p.op==='/'&&p.b===0));
@@ -79,6 +79,60 @@ for(const s of extensions){
 }
 const example=E.poolFor('CD05',1).map(spec=>E.makeProblem('CD05',spec,1)).find(p=>p.prompt==='1,2 + 0,9');
 assert.equal(example.expected,'2,1');
+const crosses=p=>p.op==='+'?p.a%10+p.b%10>=10:p.a%10<p.b%10;
+for(const code of ['DC04','DC05']){
+ for(const rng of [()=>0.17,()=>0.37,()=>0.83]){
+  const series=E.generate([code],2,10,'print',rng);
+  assert.equal(series.filter(crosses).length,5,code+' : mélange équilibré dès le niveau 2');
+  const course=E.completeSession(code,rng).filter(p=>p.phase==='practice'&&p.level===2);
+  assert.equal(course.filter(crosses).length,1,code+' : deux structures dans la séance complète');
+ }
+ assert(E.poolFor(code,1).every(p=>!crosses(p)));
+ assert(E.poolFor(code,3).every(crosses));
+}
+function exchanges(left,right,subtract){
+ let carry=0,count=0;
+ while(left||right){const a=left%10,b=right%10;carry=Number(subtract?a-b-carry<0:a+b+carry>=10);count+=carry;left=Math.floor(left/10);right=Math.floor(right/10);}
+ return count;
+}
+for(const code of ['DC15','DC16'])for(const level of [1,2,3])for(const spec of E.poolFor(code,level)){
+ assert(exchanges(spec.left,spec.right,code==='DC16')>=2,code+' : au moins deux échanges');
+ const q=E.makeProblem(code,spec,level);
+ assert(q.answers[0]>=0&&q.answers[0]<10000);
+}
+assert(E.poolFor('DC15',2).some(s=>s.left===268&&s.right===157));
+assert(E.poolFor('DC16',2).some(s=>s.left===302&&s.right===178));
+for(const code of ['NE03','NE04'])for(const level of [1,2,3]){
+ const pool=E.poolFor(code,level),signs=new Set();
+ for(const spec of pool){
+  assert.notEqual(spec.b,0);
+  signs.add(`${Math.sign(spec.a)},${Math.sign(spec.b)}`);
+  const q=E.makeProblem(code,spec,level),expected=code==='NE03'?spec.a*spec.b:spec.a/spec.b;
+  assert.equal(q.answers[0],expected);
+  assert(E.grade(q,[String(expected)]).correct);
+  assert(!E.grade(q,[String(-expected)]).correct);
+ }
+ if(level>1)assert.equal(signs.size,4,code+' : les quatre combinaisons de signes');
+ if(level>1)for(const rng of [()=>0.17,()=>0.37,()=>0.83])for(const mode of ['print','drill']){
+  const series=E.generate([code],level,10,mode,rng).slice(0,4);
+  assert.equal(new Set(series.map(p=>`${Math.sign(p.spec.a)},${Math.sign(p.spec.b)}`)).size,4,code+' : signes variés dès les quatre premiers exercices');
+ }
+}
+for(const s of E.catalog.skills.filter(s=>s.chapter==='GE')){
+ const units=new Set();
+ for(const spec of E.poolFor(s.code,3)){
+  units.add(spec.unit);const q=E.makeProblem(s.code,spec,3);
+  assert(q.labels[0].endsWith(spec.unit+(['GE02','GE04','GE06','GE08','GE09'].includes(s.code)?'²':'')));
+  assert(q.figure.includes(' '+spec.unit));
+  if(spec.unit!=='m')assert(!/\d m(?:²)?[< ,]/.test(q.figure+q.prompt+q.detail));
+ }
+ assert.deepEqual([...units].sort(),['cm','dm','m','mm']);
+}
+const tariffs=E.contextualize(E.makeProblem('EQ03',{a:6,b:6,c:1,d:56,x:10},1));
+assert(tariffs.statement.includes('\n\nTarif A\n6 CHF par partie.\n6 CHF de frais fixes.\n\nTarif B\n'));
+assert(!tariffs.statement.includes('x = 10'));
+assert(ctx.MentalExtensionPages.page(E.byCode.get('EQ03'),true).includes('\nTarif A\n'));
+for(const s of E.catalog.skills.filter(s=>s.chapter==='FR'))assert(E.makeProblem(s.code,E.poolFor(s.code,1)[0],1).labels.every(label=>label==='Réponse'));
 const rational=E.makeProblem('FR01',{a:1,b:4,c:1,d:4},1);
 assert(E.grade(rational,['2/4']).correct);
 assert(!E.grade(rational,['1/0']).valid);
