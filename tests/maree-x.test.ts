@@ -91,3 +91,27 @@ import {praiseFor,errorTip} from '../src/lib/games/maree-x/coach';
 for(let stage=0;stage<16;stage++)assert(errorTip(stage).length>10);
 let last='';const phrases=new Set<string>();for(let i=0;i<12;i++){const next=praiseFor(last,(i%6)/6);assert.notEqual(next,last);phrases.add(next);last=next;}assert(phrases.size>=4);
 console.log('Noireau: non-repeating praise and a concise error explanation for all sixteen zones checked.');
+
+import{practiceGoal,practiceReady,successRate,testLength,testPassed}from '../src/lib/games/maree-x/progression';
+import{generateMission,missionKey}from '../src/lib/games/maree-x/generator';
+assert.equal(practiceGoal(0),10);assert.equal(practiceGoal(1),6);assert.equal(practiceGoal(11),6);
+assert(!practiceReady(0,9,Array(9).fill(true)));
+assert(practiceReady(0,10,Array(10).fill(true)));
+assert(!practiceReady(0,16,[...Array(16).fill(true),...Array(4).fill(false)]),'80% is not more than 80%');
+assert(practiceReady(0,17,[...Array(17).fill(true),...Array(3).fill(false)]));
+assert(practiceReady(0,20,[...Array(100).fill(false),...Array(20).fill(true)]),'old errors must not trap the learner');
+assert.equal(successRate([true,false]),.5);
+assert(!testPassed([true,true],0));assert(testPassed([true,true,true],0));assert(!testPassed([true,false,true],0));
+assert.equal(testLength(15),6);assert(testPassed([true,true,true,true,true,false],15));
+for(let s=0;s<16;s++)for(const phase of ['practice','solo'] as Phase[]){
+ let recent:string[]=[],serial=0;
+ for(let n=0;n<100;n++){
+  const g=generateMission(s,phase,serial,731882,recent),m=g.question;assert(!recent.includes(g.key));assert.equal(g.key,missionKey(m));
+  assert.deepEqual(generateMission(s,phase,serial,731882,recent),g,'seeded question must resume identically');
+  if(m.equation){let e={...m.equation};if(e.c)e=transform(e,'x',-e.c);if(e.b)e=transform(e,'add',-e.b);if(!near(e.a,1))e=transform(e,'divide',e.a);assert(isCorrect(m,equationText(e),e));}
+  else assert(isCorrect(m,m.expected));
+  if(m.kind==='number'){assert.notEqual(m.groups,m.per);assert.equal(Number(m.expected),m.groups!*m.per!+m.extra!);}
+  recent=[...recent,g.key].slice(-20);serial=g.serial+1;
+ }
+}
+console.log('Progression: strict 80% gate, 6/10 goals, finite tests and 3,200 deterministic generated questions with no recent duplicates checked.');
