@@ -17,7 +17,7 @@ export const stages = [
   ['La voile partagée', 'Résoudre avec des fractions simples', 'Si un tiers de x vaut 4, les trois tiers valent 3 · 4. Une fraction est un partage en parts égales.'],
   ['Le sauvetage autonome', 'Choisir une stratégie et vérifier seul', 'Lis, représente, résous, puis vérifie. Choisis toi-même les opérations utiles.']
 ] as const;
-export type Kind = 'compare' | 'build' | 'number' | 'balance';
+export type Kind = 'concept' | 'compare' | 'build' | 'number' | 'balance';
 export type Equation = { a: number; b: number; c: number; d: number };
 export type Mission = {
   id: string; stage: number; kind: Kind; lines: string[]; meaning: string; instruction: string;
@@ -109,4 +109,23 @@ export function equivalent(response:string, expected:string):boolean {
   const r=response.split('='),e=expected.split('=');if(r.length!==e.length||r.length>2)return false;
   const same=(left:string,right:string)=>[-3,0,2,7].every(x=>near(evaluate(left,x),evaluate(right,x)));
   return r.length===1 ? same(r[0],e[0]) : same(r[0],e[0])&&same(r[1],e[1]) || same(r[0],e[1])&&same(r[1],e[0]);
+}
+
+export const MAX_ATTEMPTS = 2;
+/** Displayed only after the attempt budget is exhausted. */
+export function correctionSteps(m:Mission):string[] {
+  if(m.kind==='balance'&&m.equation){
+    let e={...m.equation};const lines=[equationText(e)];
+    if(e.c){const n=e.c;e=transform(e,'x',-n);lines.push(`Retirer ${numberText(n)}x des deux côtés : ${equationText(e)}.`);}
+    if(e.b){const n=e.b;e=transform(e,'add',-n);lines.push(`${n>0?'Retirer':'Ajouter'} ${numberText(Math.abs(n))} des deux côtés : ${equationText(e)}.`);}
+    if(!near(e.a,1)){const n=e.a;e=transform(e,'divide',n);lines.push(`Diviser les deux côtés par ${numberText(n)} : ${equationText(e)}.`);}
+    return lines;
+  }
+  if(m.kind==='number')return [`${m.groups} · ${m.per} + ${m.extra} = ${m.expected}.`,'On multiplie d’abord, puis on ajoute la quantité à côté.'];
+  if(m.kind==='concept')return [m.hint];
+  if(m.kind==='compare'){
+    if(m.per)return [`${m.per} · ${m.groups} + ${m.extra} = ${m.per*m.groups!+m.extra!}.`,`On compare ce résultat au total demandé : ${m.target}.`];
+    return [`À gauche : ${m.groups}. À droite : ${m.target}.`,`Le signe ${m.expected} compare les valeurs dans cet ordre.`];
+  }
+  return [m.hint];
 }

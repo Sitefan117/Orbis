@@ -76,3 +76,18 @@ assert.equal(landedPad(20,0,-100,94,3),-1,'missing a pad cannot answer');
 console.log('Jump controls: choices, construction pieces, pagination and landing-only collision checked.');
 
 for(let count=1;count<=4;count++) {const centers=padCenters(count);assert.equal(centers.length,count);assert.equal((centers[0]+centers.at(-1)!)/2,50);}
+
+import {lessonMission,LESSON_STEPS,voyageScene} from '../src/lib/games/maree-x/lessons';
+import {correctionSteps,MAX_ATTEMPTS} from '../src/lib/games/maree-x/curriculum';
+assert.equal(MAX_ATTEMPTS,2);assert.equal(LESSON_STEPS,3);
+for(let s=0;s<16;s++)for(let step=0;step<3;step++)for(let r=0;r<3;r++){
+ const m=lessonMission(s,step,r);assert.equal(m.kind,'concept');assert.equal(m.options?.length,3);assert.equal(m.options?.filter(v=>v===m.expected).length,1);assert(isCorrect(m,m.expected));assert.equal(padActions(m).length,3);assert(correctionSteps(m).length);
+}
+for(let s=0;s<16;s++)for(const phase of ['practice','solo'] as Phase[]){const m=mission(s,phase,1);assert(correctionSteps(m).every(line=>!line.includes('NaN')));}
+assert.equal(voyageScene('guide',0,3,false),'harbor');assert.equal(voyageScene('practice',2,3,false),'coast');assert.equal(voyageScene('solo',0,3,false),'fog');assert.equal(voyageScene('solo',2,3,true),'harbor');assert.equal(voyageScene('solo',2,3,false),'coast');
+console.log('Guided lessons: all 48 comprehension checks, two-attempt corrections and independent lighthouse progress checked.');
+
+import {praiseFor,errorTip} from '../src/lib/games/maree-x/coach';
+for(let stage=0;stage<16;stage++)assert(errorTip(stage).length>10);
+let last='';const phrases=new Set<string>();for(let i=0;i<12;i++){const next=praiseFor(last,(i%6)/6);assert.notEqual(next,last);phrases.add(next);last=next;}assert(phrases.size>=4);
+console.log('Noireau: non-repeating praise and a concise error explanation for all sixteen zones checked.');

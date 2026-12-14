@@ -2,7 +2,7 @@ import type { Mission } from './curriculum';
 export type PadAction = { label:string; kind:'answer'|'piece'|'verify'|'erase'|'reset'|'operation'|'page'; value?:string; op?:'add'|'x'|'divide'|'multiply'; quantity?:number };
 /** Answer pads are scenery, never clickable answer buttons. Only a fresh landing activates one. */
 export function padActions(m:Mission):PadAction[] {
-  if(m.kind==='compare')return (m.options||[]).map(value=>({label:value,kind:'answer',value}));
+  if(m.kind==='compare'||m.kind==='concept')return (m.options||[]).map(value=>({label:value,kind:'answer',value}));
   if(m.kind==='number'){
     const total=Number(m.expected), g=m.groups||0,p=m.per||0,b=m.extra||0;
     const values=[...new Set([total,g+p+b,g*p,total+p])].filter(n=>Number.isFinite(n)&&n>=0).slice(0,3);
