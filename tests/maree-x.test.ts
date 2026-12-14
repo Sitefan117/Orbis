@@ -69,8 +69,10 @@ for(let stage=0;stage<16;stage++)for(const phase of ['guide','practice','solo'] 
  for(let p=0;p<Math.ceil(actions.length/3);p++)for(const a of visiblePads(actions,p))seen.add(JSON.stringify(a));
  assert(actions.every(a=>seen.has(JSON.stringify(a))));
 }
-assert.equal(landedPad(20,0,-100,padCenters[1],3),1);
-assert.equal(landedPad(0,0,0,padCenters[1],3),-1,'walking cannot answer');
-assert.equal(landedPad(5,10,100,padCenters[1],3),-1,'rising cannot answer');
+assert.equal(landedPad(20,0,-100,padCenters(3)[1],3),1);
+assert.equal(landedPad(0,0,0,padCenters(3)[1],3),-1,'walking cannot answer');
+assert.equal(landedPad(5,10,100,padCenters(3)[1],3),-1,'rising cannot answer');
 assert.equal(landedPad(20,0,-100,94,3),-1,'missing a pad cannot answer');
 console.log('Jump controls: choices, construction pieces, pagination and landing-only collision checked.');
+
+for(let count=1;count<=4;count++) {const centers=padCenters(count);assert.equal(centers.length,count);assert.equal((centers[0]+centers.at(-1)!)/2,50);}

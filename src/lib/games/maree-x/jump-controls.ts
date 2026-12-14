@@ -32,8 +32,11 @@ export function visiblePads(actions:PadAction[],page:number):PadAction[]{
   const pages=Math.ceil(actions.length/3),safe=((page%pages)+pages)%pages;
   return [...actions.slice(safe*3,safe*3+3),{label:`Suite → ${safe+1}/${pages}`,kind:'page'}];
 }
-export const padCenters=[17,39,61,83];
+export function padCenters(count:number):number[] {
+  const n=Math.max(0,Math.min(4,count));
+  return Array.from({length:n},(_,i)=>50+(i-(n-1)/2)*22);
+}
 export function landedPad(previousHeight:number,height:number,velocity:number,position:number,count:number):number {
   if(previousHeight<=0||height>0||velocity>=0)return -1;
-  return padCenters.slice(0,count).findIndex(center=>Math.abs(center-position)<=8);
+  return padCenters(count).findIndex(center=>Math.abs(center-position)<=8);
 }
