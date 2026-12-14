@@ -2,6 +2,7 @@
 # Lance les vérifications rapides qui peuvent s’exécuter sans démarrer le site.
 set -euo pipefail
 
+node --import tsx tests/maree-x.test.ts
 node tests/orbis-update-detection.test.cjs
 
 node tests/engine.test.cjs

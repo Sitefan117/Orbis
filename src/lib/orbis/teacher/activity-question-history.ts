@@ -71,3 +71,18 @@ export function activityQuestionHistory(activity: RemoteActivityEvent): Activity
   }
   return [...questions.values()];
 }
+
+/** Marée X streams each try; a reload must not split one question into several activities. */
+export function coalesceActivitySessions(events: RemoteActivityEvent[]): RemoteActivityEvent[] {
+  const groups = new Map<string, RemoteActivityEvent>();
+  for (const event of [...events].sort((a,b)=>a.occurred_at.localeCompare(b.occurred_at))) {
+    const key=event.game_id==='maree_x'&&event.session_id ? JSON.stringify([event.student_id,event.game_id,event.session_id]) : event.event_id;
+    const previous=groups.get(key);
+    if(!previous){groups.set(key,{...event,response_details:[...(event.response_details??[])]});continue;}
+    const details=new Map<string, NonNullable<RemoteActivityEvent['response_details']>[number]>();
+    for(const detail of [...previous.response_details,...event.response_details])details.set(JSON.stringify([detail.questionId,detail.questionIndex,detail.attempts]),detail);
+    const history=[...details.values()].sort((a,b)=>(a.attempts??0)-(b.attempts??0));
+    groups.set(key,{...event,response_details:history,correct_count:history.some(d=>d.correct)?1:0,question_count:1,error_count:history.filter(d=>!d.correct).length,hints_used:Math.max(previous.hints_used??0,event.hints_used??0),duration_seconds:Math.round(history.reduce((sum,d)=>sum+(d.attemptDurationSeconds??d.durationSeconds??0),0))});
+  }
+  return [...groups.values()].sort((a,b)=>b.occurred_at.localeCompare(a.occurred_at));
+}

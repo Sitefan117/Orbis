@@ -19,7 +19,8 @@ export type WorldId =
   | 'bazar'
   | 'english_lab'
   | 'bureau_algebre'
-  | 'deutsch_werkstatt';
+  | 'deutsch_werkstatt'
+  | 'maree_x';
 
 export type WorldSubject =
   | 'MATHS'
@@ -51,6 +52,11 @@ export interface World extends CatalogDates {
 
 // Les pages d’accueil s’appuient sur ces fiches pour afficher les tuiles et leurs routes.
 export const worlds: World[] = [
+  {
+    id: 'maree_x', releaseDate: '2026-12-14', image: 'maree-x.jpg',
+    title: 'Marée X', subtitle: 'Un remorqueur, des cargaisons et seize escales pour apprendre l’algèbre.',
+    route: '/maree-x', emoji: '⚓', color: 'teal', subject: 'MATHS', status: 'prototype'
+  },
   {
     id: 'bureau_algebre',
     releaseDate: '2026-12-10',
@@ -284,6 +290,7 @@ export const worldLabels: Record<WorldId, string> = {
   musee_vocabulaire: 'Le musée des mots',
   bazar: 'Le Bazar',
   english_lab: 'English Lab',
+  maree_x: 'Marée X',
   bureau_algebre: 'Le Bureau des objets introuvables',
   deutsch_werkstatt: 'Deutsch Werkstatt'
 };

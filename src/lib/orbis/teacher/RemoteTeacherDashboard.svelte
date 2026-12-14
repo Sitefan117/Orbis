@@ -6,7 +6,7 @@
   import { summarizeNexusConstruction } from './nexus-construction-summary';
   import { bureauActivityLabel, summarizeBureauProgress } from './bureau-progress';
   import ActivityQuestionHistory from './ActivityQuestionHistory.svelte';
-  import { activityQuestionHistory } from './activity-question-history';
+  import { activityQuestionHistory, coalesceActivitySessions } from './activity-question-history';
   import { activityDurationSeconds, formatActivityDuration } from './activity-duration';
   import { worlds } from '$lib/orbis/catalog/games';
 
@@ -238,7 +238,7 @@
 
   async function refresh() {
     loading = true; message = '';
-    try { [activities, saves] = await Promise.all([listRemoteActivityEvents(), listRemoteGameSaves()]); }
+    try { const [incoming, newSaves] = await Promise.all([listRemoteActivityEvents(), listRemoteGameSaves()]); activities = coalesceActivitySessions(incoming); saves = newSaves; }
     catch { message = 'Les résultats distants ne sont pas accessibles pour le moment.'; }
     finally { loading = false; initialized = true; }
   }
