@@ -16,6 +16,12 @@
 
   type Phase = 'setup' | 'play' | 'done';
   type CalculsProgress = { phase: Phase; activeLevels: number[]; activeOperations?: Operation[]; question: number; score: number; current: DecimalQuestion; errorFamilies: string[]; responseDetails: ResponseDetail[]; startedAt: number; elapsedSeconds?: number };
+  const operationOptions: Array<{ value: Operation; label: string }> = [
+    { value: '+', label: 'Addition +' },
+    { value: '−', label: 'Soustraction −' },
+    { value: '×', label: 'Multiplication ×' },
+    { value: '÷', label: 'Division ÷' }
+  ];
   let studentName = 'Explorateur';
   let phase: Phase = 'setup';
   let activeLevels: number[] = [1];
@@ -209,9 +215,9 @@
           <h2>🛰️ Configuration de ta séance</h2>
           <p class="muted">Choisis les opérations et les niveaux. Les calculs continueront jusqu’à ce que tu arrêtes.</p>
           <div class="operation-options" aria-label="Opérations à entraîner">
-            {#each [{ value: '+', label: 'Addition +' }, { value: '−', label: 'Soustraction −' }, { value: '×', label: 'Multiplication ×' }, { value: '÷', label: 'Division ÷' }] as operation}
-              <label class="dark-option operation-option" class:selected={activeOperations.includes(operation.value as Operation)}>
-                <input type="checkbox" bind:group={activeOperations} value={operation.value as Operation} />
+            {#each operationOptions as operation}
+              <label class="dark-option operation-option" class:selected={activeOperations.includes(operation.value)}>
+                <input type="checkbox" bind:group={activeOperations} value={operation.value} />
                 <strong>{operation.label}</strong>
               </label>
             {/each}
