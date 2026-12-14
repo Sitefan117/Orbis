@@ -54,7 +54,7 @@
         // Convertit le signe moins des anciennes sauvegardes vers le signe affiché actuel.
         if ((current.operation as string) === '-') current = { ...current, operation: '−' };
         // Remplace une ancienne question sans décimale sans effacer les réponses déjà enregistrées.
-        if (!current.left.includes('.') && !current.right.includes('.')) {
+        if (Number.isInteger(Number(current.left)) && Number.isInteger(Number(current.right))) {
           current = generateDecimalQuestion(activeLevels, activeOperations) ?? current;
         }
         startedAt = Date.now();
@@ -232,7 +232,7 @@
               <input type="checkbox" bind:group={activeLevels} value={level} />
               <strong>Niveau {level}</strong>
               <span class="muted small">
-                {level === 1 ? 'Un nombre entier et un nombre à virgule.' : level === 2 ? 'Deux nombres à une décimale.' : 'Deux nombres à deux décimales.'}
+                {level === 1 ? 'Calculs avec au moins un nombre décimal.' : level === 2 ? 'Calculs à une décimale.' : 'Calculs à deux décimales.'}
               </span>
             </label>
           {/each}
