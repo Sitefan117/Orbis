@@ -53,6 +53,10 @@
         activeOperations = loaded.value.state.activeOperations ?? ['+', '−'];
         // Convertit le signe moins des anciennes sauvegardes vers le signe affiché actuel.
         if ((current.operation as string) === '-') current = { ...current, operation: '−' };
+        // Remplace une ancienne question sans décimale sans effacer les réponses déjà enregistrées.
+        if (!current.left.includes('.') && !current.right.includes('.')) {
+          current = generateDecimalQuestion(activeLevels, activeOperations) ?? current;
+        }
         startedAt = Date.now();
         attemptClock.reset();
       }
