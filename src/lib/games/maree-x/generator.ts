@@ -8,6 +8,7 @@ function candidate(stage:number,phase:Phase,serial:number,seed:number):Mission{
  const left=2+roll(14),sign=roll(3)-1,right=sign===0?left:Math.max(1,left+sign*(1+roll(5)));
  let whole=1+roll(12);while(whole%a===0)whole=whole%12+1;
  const m=mission(stage,phase,serial,{a,x,b,k:roll(1000000),left,right,whole});
+ if(m.tokens){const tokens=[...m.tokens];for(let i=tokens.length-1;i>0;i--){const j=roll(i+1);[tokens[i],tokens[j]]=[tokens[j],tokens[i]];}m.tokens=tokens;}
  const theme=roll(3);
  if(stage===1&&theme){const item=theme===1?'biscuits':'pièces';return {...m,visual:theme===1?'meal':'coin',lines:[`Une boîte fermée et ${b} ${item} à côté donnent ${x+b} ${item}.`,'Retrouve le contenu de la boîte.'],meaning:`x représente le nombre de ${item} dans la boîte.`};}
  if(stage===3&&phase==='practice'&&theme){const item=theme===1?'biscuits':'pièces';return {...m,visual:theme===1?'meal':'coin',lines:[`Chaque boîte contient ${a} ${item}.`,`${x} boîtes et ${b} ${item} à côté.`],meaning:`x compte les boîtes. Ici, x vaut ${x}.`};}
