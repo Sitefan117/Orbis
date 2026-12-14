@@ -47,7 +47,7 @@
     pieces=[];amount=0;const nextMission=mission(stage,phase,round);equation=nextMission.equation?{...nextMission.equation}:null;steps=[];attempts=[];hints=0;showHint=false;showDemo=false;success=false;published=0;totalSeconds=0;notice='';carrying='';delivery=false;walkTarget=null;
     clock=new ActiveClock(performance.now());session=crypto.randomUUID();elapsed=0;save();
   }
-  function goStage(value:number) { flush();stage=value;phase=stage===15?'solo':'guide';round=0;phaseWins=0;map=false; fresh(); }
+  function goStage(value:number) { flush();stage=value;phase=stage===15?'solo':'guide';round=0;phaseWins=0;map=false; fresh();requestAnimationFrame(()=>window.scrollTo({top:0,behavior:reduced?'auto':'smooth'})); }
   function next() {
     if(!success)return;flush();
     if(phase!=='solo'||hints===0)phaseWins++;
@@ -94,14 +94,15 @@
   function demo() {showDemo=!showDemo;if(showDemo){hints++;demonstration=0;save();}}
   function interact() { if(map||showDemo)return;if(Math.abs(position-77)<13){if(carrying)drop();else validate();}else if(Math.abs(position-12)<13){demo();}else{notice='Va au treuil, à droite, avec ta cargaison.';} }
   function keydown(event:KeyboardEvent) {
-    if((event.target as HTMLElement)?.closest('input,select,button,a'))return;
+    if((event.target as HTMLElement)?.closest('input,select,textarea,[contenteditable]'))return;
+    if(event.key===' '&&(event.target as HTMLElement)?.closest('button,a'))return;
     if(['ArrowLeft','ArrowRight','ArrowUp',' ','e','E'].includes(event.key))event.preventDefault();
     keys.add(event.key);
     if((event.key===' '||event.key==='ArrowUp')&&jump===0&&!map){velocity=290;}
     if((event.key==='e'||event.key==='E')&&!event.repeat)interact();
   }
   function moveTo(event:MouseEvent) { if((event.target as HTMLElement).closest('button,a,input,select,.manifest'))return;const r=scene.getBoundingClientRect();walkTarget=Math.max(8,Math.min(89,(event.clientX-r.left)/r.width*100)); }
-  function pause() {if(!clock)return;clock.visible(!document.hidden,performance.now());if(document.hidden){keys.clear();save();}}
+  function pause() {if(!clock)return;clock.visible(!document.hidden&&!map&&!showDemo&&!showLog&&!success,performance.now());if(document.hidden){keys.clear();save();}}
   function leave() {flush();save();}
   function resetBoard() {if(success)return;equation=current.equation?{...current.equation}:null;pieces=[];steps=[];carrying='';amount=0;save();}
   onMount(()=>{
@@ -111,7 +112,7 @@
       if(cancelled)return;
       if(result.ok&&result.value?.state){const s=result.value.state;
         if(Number.isInteger(s.stage)&&s.stage>=0&&s.stage<16&&['guide','practice','solo'].includes(s.phase)&&Number.isInteger(s.round)&&s.round>=0){
-          stage=s.stage;phase=s.phase;round=s.round;done=(s.done||[]).filter(n=>Number.isInteger(n)&&n>=0&&n<16);phaseWins=s.phaseWins||0;pieces=s.pieces||[];amount=s.amount||0;equation=s.equation;steps=s.steps||[];attempts=s.attempts||[];hints=s.hints||0;resource=s.resource??3;session=s.session;position=s.position||20;success=Boolean(s.success);published=s.published||0;totalSeconds=s.totalSeconds||0;
+          stage=s.stage;phase=s.phase;round=s.round;done=(s.done||[]).filter(n=>Number.isInteger(n)&&n>=0&&n<16);phaseWins=s.phaseWins||0;pieces=s.pieces||[];amount=s.amount||0;equation=s.equation;steps=s.steps||[];attempts=s.attempts||[];hints=s.hints||0;resource=s.resource??3;session=s.session;position=s.position||20;success=Boolean(s.success);published=s.published||0;totalSeconds=s.totalSeconds||0;if(success)notice='Cargaison validée !';
         }
       } else if(!result.ok)saveStatus=result.message||'La sauvegarde distante est indisponible.';
       ready=true;clock=new ActiveClock(performance.now());if(!session)fresh();
@@ -177,7 +178,7 @@
             <span class="equals">=</span>
             <div class="balance-side"><strong>{term(equation.c,equation.d)}</strong><div class="tile-row">{#each Array(Math.min(7,Math.floor(Math.abs(equation.c)))) as _}<span><ObjectIcon size={34}/></span>{/each}<div class="units" class:negative={equation.d<0}>{#each Array(Math.min(24,Math.floor(Math.abs(equation.d)))) as _}<ObjectIcon kind={current.visual==='signed'?'signed':'coin'} size={19}/>{/each}{#if Math.abs(equation.d)%1>1e-8}<span>{numberText(equation.d)}<ObjectIcon kind="rope" size={25}/></span>{/if}</div></div></div>
           {:else if current.kind==='compare'}
-            <div class="pontoon">{#each Array(current.groups||0) as _}<ObjectIcon size={32}/>{/each}</div><strong class="equals">{pieces[0]||'?'}</strong><div class="pontoon">{#each Array(current.target||0) as _}<ObjectIcon size={32}/>{/each}</div>
+            {#if current.per}<div class="groups">{#each Array(current.groups||0) as _}<div class="fishbox">{#each Array(current.per) as _}<ObjectIcon kind="fish" size={20}/>{/each}</div>{/each}<strong>+</strong>{#each Array(current.extra||0) as _}<ObjectIcon kind="fish" size={20}/>{/each}</div><strong class="equals">{pieces[0]||'?'}</strong><div class="pontoon">{#each Array(current.target||0) as _}<ObjectIcon kind="fish" size={16}/>{/each}</div>{:else}<div class="pontoon">{#each Array(current.groups||0) as _}<ObjectIcon size={32}/>{/each}</div><strong class="equals">{pieces[0]||'?'}</strong><div class="pontoon">{#each Array(current.target||0) as _}<ObjectIcon size={32}/>{/each}</div>{/if}
           {:else if current.kind==='number'}
             <div class="groups">{#each Array(current.groups||0) as _}<div class="fishbox">{#each Array(current.per||0) as _}<ObjectIcon kind={current.visual} size={24}/>{/each}</div>{/each}<span>+</span>{#each Array(current.extra||0) as _}<ObjectIcon kind={current.visual} size={24}/>{/each}</div><span class="equals">=</span><strong class="unknown">?</strong>
           {:else}<div class="story-objects"><ObjectIcon kind={current.visual} size={52}/><strong>{current.display}</strong></div>{/if}
@@ -193,7 +194,7 @@
       <div class="touch-controls"><button onpointerdown={()=>keys.add('ArrowLeft')} onpointerup={()=>{keys.clear();save();}} onpointerleave={()=>keys.clear()} aria-label="Marcher à gauche">←</button><button onpointerdown={()=>keys.add('ArrowRight')} onpointerup={()=>{keys.clear();save();}} onpointerleave={()=>keys.clear()} aria-label="Marcher à droite">→</button><button onclick={()=>{if(jump===0)velocity=290;}}>Sauter ↑</button><button onclick={()=>{drop();save();}} disabled={!carrying}>Déposer</button></div>
       <div class="controls">
         {#if current.kind==='balance'}
-          <label>Geste<select bind:value={operation} disabled={success}><option value="add">Ajouter un nombre</option><option value="x">Ajouter des x</option><option value="divide">Diviser</option><option value="multiply">Multiplier</option></select></label>
+          <label>Geste<select aria-label="Geste" bind:value={operation} disabled={success}><option value="add">Ajouter un nombre</option><option value="x">Ajouter des x</option><option value="divide">Diviser</option><option value="multiply">Multiplier</option></select></label>
           <label>Quantité<input aria-label="Quantité de l’opération" type="number" min="-30" max="30" bind:value={operand} disabled={success}/></label>
           <button onclick={apply} disabled={success}>Agir des deux côtés</button>
         {:else if current.kind==='number'}

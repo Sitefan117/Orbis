@@ -40,3 +40,16 @@ const clock=new ActiveClock(0);clock.tick(500);clock.visible(false,1000);clock.t
 assert.equal(clock.take(30500),.25);
 for(let stage=1;stage<16;stage++)assert.notDeepEqual([mission(stage,'practice',1).display,mission(stage,'practice',1).lines,mission(stage,'practice',1).expected],[mission(stage,'solo',4).display,mission(stage,'solo',4).lines,mission(stage,'solo',4).expected],`phase variation ${stage}`);
 console.log(`Marée X: ${checked} missions checked, equivalence, timing and no answer leaks.`);
+
+import { coalesceActivitySessions, activityQuestionHistory } from '../src/lib/orbis/teacher/activity-question-history';
+import type { RemoteActivityEvent } from '../src/lib/orbis/teacher/remote';
+const fragments=[false,false,true].map((correct,i)=>({event_id:`e${i}`,student_id:'student',game_id:'maree_x',activity_id:'pontons',session_id:'question-session',occurred_at:`2026-12-14T10:00:0${i}Z`,response_details:[{questionIndex:0,questionId:'0-guide-0',attempts:i+1,response:String(i),expected:'2',correct,attemptDurationSeconds:i+.5}]} as RemoteActivityEvent));
+const grouped=coalesceActivitySessions([...fragments,fragments[1]]);
+assert.equal(grouped.length,1);
+assert.equal(grouped[0].error_count,2);
+assert.equal(grouped[0].correct_count,1);
+assert.equal(grouped[0].duration_seconds,5);
+assert.deepEqual(activityQuestionHistory(grouped[0])[0].history.map(h=>h.correct),[false,false,true]);
+assert.equal(coalesceActivitySessions([...fragments,{...fragments[0],student_id:'other'}]).length,2);
+assert.equal(coalesceActivitySessions(fragments.map(f=>({...f,game_id:'race'}))).length,3);
+console.log('Marée X: fragmented attempts, reload, duplicate delivery and student isolation checked.');

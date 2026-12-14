@@ -53,7 +53,7 @@ export function mission(stage: number, phase: Phase, round = 0): Mission {
   const common = { id: `${s}-${phase}-${round}`, stage: s, meaning: '', hint: stages[s][2], visual: 'crate' as const };
   const eq = (a: number, b: number, c: number, d: number, lines: string[], visual: Mission['visual'] = 'crate'): Mission => ({
     ...common, kind: 'balance', equation: {a,b,c,d}, display: equationText({a,b,c,d}), lines,
-    meaning: `x représente ${visual === 'coin' ? 'le prix inconnu, en francs' : visual === 'signed' ? 'la température inconnue, en degrés' : 'la quantité inconnue'}.`,
+    meaning: `x représente ${visual === 'coin' ? 'le prix inconnu, en francs' : visual === 'signed' ? 'la température inconnue, en degrés' : visual === 'rope' ? (s===14&&p===2 ? 'la longueur d’un morceau, en mètres' : 'la longueur totale de la corde, en mètres') : s===5&&p===2 ? 'le nombre de poissons dans le lot entier' : 'le nombre de poissons dans une caisse'}.`,
     instruction: 'Isole x avec les deux treuils. Applique chaque geste aux DEUX côtés.', expected: `x = ${numberText((d-b)/(a-c))}`, visual
   });
   const build = (display: string, expected: string, tokens: string[], lines: string[], meaning: string, visual: Mission['visual'] = 'crate'): Mission => ({
@@ -64,8 +64,9 @@ export function mission(stage: number, phase: Phase, round = 0): Mission {
     case 0: { const l = 3 + k % 5, r = l + (p === 0 ? 0 : (k % 3 - 1) * 2); return { ...common,kind:'compare',lines:[`Le ponton gauche porte ${l} caisses.`,`Le ponton droit porte ${r} caisses.`,`Toutes les caisses ont la même masse.`], instruction:'Livre le signe qui compare la gauche à la droite.',display:`${l} ? ${r}`,groups:l,target:r,expected:l===r?'=':l<r?'<':'>',options:['<','=','>'] }; }
     case 1: return build(`? + ${b} = ${x+b}`, `x + ${b} = ${x+b}`, ['x','+',String(b),'=',String(x+b),String(x),'−'], [`Une caisse fermée et ${b} poissons donnent ${x+b} poissons.`, 'On cherche le contenu de la caisse fermée.'], 'x représente le nombre de poissons dans la caisse.','fish');
     case 2: return { ...build('lots → poissons', `${a} · x + ${b}`, [String(a),'·','x','+',String(b),String(total),'−'],['La conserverie prépare des lots identiques.','Quelques poissons restent hors des lots.'], 'x représente le nombre de lots.','fish'),table:[[1,a+b],[2,2*a+b],[4,4*a+b]] };
-    case 3: return { ...common, kind:'number',lines:[`Chaque caisse contient ${a} poissons.`,`Il y a ${x} caisses et ${b} poissons supplémentaires.`],meaning:`x représente le nombre de caisses. Ici, x vaut ${x}.`,display:`${a} · ${x} + ${b} = ?`,instruction:'Règle le chargement total, puis livre-le.',groups:x,per:a,extra:b,visual:'fish',expected:String(total)};
-    case 4: return eq(1,b+3,0,x+b+3,[`Une caisse et ${b+3} poissons pèsent autant que ${x+b+3} poissons.`]);
+    case 3: if(p===2){const target=total+(round%2? a:0);return {...common,kind:'compare',visual:'fish',lines:[`Chaque caisse contient ${a} poissons.`,`On doit obtenir ${target} poissons, avec ${b} poissons à côté.`,`On essaie avec ${x} caisses.`],meaning:`x représente le nombre de caisses. On teste x = ${x}.`,instruction:'Le candidat vérifie-t-il l’égalité ? Livre = si oui, ≠ sinon.',display:`${a} · ${x} + ${b} ? ${target}`,groups:x,per:a,extra:b,target,expected:total===target?'=':'≠',options:['=','≠']};}
+      return { ...common, kind:'number',lines:[`Chaque caisse contient ${a} poissons.`,`Il y a ${x} caisses et ${b} poissons supplémentaires.`],meaning:`x représente le nombre de caisses. Ici, x vaut ${x}.`,display:`${a} · ${x} + ${b} = ?`,instruction:'Règle le chargement total, puis livre-le.',groups:x,per:a,extra:b,visual:'fish',expected:String(total)};
+    case 4: return eq(1,b+3,0,x+b+3,[`La caisse fermée et les poissons à côté contiennent ${x+b+3} poissons au total.`,`${b+3} poissons sont à côté de la caisse.`]);
     case 5: return p===2 ? eq(1/a,0,0,x,[`Un lot est partagé en ${a} parts.`,`Une part contient ${x} poissons.`]) : eq(a,0,0,a*x,[`${a} caisses identiques contiennent ${a*x} poissons.`]);
     case 6: return eq(a,b,0,total,[`${a} caisses identiques et ${b} poissons donnent ${total} poissons.`]);
     case 7: return { ...build(`${a}(x + ${b})`,`${a}x + ${a*b}`,[`${a}x`,'+',String(a*b),String(b),'x',String(a)], [`Il y a ${a} casiers identiques.`,`Chaque casier contient une caisse inconnue et ${b} poissons.`], 'x représente le contenu d’une caisse.','fish'),groups:a,extra:b };
@@ -76,7 +77,7 @@ export function mission(stage: number, phase: Phase, round = 0): Mission {
     case 12: return eq(a+1,b,1,total,[`Les deux pontons ont la même masse.`,`À gauche : ${a+1} caisses et ${b} unités.`,`À droite : une caisse et ${total} unités.`]);
     case 13: return eq(1,b+5,0,b+5-(3+k%4),[`La température monte de ${b+5} degrés.`,`Elle atteint ${b+5-(3+k%4)} degrés.`,`Retrouve la température de départ.`],'signed');
     case 14: return p===2 ? eq(a,0,0,1,[`${a} morceaux identiques font une corde de 1 mètre.`],'rope') : eq(1/a,0,0,x,[`On utilise un ${a===2?'demi':a===3?'tiers':'quart'} d’une corde.`,`Ce morceau mesure ${x} mètres.`],'rope');
-    default: { const variant = round % 3; return variant === 1 ? eq(a+1,b,1,total,[`Le sauvetage utilise deux bateaux de même charge.`,`Gauche : ${a+1} caisses et ${b} unités.`,`Droite : une caisse et ${total} unités.`]) : variant===2 ? eq(1/a,b,0,x+b,[`Un morceau égal à 1/${a} d’une corde et ${b} m de rallonge font ${x+b} m.`],'rope') : eq(a,b,0,total,[`Pour le sauvetage, ${a} réserves identiques et ${b} litres supplémentaires font ${total} litres.`]); }
+    default: { const source=mission([6,12,14,11,13,7][round%6],phase,round+1);return {...source,id:common.id,stage:s,hint:common.hint}; }
   }
 }
 export function isCorrect(m: Mission, response: string, equation?: Equation): boolean {
