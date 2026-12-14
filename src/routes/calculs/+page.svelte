@@ -191,13 +191,13 @@
 
 <!-- Affiche le choix des niveaux, la question ou le bilan selon la phase de la séance. -->
 <svelte:head>
-  <title>Le Calcul Décimal — Classe Numérique</title>
+  <title>Calculs — Classe Numérique</title>
 </svelte:head>
 
 <div class="dark-page page">
   <header class="dark-header">
     <div class="header-inner">
-      <div class="brand"><span class="brand-icon">⚡</span><div><h1 class="brand-title">Noyau : Calcul Décimal</h1><p class="brand-subtitle">Agent : {studentName}</p></div></div>
+      <div class="brand"><span class="brand-icon">⚡</span><div><h1 class="brand-title">Atelier de calcul</h1><p class="brand-subtitle">Agent : {studentName}</p></div></div>
       <a class="btn dark" href={catalogHref(base, 'jeux')} use:restoreCatalogReturn={base}>↩ Jeux</a>
     </div>
   </header>
@@ -251,8 +251,8 @@
         <div class="dark-card stack center">
           <h2>🏁 Mission Terminée !</h2>
           <p class="muted">Votre rapport d’exactitude a été transmis à la console maître.</p>
-          <p style="font-size: 3rem; font-weight: 1000; color: var(--amber);">{score} / 10</p>
-          <p>{score >= 8 ? '🏆 Victoire éclatante ! Excellents calculs.' : '⚔️ Objectif incomplet. Poursuis l’entraînement.'}</p>
+          <p style="font-size: 3rem; font-weight: 1000; color: var(--amber);">{score} / {question - 1}</p>
+          <p>{score / Math.max(1, question - 1) >= 0.8 ? '🏆 Belle séance ! Continue sur cette lancée.' : '⚔️ Séance terminée. Tu peux reprendre l’entraînement.'}</p>
           <p class="muted small">{sentMessage}</p>
           <div class="actions" style="justify-content: center;"><button class="btn primary" type="button" on:click={startMission}>Rejouer</button><a class="btn dark" href={catalogHref(base, 'jeux')} use:restoreCatalogReturn={base}>Retour aux jeux</a></div>
         </div>
@@ -265,3 +265,17 @@
     </aside>
   </main>
 </div>
+
+
+<style>
+  /* Aligne les quatre choix sur une grille qui reste lisible sur tablette et mobile. */
+  .operation-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.65rem;
+  }
+
+  .operation-option {
+    cursor: pointer;
+  }
+</style>
