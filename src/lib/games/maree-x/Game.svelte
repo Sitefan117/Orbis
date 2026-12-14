@@ -7,28 +7,32 @@
   import { recordGameActivity } from '$lib/orbis/tracking/client';
   import type { ResponseDetail } from '$lib/orbis/results/contract';
   import ObjectIcon from './CargoIcon.svelte';
+  import { padActions, visiblePads, padCenters, landedPad, type PadAction } from './jump-controls';
   import { stages, mission, transform, equationText, term, numberText, isCorrect, ActiveClock, type Equation, type Phase } from './curriculum';
 
-  type Save = { stage:number; phase:Phase; round:number; done:number[]; phaseWins:number; pieces:string[]; amount:number; equation:Equation|null; steps:string[]; attempts:ResponseDetail[]; hints:number; resource:number; session:string; position:number; success:boolean; published:number; totalSeconds:number };
+  type Save = { padPage?:number; stage:number; phase:Phase; round:number; done:number[]; phaseWins:number; pieces:string[]; amount:number; equation:Equation|null; steps:string[]; attempts:ResponseDetail[]; hints:number; resource:number; session:string; position:number; success:boolean; published:number; totalSeconds:number };
   let stage=0, phase:Phase='guide', round=0, done:number[]=[], phaseWins=0;
   let pieces:string[]=[], amount=0, equation:Equation|null=null, steps:string[]=[], attempts:ResponseDetail[]=[], hints=0, resource=3;
   let session='', student='', position=20, jump=0, velocity=0, direction=1, moving=false, success=false, published=0, totalSeconds=0;
-  let ready=false, map=false, showHint=false, showDemo=false, notice='', saveStatus='', carrying='', delivery=false, showLog=false;
-  let winching=false;
+  let ready=false, map=false, showHint=false, showDemo=false, notice='', saveStatus='', showLog=false;
+  let winching=false, padPage=0, jumpConsumed=false;
+  const touchPointers=new Map<number,string>();
   let demonstration=0, foam=false, optionalTimer=false, elapsed=0, reduced=false;
   let operation:'add'|'x'|'divide'|'multiply'='add', operand=-1;
-  let clock:ActiveClock, raf=0, walkTarget:number|null=null, clockInterval:ReturnType<typeof setInterval>;
+  let clock:ActiveClock, raf=0, clockInterval:ReturnType<typeof setInterval>;
   let service:ReturnType<typeof createGameProgressService<Save>>;
-  let scene:HTMLDivElement;
+
   const keys=new Set<string>();
   $: current=mission(stage,phase,round);
-  $: floatingTokens=(current.options||current.tokens||[]).slice(0,3);
+  $: actions=padActions(current);
+  $: pads=visiblePads(actions,padPage);
+  $: jumpInstruction=current.kind==='compare'?'Saute sur le signe qui compare la gauche à la droite.':current.kind==='number'?'Saute sur le total correct.':current.kind==='build'?'Saute sur les pièces pour construire ton expression. Termine par Vérifier.':'Saute sur une opération pour agir des deux côtés. Termine par Vérifier.';
   $: phaseLabel=phase==='guide'?'Avec le guide':phase==='practice'?'À toi de manœuvrer':'En autonomie';
   $: response=current.kind==='balance' && equation ? equationText(equation) : current.kind==='number' ? String(amount) : pieces.join(' ');
   $: required=phase==='guide'?1:stage===15?6:3;
   $: hintText=current.kind==='balance' && equation ? Math.abs(equation.c)>1e-8 ? 'Retire d’abord les x du côté droit, avec le même geste à gauche.' : Math.abs(equation.b)>1e-8 ? 'Quel nombre ajouté aux deux côtés annulerait l’ajout près de x ?' : 'Le coefficient multiplie x. Quelle opération permet de retrouver un seul x ?' : current.hint;
 
-  function state():Save { return {stage,phase,round,done,phaseWins,pieces,amount,equation,steps,attempts,hints,resource,session,position,success,published,totalSeconds}; }
+  function state():Save { return {padPage,stage,phase,round,done,phaseWins,pieces,amount,equation,steps,attempts,hints,resource,session,position,success,published,totalSeconds}; }
   function save() {
     if(!ready)return;
     void service.saveProgress(state(),1,{label:`${stages[stage][0]} · ${phaseLabel}`,completed:done.length,total:16}).then(result=>{
@@ -44,7 +48,7 @@
     void pending.then(result=>{ if(result.ok && result.synced)saveStatus='Bilan synchronisé avec Orbis'; else if(!result.ok)saveStatus='Bilan à conserver sur cet appareil'; });
   }
   function fresh() {
-    pieces=[];amount=0;const nextMission=mission(stage,phase,round);equation=nextMission.equation?{...nextMission.equation}:null;steps=[];attempts=[];hints=0;showHint=false;showDemo=false;success=false;published=0;totalSeconds=0;notice='';carrying='';delivery=false;walkTarget=null;
+    padPage=0;jump=0;velocity=0;jumpConsumed=false;keys.clear();pieces=[];amount=0;const nextMission=mission(stage,phase,round);equation=nextMission.equation?{...nextMission.equation}:null;steps=[];attempts=[];hints=0;showHint=false;showDemo=false;success=false;published=0;totalSeconds=0;notice='';
     clock=new ActiveClock(performance.now());session=crypto.randomUUID();elapsed=0;save();
   }
   function goStage(value:number) { flush();stage=value;phase=stage===15?'solo':'guide';round=0;phaseWins=0;map=false; fresh();requestAnimationFrame(()=>window.scrollTo({top:0,behavior:reduced?'auto':'smooth'})); }
@@ -59,27 +63,42 @@
     }
     round++;fresh();
   }
-  function pick(piece:string) { if(success||delivery)return;carrying=piece;notice='Cargaison prête. Rejoins le treuil à droite ou touche « Livrer ».';save(); }
-  function drop() {
-    if(!carrying)return;
-    if(current.kind==='compare')pieces=[carrying];else pieces=[...pieces,carrying];
-    carrying='';save();
+  function startJump() {
+    if(!ready||map||showDemo||showLog||success||jump>0)return;
+    velocity=290;jumpConsumed=false;
   }
-  function deliver() {
-    if(success||delivery)return;
-    if(current.kind!=='balance'&&current.kind!=='number'&&!carrying&&pieces.length===0){notice='Prends une pièce dans la réserve.';return;}
-    delivery=true;walkTarget=77;
+  function activatePad(action:PadAction) {
+    if(success)return;
+    if(action.kind==='page'){padPage++;save();return;}
+    if(action.kind==='answer'){
+      if(current.kind==='number')amount=Number(action.value);else pieces=[action.value!];
+      validate();return;
+    }
+    if(action.kind==='piece'){pieces=[...pieces,action.value!];notice='Pièce ajoutée. Continue ton expression, puis saute sur Vérifier.';}
+    if(action.kind==='erase'){pieces=pieces.slice(0,-1);notice='Dernière pièce retirée.';}
+    if(action.kind==='operation'){operation=action.op!;operand=action.quantity!;apply();}
+    if(action.kind==='reset')resetBoard();
+    if(action.kind==='verify')validate();
+    save();
+  }
+  function touchStart(event:PointerEvent,key:string) {
+    event.preventDefault();(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    touchPointers.set(event.pointerId,key);if(key==='jump')startJump();else keys.add(key);
+  }
+  function touchEnd(event:PointerEvent) {
+    const key=touchPointers.get(event.pointerId);touchPointers.delete(event.pointerId);
+    if(key&&!Array.from(touchPointers.values()).includes(key))keys.delete(key);
+    save();
   }
   function validate() {
     if(success)return;
-    drop();
     const answer=current.kind==='balance'&&equation ? equationText(equation) : current.kind==='number'?String(amount):pieces.join(' ');
     const correct=isCorrect(current,answer,equation??undefined);
     const seconds=clock.take(performance.now());totalSeconds+=seconds;
     attempts=[...attempts,{questionIndex:0,questionId:current.id,skillId:`algebra-stage-${stage}`,category:phaseLabel,prompt:[...current.lines,current.meaning,current.display??'',current.instruction].filter(Boolean).join('\n'),response:answer||'(aucune cargaison)',expected:current.expected,correct,attempts:attempts.length+1,hintsUsed:hints,attemptDurationSeconds:Number(seconds.toFixed(3)),durationSeconds:Number(seconds.toFixed(3))}];
-    if(correct){success=true;notice=phase==='solo'&&hints>0?'Bien résolu avec aide. Une nouvelle mission sans aide sera nécessaire.':'Cargaison validée !';flush();}
-    else{resource=Math.max(0,resource-1);foam=true;setTimeout(()=>foam=false,1800);notice='Plouf ! La bouée récupère la cargaison. Compare les données puis réessaie.';if(resource===0){resource=3;notice='Le crabe a mangé les biscuits de réserve… il t’en rapporte trois. Tu peux continuer !';}}
-    delivery=false;flush();save();
+    if(correct){success=true;notice=phase==='solo'&&hints>0?'Bien résolu avec aide. Une nouvelle mission sans aide sera nécessaire.':'Bonne réponse !';flush();}
+    else{resource=Math.max(0,resource-1);foam=true;setTimeout(()=>foam=false,1800);notice=current.kind==='compare'||current.kind==='number'?'Pas encore. Saute sur une autre réponse.':'Pas encore. Modifie ton montage, puis saute sur Vérifier.';if(resource===0){resource=3;notice='Le crabe a mangé les biscuits de réserve… il t’en rapporte trois. Tu peux continuer !';}}
+    flush();save();
   }
   function apply() {
     if(!equation||success)return;
@@ -92,19 +111,16 @@
   }
   function hint() { if(success)return;showHint=!showHint;if(showHint){hints++;save();} }
   function demo() {showDemo=!showDemo;if(showDemo){hints++;demonstration=0;save();}}
-  function interact() { if(map||showDemo)return;if(Math.abs(position-77)<13){if(carrying)drop();else validate();}else if(Math.abs(position-12)<13){demo();}else{notice='Va au treuil, à droite, avec ta cargaison.';} }
   function keydown(event:KeyboardEvent) {
     if((event.target as HTMLElement)?.closest('input,select,textarea,[contenteditable]'))return;
     if(event.key===' '&&(event.target as HTMLElement)?.closest('button,a'))return;
-    if(['ArrowLeft','ArrowRight','ArrowUp',' ','e','E'].includes(event.key))event.preventDefault();
+    if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(event.key))event.preventDefault();
     keys.add(event.key);
-    if((event.key===' '||event.key==='ArrowUp')&&jump===0&&!map){velocity=290;}
-    if((event.key==='e'||event.key==='E')&&!event.repeat)interact();
+    if((event.key===' '||event.key==='ArrowUp')&&!event.repeat)startJump();
   }
-  function moveTo(event:MouseEvent) { if((event.target as HTMLElement).closest('button,a,input,select,.manifest'))return;const r=scene.getBoundingClientRect();walkTarget=Math.max(8,Math.min(89,(event.clientX-r.left)/r.width*100)); }
   function pause() {if(!clock)return;clock.visible(!document.hidden&&!map&&!showDemo&&!showLog&&!success,performance.now());if(document.hidden){keys.clear();save();}}
   function leave() {flush();save();}
-  function resetBoard() {if(success)return;equation=current.equation?{...current.equation}:null;pieces=[];steps=[];carrying='';amount=0;save();}
+  function resetBoard() {if(success)return;equation=current.equation?{...current.equation}:null;pieces=[];steps=[];amount=0;save();}
   onMount(()=>{
     student=getStudentName();service=createGameProgressService<Save>(student,'maree_x');reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     let cancelled=false;
@@ -112,7 +128,7 @@
       if(cancelled)return;
       if(result.ok&&result.value?.state){const s=result.value.state;
         if(Number.isInteger(s.stage)&&s.stage>=0&&s.stage<16&&['guide','practice','solo'].includes(s.phase)&&Number.isInteger(s.round)&&s.round>=0){
-          stage=s.stage;phase=s.phase;round=s.round;done=(s.done||[]).filter(n=>Number.isInteger(n)&&n>=0&&n<16);phaseWins=s.phaseWins||0;pieces=s.pieces||[];amount=s.amount||0;equation=s.equation;steps=s.steps||[];attempts=s.attempts||[];hints=s.hints||0;resource=s.resource??3;session=s.session;position=s.position||20;success=Boolean(s.success);published=s.published||0;totalSeconds=s.totalSeconds||0;if(success)notice='Cargaison validée !';
+          padPage=Number.isInteger(s.padPage)&&s.padPage!>=0?s.padPage!:0;stage=s.stage;phase=s.phase;round=s.round;done=(s.done||[]).filter(n=>Number.isInteger(n)&&n>=0&&n<16);phaseWins=s.phaseWins||0;pieces=s.pieces||[];amount=s.amount||0;equation=s.equation;steps=s.steps||[];attempts=s.attempts||[];hints=s.hints||0;resource=s.resource??3;session=s.session;position=s.position||20;success=Boolean(s.success);published=s.published||0;totalSeconds=s.totalSeconds||0;if(success)notice='Bonne réponse !';
         }
       } else if(!result.ok)saveStatus=result.message||'La sauvegarde distante est indisponible.';
       ready=true;clock=new ActiveClock(performance.now());if(!session)fresh();
@@ -120,12 +136,15 @@
     let last=performance.now(),saveMovement=0;
     const frame=(now:number)=>{
       const dt=Math.min(.04,(now-last)/1000);last=now;
-      if(ready&&!map&&!showDemo&&!document.hidden){
+      if(ready&&!map&&!showDemo&&!showLog&&!success&&!document.hidden){
         let step=keys.has('ArrowRight')?1:keys.has('ArrowLeft')?-1:0;
-        if(walkTarget!==null){if(Math.abs(walkTarget-position)<.65){walkTarget=null;if(delivery)validate();}else step=Math.sign(walkTarget-position);}
         moving=step!==0;if(step){position=Math.max(7,Math.min(90,position+step*23*dt));direction=step;saveMovement+=dt;if(saveMovement>1){saveMovement=0;save();}}
-        if(jump>0||velocity>0){jump=Math.max(0,jump+velocity*dt);velocity-=700*dt;if(jump===0)velocity=0;}
-        if(jump>35&&!carrying&&!success){const tokenIndex=[38,52,66].findIndex(x=>Math.abs(position-x)<5);if(tokenIndex>=0&&floatingTokens[tokenIndex])pick(floatingTokens[tokenIndex]);}
+        if(jump>0||velocity>0){
+          const previous=jump;velocity-=700*dt;jump=Math.max(0,jump+velocity*dt);
+          const index=landedPad(previous,jump,velocity,position,pads.length);
+          if(index>=0&&!jumpConsumed){jumpConsumed=true;activatePad(pads[index]);}
+          if(jump===0)velocity=0;
+        }
       }else moving=false;
       raf=requestAnimationFrame(frame);
     };
@@ -135,7 +154,7 @@
   });
   $: if(ready&&clock)clock.visible(!document.hidden&&!map&&!showDemo&&!showLog&&!success,performance.now());
   function keyup(e:KeyboardEvent){keys.delete(e.key);}
-  function blur(){keys.clear();}
+  function blur(){keys.clear();touchPointers.clear();}
 </script>
 
 <svelte:head><title>Marée X — Le remorqueur des inconnues</title><meta name="description" content="Une aventure d’algèbre en pâte à modeler. Manipule les cargaisons, équilibre les pontons et apprends à résoudre des équations." /></svelte:head>
@@ -160,16 +179,14 @@
       <p class="eyebrow">Ta mission</p>
       {#each current.lines as line}<p>{line}</p>{/each}
       {#if current.meaning}<p class="meaning">{current.meaning}</p>{/if}
-      <h3>{current.instruction}</h3>
+      <h3>{jumpInstruction}</h3>
       {#if phase==='guide'}<div class="lesson"><strong>Le geste à comprendre</strong><p>{stages[stage][2]}</p></div>{/if}
       <div class="help-row"><button onclick={hint} disabled={success}>{showHint?'Masquer l’aide':'Un coup de main'}</button><button onclick={demo} disabled={success}>Voir une démonstration</button></div>
       {#if showHint}<p class="hint">{hintText}</p>{/if}
-      <p class="keys">← → Marcher · Espace Sauter · E Déposer<br/>Saute sous une pièce pour la prendre.<br/>Sur iPad, touche le pont pour marcher.</p>
+      <p class="keys">Ordinateur · ← → pour marcher, Espace ou ↑ pour sauter.<br/>Tablette · maintiens ← ou → et touche Sauter avec l’autre doigt.</p>
     </aside>
     <section class="vessel" aria-label="Le pont du remorqueur">
-      <!-- The scene is a pointer shortcut. Equivalent actions are native buttons below. -->
-      <!-- svelte-ignore a11y_no_static_element_interactions a11y_click_events_have_key_events -->
-      <div class="scene" bind:this={scene} onclick={moveTo} style={`--deck:url('${base}/jeux/maree-x/deck.jpg');--crew:url('${base}/jeux/maree-x/crew.png')`}>
+      <div class="scene" style={`--deck:url('${base}/jeux/maree-x/deck.jpg');--crew:url('${base}/jeux/maree-x/crew.png')`}>
         <div class="sea-glimmer"></div>
         <div class="manifest" class:balanced={current.kind==='balance'} class:bump={steps.length%2===1}>
           {#if current.table}<div class="table"><table><caption>Le bordereau de la conserverie</caption><thead><tr><th>Lots</th><th>Poissons</th></tr></thead><tbody>{#each current.table as row}<tr><td>{row[0]}</td><td>{row[1]}</td></tr>{/each}</tbody></table></div>
@@ -184,25 +201,18 @@
           {:else}<div class="story-objects"><ObjectIcon kind={current.visual} size={52}/><strong>{current.display}</strong></div>{/if}
         </div>
         {#if steps.length}<div class="last-step" aria-live="polite">{steps[steps.length-1]}</div>{/if}
-        {#if !success}{#each floatingTokens as token,i}<button class="floating-token" style={`left:${38+i*14}%`} onclick={()=>pick(token)} aria-label={`Prendre la pièce ${token}`}>{token}</button>{/each}{/if}
-        <button class="station cabin" onclick={demo} disabled={success}>Guide</button>
-        <button class="station winch" onclick={deliver} disabled={success||delivery}>{delivery?'En route…':'Livrer au treuil'}</button>
-        <div class="character" class:winching={winching} class:walk={moving&&!reduced} class:jump={jump>0} class:celebrate={success} style={`left:${position}%;bottom:calc(38% + ${jump}px);transform:translateX(-50%) scaleX(${direction});`}><div class="sprite"></div>{#if carrying}<span class="carried" style={`transform:scaleX(${direction})`}>{carrying}</span>{/if}</div>
+        {#each pads as pad,i}<div class="answer-pad" class:action-pad={pad.kind!=='answer'&&pad.kind!=='piece'} style={`left:${padCenters[i]}%`} data-pad-kind={pad.kind}><span>{pad.label}</span></div>{/each}
+        <div class="character" class:winching={winching} class:walk={moving&&!reduced} class:jump={jump>0} class:celebrate={success} style={`left:${position}%;bottom:calc(38% + ${jump}px);transform:translateX(-50%) scaleX(${direction});`}><div class="sprite"></div></div>
         {#if foam}<div class="foam" aria-hidden="true">🫧 🦀 🫧</div>{/if}
-        <div class="deck-answer" aria-label="Cargaison construite">{#if current.kind==='balance'}<span>Deux côtés · un même geste</span>{:else if current.kind==='number'}<strong>{amount}</strong><ObjectIcon kind={current.visual} size={31}/>{:else}{#each pieces as piece}<span class="piece">{piece}</span>{/each}{#if !pieces.length}<span>Ton étiquette arrivera ici</span>{/if}{/if}</div>
+        <div class="deck-answer" aria-label="Cargaison construite">{#if current.kind==='balance'}<span>Deux côtés · un même geste</span>{:else if current.kind==='number'}<strong>{amount}</strong><ObjectIcon kind={current.visual} size={31}/>{:else}{#each pieces as piece}<span class="piece">{piece}</span>{/each}{#if !pieces.length}<span>Ton expression apparaît ici</span>{/if}{/if}</div>
       </div>
-      <div class="touch-controls"><button onpointerdown={()=>keys.add('ArrowLeft')} onpointerup={()=>{keys.clear();save();}} onpointerleave={()=>keys.clear()} aria-label="Marcher à gauche">←</button><button onpointerdown={()=>keys.add('ArrowRight')} onpointerup={()=>{keys.clear();save();}} onpointerleave={()=>keys.clear()} aria-label="Marcher à droite">→</button><button onclick={()=>{if(jump===0)velocity=290;}}>Sauter ↑</button><button onclick={()=>{drop();save();}} disabled={!carrying}>Déposer</button></div>
-      <div class="controls">
-        {#if current.kind==='balance'}
-          <label>Geste<select aria-label="Geste" bind:value={operation} disabled={success}><option value="add">Ajouter un nombre</option><option value="x">Ajouter des x</option><option value="divide">Diviser</option><option value="multiply">Multiplier</option></select></label>
-          <label>Quantité<input aria-label="Quantité de l’opération" type="number" min="-30" max="30" bind:value={operand} disabled={success}/></label>
-          <button onclick={apply} disabled={success}>Agir des deux côtés</button>
-        {:else if current.kind==='number'}
-          <button onclick={()=>{amount=Math.max(0,amount-1);save();}} disabled={success} aria-label="Retirer une unité">−</button><label>Quantité à livrer<input aria-label="Quantité à livrer" type="number" min="0" max="100" bind:value={amount} onchange={save} disabled={success}/></label><button onclick={()=>{amount=Math.min(100,amount+1);save();}} disabled={success} aria-label="Ajouter une unité">+</button>
-        {:else}<div class="rack" aria-label="Réserve de pièces">{#each current.options||current.tokens||[] as token}<button class:selected={carrying===token} onclick={()=>pick(token)} disabled={success}>{token}</button>{/each}</div><button onclick={drop} disabled={!carrying||success}>Ajouter la pièce ↓</button><button onclick={()=>{pieces=pieces.slice(0,-1);save();}} disabled={!pieces.length||success}>Retirer la dernière</button>{/if}
-        <button class="primary" onclick={deliver} disabled={success||delivery}>{delivery?'Livraison…':'Manœuvrer et vérifier'}</button><button class="reset" onclick={resetBoard} disabled={success}>Reprendre le montage</button>
+      <div class="touch-controls" aria-label="Commandes du personnage">
+        <button onpointerdown={(e)=>touchStart(e,'ArrowLeft')} onpointerup={touchEnd} onpointercancel={touchEnd} onlostpointercapture={touchEnd} aria-label="Marcher à gauche">←</button>
+        <button onpointerdown={(e)=>touchStart(e,'ArrowRight')} onpointerup={touchEnd} onpointercancel={touchEnd} onlostpointercapture={touchEnd} aria-label="Marcher à droite">→</button>
+        <button onpointerdown={(e)=>touchStart(e,'jump')} onpointerup={touchEnd} onpointercancel={touchEnd} onlostpointercapture={touchEnd} onkeydown={(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();startJump();}}} aria-label="Sauter">Sauter ↑</button>
       </div>
-      <div class="feedback" class:won={success} role="status">{notice||'Observe les données. Prépare ta manœuvre.'}{#if success}<p><strong>{current.expected}</strong></p><button class="primary" onclick={next}>{phase==='solo'&&phaseWins+1>=required?'Terminer l’escale':'Mission suivante →'}</button>{/if}</div>
+      <p class="jump-tip">{current.kind==='compare'||current.kind==='number'?'Atterris sur ta réponse : elle est vérifiée immédiatement.':'Atterris sur une pièce ou une action. « Suite » affiche les autres choix.'}</p>
+      <div class="feedback" class:won={success} role="status">{notice||'Déplace-toi, puis saute sur ton choix.'}{#if success}<p><strong>{current.expected}</strong></p><button class="primary" onclick={next}>{phase==='solo'&&phaseWins+1>=required?'Terminer l’escale':'Mission suivante →'}</button>{/if}</div>
       {#if steps.length}<details class="history"><summary>Voir mes gestes ({steps.length})</summary>{#each steps as step}<p>{step}</p>{/each}</details>{/if}
     </section>
   </div>
@@ -220,5 +230,6 @@
 </main>
 
 <style>
-  :global(body){margin:0;background:#163e4b} .ocean{--ink:#243c40;--cream:#fff8df;--orange:#be5b31;min-height:100vh;background:linear-gradient(#173e4b,#286b73);color:var(--ink);font-family:Verdana,Arial,sans-serif;font-size:17px;line-height:1.7;letter-spacing:.025em;padding:18px 3vw 28px}button,a,input,select{font:inherit}button,a{touch-action:manipulation}button{border:2px solid #6c583e;border-radius:12px 9px 13px 10px;padding:9px 16px;min-height:48px;background:#fff2cf;color:#263c3c;box-shadow:0 3px 0 #755d41;font-weight:700;cursor:pointer}button:hover:enabled{background:#ffdf91}button:disabled{opacity:.52;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid #f47e45;outline-offset:3px}input,select{max-width:100%;border:2px solid #6d7768;border-radius:8px;padding:8px;background:#fffef0;color:var(--ink)}input[type=number]{width:90px}input[type=checkbox]{width:20px;height:20px;vertical-align:middle}header{display:flex;align-items:center;gap:14px;color:var(--cream);max-width:1520px;margin:auto}header a{color:var(--cream);text-decoration:none;padding:9px}header>div{flex:1}h1{font-size:clamp(28px,4vw,47px);letter-spacing:.06em;margin:0;line-height:1.15}h1 span{color:#f4b65c}header p{font-size:13px;margin:6px 0}.heading{max-width:1520px;margin:22px auto 16px;color:var(--cream);display:flex;align-items:center;justify-content:space-between;gap:15px}h2{font-size:clamp(23px,3vw,32px);line-height:1.35;margin:5px 0 14px}h3{font-size:19px;line-height:1.6}.eyebrow{text-transform:uppercase;letter-spacing:.09em;font-size:12px;font-weight:bold;margin:0}.reserves{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px}.reserves label{margin-left:10px}.play-layout{display:grid;grid-template-columns: minmax(255px, .7fr) minmax(0,2fr);gap:20px;max-width:1520px;margin:auto}.briefing{background:var(--cream);border:4px solid #e3c88e;border-radius:19px 13px 25px 12px;padding:22px;align-self:start;box-shadow:0 7px 0 #0f2d3b}.briefing p{margin:0 0 17px}.meaning{background:#e2ecda;border-left:5px solid #487d74;padding:10px;font-weight:bold}.lesson{font-size:14px;border-top:2px dashed #c9ab7f;padding-top:14px}.help-row{display:flex;flex-wrap:wrap;gap:12px}.help-row button{font-size:14px}.hint{background:#fae3aa;padding:12px;border-radius:10px;margin-top:16px!important}.briefing .keys{font-size:11px;color:#527176;margin:20px 0 0}.vessel{min-width:0}.scene{position:relative;height:clamp(440px,40vw,560px);background-image:var(--deck);background-size:100% 100%;border:3px solid #d2a679;border-radius:28px 18px 15px 20px;overflow:hidden;isolation:isolate}.manifest{position:absolute;left:8%;top:5%;width:84%;box-sizing:border-box;min-height:125px;max-height:42%;overflow:auto;display:flex;justify-content:space-around;align-items:center;gap:7px;padding:16px;background:#fffae7ee;box-shadow:0 5px 0 #675b4166;border:3px solid #987440;border-radius:13px 19px 9px 16px;z-index:2}.balance-side{flex:1;text-align:center}.balance-side>strong{font-size:clamp(20px,3vw,34px);white-space:nowrap}.tile-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;min-height:40px}.tile-row>span{display:inline-flex;align-items:center}.units{display:flex;flex-wrap:wrap;justify-content:center;max-width:180px;padding:4px}.negative{background:#bee6f2;border:2px dashed #4f789b;border-radius:8px}.fraction{font-size:13px}.equals{font-size:32px;font-weight:bold}.pontoon{display:flex;flex-wrap:wrap;max-width:40%;background:#dfbd82;border-bottom:5px solid #8e6949;border-radius:8px;padding:7px}.groups{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.fishbox{display:flex;flex-wrap:wrap;max-width:70px;border:2px solid #9a6f41;border-radius:7px;background:#e4bb77;padding:4px}.unknown{font-size:42px;padding:12px}.story-objects{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center;font-size:clamp(19px,2.4vw,30px)}.table{width:100%;font-size:14px}.table table{width:100%;border-collapse:collapse;text-align:center}.table caption{font-size:11px}.table td,.table th{padding:2px 9px;border-bottom:1px solid #bdab86}.last-step{position:absolute;top:44%;left:10%;width:80%;background:#fff7d9e8;border-radius:8px;text-align:center;font-size:12px;z-index:3;max-height:50px;overflow:auto}.station{position:absolute;top:57%;font-size:11px;z-index:4;padding:5px 12px;min-height:42px;background:#ffeac4}.cabin{left:3%}.winch{right:3%}.character{position:absolute;width:110px;height:132px;z-index:3;pointer-events:none;transform-origin:50% 100%}.sprite{width:100%;height:100%;background-image:var(--crew);background-size:300% 200%;background-position:0 0;filter:drop-shadow(3px 5px 1px #23434c44)}.winching .sprite{background-position:50% 100%}.floating-token{position:absolute;top:44%;z-index:4;font-size:19px;min-height:44px;min-width:44px;padding:1px 5px;border-radius:50%;background:#ffdf91;box-shadow:0 6px 0 #9c7437;animation:floaty 2s ease-in-out infinite}.floating-token:nth-of-type(2){animation-delay:.4s}.floating-token:nth-of-type(3){animation-delay:.8s}@keyframes floaty{50%{transform:translateY(-7px)}}.walk .sprite{animation:walk .5s steps(1) infinite}.jump .sprite{background-position:0 100%;animation:none}.celebrate .sprite{background-position:100% 100%;animation:none}.carried{position:absolute;top:-21px;left:26px;min-width:60px;background:#f8cc7f;border:3px solid #8d5b39;border-radius:8px;padding:2px;text-align:center;font-size:17px;font-weight:bold}.deck-answer{position:absolute;left:25%;right:19%;bottom:15%;background:#fce5b5ed;border:3px solid #9d6c3e;border-radius:12px;min-height:44px;padding:8px;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px;font-size:14px;z-index:2}.piece{font-size:20px;font-weight:bold;border:2px solid #9d784f;border-radius:5px;background:#fff7df;padding:0 7px}.controls{padding:18px 0 8px;display:flex;align-items:end;gap:12px;flex-wrap:wrap;color:var(--cream)}.controls button{font-size:14px}.controls label{font-size:12px;display:flex;flex-direction:column;gap:3px}.rack{display:flex;gap:8px;flex-wrap:wrap;flex:1 1 100%;background:#173c48;border:1px solid #83a394;border-radius:14px;padding:14px}.rack button{min-width:52px;font-size:21px;padding:7px 12px;background:#eac18a}.rack .selected{outline:4px solid #fbcd59;transform:translateY(-4px)}.primary{background:#d75e31;color:white;border-color:#873f2a;box-shadow:0 4px 0 #803f2c}.primary:hover:enabled{background:#b84b26}.reset{background:#d8e6d9!important}.feedback{background:#e3f0e2;border-radius:12px;padding:15px;margin-top:10px;min-height:40px}.feedback.won{background:#f9e6a3;border:3px solid #e5ba47}.feedback p{margin:10px 0}.history{color:var(--cream);font-size:13px;margin-top:18px}.history p{border-bottom:1px solid #769a94;padding-bottom:8px}.touch-controls{display:flex;gap:9px;justify-content:center;margin-top:12px}.touch-controls button{min-width:55px;user-select:none;touch-action:none;font-size:13px;padding:7px 11px}footer{max-width:1520px;margin:24px auto 0;display:flex;justify-content:space-between;gap:16px;color:#d9e4dc;font-size:11px;flex-wrap:wrap}.chart,.log{max-width:1450px;margin:0 auto 25px;background:#f5e8c8;padding:25px;border:4px solid #b68b5a;border-radius:22px}.chart>p{max-width:800px}.islands{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin:20px 0}.islands button{display:flex;flex-direction:column;align-items:start;text-align:left;background:#e0e9ce;gap:8px}.islands button.complete{background:#a7d6bb}.islands small{font-weight:normal;font-size:12px}.island-icon{font-size:25px}.islands button>span:last-child{font-size:11px;letter-spacing:.08em;text-transform:uppercase}.log p{margin:10px 0}.modal-backdrop{position:fixed;inset:0;background:#071e2bdd;z-index:50;display:grid;place-items:center;padding:20px;overflow:auto}.demo{max-width:660px;background:var(--cream);border:5px solid #c19259;border-radius:22px;padding:30px;max-height:85vh;overflow:auto}.demo-equation{font-size:clamp(24px,4vw,38px);font-weight:bold;background:#e5eecf;border-radius:14px;padding:20px;margin-top:20px}.demo-pair{display:flex;justify-content:center;align-items:center;gap:20px;margin:25px 0}.demo-pair>div{border-bottom:5px solid #9e7139;padding:12px;transition:transform .6s}.lifted{transform:translateY(-15px)}.foam{position:absolute;bottom:15%;left:25%;font-size:60px;z-index:5;animation:splash 1.8s ease-out}.sea-glimmer{position:absolute;bottom:0;left:-10%;width:120%;height:16%;background:repeating-linear-gradient(175deg,transparent 0 10px,#e6fff515 13px 14px);animation:water 7s linear infinite;pointer-events:none}.loading{color:white;text-align:center;padding:100px}@keyframes walk{0%{background-position:50% 0}50%{background-position:100% 0}}@keyframes splash{from{transform:translateY(50px);opacity:0}40%{opacity:1}to{transform:translateY(-90px);opacity:0}}@keyframes water{to{transform:translateX(8%)}}.reduced *{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(max-width:1050px){.play-layout{grid-template-columns:1fr}.briefing{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.briefing .eyebrow,.briefing h3,.briefing .meaning,.briefing .lesson,.briefing .hint,.briefing .keys{grid-column:1/-1}.briefing .lesson{display:none}.scene{aspect-ratio:1.65;height:480px}.keys{display:none}}@media(max-width:600px){.ocean{padding:12px 12px 24px;font-size:15px}header{gap:7px;flex-wrap:wrap}header a{font-size:12px}header button{font-size:12px;padding:7px 10px}header>div{min-width:140px}header p{font-size:10px}h1{font-size:29px}.heading{align-items:start}.reserves{max-width:140px}.reserves label{font-size:10px}.briefing{padding:16px;display:block}.briefing p{margin-bottom:13px}.briefing h3{font-size:17px}.scene{height:390px}.manifest{left:4%;width:92%;padding:10px;top:4%;max-height:39%;min-height:110px}.balance-side>strong{font-size:23px}.units{max-width:125px}.character{width:83px;height:109px}.deck-answer{left:8%;right:8%;bottom:8%;min-height:37px}.station{top:59%}.last-step{font-size:10px;top:44%}.controls{gap:10px}.controls .primary{flex:1 1 100%}.rack{padding:10px;gap:10px}.rack button{min-width:45px;padding:5px 10px}.table{font-size:12px}.briefing .help-row button{font-size:12px}.chart,.log{padding:15px}.islands{grid-template-columns:1fr 1fr;gap:12px}.islands button{font-size:12px;padding:11px}.demo{padding:20px}.feedback{font-size:14px}}
+  :global(body){margin:0;background:#163e4b} .ocean{--ink:#243c40;--cream:#fff8df;--orange:#be5b31;min-height:100vh;background:linear-gradient(#173e4b,#286b73);color:var(--ink);font-family:Verdana,Arial,sans-serif;font-size:17px;line-height:1.7;letter-spacing:.025em;padding:18px 3vw 28px}button,a,input{font:inherit}button,a{touch-action:manipulation}button{border:2px solid #6c583e;border-radius:12px 9px 13px 10px;padding:9px 16px;min-height:48px;background:#fff2cf;color:#263c3c;box-shadow:0 3px 0 #755d41;font-weight:700;cursor:pointer}button:hover:enabled{background:#ffdf91}button:disabled{opacity:.52;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #f47e45;outline-offset:3px}input{max-width:100%;border:2px solid #6d7768;border-radius:8px;padding:8px;background:#fffef0;color:var(--ink)}input[type=checkbox]{width:20px;height:20px;vertical-align:middle}header{display:flex;align-items:center;gap:14px;color:var(--cream);max-width:1520px;margin:auto}header a{color:var(--cream);text-decoration:none;padding:9px}header>div{flex:1}h1{font-size:clamp(28px,4vw,47px);letter-spacing:.06em;margin:0;line-height:1.15}h1 span{color:#f4b65c}header p{font-size:13px;margin:6px 0}.heading{max-width:1520px;margin:22px auto 16px;color:var(--cream);display:flex;align-items:center;justify-content:space-between;gap:15px}h2{font-size:clamp(23px,3vw,32px);line-height:1.35;margin:5px 0 14px}h3{font-size:19px;line-height:1.6}.eyebrow{text-transform:uppercase;letter-spacing:.09em;font-size:12px;font-weight:bold;margin:0}.reserves{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px}.reserves label{margin-left:10px}.play-layout{display:grid;grid-template-columns: minmax(255px, .7fr) minmax(0,2fr);gap:20px;max-width:1520px;margin:auto}.briefing{background:var(--cream);border:4px solid #e3c88e;border-radius:19px 13px 25px 12px;padding:22px;align-self:start;box-shadow:0 7px 0 #0f2d3b}.briefing p{margin:0 0 17px}.meaning{background:#e2ecda;border-left:5px solid #487d74;padding:10px;font-weight:bold}.lesson{font-size:14px;border-top:2px dashed #c9ab7f;padding-top:14px}.help-row{display:flex;flex-wrap:wrap;gap:12px}.help-row button{font-size:14px}.hint{background:#fae3aa;padding:12px;border-radius:10px;margin-top:16px!important}.briefing .keys{font-size:11px;color:#527176;margin:20px 0 0}.vessel{min-width:0}.scene{position:relative;height:clamp(440px,40vw,560px);background-image:var(--deck);background-size:100% 100%;border:3px solid #d2a679;border-radius:28px 18px 15px 20px;overflow:hidden;isolation:isolate}.manifest{position:absolute;left:8%;top:5%;width:84%;box-sizing:border-box;min-height:125px;max-height:42%;overflow:auto;display:flex;justify-content:space-around;align-items:center;gap:7px;padding:16px;background:#fffae7ee;box-shadow:0 5px 0 #675b4166;border:3px solid #987440;border-radius:13px 19px 9px 16px;z-index:2}.balance-side{flex:1;text-align:center}.balance-side>strong{font-size:clamp(20px,3vw,34px);white-space:nowrap}.tile-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;min-height:40px}.tile-row>span{display:inline-flex;align-items:center}.units{display:flex;flex-wrap:wrap;justify-content:center;max-width:180px;padding:4px}.negative{background:#bee6f2;border:2px dashed #4f789b;border-radius:8px}.fraction{font-size:13px}.equals{font-size:32px;font-weight:bold}.pontoon{display:flex;flex-wrap:wrap;max-width:40%;background:#dfbd82;border-bottom:5px solid #8e6949;border-radius:8px;padding:7px}.groups{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.fishbox{display:flex;flex-wrap:wrap;max-width:70px;border:2px solid #9a6f41;border-radius:7px;background:#e4bb77;padding:4px}.unknown{font-size:42px;padding:12px}.story-objects{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center;font-size:clamp(19px,2.4vw,30px)}.table{width:100%;font-size:14px}.table table{width:100%;border-collapse:collapse;text-align:center}.table caption{font-size:11px}.table td,.table th{padding:2px 9px;border-bottom:1px solid #bdab86}.last-step{position:absolute;top:44%;left:10%;width:80%;background:#fff7d9e8;border-radius:8px;text-align:center;font-size:12px;z-index:3;max-height:50px;overflow:auto}.character{position:absolute;width:110px;height:132px;z-index:3;pointer-events:none;transform-origin:50% 100%}.sprite{width:100%;height:100%;background-image:var(--crew);background-size:300% 200%;background-position:0 0;filter:drop-shadow(3px 5px 1px #23434c44)}@keyframes floaty{50%{transform:translateY(-7px)}}.walk .sprite{animation:walk .5s steps(1) infinite}.jump .sprite{background-position:0 100%;animation:none}.celebrate .sprite{background-position:100% 100%;animation:none}.deck-answer{position:absolute;left:25%;right:19%;bottom:15%;background:#fce5b5ed;border:3px solid #9d6c3e;border-radius:12px;min-height:44px;padding:8px;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px;font-size:14px;z-index:2}.piece{font-size:20px;font-weight:bold;border:2px solid #9d784f;border-radius:5px;background:#fff7df;padding:0 7px}.primary{background:#d75e31;color:white;border-color:#873f2a;box-shadow:0 4px 0 #803f2c}.primary:hover:enabled{background:#b84b26}.feedback{background:#e3f0e2;border-radius:12px;padding:15px;margin-top:10px;min-height:40px}.feedback.won{background:#f9e6a3;border:3px solid #e5ba47}.feedback p{margin:10px 0}.history{color:var(--cream);font-size:13px;margin-top:18px}.history p{border-bottom:1px solid #769a94;padding-bottom:8px}.touch-controls{display:flex;gap:9px;justify-content:center;margin-top:12px}.touch-controls button{min-width:55px;user-select:none;touch-action:none;font-size:13px;padding:7px 11px}footer{max-width:1520px;margin:24px auto 0;display:flex;justify-content:space-between;gap:16px;color:#d9e4dc;font-size:11px;flex-wrap:wrap}.chart,.log{max-width:1450px;margin:0 auto 25px;background:#f5e8c8;padding:25px;border:4px solid #b68b5a;border-radius:22px}.chart>p{max-width:800px}.islands{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin:20px 0}.islands button{display:flex;flex-direction:column;align-items:start;text-align:left;background:#e0e9ce;gap:8px}.islands button.complete{background:#a7d6bb}.islands small{font-weight:normal;font-size:12px}.island-icon{font-size:25px}.islands button>span:last-child{font-size:11px;letter-spacing:.08em;text-transform:uppercase}.log p{margin:10px 0}.modal-backdrop{position:fixed;inset:0;background:#071e2bdd;z-index:50;display:grid;place-items:center;padding:20px;overflow:auto}.demo{max-width:660px;background:var(--cream);border:5px solid #c19259;border-radius:22px;padding:30px;max-height:85vh;overflow:auto}.demo-equation{font-size:clamp(24px,4vw,38px);font-weight:bold;background:#e5eecf;border-radius:14px;padding:20px;margin-top:20px}.demo-pair{display:flex;justify-content:center;align-items:center;gap:20px;margin:25px 0}.demo-pair>div{border-bottom:5px solid #9e7139;padding:12px;transition:transform .6s}.lifted{transform:translateY(-15px)}.foam{position:absolute;bottom:15%;left:25%;font-size:60px;z-index:5;animation:splash 1.8s ease-out}.sea-glimmer{position:absolute;bottom:0;left:-10%;width:120%;height:16%;background:repeating-linear-gradient(175deg,transparent 0 10px,#e6fff515 13px 14px);animation:water 7s linear infinite;pointer-events:none}.loading{color:white;text-align:center;padding:100px}@keyframes walk{0%{background-position:50% 0}50%{background-position:100% 0}}@keyframes splash{from{transform:translateY(50px);opacity:0}40%{opacity:1}to{transform:translateY(-90px);opacity:0}}@keyframes water{to{transform:translateX(8%)}}.reduced *{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(max-width:1050px){.play-layout{grid-template-columns:1fr}.briefing{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.briefing .eyebrow,.briefing h3,.briefing .meaning,.briefing .lesson,.briefing .hint,.briefing .keys{grid-column:1/-1}.briefing .lesson{display:none}.scene{aspect-ratio:1.65;height:480px}.keys{display:block}}@media(max-width:600px){.ocean{padding:12px 12px 24px;font-size:15px}header{gap:7px;flex-wrap:wrap}header a{font-size:12px}header button{font-size:12px;padding:7px 10px}header>div{min-width:140px}header p{font-size:10px}h1{font-size:29px}.heading{align-items:start}.reserves{max-width:140px}.reserves label{font-size:10px}.briefing{padding:16px;display:block}.briefing p{margin-bottom:13px}.briefing h3{font-size:17px}.scene{height:390px}.manifest{left:4%;width:92%;padding:10px;top:4%;max-height:39%;min-height:110px}.balance-side>strong{font-size:23px}.units{max-width:125px}.character{width:83px;height:109px}.deck-answer{left:8%;right:8%;bottom:8%;min-height:37px}.last-step{font-size:10px;top:44%}.table{font-size:12px}.briefing .help-row button{font-size:12px}.chart,.log{padding:15px}.islands{grid-template-columns:1fr 1fr;gap:12px}.islands button{font-size:12px;padding:11px}.demo{padding:20px}.feedback{font-size:14px}}
+.answer-pad{position:absolute;bottom:calc(38% - 48px);width:18%;height:48px;box-sizing:border-box;transform:translateX(-50%);z-index:2;background:#f6c676;border:3px solid #785131;border-top:6px solid #fff0ac;border-radius:7px 7px 12px 12px;box-shadow:0 5px 0 #6e4b31;color:#243c40;text-align:center;font-size:clamp(16px,2vw,24px);font-weight:bold;line-height:1.1;display:grid;place-items:center;padding:3px;pointer-events:none}.answer-pad.action-pad{background:#dbebdc;font-size:clamp(12px,1.5vw,17px)}.jump-tip{color:#fff8df;font-size:13px;line-height:1.6}.touch-controls{position:sticky;bottom:8px;z-index:8;max-width:340px;padding:10px;margin:12px auto;background:#173e4bf5;border:2px solid #81a6a0;border-radius:18px;box-shadow:0 4px 12px #102c3a66}.touch-controls button{min-height:58px;min-width:66px;touch-action:none;-webkit-user-select:none;user-select:none}.touch-controls button:last-child{min-width:115px}
 </style>

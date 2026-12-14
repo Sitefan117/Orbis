@@ -53,3 +53,24 @@ assert.deepEqual(activityQuestionHistory(grouped[0])[0].history.map(h=>h.correct
 assert.equal(coalesceActivitySessions([...fragments,{...fragments[0],student_id:'other'}]).length,2);
 assert.equal(coalesceActivitySessions(fragments.map(f=>({...f,game_id:'race'}))).length,3);
 console.log('Marée X: fragmented attempts, reload, duplicate delivery and student isolation checked.');
+
+import {padActions,visiblePads,landedPad,padCenters} from '../src/lib/games/maree-x/jump-controls';
+for(let stage=0;stage<16;stage++)for(const phase of ['guide','practice','solo'] as Phase[])for(let r=0;r<8;r++){
+ const m=mission(stage,phase,r), actions=padActions(m);
+ assert(actions.length>0);
+ if(m.kind==='number'||m.kind==='compare'){
+  assert.equal(actions.filter(a=>a.value===m.expected).length,1);
+  assert(actions.every(a=>a.kind==='answer'));
+ }else if(m.kind==='build'){
+  assert(actions.some(a=>a.kind==='verify'));
+  for(const t of m.expected.split(' '))assert(actions.some(a=>a.value===t));
+ }
+ const seen=new Set<string>();
+ for(let p=0;p<Math.ceil(actions.length/3);p++)for(const a of visiblePads(actions,p))seen.add(JSON.stringify(a));
+ assert(actions.every(a=>seen.has(JSON.stringify(a))));
+}
+assert.equal(landedPad(20,0,-100,padCenters[1],3),1);
+assert.equal(landedPad(0,0,0,padCenters[1],3),-1,'walking cannot answer');
+assert.equal(landedPad(5,10,100,padCenters[1],3),-1,'rising cannot answer');
+assert.equal(landedPad(20,0,-100,94,3),-1,'missing a pad cannot answer');
+console.log('Jump controls: choices, construction pieces, pagination and landing-only collision checked.');
