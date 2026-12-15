@@ -1,6 +1,6 @@
 import {near,type Equation,type Mission} from './curriculum';
 import{operationLabel}from './equation-work';
-export type PadAction = { label:string; kind:'answer'|'piece'|'verify'|'erase'|'reset'|'operation'|'page'; value?:string; op?:'add'|'x'|'divide'|'multiply'; quantity?:number };
+export type PadAction = { label:string; kind:'answer'|'piece'|'verify'|'erase'|'reset'|'operation'|'operator'|'operand'|'back'|'page'; value?:string; op?:'add'|'x'|'divide'|'multiply'; quantity?:number };
 /** Answer pads are scenery, never clickable answer buttons. Only a fresh landing activates one. */
 export function padActions(m:Mission,currentEquation?:Equation|null):PadAction[] {
   if(m.kind==='compare'||m.kind==='concept')return (m.options||[]).map(value=>({label:value,kind:'answer',value}));

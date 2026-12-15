@@ -133,3 +133,36 @@ console.log('Equation tools: 5x=55 divides by 5, current coefficients remain sol
 
 const fractionalStep=equationWork(['(5/2) · x = 55/2 → x = 11 (÷ (5/2) des deux côtés)'])[0];
 assert.equal(fractionalStep.after,'x = 11');assert.equal(fractionalStep.action,'÷ (5/2) des deux côtés');assert.equal(fractionalStep.expanded,'((5/2) · x) ÷ (5/2) = (55/2) ÷ (5/2)');
+
+import{equationChoicePads,separateEquationChoices,isEquationOperator,type EquationOperator}from '../src/lib/games/maree-x/equation-choices';
+assert(!separateEquationChoices('guide',20));assert(!separateEquationChoices('practice',1));assert(separateEquationChoices('practice',2));assert(separateEquationChoices('solo',0));
+assert(isEquationOperator('÷'));assert(!isEquationOperator('divide'));
+const triple={a:3,b:0,c:0,d:30};
+assert.deepEqual(equationChoicePads(triple,null).map(p=>p.label),['+','−','·','÷']);
+const divisors=equationChoicePads(triple,'÷');
+assert(divisors.some(p=>p.label==='3'&&p.op==='divide'&&p.quantity===3));
+assert(divisors.some(p=>p.label==='30'&&p.op==='divide'&&p.quantity===30));
+assert(!divisors.some(p=>p.label==='10'),'do not calculate the solution in the choice list');
+assert(divisors.some(p=>p.kind==='back'));
+assert.equal(equationChoicePads({a:1,b:0,c:0,d:10},null)[0].kind,'verify');
+let splitChecked=0;
+for(let stage=4;stage<16;stage++)for(let n=0;n<50;n++)for(const phase of ['practice','solo'] as Phase[]){
+ const m=generateMission(stage,phase,n,618230,[]).question;if(!m.equation)continue;let e={...m.equation};
+ for(let step=0;step<5&&!isCorrect(m,equationText(e),e);step++){
+  const ideal=padActions(m,e).find(a=>a.kind==='operation')!;
+  const symbol:EquationOperator=ideal.op==='divide'?'÷':ideal.op==='multiply'?'·':ideal.quantity!<0?'−':'+';
+  const choices=equationChoicePads(e,symbol),action=choices.find(a=>a.op===ideal.op&&a.quantity!==undefined&&near(a.quantity,ideal.quantity!));
+  assert(action,`missing independent choice ${ideal.label} for ${equationText(e)}`);
+  for(const op of ['+','−','·','÷'] as const){
+   const pads=equationChoicePads(e,op);assert.equal(pads.length,4);assert.equal(new Set(pads.map(p=>p.label)).size,4);
+   for(const a of pads.filter(p=>p.kind==='operand'))assert(a.quantity!==undefined&&Number.isFinite(a.quantity)&&!near(a.quantity,0));
+  }
+  e=transform(e,action.op!,action.quantity!);
+ }
+ assert(isCorrect(m,equationText(e),e));splitChecked++;
+}
+const detour=transform(triple,'divide',30);
+assert(equationChoicePads(detour,'·').some(a=>a.quantity===10),'wrong divisor must remain recoverable');
+assert(equationChoicePads({a:4,b:2,c:1,d:20},'−').some(a=>a.label==='1x'&&a.op==='x'&&a.quantity===-1));
+assert(equationChoicePads({a:-3,b:0,c:0,d:12},'÷').some(a=>a.quantity===-3));
+console.log(`Independent equation choices: guided fading, plausible divisors, signed quantities, recovery and ${splitChecked} generated equations checked.`);
