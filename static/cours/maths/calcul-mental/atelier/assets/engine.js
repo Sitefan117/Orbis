@@ -3,6 +3,7 @@
 'use strict';
 const catalog=typeof module!=='undefined'&&module.exports?require('./catalogue.js'):g.MentalCatalogue;
 const extensions=typeof module!=='undefined'&&module.exports?require('./extensions.js'):g.MentalExtensions;
+const problems=typeof module!=='undefined'&&module.exports?require('./problems.js'):g.MentalProblems;
 extensions.extend(catalog);
 const byCode=new Map(catalog.skills.map(s=>[s.code,s]));
 const printLimit=1000;
@@ -401,28 +402,14 @@ function recommended(codes){
  codes.forEach(visit);
  return [...order];
 }
-function contextualize(p){
- const spaced=text=>text.replace(/([.!?])[ \t]+(?=[A-ZÀ-ÖØ-Þ])/g,'$1\n');
- if(p.context)return {...p,statement:spaced(p.context),labels:p.contextualLabels??p.labels};
- const a=fmt(p.a),b=fmt(p.b);
- let text;
- if(p.kind==='estimate')text=p.op==='+'?`Il reste ${a} m jusqu’au parc puis ${b} m jusqu’à l’école. Estime puis calcule la distance restante.`:`Deux chemins vers le parc mesurent ${a} m et ${b} m. Estime puis calcule l’écart entre les distances.`;
- else if(p.kind==='complement')text=p.a<=100?`Un jeu se termine à ${a} points. Tu en as ${b}. Combien de points te manquent ?`:`Il te faut ${a} CHF pour ton vélo. Tu as économisé ${b} CHF. Combien te manque-t-il ?`;
- else if(p.kind==='remainder')text=`Pour la sortie, on range ${a} bouteilles par caisses de ${b}. Combien de caisses entières remplit-on et combien de bouteilles restent ?`;
- else if(p.family==='decimal-times10'){
-  const unit=['m','cm','dm'][Math.round(p.a*10)%3];
-  text=`Une bande de tissu mesure ${a} ${unit}. Quelle longueur totale, en ${unit}, font ${b} bandes identiques ?`;
- }
- else if(['decimal-divide10','divide-power'].includes(p.family))text=`Un fichier de ${a} Mo est divisé en ${b} parties de même taille. Quelle est la taille d’une partie, en Mo ?`;
- else if(p.family==='times-power')text=`Une association prépare ${a} lots de ${b} feuilles. Combien de feuilles faut-il en tout ?`;
- else if(p.family.startsWith('double-'))text=`Une équipe a vendu ${a} billets samedi et autant dimanche. Combien en a-t-elle vendu en tout ?`;
- else if(p.family.startsWith('half-'))text=`Deux amis partagent une note de ${a} CHF en deux parts égales. Combien chacun paie-t-il ?`;
- else if(p.op==='*')text=p.a%2===0?`Il y a ${a} tables de ${b} places. Combien de personnes peuvent s’asseoir ?`:`Tu achètes ${a} cahiers à ${b} CHF pièce. Combien paies-tu ?`;
- else if(p.op==='/')text=p.a%2===0?`On répartit ${a} autocollants dans ${b} enveloppes à parts égales. Combien y en a-t-il par enveloppe ?`:`On prépare des sachets de ${b} biscuits avec ${a} biscuits. Combien de sachets peut-on remplir ?`;
- else if(p.family.startsWith('decimal-'))text=p.op==='+'?`On verse ${a} L puis ${b} L d’eau dans un arrosoir. Combien de litres contient-il maintenant ?`:`Un arrosoir contient ${a} L d’eau. On utilise ${b} L pour les plantes. Combien de litres reste-t-il ?`;
- else if(p.a%2===0)text=p.op==='+'?`Pour une sortie, l’entrée coûte ${a} CHF et le transport ${b} CHF. Quel est le coût total ?`:`Tu as ${a} CHF. Tu dépenses ${b} CHF. Combien d’argent te reste-t-il ?`;
- else text=p.op==='+'?`Une bibliothèque a ${a} livres sur un rayon et ${b} sur un autre. Combien y en a-t-il en tout ?`:`Il y a ${a} livres sur un rayon. On en emprunte ${b}. Combien de livres restent sur le rayon ?`;
- return {...p,statement:spaced(text)};
+function contextualize(p,variant){return problems.contextualize(p,variant);}
+function problemSeries(questions){
+ const variants=new Map();
+ return questions.map(p=>{
+  const variant=variants.get(p.code)??problems.variantIndex(p);
+  variants.set(p.code,variant+1);
+  return contextualize(p,variant);
+ });
 }
 function hints(p){
  const skill=byCode.get(p.code);
@@ -436,17 +423,17 @@ function includeProblems(questions){
  return questions.map(p=>{
   if(p.phase==='validation')return p;
   const key=p.code==='CV06'?`${p.code}:${p.spec.measureCode}`:p.code;
-  const count=perSkill.get(key)||0;
-  perSkill.set(key,count+1);
-  return count%3===0?contextualize(p):p;
+  if(!perSkill.has(key))perSkill.set(key,{seen:0,start:problems.variantIndex(p)});
+  const state=perSkill.get(key),count=state.seen++;
+  return count%3===0?contextualize(p,state.start+Math.floor(count/3)):p;
  });
 }
 function printExercises(codes,level,count,content){
  if(content==='both'&&count*2>printLimit)throw Error(`La fiche peut contenir jusqu’à ${printLimit} exercices.`);
  const series=generate(codes,level,count,'print');
  let questions=series;
- if(content==='problems')questions=series.map(contextualize);
- if(content==='both')questions=series.concat(generate(codes,level,count,'print').map(contextualize));
+ if(content==='problems')questions=problemSeries(series);
+ if(content==='both')questions=series.concat(problemSeries(generate(codes,level,count,'print')));
  const groups=new Map([...new Set(codes)].map(code=>[code,[]]));
  for(const question of questions)groups.get(question.code).push(question);
  return [...groups.values()].flat();

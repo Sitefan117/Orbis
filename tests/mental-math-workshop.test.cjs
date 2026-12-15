@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=process.argv[2]?path.resolve(process.argv[2]):path.resolve(__dirname,'../static/cours/maths/calcul-mental/atelier');
-const ctx=vm.createContext({});for(const file of ['catalogue','applied','extensions','engine','extension-pages'])vm.runInContext(fs.readFileSync(path.join(root,'assets',file+'.js'),'utf8'),ctx);const E=ctx.MentalEngine;
+const ctx=vm.createContext({});for(const file of ['catalogue','applied','extensions','problems','engine','extension-pages'])vm.runInContext(fs.readFileSync(path.join(root,'assets',file+'.js'),'utf8'),ctx);const E=ctx.MentalEngine;
 const legacy=E.catalog.skills.filter(s=>!s.extension), extensions=E.catalog.skills.filter(s=>s.extension);
 let cases=0;assert.equal(legacy.length,52);assert.equal(extensions.length,43);assert.equal(new Set(E.catalog.skills.map(s=>s.code)).size,E.catalog.skills.length);
 for(const s of legacy){assert(s.method1&&s.method2&&s.manipulation);for(const level of [1,2,3]){
@@ -128,7 +128,7 @@ for(const s of E.catalog.skills.filter(s=>s.chapter==='GE')){
  }
  assert.deepEqual([...units].sort(),['cm','dm','m','mm']);
 }
-const tariffs=E.contextualize(E.makeProblem('EQ03',{a:6,b:6,c:1,d:56,x:10},1));
+const tariffs=E.contextualize(E.makeProblem('EQ03',{a:6,b:6,c:1,d:56,x:10},1),0);
 assert(tariffs.statement.includes('\n\nTarif A\n6 CHF par partie.\n6 CHF de frais fixes.\n\nTarif B\n'));
 assert(!tariffs.statement.includes('x = 10'));
 assert(ctx.MentalExtensionPages.page(E.byCode.get('EQ03'),true).includes('\nTarif A\n'));
@@ -242,7 +242,7 @@ for(const s of legacy){
 }
 
 assert.equal(E.generate(E.catalog.skills.map(s=>s.code),1,E.catalog.skills.length).length,E.catalog.skills.length);
-for(const file of ['catalogue','applied','extensions','engine','extension-pages','tracking','app']){
+for(const file of ['catalogue','applied','extensions','problems','engine','extension-pages','tracking','app']){
  assert.match(index,new RegExp(`<script defer src="assets/${file}\\.js(?:\\?[^"<>]+)?"></script>`));
 }
 assert(index.includes('value="assessment"'));

@@ -72,10 +72,14 @@
     if(prompts.has(key)&&!matches.has(key))matches.set(key,p);
    }
   }
-  let eligible=0;
+  let eligible=0,variant;
   for(const item of items){
    const match=matches.get(normalize(item.textContent));
-   if(match&&eligible++%3===0){item.textContent=E.contextualize(match).statement;item.parentElement?.classList.add('wide-question');}
+   if(match&&eligible++%3===0){
+    variant??=E.contextualize(match).problemVariant;
+    item.textContent=E.contextualize(match,variant++).statement;
+    item.parentElement?.classList.add('wide-question');
+   }
   }
  }
  g.MentalExtensionPages={page,dossierQuestions,contextualizeStaticPage};
