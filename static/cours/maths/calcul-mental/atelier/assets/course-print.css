@@ -13,11 +13,27 @@
 .course-exercises > ul,
 .course-validation > ul {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 34px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 18px;
   align-items: start;
   list-style: none;
   padding-left: 0;
+}
+
+.course-exercises > ul > li,
+.course-validation > ul > li {
+  min-width: 0;
+}
+
+.course-exercises > ul > .wide-question,
+.course-validation > ul > .wide-question {
+  grid-column: 1 / -1;
+}
+
+.course-exercises .paper-blank,
+.course-validation .paper-blank {
+  width: 72px;
+  max-width: 100%;
 }
 
 .course-exercises > ul > li,
@@ -66,7 +82,7 @@
   font-size: 1.1rem;
 }
 
-@media (max-width: 680px) {
+@media screen and (max-width: 680px) {
   .course-exercises > ul,
   .course-validation > ul {
     grid-template-columns: 1fr;

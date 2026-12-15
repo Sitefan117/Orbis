@@ -1,11 +1,28 @@
 .paper-question-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 34px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 18px;
   align-items: start;
 }
 
-@media (max-width: 680px) {
+.paper-question-list > .wide-question {
+  grid-column: 1 / -1;
+}
+
+.paper-question-list > .paper-question {
+  min-width: 0;
+}
+
+.paper-question-list .paper-answers {
+  gap: 8px;
+}
+
+.paper-question-list .paper-blank {
+  width: 72px;
+  max-width: 100%;
+}
+
+@media screen and (max-width: 680px) {
   .paper-question-list {
     grid-template-columns: 1fr;
   }
@@ -13,6 +30,6 @@
 
 @media print {
   .paper-question-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

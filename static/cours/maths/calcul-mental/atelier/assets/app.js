@@ -110,7 +110,7 @@ function returnSetup(){if(session?.tracking&&!session.reported&&records.length){
  session?.tracking?.dispose();session=null;document.body.removeAttribute('data-print-kind');$('#workspace').hidden=true;$('#workspace').innerHTML='';$('#configuration').hidden=false;$('#start').focus();}
 function print(kind){document.body.dataset.printKind=kind;window.print();}
 window.addEventListener('afterprint',()=>{if(session?.mode==='print')document.body.dataset.printKind='worksheet';else document.body.removeAttribute('data-print-kind');});
-function printQuestion(p){const label=p.kind==='estimate'?`Arrondis les deux nombres à la ${p.unit===10?'dizaine':'centaine'} la plus proche.`:'';return `<div class="paper-question"><strong>${escape(p.statement||p.prompt)}</strong>${p.figure||''}${label?'<p>'+label+'</p>':''}<div class="paper-answers">${p.labels.map(l=>`<span>${escape(l)} : <i class="paper-blank"></i></span>`).join('')}</div><div class="paper-work"></div></div>`;}
+function printQuestion(p){const label=p.kind==='estimate'?`Arrondis les deux nombres à la ${p.unit===10?'dizaine':'centaine'} la plus proche.`:'';return `<div class="paper-question${p.statement||p.figure?' wide-question':''}"><strong>${escape(p.statement||p.prompt)}</strong>${p.figure||''}${label?'<p>'+label+'</p>':''}<div class="paper-answers">${p.labels.map(l=>`<span>${escape(l)} : <i class="paper-blank"></i></span>`).join('')}</div><div class="paper-work"></div></div>`;}
 function renderPrint(){
  document.body.dataset.printKind='worksheet';
  const {content}=session.printOptions;
