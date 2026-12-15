@@ -1,3 +1,4 @@
+import{algebraNotation}from './notation';
 /** Independent curriculum, mapped in order to the sixteen Bureau skills. */
 export const stages = [
   ['Les deux pontons', 'Comparer des valeurs et comprendre l’égalité', 'Deux côtés sont égaux quand ils ont la même valeur. Le signe compare les valeurs, pas le nombre d’objets.'],
@@ -10,7 +11,7 @@ export const stages = [
   ['Les casiers', 'Parenthèses et distributivité', 'Le nombre devant la parenthèse multiplie chaque terme à l’intérieur. Imagine plusieurs casiers identiques.'],
   ['La cuisine du bord', 'Traduire un problème en équation', 'Repère ce que l’on cherche, ce qui se répète et ce qui est ajouté une seule fois.'],
   ['Le marché flottant', 'Résoudre et vérifier dans le contexte', 'Une solution doit respecter l’équation ET la situation. Remplace x pour contrôler le montant final.'],
-  ['Les étiquettes', 'Lire les écritures abrégées et les coefficients', '4x signifie 4 · x. Le coefficient 4 multiplie x. Il ne donne pas la valeur de x.'],
+  ['Les étiquettes', 'Lire les écritures abrégées et les coefficients', '4x signifie 4 fois x. Le coefficient 4 multiplie x. Il ne donne pas la valeur de x.'],
   ['Le recyclage', 'Réduire les termes semblables', 'Regroupe les x avec les x, et les nombres avec les nombres. 2x et 2 ne sont pas des termes semblables.'],
   ['Le grand équilibre', 'Résoudre avec x des deux côtés', 'Retire la même quantité de x des deux côtés. Isole ensuite x en gardant les deux côtés égaux.'],
   ['Le phare sous zéro', 'Manipuler les nombres relatifs et les opposés', 'Un retrait peut mener sous zéro. Ajouter l’opposé permet d’annuler une quantité. Vérifie le signe.'],
@@ -21,7 +22,7 @@ export type Kind = 'concept' | 'compare' | 'build' | 'number' | 'balance';
 export type Equation = { a: number; b: number; c: number; d: number };
 export type Mission = {
   id: string; stage: number; kind: Kind; lines: string[]; meaning: string; instruction: string;
-  equation?: Equation; display?: string; expected: string; options?: string[];
+  equation?: Equation; display?: string; picture?:string; expected: string; options?: string[];
   tokens?: string[]; hint: string; visual: 'fish' | 'crate' | 'meal' | 'coin' | 'rope' | 'signed';
   groups?: number; per?: number; extra?: number; target?: number; table?: [number, number][];
 };
@@ -33,7 +34,7 @@ export function numberText(n: number): string {
   return String(Number(n.toFixed(5)));
 }
 export function term(a: number, b: number): string {
-  const x = near(a, 0) ? '' : near(a, 1) ? 'x' : near(a, -1) ? '−x' : numberText(a).includes('/') ? `(${numberText(a)}) · x` : `${numberText(a)}x`;
+  const x = near(a, 0) ? '' : near(a, 1) ? 'x' : near(a, -1) ? '−x' : numberText(a).includes('/') ? `(${numberText(a)})x` : `${numberText(a)}x`;
   return `${x}${near(b, 0) ? (x ? '' : '0') : x ? ` ${b < 0 ? '−' : '+'} ${numberText(Math.abs(b))}` : numberText(b)}`;
 }
 export function equationText(e: Equation) { return `${term(e.a, e.b)} = ${term(e.c, e.d)}`; }
@@ -64,16 +65,16 @@ export function mission(stage: number, phase: Phase, round = 0, values?:MissionV
   switch (s) {
     case 0: { const l = values?.left ?? (3+k%5), r = values?.right ?? (l+(p===0?0:(k%3-1)*2)); return { ...common,kind:'compare',lines:[`Le ponton gauche porte ${l} caisses.`,`Le ponton droit porte ${r} caisses.`,`Toutes les caisses ont la même masse.`], instruction:'Saute sur le signe qui compare la gauche à la droite.',display:`${l} ? ${r}`,groups:l,target:r,expected:l===r?'=':l<r?'<':'>',options:['<','=','>'] }; }
     case 1: return build(`? + ${b} = ${x+b}`, `x + ${b} = ${x+b}`, ['x','+',String(b),'=',String(x+b),String(x),'−'], [`Une caisse fermée et ${b} poissons donnent ${x+b} poissons.`, 'On cherche le contenu de la caisse fermée.'], 'x représente le nombre de poissons dans la caisse.','fish');
-    case 2: return { ...build('lots → poissons', `${a} · x + ${b}`, [String(a),'·','x','+',String(b),String(total),'−'],['La conserverie prépare des lots identiques.','Quelques poissons restent hors des lots.'], 'x représente le nombre de lots.','fish'),table:[[1,a+b],[2,2*a+b],[4,4*a+b]] };
+    case 2: return { ...build('lots → poissons', `${a}x + ${b}`, [`${a}x`,'x','+',String(b),String(total),'−'],['La conserverie prépare des lots identiques.','Quelques poissons restent hors des lots.'], 'x représente le nombre de lots.','fish'),table:[[1,a+b],[2,2*a+b],[4,4*a+b]] };
     case 3: if(p===2){const target=total+(round%2? a:0);return {...common,kind:'compare',visual:'fish',lines:[`Chaque caisse contient ${a} poissons.`,`On doit obtenir ${target} poissons, avec ${b} poissons à côté.`,`On essaie avec ${x} caisses.`],meaning:`x représente le nombre de caisses. On teste x = ${x}.`,instruction:'Le candidat vérifie-t-il l’égalité ? Saute sur = si oui, ≠ sinon.',display:`${a} · ${x} + ${b} ? ${target}`,groups:x,per:a,extra:b,target,expected:total===target?'=':'≠',options:['=','≠']};}
       return { ...common, kind:'number',lines:[`Chaque caisse contient ${a} poissons.`,`Il y a ${x} caisses et ${b} poissons supplémentaires.`],meaning:`x représente le nombre de caisses. Ici, x vaut ${x}.`,display:`${a} · ${x} + ${b} = ?`,instruction:'Saute sur le chargement total correct.',groups:x,per:a,extra:b,visual:'fish',expected:String(total)};
     case 4: return eq(1,b+3,0,x+b+3,[`La caisse fermée et les poissons à côté contiennent ${x+b+3} poissons au total.`,`${b+3} poissons sont à côté de la caisse.`]);
     case 5: return p===2 ? eq(1/a,0,0,x,[`Un lot est partagé en ${a} parts.`,`Une part contient ${x} poissons.`]) : eq(a,0,0,a*x,[`${a} caisses identiques contiennent ${a*x} poissons.`]);
     case 6: return eq(a,b,0,total,[`${a} caisses identiques et ${b} poissons donnent ${total} poissons.`]);
     case 7: return { ...build(`${a}(x + ${b})`,`${a}x + ${a*b}`,[`${a}x`,'+',String(a*b),String(b),'x',String(a)], [`Il y a ${a} casiers identiques.`,`Chaque casier contient une caisse inconnue et ${b} poissons.`], 'x représente le contenu d’une caisse.','fish'),groups:a,extra:b };
-    case 8: return build('Recette du bateau', `${a} · x + ${b} = ${total}`, [String(a),'·','x','+',String(b),'=',String(total),'−'], [`Pour chaque personne, on prépare ${a} biscuits.`,`On ajoute ${b} biscuits pour le capitaine.`,`On a préparé ${total} biscuits.`], 'x représente le nombre de personnes.','meal');
+    case 8: return {...build('Recette du bateau', `${a}x + ${b} = ${total}`, [`${a}x`,'x','+',String(b),'=',String(total),'−'], [`Pour chaque personne, on prépare ${a} biscuits.`,`On ajoute ${b} biscuits pour le capitaine.`,`On a préparé ${total} biscuits.`], 'x représente le nombre de personnes.','meal'),per:a,extra:b,target:total};
     case 9: return eq(a,b,0,total,[`Au marché, ${a} portions ont le même prix.`,`Le sac coûte ${b} franc${b>1?'s':''}.`,`Le montant payé est de ${total} francs.`],'coin');
-    case 10: return build(`${a}x`,`${a} · x`,[String(a),'·','x','+',String(x)],['La petite étiquette doit devenir une écriture explicite.'],'x représente une quantité encore inconnue.');
+    case 10: return build(`${a} fois x`,`${a}x`,[`${a}x`,`${a+1}x`,'x','+',String(a),String(x)],['Écris cette répétition avec un coefficient.'],'x représente une quantité encore inconnue.');
     case 11: return build(`${a}x + ${b} + ${x}x + 2`,`${a+x}x + ${b+2}`,[`${a+x}x`,'+',String(b+2),`${a+b+x+2}x`,String(b),'x'],['Trie les pièces x et les unités pour réduire l’écriture.'],'x représente la valeur commune des caisses.');
     case 12: return eq(a+1,b,1,total,[`Les deux pontons ont la même masse.`,`À gauche : ${a+1} caisses et ${b} unités.`,`À droite : une caisse et ${total} unités.`]);
     case 13: return eq(1,b+5,0,b+5-(3+k%4),[`La température monte de ${b+5} degrés.`,`Elle atteint ${b+5-(3+k%4)} degrés.`,`Retrouve la température de départ.`],'signed');
@@ -97,7 +98,7 @@ export class ActiveClock {
 
 /** Tiny arithmetic parser, never evaluates JavaScript or arbitrary text. */
 export function evaluate(source: string, x: number): number {
-  const normalized=source.replace(/−/g,'-').replace(/·/g,'*').replace(/(\d)x/g,'$1*x').replace(/\s/g,'');
+  const normalized=source.replace(/\s/g,'').replace(/−/g,'-').replace(/·/g,'*').replace(/(\d|\))x/g,'$1*x');
   const tokens=normalized.match(/\d+(?:\.\d+)?|x|[+*()\/-]/g)||[];
   if(tokens.join('')!==normalized||tokens.length>64) return NaN;
   let i=0;
@@ -129,4 +130,13 @@ export function correctionSteps(m:Mission):string[] {
     return [`À gauche : ${m.groups}. À droite : ${m.target}.`,`Le signe ${m.expected} compare les valeurs dans cet ordre.`];
   }
   return [m.hint];
+}
+
+export function normalizeMissionNotation(m:Mission):Mission {
+ const text=algebraNotation;
+ const coefficients=[...m.expected.matchAll(/(\d+)\s*·\s*x\b/g)].map(match=>match[1]);
+ let tokens=m.tokens?.filter(t=>!(t==='·'&&coefficients.length));
+ if(tokens&&coefficients.length)tokens=[...new Set([...tokens,...coefficients.map(a=>`${a}x`)])];
+ const display=m.stage===10&&coefficients.length?`${coefficients[0]} fois x`:m.display?text(m.display):undefined;
+ return {...m,display,expected:text(m.expected),lines:m.stage===10&&coefficients.length?['Écris cette répétition avec un coefficient.']:m.lines.map(text),meaning:text(m.meaning),instruction:text(m.instruction),hint:text(m.hint),tokens:tokens?.map(text),options:m.options?.map(text)};
 }

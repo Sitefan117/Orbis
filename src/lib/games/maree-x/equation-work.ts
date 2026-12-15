@@ -1,10 +1,11 @@
+import{algebraNotation}from './notation';
 import{numberText}from './curriculum';
 export function operationAmount(n:number):string {const text=numberText(n);return text.includes('/')?`(${text})`:text;}
 export function operationLabel(op:'add'|'x'|'divide'|'multiply',n:number):string{
  const sign=op==='add'||op==='x'?(n<0?'−':'+'):op==='divide'?'÷':'·';
  return `${sign} ${operationAmount(op==='add'||op==='x'?Math.abs(n):n)}${op==='x'?'x':''}`;
 }
-function normalizeLegacy(text:string):string{return text.replace(/([−-]?\d+\/\d+)x\b/g,'($1) · x');}
+const normalizeLegacy=algebraNotation;
 export type WorkLine={before:string;action:string;expanded?:string;after:string};
 export function equationWork(steps:string[]):WorkLine[]{
  return steps.map(step=>{

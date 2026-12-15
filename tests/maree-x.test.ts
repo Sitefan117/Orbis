@@ -120,9 +120,9 @@ import{equationWork,operationLabel}from '../src/lib/games/maree-x/equation-work'
 import{term}from '../src/lib/games/maree-x/curriculum';
 const five={...mission(5,'practice',0),equation:{a:5,b:0,c:0,d:55},display:'5x = 55',expected:'x = 11'};
 const toolsFive=padActions(five);assert.equal(toolsFive[0].label,'÷ 5');assert(!toolsFive.some(a=>a.op==='divide'&&a.quantity===2));
-const dividedTwo=transform(five.equation,'divide',2);assert.equal(term(dividedTwo.a,0),'(5/2) · x');assert(padActions(five,dividedTwo).some(a=>a.op==='divide'&&a.quantity===2.5));
+const dividedTwo=transform(five.equation,'divide',2);assert.equal(term(dividedTwo.a,0),'(5/2)x');assert(padActions(five,dividedTwo).some(a=>a.op==='divide'&&a.quantity===2.5));
 const lines=equationWork(['5x = 55 → 5/2x = 55/2 (÷ 2 des deux côtés)','(5/2) · x = 55/2 → 5x = 55 (Retour à l’équation de départ)','5x = 55 → x = 11 (÷ 5 des deux côtés)']);
-assert.equal(lines.length,3);assert.equal(lines[0].after,'(5/2) · x = 55/2');assert.equal(lines[2].expanded,'(5x) ÷ 5 = (55) ÷ 5');assert.equal(lines[2].after,'x = 11');
+assert.equal(lines.length,3);assert.equal(lines[0].after,'(5/2)x = 55/2');assert.equal(lines[2].expanded,'(5x) ÷ 5 = (55) ÷ 5');assert.equal(lines[2].after,'x = 11');
 assert.equal(operationLabel('divide',-.5),'÷ (-1/2)');
 for(let stage=4;stage<16;stage++)for(let n=0;n<30;n++){
  const m=generateMission(stage,'solo',n,4281,[]).question;if(!m.equation)continue;let e={...m.equation};
@@ -132,7 +132,7 @@ for(let stage=4;stage<16;stage++)for(let n=0;n<30;n++){
 console.log('Equation tools: 5x=55 divides by 5, current coefficients remain solvable, and all legacy/new steps stay readable.');
 
 const fractionalStep=equationWork(['(5/2) · x = 55/2 → x = 11 (÷ (5/2) des deux côtés)'])[0];
-assert.equal(fractionalStep.after,'x = 11');assert.equal(fractionalStep.action,'÷ (5/2) des deux côtés');assert.equal(fractionalStep.expanded,'((5/2) · x) ÷ (5/2) = (55/2) ÷ (5/2)');
+assert.equal(fractionalStep.after,'x = 11');assert.equal(fractionalStep.action,'÷ (5/2) des deux côtés');assert.equal(fractionalStep.expanded,'((5/2)x) ÷ (5/2) = (55/2) ÷ (5/2)');
 
 import{equationChoicePads,separateEquationChoices,isEquationOperator,type EquationOperator}from '../src/lib/games/maree-x/equation-choices';
 assert(!separateEquationChoices('guide',20));assert(!separateEquationChoices('practice',1));assert(separateEquationChoices('practice',2));assert(separateEquationChoices('solo',0));
@@ -166,3 +166,28 @@ assert(equationChoicePads(detour,'·').some(a=>a.quantity===10),'wrong divisor m
 assert(equationChoicePads({a:4,b:2,c:1,d:20},'−').some(a=>a.label==='1x'&&a.op==='x'&&a.quantity===-1));
 assert(equationChoicePads({a:-3,b:0,c:0,d:12},'÷').some(a=>a.quantity===-3));
 console.log(`Independent equation choices: guided fading, plausible divisors, signed quantities, recovery and ${splitChecked} generated equations checked.`);
+
+import{algebraNotation}from '../src/lib/games/maree-x/notation';
+import{normalizeMissionNotation}from '../src/lib/games/maree-x/curriculum';
+import{pictureExpression,pictureDescription}from '../src/lib/games/maree-x/expression-picture';
+import{automaticObjects,nextObjectStreak}from '../src/lib/games/maree-x/object-support';
+assert.equal(algebraNotation('2 · x + 2 · 4'),'2x + 2 · 4');
+assert.equal(algebraNotation('(5/2) · x + 2/3x'),'(5/2)x + (2/3)x');
+assert(equivalent('(1/3)x','x / 3'));assert(equivalent('3 x + 2','3x + 2'));
+assert(!equivalent('3x + 2','3 + x + 2'));
+for(let s=0;s<16;s++)for(const phase of ['guide','practice','solo'] as Phase[])for(let n=0;n<10;n++){
+ const m=phase==='guide'?lessonMission(s,n%3,n):generateMission(s,phase,n,161220,[]).question;
+ assert(!/·\s*x|x\s*·/.test([m.display,m.expected,m.hint,m.meaning,...m.lines,...m.tokens??[],...m.options??[]].join(' ')),`explicit dot by x in ${m.id}`);
+ if(m.kind==='build')assert(isCorrect(m,m.expected));
+}
+const old={...mission(2,'practice',0),expected:'3 · x + 2',tokens:['3','·','x','+','2']};
+const migrated=normalizeMissionNotation(old);assert.equal(migrated.id,old.id);assert.equal(migrated.expected,'3x + 2');assert(migrated.tokens?.includes('3x'));assert(!migrated.tokens?.includes('·'));assert(isCorrect(migrated,'3 · x + 2'));
+const legacyLabel=normalizeMissionNotation({...mission(10,'practice',0),expected:'5 · x',display:'5x',tokens:['5','·','x','+']});assert.equal(legacyLabel.display,'5 fois x');assert.notEqual(legacyLabel.display,legacyLabel.expected);
+const literal=pictureExpression('2x + 3')!;assert.equal(literal.left.kind,'sum');assert.deepEqual((literal.left as any).parts[0].node,{kind:'group',count:2,child:{kind:'unknown',letter:'x'}});assert.deepEqual((literal.left as any).parts[1].node,{kind:'units',count:3});
+const bracket=pictureExpression('3(x + 2)')!;assert.equal(bracket.left.kind,'group');assert.equal((bracket.left as any).child.kind,'sum','do not distribute and reveal the answer');
+assert.equal(pictureExpression('5x + 2 = 37')?.sign,'=');assert.equal(pictureExpression('2 + 3 ? 5')?.sign,'?');assert(pictureExpression('? + 4 = 13'));assert(pictureExpression('(1/3)x = 4'));assert.equal(pictureExpression('alert(1)'),null);assert.equal(pictureExpression('Recette du bateau'),null);
+assert(automaticObjects('guide',3));assert(automaticObjects('practice',2));assert(!automaticObjects('practice',3));assert(!automaticObjects('solo',0));
+assert.equal(nextObjectStreak(2,true,1,0),3);assert.equal(nextObjectStreak(2,true,2,0),0);assert.equal(nextObjectStreak(2,true,1,1),0);assert.equal(nextObjectStreak(2,false,2,0),0);
+console.log('Notation and representations: compact coefficients, legacy saves, unsimplified object models, no answer leaks, and reversible fading checked.');
+
+const description=pictureDescription(pictureExpression('3x + 2 = 17')!);assert(!description.includes('3x + 2 = 17'));assert(description.includes('3 groupes'));assert(description.includes('17 unités'));

@@ -1,8 +1,17 @@
 <script lang="ts">
+  import {base}from '$app/paths';
   export let kind = 'crate';
   export let size = 38;
   export let label = '';
+  export let mark='x';
+  $: asset=({crate:'unknown-crate',fish:'unit-fish',coin:'unit-coin',meal:'unit-biscuit'} as Record<string,string>)[kind];
 </script>
+{#if asset}
+<span class="clay-object" style={`width:${size}px;height:${size}px`} role="img" aria-label={label||({crate:mark==='x'?'Quantité inconnue x':'Quantité inconnue',fish:'Poisson',coin:'Pièce',meal:'Biscuit'}[kind]||'Objet')}>
+ <img src={`${base}/jeux/maree-x/objects/${asset}.png`} alt="" width={size} height={size} draggable="false"/>
+ {#if kind==='crate'}<b style={`font-size:${size*.4}px`} aria-hidden="true">{mark}</b>{/if}
+</span>
+{:else}
 <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={label || ({crate:'Caisse inconnue',fish:'Poisson',meal:'Biscuit',coin:'Pièce',rope:'Corde',signed:'Degré'}[kind] || 'Objet')}>
   <defs><filter id={'clay-'+kind}><feTurbulence baseFrequency=".16" numOctaves="2" result="noise" seed="5"/><feComposite in="noise" in2="SourceGraphic" operator="in"/><feBlend in="SourceGraphic" mode="soft-light"/></filter></defs>
   <g stroke="#493e35" stroke-width="2.5" stroke-linejoin="round" filter={'url(#clay-'+kind+')'}>
@@ -14,3 +23,8 @@
   {:else}<path d="M8 16 L46 10 L57 19 L55 53 L17 57 L7 47Z" fill="#c5844f"/><path d="M8 16 L18 24 L57 19 M18 24 L17 57" fill="none"/><path d="M14 15 L23 23 L23 54 M40 12 L49 20 L48 54" stroke="#e9bb78" stroke-width="6"/><text x="33" y="44" text-anchor="middle" stroke="none" fill="#292d39" font-size="25" font-weight="800">x</text>{/if}
   </g>
 </svg>
+
+{/if}
+<style>
+.clay-object{display:inline-block;position:relative;vertical-align:middle;flex-shrink:0}.clay-object img{display:block;object-fit:contain;width:100%;height:100%;user-select:none}.clay-object b{position:absolute;left:39%;top:59%;transform:translate(-50%,-50%);color:#263c3c;font-family:'Andika',Verdana,sans-serif;font-weight:700;line-height:1}
+</style>
