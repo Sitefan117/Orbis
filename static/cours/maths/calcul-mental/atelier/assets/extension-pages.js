@@ -1,7 +1,8 @@
 (function (g) {
  'use strict';
  const E=g.MentalEngine, esc=E.esc;
- function spread(pool,count,s){
+ function spread(pool,count,s,level){
+  if(['CV01','CV02','CV03','CV06'].includes(s.code))return E.practiceBag(s.code,level,()=>0.37);
   const groups=new Map();
   for(const spec of pool){
    const key=spec.shape??(s.type==='conversion'?(spec.h===undefined?spec.from+' → '+spec.to:spec.reverse?'durée à décomposer':'durée à regrouper'):s.type==='equation'?Math.sign(spec.b):'');
@@ -22,7 +23,7 @@
   const take=(level,count,phase)=>{
    const pool=E.poolFor(s.code,level);
    const items=[];
-   for(const spec of spread(pool,count,s)){
+   for(const spec of spread(pool,count,s,level)){
     const p=E.makeProblem(s.code,spec,level);
     if(seen.has(p.key))continue;
     seen.add(p.key);

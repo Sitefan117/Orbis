@@ -2,18 +2,22 @@
  'use strict';
 
  const tables={
-  CV01:[['m','cm',100],['km','m',1000],['cm','mm',10],['m','mm',1000],['dm','cm',10],['dam','m',10],['hm','m',100]],
-  CV02:[['L','mL',1000],['L','cL',100],['cL','mL',10],['L','dL',10],['hL','L',100],['daL','L',10]],
-  CV03:[['kg','g',1000],['g','mg',1000],['t','kg',1000],['hg','g',100],['dag','g',10],['dg','mg',100],['cg','mg',10]],
   CV04:[['h','min',60],['min','s',60],['h','s',3600]],
   CV05:[['m²','dm²',100],['dm²','cm²',100],['m²','cm²',10000],['cm²','mm²',100],['km²','m²',1000000]]
  };
+ const metricUnits={
+  CV01:['km','hm','dam','m','dm','cm','mm'],
+  CV02:['kL','hL','daL','L','dL','cL','mL'],
+  CV03:['kg','hg','dag','g','dg','cg','mg']
+ };
+ const usual=new Set(['kg','g','mg','L','dL','cL','mL','km','m','dm','cm','mm']);
  const definitions=[
   ['CV01','Convertir des longueurs',['LM07','DM06'],'conversion','1 m = 100 cm. Pour convertir 2,3 m en centimètres, multiplie 2,3 par 100. Tu obtiens 230 cm.','Sur un mètre ruban, trouve le repère 100 cm et compare-le à 1 m.'],
   ['CV02','Convertir des contenances',['CV01'],'conversion','1 L = 100 cL. Pour convertir 2,4 L en centilitres, multiplie 2,4 par 100. Tu obtiens 240 cL.','Repère 500 mL et 1 L sur un verre doseur. Deux fois 500 mL font 1 L.'],
   ['CV03','Convertir des masses',['LM07','DM06'],'conversion','1 kg = 1 000 g. Pour convertir 750 g en kilogrammes, divise 750 par 1 000. Tu obtiens 0,75 kg.','Sur une balance de cuisine, compare le même paquet affiché en g puis en kg.'],
   ['CV04','Convertir des durées',['LM01','DM01'],'conversion','Pour 2 h 15 min, transforme 2 h en 120 min, puis ajoute 15 min. Tu obtiens 135 min.','Dessine un saut de 60 minutes par heure entière sur une ligne du temps.'],
   ['CV05','Convertir des aires',['CV01','GE02'],'conversion','Un carré de 1 dm de côté mesure 10 cm sur chaque côté. Il contient 10 × 10 = 100 carrés de 1 cm², donc 1 dm² = 100 cm².','Quadrille un carré de 1 dm de côté en carrés de 1 cm².'],
+  ['CV06','Conversions mélangées : longueurs, masses et contenances',['CV01','CV02','CV03'],'conversion','Repère d’abord la grandeur et les unités. 3,2 kg = 3 200 g ; 0,75 L = 750 mL ; 45 cm = 0,45 m. On change d’unité dans une même grandeur.','Prépare trois tableaux : longueurs, masses et contenances. Place chaque mesure dans le bon tableau avant de convertir.'],
   ['EQ01','Résoudre une équation en une étape',['DC04','DC05','DM01'],'equation','x + 7 = 19. Retire 7 des deux côtés pour garder l’égalité. Tu obtiens x = 12. Vérifie : 12 + 7 = 19.','Sur une balance dessinée, représente x par un sachet fermé. Retire la même quantité aux deux plateaux.'],
   ['EQ02','Résoudre une équation en deux étapes',['EQ01'],'equation','3x + 5 = 20. Retire 5 des deux côtés : 3x = 15. Partage chaque côté en 3 : x = 5. Vérifie : 3 × 5 + 5 = 20.','Dessine trois sachets identiques et cinq jetons d’un côté, et vingt jetons de l’autre.'],
   ['EQ03','Résoudre une équation avec x des deux côtés',['EQ02'],'equation','5x + 2 = 3x + 14. Retire 3x des deux côtés : 2x + 2 = 14. Retire 2 puis divise par 2 : x = 6. Les deux côtés valent 32.','Dessine les sachets des deux côtés et barre autant de sachets à gauche qu’à droite.'],
@@ -41,6 +45,24 @@
  const fmt=n=>String(Number(n.toFixed(6))).replace('.',',').replace('-','−');
  function conversionPool(s,level){
   const out=[];
+  if(metricUnits[s.code]||s.code==='CV06'){
+   const codes=s.code==='CV06'?Object.keys(metricUnits):[s.code];
+   for(const measureCode of codes){
+    const units=metricUnits[measureCode],pairs=[];
+    for(let i=0;i<units.length;i++)for(let j=i+1;j<units.length;j++)pairs.push([units[i],units[j],10**(j-i)]);
+    if(measureCode==='CV03')pairs.push(['t','kg',1000]);
+    for(const [big,small,factor] of pairs){
+     const common=usual.has(big)&&usual.has(small);
+     for(let n=2;n<=(common?199:19);n++){
+      const value=level===1?n:level===2?n+0.5:n+(n%3+1)/4;
+      const reverse=level===1?n*factor:level===2?n*factor/2:factor<=1000?n+(n%4)/4:n;
+      const shared={factor,big,small,measureCode,usual:common};
+      out.push({...shared,from:big,to:small,n:value},{...shared,from:small,to:big,n:reverse});
+     }
+    }
+   }
+   return out;
+  }
   const pairs=tables[s.code].filter((_,i)=>level>1||i<(s.code==='CV05'?2:1));
   for(const [big,small,factor] of pairs){
    for(let n=2;n<=19;n++){
@@ -119,12 +141,13 @@
   }
   const {from,to,n,factor,big,small}=v, multiply=from===big;
   const answer=Number((multiply?n*factor:n/factor).toFixed(6));
-  let [scenario,reason]=contextByCode[s.code];
-  if(s.code==='CV01'&&['km','hm','dam'].includes(big))[scenario,reason]=['Sur la carte, le parcours jusqu’au refuge mesure','pour noter la distance'];
-  if(s.code==='CV02'&&['hL','daL'].includes(big))[scenario,reason]=['Une cuve de récupération d’eau contient','pour noter le volume disponible'];
-  if(s.code==='CV05'&&big==='km²')[scenario,reason]=['Le plan d’une réserve naturelle indique une superficie de','pour préparer une carte'];
-  if(s.code==='CV03'&&big==='t')[scenario,reason]=['La masse du véhicule indiquée sur sa fiche est de','pour comparer avec la limite du pont'];
-  if(s.code==='CV03'&&small==='mg')[scenario,reason]=['La fiche d’un échantillon indique une masse de','pour reporter la mesure'];
+  const measureCode=v.measureCode??s.code;
+  let [scenario,reason]=contextByCode[measureCode];
+  if(measureCode==='CV01'&&['km','hm','dam'].includes(big))[scenario,reason]=['Sur la carte, le parcours jusqu’au refuge mesure','pour noter la distance'];
+  if(measureCode==='CV02'&&['kL','hL','daL'].includes(big))[scenario,reason]=['Une cuve de récupération d’eau contient','pour noter le volume disponible'];
+  if(measureCode==='CV05'&&big==='km²')[scenario,reason]=['Le plan d’une réserve naturelle indique une superficie de','pour préparer une carte'];
+  if(measureCode==='CV03'&&big==='t')[scenario,reason]=['La masse du véhicule indiquée sur sa fiche est de','pour comparer avec la limite du pont'];
+  if(measureCode==='CV03'&&small==='mg')[scenario,reason]=['La fiche d’un échantillon indique une masse de','pour reporter la mesure'];
   return {
    prompt:`${fmt(n)} ${from} = … ${to}`,answers:[answer],labels:[`Réponse en ${to}`],expected:`${fmt(answer)} ${to}`,
    model:`1 ${big} = ${factor} ${small}.`,

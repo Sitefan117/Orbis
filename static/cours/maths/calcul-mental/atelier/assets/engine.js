@@ -72,6 +72,16 @@ function makeProblem(code,spec,level=2){
 function shuffled(xs,rng=Math.random){const a=[...xs];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function practiceBag(code,level,rng){
  const pool=shuffled(poolFor(code,level),rng);
+ if(['CV01','CV02','CV03','CV06'].includes(code)){
+  const families=new Map();
+  for(const spec of pool){if(!families.has(spec.measureCode))families.set(spec.measureCode,{usual:[],other:[]});families.get(spec.measureCode)[spec.usual?'usual':'other'].push(spec);}
+  const groups=shuffled([...families.values()],rng),mixed=[];
+  while(groups.some(group=>group.usual.length||group.other.length))for(const group of groups){
+   const preferred=mixed.length%4===3?'other':'usual',fallback=preferred==='usual'?'other':'usual';
+   const spec=(group[preferred].length?group[preferred]:group[fallback]).pop();if(spec)mixed.push(spec);
+  }
+  return mixed;
+ }
  if(['NE03','NE04'].includes(code)){
   const signs=new Map();
   for(const spec of pool){const key=`${Math.sign(spec.a)},${Math.sign(spec.b)}`;if(!signs.has(key))signs.set(key,[]);signs.get(key).push(spec);}
@@ -103,7 +113,7 @@ function generate(codes,level,count,mode='drill',rng=Math.random){
   const p=makeProblem(s.code,bag.pop(),level);qs.push(p);last=p.key;
  }}
  if(mode==='drill'){
-  const signed=new Map(selected.filter(s=>['NE03','NE04'].includes(s.code)).map(s=>[s.code,qs.filter(q=>q.code===s.code)]));
+  const signed=new Map(selected.filter(s=>['NE03','NE04','CV01','CV02','CV03','CV06'].includes(s.code)).map(s=>[s.code,qs.filter(q=>q.code===s.code)]));
   qs=shuffled(qs,rng).map(q=>signed.has(q.code)?signed.get(q.code).shift():q);
   for(let i=1;i<qs.length;i++)if(qs[i].key===qs[i-1].key){const j=qs.findIndex((q,j)=>j>i&&q.key!==qs[i-1].key&&(j===qs.length-1||qs[j+1].key!==qs[i].key));if(j>i)[qs[i],qs[j]]=[qs[j],qs[i]];}
  }
@@ -126,7 +136,8 @@ function grade(p,raw){
  if(p.kind==='fraction')return extensions.gradeFraction(p,raw);
  const values=raw.map(numeric);const invalid=values.length!==p.answers.length||values.some(v=>v===null)||(p.kind==='remainder'&&values.some(v=>!Number.isInteger(v)||v<0));
  if(invalid)return {valid:false,message:p.kind==='remainder'?'Écris un entier positif ou zéro dans chaque case.':'Complète chaque case avec un nombre. La virgule et le point sont acceptés.'};
- const fields=values.map((v,i)=>Math.abs(v-p.answers[i])<1e-7);
+ const tolerance=p.kind==='conversion'&&p.spec?.measureCode?1e-10:1e-7;
+ const fields=values.map((v,i)=>Math.abs(v-p.answers[i])<tolerance);
  return {valid:true,correct:fields.every(Boolean),fields};
 }
 function answerText(p){if(p.extension)return p.expected;if(p.kind==='remainder')return `quotient ${p.answers[0]}, reste ${p.answers[1]}`;if(p.kind==='estimate')return `estimation ${fmt(p.answers[0])} ; résultat exact ${fmt(p.answers[1])}`;return fmt(p.answers[0]);}
@@ -424,8 +435,9 @@ function includeProblems(questions){
  const perSkill=new Map();
  return questions.map(p=>{
   if(p.phase==='validation')return p;
-  const count=perSkill.get(p.code)||0;
-  perSkill.set(p.code,count+1);
+  const key=p.code==='CV06'?`${p.code}:${p.spec.measureCode}`:p.code;
+  const count=perSkill.get(key)||0;
+  perSkill.set(key,count+1);
   return count%3===0?contextualize(p):p;
  });
 }
@@ -439,6 +451,6 @@ function printExercises(codes,level,count,content){
  for(const question of questions)groups.get(question.code).push(question);
  return [...groups.values()].flat();
 }
-const api={catalog,byCode,fmt,esc,poolFor,makeProblem,generate,completeSession,grade,answerText,strategy,diagram,summary,numeric,recommended,includeProblems,contextualize,hints,printLimit,printExercises};
+const api={catalog,byCode,fmt,esc,poolFor,makeProblem,generate,completeSession,grade,answerText,strategy,diagram,summary,numeric,recommended,includeProblems,contextualize,hints,printLimit,printExercises,practiceBag};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else g.MentalEngine=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

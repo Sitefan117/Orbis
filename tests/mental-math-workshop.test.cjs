@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=process.argv[2]?path.resolve(process.argv[2]):path.resolve(__dirname,'../static/cours/maths/calcul-mental/atelier');
 const ctx=vm.createContext({});for(const file of ['catalogue','applied','extensions','engine','extension-pages'])vm.runInContext(fs.readFileSync(path.join(root,'assets',file+'.js'),'utf8'),ctx);const E=ctx.MentalEngine;
 const legacy=E.catalog.skills.filter(s=>!s.extension), extensions=E.catalog.skills.filter(s=>s.extension);
-let cases=0;assert.equal(legacy.length,52);assert.equal(extensions.length,42);assert.equal(new Set(E.catalog.skills.map(s=>s.code)).size,E.catalog.skills.length);
+let cases=0;assert.equal(legacy.length,52);assert.equal(extensions.length,43);assert.equal(new Set(E.catalog.skills.map(s=>s.code)).size,E.catalog.skills.length);
 for(const s of legacy){assert(s.method1&&s.method2&&s.manipulation);for(const level of [1,2,3]){
  const pool=E.poolFor(s.code,level);assert(pool.length>0);
  for(const spec of pool){const p=E.makeProblem(s.code,spec);cases++;assert(p.answers.every(n=>Number.isFinite(n)&&n>=0),p.key);assert(!(p.op==='/'&&p.b===0));
@@ -133,6 +133,38 @@ assert(tariffs.statement.includes('\n\nTarif A\n6 CHF par partie.\n6 CHF de frai
 assert(!tariffs.statement.includes('x = 10'));
 assert(ctx.MentalExtensionPages.page(E.byCode.get('EQ03'),true).includes('\nTarif A\n'));
 for(const s of E.catalog.skills.filter(s=>s.chapter==='FR'))assert(E.makeProblem(s.code,E.poolFor(s.code,1)[0],1).labels.every(label=>label==='Réponse'));
+const metricFamilies={CV01:['km','hm','dam','m','dm','cm','mm'],CV02:['kL','hL','daL','L','dL','cL','mL'],CV03:['kg','hg','dag','g','dg','cg','mg']};
+for(const [code,units] of Object.entries(metricFamilies))for(const level of [1,2,3]){
+ const pool=E.poolFor(code,level),pairs=new Set(pool.map(s=>s.from+'>'+s.to));
+ for(const from of units)for(const to of units)if(from!==to)assert(pairs.has(from+'>'+to),`${code} : ${from} → ${to}, niveau ${level}`);
+ for(const spec of pool){
+  if(spec.from==='t'||spec.to==='t')continue;
+  const expected=spec.n*10**(units.indexOf(spec.to)-units.indexOf(spec.from));
+  const q=E.makeProblem(code,spec,level);
+  assert(Math.abs(q.answers[0]-expected)<=Math.max(1e-8,Math.abs(expected)*1e-12),q.key);
+  assert(q.answers[0]>0,q.key);
+ }
+}
+for(const code of ['CV01','CV02','CV03','CV06'])for(const mode of ['print','drill']){
+ const questions=E.generate([code],2,mode==='print'?12:20,mode,()=>0.37);
+ assert.equal(questions.filter(p=>p.spec.usual).length,questions.length*0.75,code+' : priorité aux unités usuelles');
+ assert(questions.some(p=>!p.spec.usual),code+' : présence des autres unités');
+ if(code==='CV06'){
+  const counts=Object.keys(metricFamilies).map(c=>questions.filter(p=>p.spec.measureCode===c).length);
+  assert(Math.max(...counts)-Math.min(...counts)<=1);
+  const contexts=E.includeProblems(questions).filter(p=>p.statement);
+  assert.equal(new Set(contexts.map(p=>p.spec.measureCode)).size,3,'Problèmes des trois grandeurs');
+ }
+}
+const mixedDossier=ctx.MentalExtensionPages.dossierQuestions(E.byCode.get('CV06'));
+assert.equal(new Set(mixedDossier.map(p=>p.spec.measureCode)).size,3);
+const tinySpec=E.poolFor('CV01',3).find(s=>s.from==='mm'&&s.to==='km'&&s.n===2);
+assert(tinySpec);
+const tiny=E.makeProblem('CV01',tinySpec,3);
+assert.equal(tiny.answers[0],0.000002);
+assert(E.grade(tiny,['0,000002']).correct);
+assert(!E.grade(tiny,['0,00000202']).correct);
+assert(!E.grade(tiny,['0']).correct);
 const rational=E.makeProblem('FR01',{a:1,b:4,c:1,d:4},1);
 assert(E.grade(rational,['2/4']).correct);
 assert(!E.grade(rational,['1/0']).valid);
@@ -169,7 +201,7 @@ for(const code of customCodes){
 }
 assert.throws(()=>E.printExercises(['FR01'],1,501,'both'),/1000 exercices/);
 const applied=extensions.filter(s=>['CV','EQ','GE'].includes(s.chapter));
-assert.equal(applied.length,17);
+assert.equal(applied.length,18);
 const compoundPractice=ctx.MentalExtensionPages.dossierQuestions(E.byCode.get('GE06')).filter(p=>p.level===3&&p.phase==='practice');
 assert.deepEqual([...new Set(compoundPractice.map(p=>p.spec.shape))].sort(),['L','U','house']);
 const durationPractice=ctx.MentalExtensionPages.dossierQuestions(E.byCode.get('CV04')).filter(p=>p.phase==='practice');

@@ -45,6 +45,7 @@
     ['CV03','Convertir des masses','Maths'],
     ['CV04','Convertir des durées','Maths'],
     ['CV05','Convertir des aires','Maths'],
+    ['CV06','Conversions mélangées : longueurs, masses et contenances','Maths'],
     ['EQ01','Résoudre une équation en une étape','Maths'],
     ['EQ02','Résoudre une équation en deux étapes','Maths'],
     ['EQ03','Résoudre une équation avec x des deux côtés','Maths'],

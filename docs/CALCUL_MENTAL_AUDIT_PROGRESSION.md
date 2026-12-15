@@ -50,4 +50,6 @@ Pour couvrir tout MSN 23/24, il faudrait aussi examiner divisibilité, multiples
 
 ## Vérification des résultats élèves
 
+Mise à jour du 15 décembre 2026 : CV01–CV03 couvrent les 42 conversions orientées entre les sept unités de leur famille (kilo, hecto, déca, unité, déci, centi, milli). La tonne reste également disponible. Le tirage des séries courtes réserve trois emplacements sur quatre aux paires formées des unités usuelles demandées ; les autres paires restent accessibles. CV06 alterne longueurs, masses et contenances, sans conversion entre grandeurs différentes. Ses problèmes alternent également les trois familles. Les nombres sont entiers au niveau 1, les demi-unités apparaissent au niveau 2, puis les quarts et les petites valeurs décimales au niveau 3. La précision de correction est adaptée aux résultats pouvant atteindre le millionième d’unité. Le suivi manuel reçoit CV06 sans modifier les lignes ni les marques antérieures.
+
 Cette modification ne change ni le propriétaire des événements, ni leurs identifiants, ni le mécanisme de transmission des réponses et des temps précis. Aucun résultat historique n'est réécrit, supprimé ou réinitialisé. Les exercices de vérification locale ne sont pas transmis à un compte élève réel.
