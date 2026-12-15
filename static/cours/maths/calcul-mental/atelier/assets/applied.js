@@ -18,18 +18,18 @@
   ['CV04','Convertir des durées',['LM01','DM01'],'conversion','Pour 2 h 15 min, transforme 2 h en 120 min, puis ajoute 15 min. Tu obtiens 135 min.','Dessine un saut de 60 minutes par heure entière sur une ligne du temps.'],
   ['CV05','Convertir des aires',['CV01','GE02'],'conversion','Un carré de 1 dm de côté mesure 10 cm sur chaque côté. Il contient 10 × 10 = 100 carrés de 1 cm², donc 1 dm² = 100 cm².','Quadrille un carré de 1 dm de côté en carrés de 1 cm².'],
   ['CV06','Conversions mélangées : longueurs, masses et contenances',['CV01','CV02','CV03'],'conversion','Repère d’abord la grandeur et les unités. 3,2 kg = 3 200 g ; 0,75 L = 750 mL ; 45 cm = 0,45 m. On change d’unité dans une même grandeur.','Prépare trois tableaux : longueurs, masses et contenances. Place chaque mesure dans le bon tableau avant de convertir.'],
-  ['EQ01','Résoudre une équation en une étape',['DC04','DC05','DM01'],'equation','x + 7 = 19. Retire 7 des deux côtés pour garder l’égalité. Tu obtiens x = 12. Vérifie : 12 + 7 = 19.','Sur une balance dessinée, représente x par un sachet fermé. Retire la même quantité aux deux plateaux.'],
-  ['EQ02','Résoudre une équation en deux étapes',['EQ01'],'equation','3x + 5 = 20. Retire 5 des deux côtés : 3x = 15. Partage chaque côté en 3 : x = 5. Vérifie : 3 × 5 + 5 = 20.','Dessine trois sachets identiques et cinq jetons d’un côté, et vingt jetons de l’autre.'],
+  ['EQ01','Résoudre une équation en une étape',['DC04','DC05','DM01'],'equation','x + 7 = 19 : retire 7. x − 7 = 5 : ajoute 7. 3x = 18 : partage par 3. x : 3 = 6 : multiplie par 3. Effectue la même opération des deux côtés, puis vérifie.','Sur une balance dessinée, représente x par un sachet fermé. Fais la même opération sur les deux plateaux.'],
+  ['EQ02','Résoudre une équation en deux étapes',['EQ01'],'equation','3x + 5 = 20 : retire 5 puis divise par 3. (x + 5) : 3 = 7 : multiplie par 3 puis retire 5. Dans les deux cas, vérifie en remplaçant x.','Dessine trois sachets identiques et cinq jetons, ou partage un total en trois parts égales.'],
   ['EQ03','Résoudre une équation avec x des deux côtés',['EQ02'],'equation','5x + 2 = 3x + 14. Retire 3x des deux côtés : 2x + 2 = 14. Retire 2 puis divise par 2 : x = 6. Les deux côtés valent 32.','Dessine les sachets des deux côtés et barre autant de sachets à gauche qu’à droite.'],
-  ['GE01','Calculer le périmètre d’un carré ou d’un rectangle',['DC04'],'geometry','Pour un rectangle de 8 m sur 3 m, parcours les quatre côtés : 8 + 3 + 8 + 3 = 22 m.','Suis le bord d’une feuille avec ton doigt et repère les côtés opposés.'],
-  ['GE02','Calculer l’aire d’un carré ou d’un rectangle',['LM01'],'geometry','Pour un rectangle de 6 cm sur 4 cm, compte 4 rangées de 6 carrés de 1 cm². Son aire vaut 24 cm².','Quadrille l’intérieur d’un rectangle, puis compte les rangées et les colonnes.'],
+  ['GE01','Calculer un périmètre ou retrouver un côté',['DC04'],'geometry','Un rectangle de 8 m sur 3 m a un périmètre de 22 m. Si la largeur est cachée, retire deux fois 8 m du périmètre, puis partage le reste en deux : (22 − 16) : 2 = 3 m.','Suis le bord d’une feuille avec ton doigt. Repère les deux côtés égaux avant de chercher la longueur manquante.'],
+  ['GE02','Calculer une aire ou retrouver un côté',['LM01'],'geometry','Un rectangle de 6 cm sur 4 cm a une aire de 24 cm². Si la largeur est cachée, partage 24 cm² par 6 cm : la largeur est de 4 cm.','Quadrille l’intérieur d’un rectangle, puis compte les rangées et les colonnes. Cache une mesure et retrouve-la avec l’aire.'],
   ['GE03','Calculer le périmètre d’un triangle',['GE01'],'geometry','Un triangle a trois côtés de 3 m, 4 m et 5 m. En suivant le tour, additionne 3 + 4 + 5. Son périmètre vaut 12 m.','Montre chacun des trois côtés du triangle avant d’écrire les longueurs.'],
   ['GE04','Calculer l’aire d’un triangle',['GE02','PC04'],'geometry','Pour une base de 8 cm et une hauteur perpendiculaire de 3 cm, calcule 8 × 3 = 24. Le triangle représente la moitié de cette aire : 12 cm².','Assemble deux triangles rectangles identiques pour former un rectangle, ou deux triangles obliques pour former un parallélogramme.'],
   ['GE05','Calculer le périmètre d’une figure composée',['GE01','GE03'],'geometry','Pour un contour en L inscrit dans un rectangle de 8 m sur 6 m, retire un coin de 3 m sur 2 m. Les longueurs restantes sur ces côtés valent 8 − 3 = 5 m et 6 − 2 = 4 m. Le tour mesure 8 + 6 + 5 + 2 + 3 + 4 = 28 m.','Suis le contour en L au doigt. Repère les côtés non inscrits et cherche-les par différence.'],
   ['GE06','Calculer l’aire d’une figure composée',['GE02','GE04'],'geometry','Pour un sol en L, complète d’abord le rectangle de 8 m sur 6 m. Retire le coin vide de 3 m sur 2 m : 48 − 6 = 42 m².','Trace une ligne pour découper un L en deux rectangles. Vérifie qu’aucune partie n’est comptée deux fois.']
  ];
  definitions.push(
-  ['GE07','Calculer la longueur d’une ligne brisée',['DC04'],'geometry','Une promenade suit trois chemins de 3 m, 4 m et 2 m. Additionne chaque segment une fois : 3 + 4 + 2 = 9 m.','Suis le trajet ouvert du départ à l’arrivée avec ton doigt. Sur papier, repasse chaque segment déjà compté.'],
+  ['GE07','Calculer une ligne brisée ou retrouver un segment',['DC04'],'geometry','Une promenade suit trois chemins de 3 m, 4 m et 2 m : sa longueur totale est de 9 m. Si un segment est caché, retire les autres longueurs du total.','Suis le trajet ouvert du départ à l’arrivée avec ton doigt. Sur papier, repasse chaque segment déjà compté.'],
   ['GE08','Calculer l’aire d’un parallélogramme',['GE02'],'geometry','Un parallélogramme a une base de 8 m et une hauteur de 3 m. Découpe le triangle à gauche et déplace-le à droite. Tu obtiens un rectangle de 8 m sur 3 m, de même aire : 24 m².','Sur papier, découpe le triangle situé à gauche de la hauteur et déplace-le à droite. À l’écran, repère la hauteur en pointillés et imagine ce déplacement.'],
   ['GE09','Calculer l’aire d’un losange',['GE04','PC04'],'geometry','Un losange a des diagonales de 8 m et de 6 m. Ses quatre triangles occupent la moitié du rectangle de 8 m sur 6 m. Calcule 8 × 6 = 48, puis 48 ÷ 2 = 24 m².','Trace les deux diagonales. Sur papier, découpe les quatre triangles pour les comparer au rectangle qui entoure le losange.']
  );
@@ -83,24 +83,39 @@
   if(s.type==='equation'){
    for(let x=2;x<=9+3*level;x++)for(let k=2;k<=4+level;k++){
     if(s.code==='EQ01'){
-     out.push({x,a:1,b:k,c:0,d:x+k});
-     if(level>=2)out.push({x,a:k,b:0,c:0,d:k*x});
-     if(level>=3&&x>k)out.push({x,a:1,b:-k,c:0,d:x-k});
+     out.push({x,a:1,b:k,c:0,d:x+k},{x,a:k,b:0,c:0,d:k*x});
+     if(x>k)out.push({x,a:1,b:-k,c:0,d:x-k});
+     if(x%k===0||level===3&&(2*x)%k===0)out.push({x,a:1,b:0,c:0,d:x/k,form:'divide',divisor:k});
     }else{
      const b=level===3?s.code==='EQ03'?2*x+k:-k:k+1;
      const c=s.code==='EQ03'?(level===1?1:level===2?2:k+2):0;
      const a=s.code==='EQ03'&&level<3?k+c:k;
      out.push({x,a,b,c,d:(a-c)*x+b});
+     if(s.code==='EQ02'){
+      out.push({x,a:k,b:k+1,c:0,d:k*x+k+1},{x,a:k,b:-(k+1),c:0,d:k*x-(k+1)});
+      const extra=k-(x%k);
+      out.push({x,a:1,b:extra,c:0,d:(x+extra)/k,form:'split-add',divisor:k});
+      if(x>k)out.push({x,a:1,b:-(x%k||k),c:0,d:Math.floor(x/k)-(x%k===0?1:0),form:'split-sub',divisor:k});
+     }
     }
    }
    return out;
   }
   for(let i=2;i<=9;i++)for(let j=2;j<=7;j++){
-   if(s.code==='GE07')out.push({shape:'line',w:i,h:j,lengths:level===1?[i,j,2]:level===2?[i,j,i+1,3]:[i,j,i+1,3,j+2]});
+   if(s.code==='GE07'){
+    const lengths=level===1?[i,j,2]:level===2?[i,j,i+1,3]:[i,j,i+1,3,j+2].map(n=>n+0.5);
+    out.push({shape:'line',w:i,h:j,lengths});
+    const missing=level===2?1:4;
+    if(level>=2&&lengths.filter(n=>n===lengths[missing]).length===1)out.push({shape:'line',w:i,h:j,lengths,missing});
+   }
    if(s.code==='GE08')out.push({shape:'parallelogram',w:i+2,h:j,offset:level===1?1:level===2?2:3});
    if(s.code==='GE09')out.push({shape:'rhombus',w:2*i,h:2*j});
    const delta=level===3?0.5:0;
-   if(['GE01','GE02'].includes(s.code))out.push({shape:'rect',w:i+level+delta,h:j+delta});
+   if(['GE01','GE02'].includes(s.code)){
+    const w=i+level+delta,h=j+delta;
+    out.push({shape:'rect',w,h});
+    if(level>=2&&w!==h)out.push({shape:'rect',w,h,missing:'h'});
+   }
    if(s.code==='GE03'){
     const triple=level===1?[3,4,5]:level===2?[5,12,13]:[8,15,17];
     out.push({shape:'right',w:triple[0]*i/2,h:triple[1]*i/2,side:triple[2]*i/2});
@@ -157,15 +172,24 @@
  }
  const term=(a,b)=>`${a===0?'':a===1?'x':a+'x'}${a&&b?' '+(b<0?'−':'+')+' ':''}${a?(b?Math.abs(b):''):fmt(b)}`;
  function equation(v){
-  const {x,a,b,c,d}=v, left=term(a,b),right=term(c,d),factor=a-c,target=d-b;
+  const {x,a,b,c,d}=v, left=v.form==='divide'?`x : ${v.divisor}`:v.form?.startsWith('split-')?`(x ${b<0?'−':'+'} ${Math.abs(b)}) : ${v.divisor}`:term(a,b),right=term(c,d),factor=a-c,target=d-b;
   const steps=[];
-  if(c)steps.push(`Retire ${term(c,0)} des deux côtés : ${term(factor,b)} = ${fmt(d)}.`);
-  if(b)steps.push(`${b>0?'Retire':'Ajoute'} ${Math.abs(b)} des deux côtés : ${term(factor,0)} = ${fmt(target)}.`);
-  if(factor!==1)steps.push(`${factor<0?'Divise les deux côtés par '+fmt(factor):'Partage les deux côtés par '+factor} : x = ${x}.`);
-  steps.push(`Vérifie avec x = ${x} : chaque membre vaut ${fmt(a*x+b)}.`);
+  if(v.form){
+   steps.push(`Multiplie les deux côtés par ${v.divisor} : ${term(1,b)} = ${fmt(d*v.divisor)}.`);
+   if(b)steps.push(`${b>0?'Retire':'Ajoute'} ${Math.abs(b)} des deux côtés : x = ${x}.`);
+  }else{
+   if(c)steps.push(`Retire ${term(c,0)} des deux côtés : ${term(factor,b)} = ${fmt(d)}.`);
+   if(b)steps.push(`${b>0?'Retire':'Ajoute'} ${Math.abs(b)} des deux côtés : ${term(factor,0)} = ${fmt(target)}.`);
+   if(factor!==1)steps.push(`${factor<0?'Divise les deux côtés par '+fmt(factor):'Partage les deux côtés par '+factor} : x = ${x}.`);
+  }
+  steps.push(`Vérifie avec x = ${x} : chaque membre vaut ${fmt(v.form?d:a*x+b)}.`);
   let context;
   if(c){
    context=`Une salle propose deux tarifs.\n\nTarif A\n${a} CHF par partie.\n${b} CHF de frais fixes.\n\nTarif B\n${c} CHF par partie.\n${d} CHF de frais fixes.\n\nPour combien de parties paie-t-on le même prix ?`;
+  }else if(v.form==='divide'){
+   context=`Une dépense totale est partagée entre ${v.divisor} personnes.\nChacune paie ${fmt(d)} CHF.\n\nx représente la dépense totale, en CHF.\nQuelle était cette dépense ?`;
+  }else if(v.form?.startsWith('split-')){
+   context=v.form==='split-add'?`Une sortie coûte x CHF, plus ${fmt(b)} CHF de frais de réservation.\nLa somme est partagée entre ${v.divisor} personnes.\nChacune paie ${fmt(d)} CHF.\n\nx représente le prix de la sortie avant les frais.\nQuel est ce prix, en CHF ?`:`Une collecte rapporte x CHF.\nOn paie ${fmt(-b)} CHF de matériel.\nLe reste est partagé entre ${v.divisor} personnes.\nChacune reçoit ${fmt(d)} CHF.\n\nx représente la somme collectée.\nCombien a-t-on collecté, en CHF ?`;
   }else if(b<0){
    context=`Tu achètes ${a===1?'un article':a+' articles identiques'}. Un bon retire ${-b} CHF du total. Tu paies ${fmt(d)} CHF. Quel est le prix d’un article avant la réduction ?`;
   }else{
@@ -173,7 +197,7 @@
   }
   return {prompt:`${left} = ${right}`,answers:[x],labels:['Valeur de x'],expected:`x = ${x}`,
    model:'Effectue la même opération des deux côtés.',detail:steps.join(' '),context,
-   contextualLabels:[c?'Nombre de parties':'Prix d’un article en CHF']};
+   contextualLabels:[c?'Nombre de parties':v.form?'Réponse en CHF':'Prix d’un article en CHF']};
  }
  function geometry(s,v){
   const {shape,w,h,cutW,cutH,roof,side}=v;
@@ -183,10 +207,11 @@
   let prompt,calc,answer,detail,context, shapeLabel;
   if(shape==='line'){
    shapeLabel='ligne brisée ouverte';
-   prompt='Calcule la longueur totale de la ligne brisée.';
-   answer=v.lengths.reduce((sum,n)=>sum+n,0);
-   calc=v.lengths.map(n).join(' + ');
-   detail='Pars du départ et additionne chaque segment une fois, jusqu’à l’arrivée.';
+   const total=v.lengths.reduce((sum,n)=>sum+n,0),missing=v.missing;
+   prompt=missing===undefined?'Calcule la longueur totale de la ligne brisée.':`La ligne brisée mesure ${n(total)} ${lengthUnit} en tout. Retrouve la longueur du segment marqué « ? ».`;
+   answer=missing===undefined?total:v.lengths[missing];
+   calc=missing===undefined?v.lengths.map(n).join(' + '):`${n(total)} − (${v.lengths.filter((_,i)=>i!==missing).map(n).join(' + ')})`;
+   detail=missing===undefined?'Pars du départ et additionne chaque segment une fois, jusqu’à l’arrivée.':'Retire du total les longueurs de tous les segments connus.';
    context='Le plan montre le trajet d’une guirlande le long de plusieurs murs. Quelle longueur de guirlande faut-il pour suivre ce trajet ?';
   }else if(shape==='parallelogram'||shape==='rhombus'){
    const parallelogram=shape==='parallelogram';
@@ -198,10 +223,11 @@
    context=parallelogram?'Voici le plan d’un massif en parallélogramme. Quelle surface faut-il recouvrir de paillis ?':'Le plan montre un décor en losange. Quelle surface de papier faut-il pour couvrir ce décor ?';
   }else if(shape==='rect'){
    shapeLabel=w===h?'carré':'rectangle';
-   prompt=`Calcule ${area?'l’aire':'le périmètre'} du ${shapeLabel} de ${n(w)} ${lengthUnit} sur ${n(h)} ${lengthUnit}.`;
-   calc=area?`${n(w)} × ${n(h)}`:`2 × (${n(w)} + ${n(h)})`;
-   answer=area?w*h:2*(w+h);
-   detail=area?'Compte la surface par rangées.':'Additionne les quatre longueurs du contour.';
+   const missing=v.missing==='h',total=area?w*h:2*(w+h);
+   prompt=missing?`Un rectangle mesure ${n(w)} ${lengthUnit} de long. Son ${area?'aire':'périmètre'} vaut ${n(total)} ${unit}. Retrouve sa largeur.`:`Calcule ${area?'l’aire':'le périmètre'} du ${shapeLabel} de ${n(w)} ${lengthUnit} sur ${n(h)} ${lengthUnit}.`;
+   calc=missing?area?`${n(total)} : ${n(w)}`:`(${n(total)} − 2 × ${n(w)}) : 2`:area?`${n(w)} × ${n(h)}`:`2 × (${n(w)} + ${n(h)})`;
+   answer=missing?h:total;
+   detail=missing?area?'Partage l’aire par la longueur connue.':'Retire les deux longueurs connues du périmètre, puis partage le reste en deux.':area?'Compte la surface par rangées.':'Additionne les quatre longueurs du contour.';
    context=`Un jardin mesure ${n(w)} ${lengthUnit} sur ${n(h)} ${lengthUnit}. ${area?'Quelle surface de jardin faut-il couvrir de gazon ?':'Quelle longueur de bordure faut-il pour en faire le tour ?'}`;
   }else if(compound){
    shapeLabel=shape==='L'?'figure en L':shape==='U'?'figure avec une encoche':'rectangle surmonté d’un triangle';
@@ -233,10 +259,12 @@
    detail=area?'Utilise la hauteur perpendiculaire à la base. Deux triangles identiques forment un parallélogramme, donc divise l’aire par deux.':'Suis les trois côtés du triangle.';
    context=area?'Voici le plan d’un massif triangulaire. Quelle surface faut-il recouvrir de paillis ?':'Voici le plan d’un jardin triangulaire. Quelle longueur de bordure faut-il pour en faire le tour ?';
   }
-  if(lengthUnit!=='m')context=`Un atelier prépare une pièce d’après ce dessin.\nLes longueurs sont données en ${lengthUnit}.\n${shape==='line'?'Quelle longueur de fil faut-il pour suivre le trajet ?':area?'Quelle est la surface de matière nécessaire ?':'Quelle longueur de fil faut-il pour suivre le contour extérieur ?'}`;
+  if(v.missing!==undefined)context=`Le dessin montre ${shape==='line'?'un trajet ouvert':'une pièce rectangulaire'}.\n${shape==='line'?`Longueur totale : ${n(v.lengths.reduce((sum,value)=>sum+value,0))} ${lengthUnit}.`:`${area?'Aire':'Périmètre'} : ${n(area?w*h:2*(w+h))} ${unit}.`}\nRetrouve la longueur marquée « ? », en ${lengthUnit}.`;
+  else if(lengthUnit!=='m')context=`Un atelier prépare une pièce d’après ce dessin.\nLes longueurs sont données en ${lengthUnit}.\n${shape==='line'?'Quelle longueur de fil faut-il pour suivre le trajet ?':area?'Quelle est la surface de matière nécessaire ?':'Quelle longueur de fil faut-il pour suivre le contour extérieur ?'}`;
   const model=area?(compound?'Repère les surfaces simples que tu peux réunir ou retirer.':'Repère les mesures perpendiculaires.'):'Repère le contour extérieur.';
-  return {prompt,answers:[answer],labels:[`${area?'Aire':shape==='line'?'Longueur':'Périmètre'} en ${unit}`],expected:`${n(answer)} ${unit}`,model,
-   detail:`${detail} ${calc} = ${n(answer)} ${unit}.`,context,figure:draw(v,area,shapeLabel)};
+  const answerUnit=v.missing!==undefined?lengthUnit:unit;
+  return {prompt,answers:[answer],labels:[`${v.missing!==undefined?'Longueur':area?'Aire':shape==='line'?'Longueur':'Périmètre'} en ${answerUnit}`],expected:`${n(answer)} ${answerUnit}`,model,
+   detail:`${detail} ${calc} = ${n(answer)} ${answerUnit}.`,context,figure:draw(v,area,shapeLabel)};
  }
  function draw(v,area,label){
   if(['line','parallelogram','rhombus'].includes(v.shape))return drawAdded(v);
@@ -265,7 +293,8 @@
    labels+=measure(area?w/2:w*0.75,h+roof/2,area?29:36,area?4:-2,r);
    spoken.push(`rectangle de hauteur ${fmt(h)} ${unit}`,area?`triangle de hauteur ${fmt(r)} ${unit}`:`toit avec deux côtés égaux de ${fmt(r)} ${unit}`);
   }else if(shape==='rect'){
-   labels+=measure(0,h/2,-25,4,h);spoken.push(`hauteur ${fmt(h)} ${unit}`);
+   labels+=v.missing==='h'?`<text x="${X(0)-25}" y="${Y(h/2)+4}" text-anchor="middle">? ${unit}</text>`:measure(0,h/2,-25,4,h);
+   spoken.push(v.missing==='h'?'hauteur inconnue':`hauteur ${fmt(h)} ${unit}`);
   }else if(area){
    const ox=shape==='right'?0:offset;
    if(ox)extra+=edge(ox,0,ox,h);
@@ -295,9 +324,9 @@
    const X=x=>40+x*scale,Y=y=>115-(y-minY)*scale;
    const labels=lengths.map((n,i)=>{
     const [x,y]=points[i],[u,z]=points[i+1];
-    return text(X((x+u)/2)+(x===u?24:0),Y((y+z)/2)-(x===u?0:12),fmt(n)+' '+unit);
+    return text(X((x+u)/2)+(x===u?24:0),Y((y+z)/2)-(x===u?0:12),(v.missing===i?'?':fmt(n))+' '+unit);
    }).join('');
-   return `<svg class="math-figure" viewBox="0 0 330 175" role="img" aria-label="Trajet ouvert, segments successifs de ${lengths.map(fmt).join(', ')} ${unit}"><polyline fill="none" stroke="currentColor" stroke-width="2" points="${points.map(([x,y])=>X(x)+','+Y(y)).join(' ')}"/>${labels}${text(40,150,'Départ')}${text(X(points.at(-1)[0]),150,'Arrivée')}</svg>`;
+   return `<svg class="math-figure" viewBox="0 0 330 175" role="img" aria-label="Trajet ouvert, segments successifs de ${lengths.map((n,i)=>v.missing===i?'longueur inconnue':fmt(n)+' '+unit).join(', ')}"><polyline fill="none" stroke="currentColor" stroke-width="2" points="${points.map(([x,y])=>X(x)+','+Y(y)).join(' ')}"/>${labels}${text(40,150,'Départ')}${text(X(points.at(-1)[0]),150,'Arrivée')}</svg>`;
   }
   const para=shape==='parallelogram',span=w+offset,scale=Math.min(215/span,95/h);
   const X=x=>55+x*scale,Y=y=>135-y*scale;

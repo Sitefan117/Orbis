@@ -113,7 +113,7 @@
   return result(p,i,statement,['Réponse'],unit);
  }
  function equation(p,i){
-  const {a,b,c,d}=p.spec;
+  const {a,b,c,d,form,divisor}=p.spec;
   if(c){
    const topics=[
     ['Une salle propose deux tarifs.','partie','parties'],
@@ -127,6 +127,15 @@
   }
   const topics=[['entrée au musée','entrées au musée','Pour une visite au musée'],['heure de location','heures de location','Pour louer du matériel de sport'],['sac de fruits','sacs de fruits','Au marché'],['carnet imprimé','carnets imprimés','Chez un imprimeur'],['billet de spectacle','billets de spectacle','Pour une sortie au spectacle']];
   const [one,many,intro]=topics[i];
+  if(form==='divide'){
+   const shared=['d’un repas','d’une sortie','d’un achat de matériel','d’un voyage en train','d’une activité sportive'][i];
+   return result(p,i,lines(`Des amis partagent le prix ${shared}.`,`Ils sont ${divisor} à payer la même somme.`,`Chacun paie ${fmt(d)} CHF.`,'',`x représente le prix total, en CHF.`,'Quel est le prix total ?'),['Prix total en CHF']);
+  }
+  if(form?.startsWith('split-')){
+   const topics=['une sortie au musée','un repas de groupe','une activité sportive','une réservation de salle','une sortie au cinéma'];
+   const add=form==='split-add';
+   return result(p,i,lines(`Un groupe organise ${topics[i]}.`,add?`On ajoute ${fmt(b)} CHF de frais fixes au prix de base.`:`On retire ${fmt(-b)} CHF pour les frais de matériel.`,`Le montant obtenu est partagé entre ${divisor} personnes.`,`Chacune ${add?'paie':'reçoit'} ${fmt(d)} CHF.`,'',`x représente ${add?'le prix de base':'la somme réunie avant les frais'}, en CHF.`,`Quelle est la valeur de x ?`),['Réponse en CHF']);
+  }
   return result(p,i,lines(`${intro}, on achète ${named(a,one,many)} au même prix unitaire.`,b>0?`On ajoute ${b} CHF de frais fixes.`:b<0?`Un bon de réduction retire ${-b} CHF du total.`:'Aucun frais supplémentaire n’est ajouté.',
    `On paie ${fmt(d)} CHF en tout.`, '',`x représente le prix d’une seule unité, en CHF.`,'Quel est ce prix avant une éventuelle réduction ?'),['Prix unitaire en CHF']);
  }
@@ -173,6 +182,10 @@
    area?(unit==='m'?['une terrasse à recouvrir de dalles','une parcelle où semer du gazon','un mur à peindre','un sol à recouvrir','une surface à protéger avec une bâche']:['une découpe de papier','une pièce de tissu à découper','un panneau à peindre','une étiquette adhésive','une pièce de carton pour une maquette']):
    unit==='m'?['la bordure d’un jardin','la clôture d’un enclos','un ruban pour baliser un terrain','une guirlande sur un contour','un câble le long d’un espace']:
    ['un ruban au bord d’une pièce de carton','un fil autour d’une pièce de tissu','un adhésif au bord d’une boîte','un joint autour d’une plaque','une ficelle suivant un patron'];
+  if(p.spec.missing!==undefined){
+   const total=line?p.spec.lengths.reduce((sum,n)=>sum+n,0):area?p.spec.w*p.spec.h:2*(p.spec.w+p.spec.h);
+   return result(p,i,lines(`Le dessin représente ${topics[i]}.`,line?`Longueur du trajet ouvert : ${fmt(total)} ${unit}.`:`${area?'Aire':'Périmètre'} : ${fmt(total)} ${area?unit+'²':unit}.`,`Retrouve la longueur marquée « ? », en ${unit}.`),p.labels,unit);
+  }
   return result(p,i,lines(`Le dessin représente ${topics[i]}.`,`Les longueurs sont indiquées en ${unit}.`,line?`Quelle longueur faut-il pour suivre le trajet ouvert, en ${unit} ?`:area?`Quelle aire faut-il prévoir, en ${unit}² ?`:`Quelle longueur faut-il pour faire le tour complet, en ${unit} ?`),p.labels,area?unit+'²':unit);
  }
  function contextualize(p,index=variantIndex(p)){

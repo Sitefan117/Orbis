@@ -122,7 +122,7 @@ for(const s of E.catalog.skills.filter(s=>s.chapter==='GE')){
  const units=new Set();
  for(const spec of E.poolFor(s.code,3)){
   units.add(spec.unit);const q=E.makeProblem(s.code,spec,3);
-  assert(q.labels[0].endsWith(spec.unit+(['GE02','GE04','GE06','GE08','GE09'].includes(s.code)?'²':'')));
+  assert(q.labels[0].endsWith(spec.unit+(spec.missing===undefined&&['GE02','GE04','GE06','GE08','GE09'].includes(s.code)?'²':'')));
   assert(q.figure.includes(' '+spec.unit));
   if(spec.unit!=='m')assert(!/\d m(?:²)?[< ,]/.test(q.figure+q.prompt+q.detail));
  }
@@ -132,6 +132,45 @@ const tariffs=E.contextualize(E.makeProblem('EQ03',{a:6,b:6,c:1,d:56,x:10},1),0)
 assert(tariffs.statement.includes('\n\nTarif A\n6 CHF par partie.\n6 CHF de frais fixes.\n\nTarif B\n'));
 assert(!tariffs.statement.includes('x = 10'));
 assert(ctx.MentalExtensionPages.page(E.byCode.get('EQ03'),true).includes('\nTarif A\n'));
+for(const level of [1,2,3]){
+ const eq1=E.poolFor('EQ01',level);
+ assert(eq1.some(s=>s.b>0&&s.a===1));
+ assert(eq1.some(s=>s.b<0));
+ assert(eq1.some(s=>s.a>1&&s.b===0));
+ assert(eq1.some(s=>s.form==='divide'));
+ const eq2=E.poolFor('EQ02',level);
+ assert(eq2.some(s=>s.b>0&&!s.form));
+ assert(eq2.some(s=>s.b<0&&!s.form));
+ assert(eq2.some(s=>s.form==='split-add'));
+ assert(eq2.some(s=>s.form==='split-sub'));
+ for(const code of ['GE01','GE02','GE07']){
+  const pool=E.poolFor(code,level);
+  assert(pool.some(s=>s.missing===undefined));
+  assert.equal(pool.some(s=>s.missing!==undefined),level>=2);
+  if(level>=2)for(const rng of [()=>0.17,()=>0.83]){
+   const first=E.generate([code],level,10,'print',rng).slice(0,2);
+   assert.equal(new Set(first.map(p=>p.spec.missing===undefined)).size,2,code+' : direct et inverse');
+  }
+ }
+}
+for(const code of ['EQ01','EQ02']){
+ const first=E.generate([code],2,10,'print',()=>0.37).slice(0,4);
+ assert.equal(new Set(first.map(p=>p.spec.form??(p.spec.a>1&&code==='EQ01'?'multiplier':p.spec.b<0?'soustraire':'additionner'))).size,4,code+' : quatre formes dès la première série');
+}
+for(const code of ['GE01','GE02','GE07']){
+ const spec=E.poolFor(code,3).find(s=>s.missing!==undefined&&s.unit==='cm'&&(s.shape==='line'?s.lengths.filter(n=>n===s.lengths[s.missing]).length===1:s.w!==s.h));
+ const p=E.makeProblem(code,spec,3),story=E.contextualize(p,2);
+ assert(p.figure.includes('? cm'));
+ assert(p.figure.includes('inconnue'));
+ assert(story.statement.includes('\n'));
+ assert(story.statement.includes('« ? »'));
+ assert(p.prompt.includes('Retrouve'));
+ assert(E.grade(p,[E.fmt(p.answers[0])]).correct);
+ assert(!E.grade(p,[E.fmt(p.answers[0]+1)]).correct);
+ if(code==='GE07')assert(!p.figure.includes(`${E.fmt(p.answers[0])} cm`));
+ else assert(!p.figure.includes(`${E.fmt(spec.h)} cm`));
+}
+assert(E.poolFor('GE07',3).some(s=>s.lengths.some(n=>!Number.isInteger(n))));
 for(const s of E.catalog.skills.filter(s=>s.chapter==='FR'))assert(E.makeProblem(s.code,E.poolFor(s.code,1)[0],1).labels.every(label=>label==='Réponse'));
 const metricFamilies={CV01:['km','hm','dam','m','dm','cm','mm'],CV02:['kL','hL','daL','L','dL','cL','mL'],CV03:['kg','hg','dag','g','dg','cg','mg']};
 for(const [code,units] of Object.entries(metricFamilies))for(const level of [1,2,3]){
@@ -213,14 +252,14 @@ for(const s of applied)for(const level of [1,2,3])for(const spec of E.poolFor(s.
  if(s.chapter==='EQ'){
   const {x,a,b,c,d}=spec;
   assert.notEqual(a,c,p.key);
-  assert.equal(a*x+b,c*x+d,p.key);
+  assert.equal(spec.form?(x+b)/spec.divisor:a*x+b,c*x+d,p.key);
   assert(!/x\s*=\s*[-−]?\d/.test(E.hints(p).join(' ')),p.key);
  }else if(s.chapter==='CV'){
   if(spec.h!==undefined)assert.deepEqual([...p.answers],spec.reverse?[spec.h,spec.min]:[spec.h*60+spec.min],p.key);
   else assert(Math.abs(p.answers[0]-(spec.from===spec.big?spec.n*spec.factor:spec.n/spec.factor))<1e-6,p.key);
  }else{
   if(s.code==='GE07'){
-   assert.equal(p.answers[0],spec.lengths.reduce((sum,n)=>sum+n,0));
+   assert.equal(p.answers[0],spec.missing===undefined?spec.lengths.reduce((sum,n)=>sum+n,0):spec.lengths[spec.missing]);
    assert(p.figure.includes('<polyline'));
    continue;
   }
@@ -229,7 +268,7 @@ for(const s of applied)for(const level of [1,2,3])for(const spec of E.poolFor(s.
   let perimeter=0,area=0;
   points.forEach(([x,y],i)=>{const [u,v]=points[(i+1)%len];perimeter+=Math.hypot(u-x,v-y)/scale;area+=x*v-y*u;});
   const expected=['GE02','GE04','GE06','GE08','GE09'].includes(s.code)?Math.abs(area)/(2*scale**2):perimeter;
-  assert(Math.abs(p.answers[0]-expected)<1e-7,p.key);
+  assert(Math.abs(p.answers[0]-(spec.missing===undefined?expected:spec.h))<1e-7,p.key);
  }
 }
 for(const s of legacy){

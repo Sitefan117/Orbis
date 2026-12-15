@@ -5,7 +5,7 @@
   if(['CV01','CV02','CV03','CV06'].includes(s.code))return E.practiceBag(s.code,level,()=>0.37);
   const groups=new Map();
   for(const spec of pool){
-   const key=spec.shape??(s.type==='conversion'?(spec.h===undefined?spec.from+' → '+spec.to:spec.reverse?'durée à décomposer':'durée à regrouper'):s.type==='equation'?Math.sign(spec.b):'');
+   const key=s.type==='geometry'?`${spec.shape}:${spec.missing===undefined?'direct':'inverse'}`:s.type==='conversion'?(spec.h===undefined?spec.from+' → '+spec.to:spec.reverse?'durée à décomposer':'durée à regrouper'):s.type==='equation'?spec.form??`${spec.a===1?'simple':'produit'}:${Math.sign(spec.b)}`:'';
    if(!groups.has(key))groups.set(key,[]);
    groups.get(key).push(spec);
   }

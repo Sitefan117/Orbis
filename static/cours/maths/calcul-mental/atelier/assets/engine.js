@@ -90,6 +90,18 @@ function practiceBag(code,level,rng){
   while(groups.some(group=>group.length))for(const group of groups)if(group.length)mixed.push(group.pop());
   return mixed;
  }
+ if(['EQ01','EQ02','GE01','GE02','GE07'].includes(code)){
+  const groups=new Map();
+  for(const spec of pool){
+   const key=code.startsWith('GE')?(spec.missing===undefined?'direct':'inverse'):
+    spec.form??(code==='EQ01'?(spec.a>1?'multiplier':spec.b<0?'soustraire':'additionner'):(spec.b<0?'soustraire':'additionner'));
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(spec);
+  }
+  const mixed=[];
+  while([...groups.values()].some(group=>group.length))for(const group of groups.values())if(group.length)mixed.push(group.pop());
+  return mixed;
+ }
  if(level!==2||!['DC04','DC05'].includes(code))return pool;
  const groups=[[],[]];
  for(const spec of pool){const crosses=spec.op==='+'?spec.a%10+spec.b%10>=10:spec.a%10<spec.b%10;groups[Number(crosses)].push(spec);}

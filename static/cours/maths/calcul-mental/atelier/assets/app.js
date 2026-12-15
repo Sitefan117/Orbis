@@ -76,7 +76,7 @@ function updateMode(){
  $('#drill-quantity').hidden=print;
  $('#count').disabled=course||theory||print;
  $('#level').disabled=course||theory;
- $('#settings-note').innerHTML=course?'La séance traverse automatiquement les niveaux 1, 2 et 3.<br>Tu peux choisir plusieurs séquences à enchaîner.':theory?'Le dossier réunit théorie, douze exercices progressifs et six calculs de validation par compétence.<br>Les compétences se sélectionnent ci-dessous.':'Le niveau change les nombres proposés.<br>Pour DC04 et DC05 : niveau 1 sans échange, niveau 2 mélange guidé, niveau 3 avec échange.<br>Pour plusieurs échanges successifs : DC15 et DC16.<br>Le niveau ne dépend pas de ta vitesse.';
+ $('#settings-note').innerHTML=course?'La séance traverse automatiquement les niveaux 1, 2 et 3.<br>Tu peux choisir plusieurs séquences à enchaîner.':theory?'Le dossier réunit théorie, douze exercices progressifs et six calculs de validation par compétence.<br>Les compétences se sélectionnent ci-dessous.':'Le niveau change les nombres proposés.<br>EQ01 et EQ02 : les opérations varient dès le niveau 1 ; les nombres grandissent ensuite.<br>GE01, GE02 et GE07 : calcul direct au niveau 1, mesure manquante dès le niveau 2, décimaux au niveau 3.<br>Pour DC04 et DC05 : niveau 1 sans échange, niveau 2 mélange guidé, niveau 3 avec échange.<br>Pour plusieurs échanges successifs : DC15 et DC16.<br>Le niveau ne dépend pas de ta vitesse.';
  $('#print-quantity').hidden=!print;
  $('#print-content').hidden=!print;
  $('#include-problems-label').hidden=print;

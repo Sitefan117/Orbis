@@ -49,13 +49,13 @@
     ['EQ01','Résoudre une équation en une étape','Maths'],
     ['EQ02','Résoudre une équation en deux étapes','Maths'],
     ['EQ03','Résoudre une équation avec x des deux côtés','Maths'],
-    ['GE01','Calculer le périmètre d’un carré ou d’un rectangle','Maths'],
-    ['GE02','Calculer l’aire d’un carré ou d’un rectangle','Maths'],
+    ['GE01','Calculer un périmètre ou retrouver un côté','Maths'],
+    ['GE02','Calculer une aire ou retrouver un côté','Maths'],
     ['GE03','Calculer le périmètre d’un triangle','Maths'],
     ['GE04','Calculer l’aire d’un triangle','Maths'],
     ['GE05','Calculer le périmètre d’une figure composée','Maths'],
     ['GE06','Calculer l’aire d’une figure composée','Maths'],
-    ['GE07','Calculer la longueur d’une ligne brisée','Maths'],
+    ['GE07','Calculer une ligne brisée ou retrouver un segment','Maths'],
     ['GE08','Calculer l’aire d’un parallélogramme','Maths'],
     ['GE09','Calculer l’aire d’un losange','Maths']
   ].map(([code, label, branch]) => ({ code, label, branch }));
