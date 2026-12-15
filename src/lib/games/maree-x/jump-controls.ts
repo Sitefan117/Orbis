@@ -1,7 +1,8 @@
-import type { Mission } from './curriculum';
+import {near,type Equation,type Mission} from './curriculum';
+import{operationLabel}from './equation-work';
 export type PadAction = { label:string; kind:'answer'|'piece'|'verify'|'erase'|'reset'|'operation'|'page'; value?:string; op?:'add'|'x'|'divide'|'multiply'; quantity?:number };
 /** Answer pads are scenery, never clickable answer buttons. Only a fresh landing activates one. */
-export function padActions(m:Mission):PadAction[] {
+export function padActions(m:Mission,currentEquation?:Equation|null):PadAction[] {
   if(m.kind==='compare'||m.kind==='concept')return (m.options||[]).map(value=>({label:value,kind:'answer',value}));
   if(m.kind==='number'){
     const total=Number(m.expected), g=m.groups||0,p=m.per||0,b=m.extra||0;
@@ -12,19 +13,21 @@ export function padActions(m:Mission):PadAction[] {
     return values.map((_,i)=>{const value=String(values[(i+offset)%3]);return {label:value,kind:'answer',value};});
   }
   if(m.kind==='build')return [...(m.tokens||[]).map(value=>({label:value,kind:'piece' as const,value})),{label:'Effacer ←',kind:'erase'},{label:'Vérifier ✓',kind:'verify'}];
-  const e=m.equation!;
+  const e=currentEquation??m.equation!;
   const actions:PadAction[]=[];
   const add=(op:NonNullable<PadAction['op']>,n:number)=>{
     if(!Number.isFinite(n)||n===0||actions.some(a=>a.op===op&&a.quantity===n))return;
-    const label=op==='add'?`${n<0?'−':'+'} ${Math.abs(n)}`:op==='x'?`${n<0?'−':'+'} ${Math.abs(n)}x`:op==='divide'?`÷ ${n}`:`· ${n}`;
+    const label=operationLabel(op,n);
     actions.push({label,kind:'operation',op,quantity:n});
   };
-  add('add',1);add('add',-1);
-  if(e.b){add('add',-e.b);add('add',e.b);}
-  if(e.c){add('x',-e.c);add('x',e.c);}
-  for(const n of [2,3,4])add('divide',n);
-  if(Math.abs(e.a)<1)add('multiply',Math.round(1/e.a));
-  add('divide',e.a-e.c);add('multiply',2);
+  // Work with the current equation. Unrelated default divisors create detours.
+  if(!near(e.c,0)){add('x',-e.c);add('x',e.c);}
+  else if(!near(e.b,0)){add('add',-e.b);add('add',e.b);}
+  else if(!near(e.a,1)&&!near(e.a,0)){
+    const inverse=1/e.a;
+    if(Math.abs(e.a)<1&&near(inverse,Math.round(inverse))){add('multiply',Math.round(inverse));add('divide',Math.round(inverse));}
+    else {add('divide',e.a);add('multiply',e.a);}
+  }
   return [...actions,{label:'Vérifier ✓',kind:'verify'},{label:'Reprendre ↺',kind:'reset'}];
 }
 export function visiblePads(actions:PadAction[],page:number):PadAction[]{

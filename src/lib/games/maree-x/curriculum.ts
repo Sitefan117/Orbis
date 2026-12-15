@@ -33,7 +33,7 @@ export function numberText(n: number): string {
   return String(Number(n.toFixed(5)));
 }
 export function term(a: number, b: number): string {
-  const x = near(a, 0) ? '' : near(a, 1) ? 'x' : near(a, -1) ? '−x' : `${numberText(a)}x`;
+  const x = near(a, 0) ? '' : near(a, 1) ? 'x' : near(a, -1) ? '−x' : numberText(a).includes('/') ? `(${numberText(a)}) · x` : `${numberText(a)}x`;
   return `${x}${near(b, 0) ? (x ? '' : '0') : x ? ` ${b < 0 ? '−' : '+'} ${numberText(Math.abs(b))}` : numberText(b)}`;
 }
 export function equationText(e: Equation) { return `${term(e.a, e.b)} = ${term(e.c, e.d)}`; }

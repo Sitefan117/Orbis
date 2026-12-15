@@ -115,3 +115,21 @@ for(let s=0;s<16;s++)for(const phase of ['practice','solo'] as Phase[]){
  }
 }
 console.log('Progression: strict 80% gate, 6/10 goals, finite tests and 3,200 deterministic generated questions with no recent duplicates checked.');
+
+import{equationWork,operationLabel}from '../src/lib/games/maree-x/equation-work';
+import{term}from '../src/lib/games/maree-x/curriculum';
+const five={...mission(5,'practice',0),equation:{a:5,b:0,c:0,d:55},display:'5x = 55',expected:'x = 11'};
+const toolsFive=padActions(five);assert.equal(toolsFive[0].label,'÷ 5');assert(!toolsFive.some(a=>a.op==='divide'&&a.quantity===2));
+const dividedTwo=transform(five.equation,'divide',2);assert.equal(term(dividedTwo.a,0),'(5/2) · x');assert(padActions(five,dividedTwo).some(a=>a.op==='divide'&&a.quantity===2.5));
+const lines=equationWork(['5x = 55 → 5/2x = 55/2 (÷ 2 des deux côtés)','(5/2) · x = 55/2 → 5x = 55 (Retour à l’équation de départ)','5x = 55 → x = 11 (÷ 5 des deux côtés)']);
+assert.equal(lines.length,3);assert.equal(lines[0].after,'(5/2) · x = 55/2');assert.equal(lines[2].expanded,'(5x) ÷ 5 = (55) ÷ 5');assert.equal(lines[2].after,'x = 11');
+assert.equal(operationLabel('divide',-.5),'÷ (-1/2)');
+for(let stage=4;stage<16;stage++)for(let n=0;n<30;n++){
+ const m=generateMission(stage,'solo',n,4281,[]).question;if(!m.equation)continue;let e={...m.equation};
+ for(let step=0;step<5&&!isCorrect(m,equationText(e),e);step++){const action=padActions(m,e).find(a=>a.kind==='operation');assert(action?.op&&action.quantity!==undefined);e=transform(e,action.op,action.quantity);}
+ assert(isCorrect(m,equationText(e),e),`context tools do not isolate x in ${m.id}`);
+}
+console.log('Equation tools: 5x=55 divides by 5, current coefficients remain solvable, and all legacy/new steps stay readable.');
+
+const fractionalStep=equationWork(['(5/2) · x = 55/2 → x = 11 (÷ (5/2) des deux côtés)'])[0];
+assert.equal(fractionalStep.after,'x = 11');assert.equal(fractionalStep.action,'÷ (5/2) des deux côtés');assert.equal(fractionalStep.expanded,'((5/2) · x) ÷ (5/2) = (55/2) ÷ (5/2)');
