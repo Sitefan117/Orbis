@@ -48,7 +48,7 @@
   const sheet = poses.planches.find((entry) => entry.id === 'catalogue-guide')!;
   const assistantImage = isEnglish
     ? `${base}/images/english-lab/lab-assistant.png`
-    : `${base}/mascotte-noireau/${sheet.fichier}`;
+    : `${base}/mascotte-nox/${sheet.fichier}`;
   const poseByReaction: Record<Reaction, string> = {
     ready: 'presenter', correct: 'celebrer', retry: 'oups', hint: 'pointer bas',
     progress: 'reflechir', complete: 'saluer'
@@ -608,7 +608,7 @@
       const extra = shuffle(grid.cells.map((_, i) => i).filter((i) => !useful.has(i) && !faded.has(i))).slice(0, 8);
       fadedCells = [...fadedCells, ...extra];
       selectedCells = selectedCells.filter((i) => !fadedCells.includes(i));
-      if (extra.length) text = `Noireau a mis ${extra.length} case${extra.length === 1 ? '' : 's'} en gris.`;
+      if (extra.length) text = `Nox a mis ${extra.length} case${extra.length === 1 ? '' : 's'} en gris.`;
     } else if (mode === 'match') {
       if (!picked) return report('Choisis d’abord un mot.', 'hint');
       hintsUsed++;
@@ -616,7 +616,7 @@
       const candidate = options.find((entry) => entry.id !== picked?.id && !matched.includes(entry.id) && !eliminated.includes(entry.id));
       if (candidate) {
         eliminated = [...eliminated, candidate.id];
-        text = 'Noireau a retiré une image.';
+        text = 'Nox a retiré une image.';
       }
     } else if (target) {
       hintsUsed++;
@@ -625,13 +625,13 @@
         const extra = shuffle(alphabet.filter((letter) =>
           !answer.includes(letter) && !guesses.includes(letter) && !eliminated.includes(letter))).slice(0, 5);
         eliminated = [...eliminated, ...extra];
-        if (extra.length) text = 'Noireau a retiré des lettres.';
+        if (extra.length) text = 'Nox a retiré des lettres.';
       } else if (mode === 'letters') {
         const decoy = typed.find((item) => item.decoy) ?? tiles.find((item) => item.decoy);
         if (decoy) {
           tiles = tiles.filter((item) => item.id !== decoy.id);
           typed = typed.filter((item) => item.id !== decoy.id);
-          text = 'Noireau a retiré une lettre.';
+          text = 'Nox a retiré une lettre.';
         }
       } else if (mode === 'syllables') {
         const answer = target.syllables;
@@ -641,17 +641,17 @@
             ? parts[index] : syllableOptions[index].find((part) => part !== answer[index]);
           syllableOptions = syllableOptions.map((choices, position) => position === index ? choices.filter((item) => item !== wrong) : choices);
           if (parts[index] === wrong) parts = parts.map((part, position) => position === index ? '' : part);
-          text = 'Noireau a retiré un morceau.';
+          text = 'Nox a retiré un morceau.';
         }
       } else {
         const wrong = options.find((item) => item.id !== target?.id && !eliminated.includes(item.id));
         if (wrong) {
           eliminated = [...eliminated, wrong.id];
-          text = mode === 'whack-word' ? 'Noireau a retiré une image.' : 'Noireau a retiré un mot.';
+          text = mode === 'whack-word' ? 'Nox a retiré une image.' : 'Nox a retiré un mot.';
         }
       }
     }
-    report(text || 'Noireau n’a plus de choix à retirer. À toi de jouer !', 'hint');
+    report(text || 'Nox n’a plus de choix à retirer. À toi de jouer !', 'hint');
   }
 
   async function importCsv(event: Event) {
@@ -768,7 +768,7 @@
     {/if}
 
     {#if inHall}
-    <div class="hall-guide"><span class="noireau" class:lab-assistant={isEnglish} role="img" aria-label={isEnglish ? 'Assistant English Lab' : 'Guide du laboratoire'} style:background-image={`url('${assistantImage}')`} style:background-position="0% 0%"></span><div><h2>{isEnglish ? 'Welcome to English Lab.' : 'Bienvenue au musée.'}</h2><p>{isEnglish ? 'Choose a machine and test your English.' : 'Choisis une machine pour jouer.'}<br />Je suis là si tu as besoin d’aide.</p></div></div>
+    <div class="hall-guide"><span class="nox" class:lab-assistant={isEnglish} role="img" aria-label={isEnglish ? 'Assistant English Lab' : 'Guide du laboratoire'} style:background-image={`url('${assistantImage}')`} style:background-position="0% 0%"></span><div><h2>{isEnglish ? 'Welcome to English Lab.' : 'Bienvenue au musée.'}</h2><p>{isEnglish ? 'Choose a machine and test your English.' : 'Choisis une machine pour jouer.'}<br />Je suis là si tu as besoin d’aide.</p></div></div>
     <nav class="machine-hall" aria-label="Choisir un jeu" bind:this={hallNavigation}>
       {#each modes as [id, label], index}
         <button data-mode={id} disabled={!ready || !selectedCount} on:click={() => enterMachine(id)}><span class="machine-art" aria-hidden="true" style:background-image={`url('${machineImage}')`} style:background-position={`${(index % 4) * 100 / 3}% ${Math.floor(index / 4) * 100}%`}></span><span class="machine-label"><small>{String(index + 1).padStart(2, '0')}</small>{label}</span></button>
@@ -800,7 +800,7 @@
           </label>
         {/if}
         <div class="coach">
-          <span class="noireau" class:lab-assistant={isEnglish} role="img" aria-label={isEnglish ? 'Assistant English Lab' : 'Noireau'}
+          <span class="nox" class:lab-assistant={isEnglish} role="img" aria-label={isEnglish ? 'Assistant English Lab' : 'Nox'}
             style:background-image={`url('${assistantImage}')`}
             style:background-position={isEnglish ? 'center' : `${poseCol * 100 / 3}% ${poseRow * 100}%`}></span>
           <p aria-live="polite">{message}</p>
@@ -852,7 +852,7 @@
               {#each vignettes as entry (entry.id)}
                 <div class:chosen={entry.id === target.id}>
                   <span class="sprite" role="img" aria-label={entry.definition} style={spriteStyle(base, entry.sprite)}></span>
-                  {#if entry.id === target.id}<small>Choisie par Noireau</small>{/if}
+                  {#if entry.id === target.id}<small>Choisie par Nox</small>{/if}
                 </div>
               {/each}
             </div>
@@ -1042,7 +1042,7 @@
   .game { text-align: center; }
   .coach { display: flex; justify-content: center; align-items: center; gap: .8rem; min-height: 7rem; background: #efe6d3; border-radius: .85rem; margin-bottom: 1rem; padding: .3rem .65rem; }
   .coach p { font-weight: 700; }
-  .noireau { display: block; width: 4.8rem; aspect-ratio: 3/4; flex: 0 0 auto; background-size: 400% 200%; background-repeat: no-repeat; }
+  .nox { display: block; width: 4.8rem; aspect-ratio: 3/4; flex: 0 0 auto; background-size: 400% 200%; background-repeat: no-repeat; }
   .sprite { display: block; width: min(6rem, 100%); aspect-ratio: 1; margin: auto; background-repeat: no-repeat; }
   .sprite.large { width: min(11rem, 100%); }
   .prompt { font-size: clamp(1.1rem, 3vw, 1.65rem); font-weight: 750; }
@@ -1105,7 +1105,7 @@
   .hall-guide { display: flex; align-items: center; gap: 1.5rem; padding: 1rem 2rem; background: #faf4e7; border-left: 5px solid #b7603c; }
   .hall-guide h2 { margin: 0; font-size: 1.4rem; }
   .hall-guide p { line-height: 1.6; margin-bottom: 0; }
-  .hall-guide .noireau { width: 6rem; }
+  .hall-guide .nox { width: 6rem; }
   nav.machine-hall { gap: 1.5rem 1rem; padding: 1.5rem; background: #fbf1e2; border: 8px solid #d2b58f; box-shadow: 0 8px 0 #b59772; }
   .machine-hall button { display: flex; flex-direction: column; padding: 0; border: 0; background: transparent; gap: 0; }
   .machine-art { display: block; width: 100%; aspect-ratio: 3 / 4; background-size: 400% 200%; background-repeat: no-repeat; }
@@ -1162,6 +1162,6 @@
   .museum.english-lab .coach { color: #eef4f3; border-color: #6ca1a5; }
   .museum.english-lab .machine-label { background: #f8fbf8; color: #102337; border-color: #83b8b8; }
   .museum.english-lab .machine-art { aspect-ratio: 1; border: 1px solid #83b8b8; background-color: #ebe7df; }
-  .museum.english-lab .noireau.lab-assistant { aspect-ratio: 1; background-size: contain; background-position: center; }
+  .museum.english-lab .nox.lab-assistant { aspect-ratio: 1; background-size: contain; background-position: center; }
   .museum.english-lab .sprite { padding: .3rem; border: 2px solid #8fbdbc; border-radius: .4rem; background-color: #eef4ef; box-shadow: 0 0 0 4px #17364a, 0 0 16px #72c9c633; }
 </style>

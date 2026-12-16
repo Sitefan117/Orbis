@@ -134,7 +134,7 @@ export const courses: CourseEntry[] = [
     id: 'mesures-premiers-pas',
     releaseDate: '2026-12-07',
     grades: { from: 7, to: 8 },
-    title: 'Mesures et conversions avec Noireau',
+    title: 'Mesures et conversions avec Nox',
     subject: 'Mathématiques',
     domain: 'Grandeurs et mesures',
     status: 'available',

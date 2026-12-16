@@ -169,7 +169,7 @@ window.bureauSuites = (() => {
       [before, 'Pars du montant payé. Retire le prix fixe, puis partage le reste entre les articles identiques.']
     ]), exercise: review ? task('Vérifier le ticket', 'Une personne propose un prix pour un seul ' + object + '. Choisis celui qui rend le ticket juste.', before,
       [number('Quel prix en francs rend le ticket juste ?', price)], 'Soustrais le prix fixe, partage, puis vérifie dans la situation.', 'Le prix de ' + price + ' fr. redonne le total de ' + total + ' fr.')
-      : task('Le ticket de Noireau', 'x désigne le prix d’un ' + object + '. Écris l’égalité qui relie les prix.', before,
+      : task('Le ticket de Nox', 'x désigne le prix d’un ' + object + '. Écris l’égalité qui relie les prix.', before,
       [calc('Quelle équation décrit le ticket ?', equation, times(count) + ' − ' + fee + ' = ' + total, 'x + ' + fee + ' = ' + total)],
       'Le même prix apparaît autant de fois qu’il y a d’articles identiques.', 'L’égalité du ticket est ' + equation + '.') };
   }

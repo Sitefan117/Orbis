@@ -310,7 +310,7 @@
 {#if !isAuthenticated}
 	<div class="login-container">
 		<div class="login-card">
-			<div class="login-brand"><img src={`${base}/mascotte-noireau/illustrations/noireau-guide-complice.png`} alt="Noireau, guide Orbis" /><span>ORBIS · ENSEIGNANT</span></div>
+			<div class="login-brand"><img src={`${base}/mascotte-nox/illustrations/nox-guide-complice.png`} alt="Nox, guide Orbis" /><span>ORBIS · ENSEIGNANT</span></div>
 			<h1>Bienvenue dans ton espace de suivi</h1>
 			<p class="login-intro">Retrouve les classes, les progrès et les sauvegardes synchronisées.</p>
 			<div class="secure-note"><span aria-hidden="true">●</span> Connexion sécurisée par Supabase</div>

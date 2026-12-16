@@ -94,9 +94,9 @@ dialog::backdrop { background:#271b25a8; }
 [data-avatar="watson"] { background-image:url("art/watson.png"); background-size:contain; background-position:center bottom; }
 .choices button:hover { background:#f7e6c1; }
 .choices button[aria-pressed="true"] { background:var(--purple); color:var(--paper); }
-.noireau-sprite { display:block; aspect-ratio:1; background:url("art/noireau-poses.png") 0% 0% / 300% 100% no-repeat; }
-.noireau-sprite[data-pose="point"] { background-position:50% 0; }
-.noireau-sprite[data-pose="read"] { background-position:100% 0; }
+.nox-sprite { display:block; aspect-ratio:1; background:url("art/nox-poses.png") 0% 0% / 300% 100% no-repeat; }
+.nox-sprite[data-pose="point"] { background-position:50% 0; }
+.nox-sprite[data-pose="read"] { background-position:100% 0; }
 .lesson-lead { display:grid; grid-template-columns:clamp(2.8rem,12vw,5rem) minmax(0,1fr); align-items:center; gap:.55rem; }
 .demo-guide { width:100%; }
 .lesson-step { margin:0; color:#315a4b; font-weight:bold; }

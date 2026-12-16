@@ -6,7 +6,7 @@ Les séquences et les escales ont le même indice. Le fichier du cahier conserve
 ## Utilisation
 
 - Depuis une séquence, ouvrir le port pour reprendre la partie, ou choisir l’entraînement. Le bouton du test rappelle le seuil si celui-ci n’est pas atteint.
-- Avec Noireau, faire quatre applications courtes. Le dessin s’efface après trois réussites consécutives au premier essai sans aide. Un indice reste disponible.
+- Avec Nox, faire quatre applications courtes. Le dessin s’efface après trois réussites consécutives au premier essai sans aide. Un indice reste disponible.
 - Dans le jeu, après deux réussites, choisir le signe puis le nombre. À partir de quatre réussites et dans le test, calculer également le résultat à droite lorsque le résultat numérique est entier. Les équations restent visibles.
 - Après le test, faire le défi écrit. Pour un travail sur papier, utiliser le cahier imprimé. Les réponses libres et les corrigés dépliables ne déclenchent aucune note automatique.
 - Les bilans mixtes portent sur les séquences 0 à 4, 5 à 9, puis sur sept tâches dont le problème des deux ateliers. Ils sont accessibles depuis la carte et le cahier.

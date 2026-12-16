@@ -215,7 +215,7 @@
     if (id === 'atelier_calcul_mental') return 'Atelier de calcul mental';
     const title = worlds.find(world => world.id === id)?.title;
     if (title) return title;
-    if (id === 'course-mesures-premiers-pas' || id === 'static-mesures-premiers-pas') return 'Mesures et conversions avec Noireau';
+    if (id === 'course-mesures-premiers-pas' || id === 'static-mesures-premiers-pas') return 'Mesures et conversions avec Nox';
     return id.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()); }
   const duration = formatActivityDuration;
   function chooseStudent(studentId: string) { selectedStudentId = studentId; }

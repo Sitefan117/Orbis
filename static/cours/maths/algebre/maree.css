@@ -21,7 +21,7 @@
  .dock{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-radius:20px 16px;box-shadow:0 3px #9a714b;margin:15px 0}
  .dock strong{width:100%}.dock a,.dock button,.launch{display:inline-flex;align-items:center;min-height:48px;background:#164f53;color:white;text-decoration:none;border-radius:14px 18px 12px 16px;padding:9px 15px;font-weight:bold;box-shadow:0 3px #0e3233;border:0}
  .dock button,.launch{background:#933e23}.dock a:hover,.dock button:hover,.launch:hover{filter:brightness(1.15)}
- .dock:before{content:'';background:url('../../../jeux/maree-x/noireau-clay.png') 0 0/200% 200%;height:96px;width:64px;margin-right:4px;animation:wave 3s steps(6) infinite}
+ .dock:before{content:'';background:url('../../../jeux/maree-x/nox-clay.png') 0 0/200% 200%;height:96px;width:64px;margin-right:4px;animation:wave 3s steps(6) infinite}
  .dock strong{width:calc(100% - 86px)}
  @keyframes wave{0%,70%,100%{transform:rotate(0)}85%{transform:rotate(-5deg) translateY(-3px)}}
  textarea{border:2px solid #846445;border-radius:9px;font:inherit;line-height:1.6;min-height:3.4em;background:repeating-linear-gradient(white,white calc(1.6em - 1px),#d2ddd9 calc(1.6em - 1px),#d2ddd9 1.6em);background-origin:content-box}
