@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { ActivityQuestion } from './activity-question-history';
   import { formatActivityDuration as time } from './activity-duration';
+  const displayTime = (seconds: number) => time(Math.round(seconds * 10) / 10);
 
   let { questions, selectedEventId }: { questions: ActivityQuestion[]; selectedEventId?: string } = $props();
 
@@ -15,7 +16,7 @@
         <h5>{question.prompt}</h5>
         <p><strong>Attendu</strong> {question.expected} · <strong>{question.correctAttempts} / {question.attempts}</strong> juste(s)</p>
         {#if durations.length}
-          <p><strong>Temps mesuré sur la question</strong> {time(durations.reduce((sum, value) => sum + value, 0))}
+          <p><strong>Temps mesuré sur la question</strong> {displayTime(durations.reduce((sum, value) => sum + value, 0))}
             {#if durations.length < question.history.length} · {durations.length} essai(s) mesuré(s){/if}
           </p>
         {/if}
@@ -26,9 +27,9 @@
               <span><strong>{attempt.response}</strong> · {attempt.correct ? 'Juste' : 'Incorrect'}</span>
               {#if attempt.stage}<span> · {attempt.stage === 'first' ? 'Premier rendu' : 'Reprise'}</span>{/if}
               {#if attempt.durationSeconds !== null}
-                <span> · {time(attempt.durationSeconds)}</span>
+                <span> · {displayTime(attempt.durationSeconds)}</span>
               {:else if attempt.blockDurationSeconds !== null}
-                <span> · Temps du bloc {time(attempt.blockDurationSeconds)}</span>
+                <span> · Temps du bloc {displayTime(attempt.blockDurationSeconds)}</span>
               {:else}
                 <span> · Temps non mesuré</span>
               {/if}
