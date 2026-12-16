@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "personnage": "Noireau",
+  "personnage": "Nox",
   "chemins_relatifs_a": "dossier contenant ce fichier",
   "conventions": {
     "positions": "rangée et colonne à partir de 1, de gauche à droite et de haut en bas",
@@ -273,7 +273,7 @@
     },
     {
       "id": "mesurovia",
-      "fichier": "planches/mesurovia-noireau-6x1.png",
+      "fichier": "planches/mesurovia-nox-6x1.png",
       "style": "illustration aventure",
       "usage": [
         "Mesurovia choix avatar"
@@ -324,7 +324,7 @@
         362,
         362
       ],
-      "remarque": "Le sprite actuel du jeu contient aussi le boss; cette planche ne contient que Noireau. Adapter la composition et les positions CSS avant intégration.",
+      "remarque": "Le sprite actuel du jeu contient aussi le boss; cette planche ne contient que Nox. Adapter la composition et les positions CSS avant intégration.",
       "poses": [
         [
           "garde",
@@ -375,17 +375,17 @@
     },
     {
       "id": "catalogue-guide-seul",
-      "fichier": "illustrations/noireau-guide-complice.png",
+      "fichier": "illustrations/nox-guide-complice.png",
       "usage": "accueil du catalogue"
     },
     {
       "id": "catalogue-manga-seul",
-      "fichier": "illustrations/noireau-manga-dynamique.png",
+      "fichier": "illustrations/nox-manga-dynamique.png",
       "usage": "accueil du catalogue, accent expressif"
     },
     {
       "id": "catalogue-pixel-seul",
-      "fichier": "illustrations/noireau-pixel-arcade.png",
+      "fichier": "illustrations/nox-pixel-arcade.png",
       "usage": "petit visuel pour catalogue arcade"
     }
   ]

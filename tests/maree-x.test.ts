@@ -90,7 +90,7 @@ console.log('Guided lessons: all 48 comprehension checks, two-attempt correction
 import {praiseFor,errorTip} from '../src/lib/games/maree-x/coach';
 for(let stage=0;stage<16;stage++)assert(errorTip(stage).length>10);
 let last='';const phrases=new Set<string>();for(let i=0;i<12;i++){const next=praiseFor(last,(i%6)/6);assert.notEqual(next,last);phrases.add(next);last=next;}assert(phrases.size>=4);
-console.log('Noireau: non-repeating praise and a concise error explanation for all sixteen zones checked.');
+console.log('Nox: non-repeating praise and a concise error explanation for all sixteen zones checked.');
 
 import{practiceGoal,practiceReady,successRate,testLength,testPassed}from '../src/lib/games/maree-x/progression';
 import{generateMission,missionKey}from '../src/lib/games/maree-x/generator';

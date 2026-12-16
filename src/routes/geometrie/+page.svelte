@@ -77,7 +77,7 @@
   let explanations = 0;
   let explainedQuestion = false;
   const today = dailyMission();
-  const mascotSrc = `${base}/nexus/nexus-noireaux.png`;
+  const mascotSrc = `${base}/nexus/nexus-nox.png`;
 
   // Les figures de l'aide sont filtrées sur le niveau choisi, pour éviter
   // d'afficher d'emblée tout le vocabulaire des niveaux supérieurs.

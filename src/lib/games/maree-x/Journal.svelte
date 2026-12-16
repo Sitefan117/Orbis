@@ -6,7 +6,7 @@
  import {recordCourseActivity,recordGameActivity} from '$lib/orbis/tracking/client';
  import {sheet,trips,accepts,status,markResult,type Book,type Run} from './journal';
  import {stages} from './curriculum';
- import Noireau from './Noireau.svelte';
+ import Nox from './Nox.svelte';
  import ExpressionPicture from './ExpressionPicture.svelte';
  import CargoIcon from './CargoIcon.svelte';
  export let zone:number;
@@ -17,7 +17,7 @@
  const guided=mode==='guide';
  const trip=mode==='bilan'?trips[zone]:null;
  const key=guided?'guide'+zone:trip?'trip'+zone:mode==='revision'?'review':'sheet'+zone;
- const title=guided?'Avec Noireau':trip?.name??(mode==='revision'?'Révision de bord':'Défi du cahier');
+ const title=guided?'Avec Nox':trip?.name??(mode==='revision'?'Révision de bord':'Défi du cahier');
  $: skill=run?.skills[run.i]??zone;
  $: task=sheet(skill,(run?.seed??0)+skill);
  $: finished=run&&run.i>=run.skills.length;
@@ -123,15 +123,15 @@
   {/each}</div>
   <button disabled={!chosen.length} onclick={()=>start(chosen)}>Réviser · {chosen.length}</button>
  {:else if finished}
-  <Noireau pose={run.wins/run.skills.length>.8?'clap':'think'} size={80}/>
+  <Nox pose={run.wins/run.skills.length>.8?'clap':'think'} size={80}/>
   <h2>{run.wins}/{run.skills.length} sans aide</h2>
-  <p>{run.wins/run.skills.length>.8?'Traversée réussie !':'Reprends les points difficiles avec Noireau.'}</p>
+  <p>{run.wins/run.skills.length>.8?'Traversée réussie !':'Reprends les points difficiles avec Nox.'}</p>
   {#each [...new Set(run.skills)] as n}<p>{stages[n][0]} · {status(book.marks[n],done.includes(n))}</p>{/each}
   <button onclick={()=>{if(mode==='revision'){run=undefined;persist()}else start(run!.skills)}}>{mode==='revision'?'Choisir mes escales':'Nouvel essai'}</button>
   {#if mode==='cahier'&&book.marks[zone]?.due}<p>Prochaine révision · {new Date(book.marks[zone].due!).toLocaleDateString('fr-CH')}</p>{/if}
   <a href={game} target="_top" data-sveltekit-reload>Retour au pont</a>
  {:else}
-  <div class="brief"><Noireau pose={run.solved?'clap':run.attempts?'think':'explain'} size={65}/>
+  <div class="brief"><Nox pose={run.solved?'clap':run.attempts?'think':'explain'} size={65}/>
   <div><small>{run.i+1} / {run.skills.length} · {stages[skill][0]}</small>
   {#each task.lines as line}<p>{line}</p>{/each}
   {#if task.picture}<strong>{task.picture}</strong>{/if}</div></div>
@@ -169,5 +169,5 @@
  </article>
 </main>
 <style>
- :global(body){margin:0}main{background:#184852 var(--port) center/cover fixed;min-height:100vh;padding:4vh 3vw;color:#203e40;font:18px/1.55 Andika,sans-serif}article{max-width:780px;margin:auto;background:#fff6dc;border-radius:26px 30px 22px 18px;box-shadow:0 6px #865632;padding:clamp(14px,4vw,32px)}header{display:flex;justify-content:space-between}h1{font:700 clamp(26px,5vw,40px)/1.1 'Baloo 2',sans-serif;margin:12px 0}strong{font-size:24px}a{color:#164d59;font-weight:bold;padding:8px}p{margin:.45rem 0}.brief,aside{border-radius:17px;background:#fae0b8 var(--texture) center/cover;padding:12px;margin-bottom:12px}.brief,.cargo p,.list label{display:flex;gap:14px;align-items:center}.brief :global(.noireau){animation:hello 1s steps(7) both}aside{background:#d9ece3;margin-top:12px}label,small{display:block}label{margin:14px 0;font-weight:bold}input,select,button{display:block;color:inherit;padding:9px 13px;border:2px solid #735235;background:#fffefa;border-radius:12px;font:inherit;min-height:48px;box-sizing:border-box;width:100%}button{display:inline-block;background:#1e5755;color:white;cursor:pointer;box-shadow:0 4px #133537;width:auto;font-weight:bold;margin:6px 0}.aid{background:#f7d497;color:#243f3d}.answer{font-weight:bold;color:#145645}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:8px}.list label{border-bottom:1px solid #ac997a;margin:0;padding:8px 0}.list input{width:24px;flex-shrink:0}small{font-size:14px;font-weight:400}.embedded{padding:0;background:#fff6dc}.embedded article{box-shadow:none;padding:12px}@keyframes hello{50%{transform:translateY(-6px) rotate(4deg)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+ :global(body){margin:0}main{background:#184852 var(--port) center/cover fixed;min-height:100vh;padding:4vh 3vw;color:#203e40;font:18px/1.55 Andika,sans-serif}article{max-width:780px;margin:auto;background:#fff6dc;border-radius:26px 30px 22px 18px;box-shadow:0 6px #865632;padding:clamp(14px,4vw,32px)}header{display:flex;justify-content:space-between}h1{font:700 clamp(26px,5vw,40px)/1.1 'Baloo 2',sans-serif;margin:12px 0}strong{font-size:24px}a{color:#164d59;font-weight:bold;padding:8px}p{margin:.45rem 0}.brief,aside{border-radius:17px;background:#fae0b8 var(--texture) center/cover;padding:12px;margin-bottom:12px}.brief,.cargo p,.list label{display:flex;gap:14px;align-items:center}.brief :global(.nox){animation:hello 1s steps(7) both}aside{background:#d9ece3;margin-top:12px}label,small{display:block}label{margin:14px 0;font-weight:bold}input,select,button{display:block;color:inherit;padding:9px 13px;border:2px solid #735235;background:#fffefa;border-radius:12px;font:inherit;min-height:48px;box-sizing:border-box;width:100%}button{display:inline-block;background:#1e5755;color:white;cursor:pointer;box-shadow:0 4px #133537;width:auto;font-weight:bold;margin:6px 0}.aid{background:#f7d497;color:#243f3d}.answer{font-weight:bold;color:#145645}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:8px}.list label{border-bottom:1px solid #ac997a;margin:0;padding:8px 0}.list input{width:24px;flex-shrink:0}small{font-size:14px;font-weight:400}.embedded{padding:0;background:#fff6dc}.embedded article{box-shadow:none;padding:12px}@keyframes hello{50%{transform:translateY(-6px) rotate(4deg)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>

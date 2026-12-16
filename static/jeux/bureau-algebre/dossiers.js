@@ -87,12 +87,12 @@ window.bureauDossiers = (() => {
     dossier.examples = [
       { title: 'Un colis et des jetons', steps: dossier.steps },
       { title: 'Des colis identiques', steps: [
-        { verb: 'Repère le total.', text: 'Noireau reçoit trois colis identiques. Le bordereau donne le nombre de jetons dans les trois colis réunis.', visual: equality(parcels(count), [tokenBox(total)], count + ' colis et ' + total + ' jetons au total.'), formula: total + ' jetons au total' },
+        { verb: 'Repère le total.', text: 'Nox reçoit trois colis identiques. Le bordereau donne le nombre de jetons dans les trois colis réunis.', visual: equality(parcels(count), [tokenBox(total)], count + ' colis et ' + total + ' jetons au total.'), formula: total + ' jetons au total' },
         { verb: 'Étiquette un contenu, puis répète.', text: 'x désigne le nombre de jetons dans un seul colis. Les trois colis ont le même contenu, alors je pose trois étiquettes x.', visual: evidence(parcels(count, 'x', true), 'Chaque étiquette x représente la même quantité de jetons.'), formula: 'x + x + x' },
         { verb: 'Écris la quantité répétée.', text: 'Je compte trois fois le contenu d’un colis. La somme x + x + x s’écrit aussi 3 · x.', visual: equality(parcels(count, 'x'), [tokenBox(total)], 'Trois fois le contenu d’un colis donne ' + total + ' jetons.'), formula: '3 · x = ' + total }
       ] },
       { title: 'Un retrait', steps: [
-        { verb: 'Cherche la quantité de départ.', text: 'Noireau a retiré ' + lost + ' jetons d’un colis avant de le fermer. Il reste ' + shown + ' jetons. On cherche le contenu avant le retrait.', visual: evidence([group('Avant', parcel())], 'Le contenu de départ est inconnu.'), formula: 'x = nombre de jetons avant le retrait' },
+        { verb: 'Cherche la quantité de départ.', text: 'Nox a retiré ' + lost + ' jetons d’un colis avant de le fermer. Il reste ' + shown + ' jetons. On cherche le contenu avant le retrait.', visual: evidence([group('Avant', parcel())], 'Le contenu de départ est inconnu.'), formula: 'x = nombre de jetons avant le retrait' },
         { verb: 'Suis les jetons qui sortent.', text: 'Je pars de x, puis je retire les jetons mis de côté.', visual: evidence([group('Avant', parcel('x', true)), '<b>→</b>', group('Retirés', tokens(lost), 'removed-group')], lost + ' jetons sortent du colis.'), formula: 'x − ' + lost },
         { verb: 'Relie le geste au nombre restant.', text: 'Après le retrait, je compte ' + shown + ' jetons. C’est la valeur de x − ' + lost + '.', visual: evidence([group('Retirés', tokens(lost)), group('Restants', tokens(shown))], lost + ' jetons retirés et ' + shown + ' jetons restants forment le contenu de départ.'), formula: 'x − ' + lost + ' = ' + shown }
       ] }
@@ -145,7 +145,7 @@ window.bureauDossiers = (() => {
       group('Après', tokens(shown))], 'Au départ, le colis porte x. Après avoir retiré ' + lost + ' jetons, il en reste ' + shown + '.');
     const clues = [
       [[sealed], [withX], [withX, 'Le bon affiche le total. Quel geste permet de le calculer ?']],
-      [[identical], [identical, 'Noireau a reçu trois colis identiques. Il écrit x sur chacun.'],
+      [[identical], [identical, 'Nox a reçu trois colis identiques. Il écrit x sur chacun.'],
         [identical, 'Lis cette écriture : 3 · x.']],
       [[withdrawal], [withdrawal], [withdrawal, 'Le résultat du calcul doit raconter ce que devient le contenu du colis.',
           question('Quelle égalité décrit le bordereau ?', 'x − ' + lost + ' = ' + shown,

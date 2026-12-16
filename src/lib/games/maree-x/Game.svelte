@@ -16,7 +16,7 @@
   import{automaticObjects,nextObjectStreak,OBJECT_FADE_STREAK}from './object-support';
   import {equationChoicePads,separateEquationChoices,isEquationOperator,type EquationOperator} from './equation-choices';
   import{equationWork,operationLabel}from './equation-work';
-  import Noireau from './Noireau.svelte';
+  import Nox from './Nox.svelte';
   import {practiceGoal,practiceReady,successRate,testLength,testPassed,RATE_WINDOW} from './progression';
   import {generateMission,missionKey} from './generator';
   import {praiseFor,errorTip,type CoachPose} from './coach';
@@ -358,9 +358,9 @@
     {:else if phase==='solo'}<span>Question {Math.min(testHistory.length+1,required)}/{required} · {examWins} juste{examWins>1?'s':''}</span><progress aria-label="Retour vers le phare" max="100" value={Math.round(voyageProgress*100)}></progress>{/if}
   </section>
   <section class="heading"><div><p class="eyebrow">{phase==='guide'?`Au port · ${Math.min(required,phaseWins+1)}/${required}`:phase==='practice'?'Près de la côte':'Test au large'}</p><h2>{stages[stage][0]}</h2></div><div class="reserves" aria-label={`${resource} biscuits de réserve`}>{#each Array(resource) as _}<ObjectIcon kind="meal" size={27}/>{/each}<label><input type="checkbox" bind:checked={optionalTimer}/> Chrono facultatif</label>{#if optionalTimer}<output>{elapsed} s</output>{/if}</div></section>
-  {#if testFinished}<section class="test-summary" aria-label="Bilan du test"><div class="coach-feedback"><Noireau pose={testPassed(testHistory,stage)?'clap':'think'} size={92}/><div><h2>{testPassed(testHistory,stage)?'Phare rejoint !':'Test terminé'}</h2><p>{testHistory.filter(Boolean).length}/{testLength(stage)} réponses justes sans aide · {Math.round(successRate(testHistory)*100)} %</p><p>{testPassed(testHistory,stage)?'Escale validée.':'Cette escale reste à retravailler.'}</p></div></div><div class="help-row"><a data-sveltekit-reload href={link+'&atelier=cahier'}>Résoudre seul dans le cahier</a>
+  {#if testFinished}<section class="test-summary" aria-label="Bilan du test"><div class="coach-feedback"><Nox pose={testPassed(testHistory,stage)?'clap':'think'} size={92}/><div><h2>{testPassed(testHistory,stage)?'Phare rejoint !':'Test terminé'}</h2><p>{testHistory.filter(Boolean).length}/{testLength(stage)} réponses justes sans aide · {Math.round(successRate(testHistory)*100)} %</p><p>{testPassed(testHistory,stage)?'Escale validée.':'Cette escale reste à retravailler.'}</p></div></div><div class="help-row"><a data-sveltekit-reload href={link+'&atelier=cahier'}>Résoudre seul dans le cahier</a>
     {#if trips[stage]}<a data-sveltekit-reload href={link+'&atelier=bilan'}>Bilan · {trips[stage].name}</a>{/if}
-    <button onclick={()=>{map=true;save();}}>Carte des escales</button><button onclick={retryTest}>Refaire un test</button>{#if !testPassed(testHistory,stage)}<button onclick={()=>goStage(stage,true)}>Revoir avec Noireau</button>{/if}</div></section>{/if}
+    <button onclick={()=>{map=true;save();}}>Carte des escales</button><button onclick={retryTest}>Refaire un test</button>{#if !testPassed(testHistory,stage)}<button onclick={()=>goStage(stage,true)}>Revoir avec Nox</button>{/if}</div></section>{/if}
   {#if map}
     <section class="chart" aria-label="Carte de l’expédition"><h2>Choisis ton escale</h2>
     <nav class="bridge" data-sveltekit-reload>{#each [4,9,15] as n}<a href={base+'/maree-x?eleve='+encodeURIComponent(student)+'&zone='+n+'&atelier=bilan'}>{trips[n].name}</a>{/each}</nav><p>Toutes les escales sont accessibles pour tester. Une escale est validée après les défis en autonomie.</p><div class="islands">{#each stages as item,i}<button class:complete={done.includes(i)} onclick={()=>goStage(i)}><span class="island-icon">{done.includes(i)?'⚑':'⚓'}</span><strong>{item[0]}</strong><small>{item[1]}</small><span>{done.includes(i)?'Validée':'Explorer'}</span></button>{/each}</div><button onclick={()=>map=false}>Retour au bateau</button></section>
@@ -371,7 +371,7 @@
   <div class="play-layout">
     <aside class="briefing">
       {#if phase==='guide'}
-        <div class="coach-intro"><Noireau pose="explain" size={106}/><div><p class="coach-name">Noireau</p><p>{current.lines[0]}</p></div></div>
+        <div class="coach-intro"><Nox pose="explain" size={106}/><div><p class="coach-name">Nox</p><p>{current.lines[0]}</p></div></div>
         {#each current.lines.slice(1) as line}<p class="micro-question">{line}</p>{/each}
       {:else}
         <p class="eyebrow">À toi</p>
@@ -463,7 +463,7 @@
       <p class="attempt-budget">{Math.min(attempts.length,MAX_ATTEMPTS)}/{MAX_ATTEMPTS} essais</p>
       {#if (notice||success||revealed)&&!testFinished}
       <div class="feedback" class:won={success} class:corrected={revealed} role="status">
-        <div class="coach-feedback"><Noireau pose={coachPose} size={86}/><div><p class="coach-name">Noireau</p><p>{notice}</p></div></div>
+        <div class="coach-feedback"><Nox pose={coachPose} size={86}/><div><p class="coach-name">Nox</p><p>{notice}</p></div></div>
         {#if success||revealed}
           {#if revealed}<h3>À retravailler</h3>{/if}
           <p><strong>{current.expected}</strong></p>

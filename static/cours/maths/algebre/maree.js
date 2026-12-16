@@ -40,7 +40,7 @@
     const part=document.querySelector('#sequence'+n);
     const dock=document.createElement('nav');dock.className='dock no-print';
     const title=document.createElement('strong');title.textContent='Marée X · '+part.querySelector('h2').textContent;dock.append(title);
-    link(dock,'Au port avec Noireau',n,'');link(dock,'Entraînement',n,'practice');link(dock,'Test au large',n,'solo');
+    link(dock,'Au port avec Nox',n,'');link(dock,'Entraînement',n,'practice');link(dock,'Test au large',n,'solo');
     part.querySelector('h2').after(dock);
     const checks=document.createElement('div');checks.className='ocean-links no-print';
     action(checks,n,'guide','Je vérifie ma compréhension');

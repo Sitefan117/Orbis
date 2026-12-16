@@ -328,7 +328,7 @@
   }
 
   function missingStep(index, title, message) {
-    openPanel('Noireau', title, `<p>${message}</p><button id="go-stage" type="button">Aller · ${dossier.stops[index]}</button>`);
+    openPanel('Nox', title, `<p>${message}</p><button id="go-stage" type="button">Aller · ${dossier.stops[index]}</button>`);
     $('#go-stage').addEventListener('click', () => navigateTo(index));
   }
 
@@ -506,7 +506,7 @@
       const correction = $('#lesson-correction');
       const animated = /arriving|incoming|removed-group|data-action="(?:add|swap|remove)/.test(step.visual);
       correction.innerHTML = `<div class="lesson-lead">
-        <span class="noireau-sprite demo-guide" data-pose="read" aria-hidden="true"></span>
+        <span class="nox-sprite demo-guide" data-pose="read" aria-hidden="true"></span>
         <div><h3 tabindex="-1">${step.verb}</h3><p>${step.text}</p></div>
       </div>
       <div class="solution-drawing">${step.visual}</div><p class="equation">${step.formula}</p>
