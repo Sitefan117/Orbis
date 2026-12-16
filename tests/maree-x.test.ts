@@ -198,3 +198,15 @@ for(const start of [7,20,50,90])for(const target of padCenters(4)){
 }
 assert.equal(approachPad(50,50,.016).arrived,true);assert.equal(approachPad(80,17,.016).direction,-1);
 console.log('Pointer movement: all landing pads are reached without overshoot; a fresh landing remains the only selection trigger.');
+
+import { exposure, rescueDuration, rescuePose } from '../src/lib/games/maree-x/rescue';
+for (const start of [7, 25, 50, 75, 90]) {
+  const film = Array.from({length:rescueDuration/exposure}, (_,i)=>rescuePose(i,start));
+  assert(film.every(p=>p.x>=7 && p.x<=90));
+  const dive = film.findIndex(p=>p.height<0);
+  const ride = film.findIndex(p=>p.back>0 && p.back===p.height && p.whaleX===p.x);
+  assert(dive>0 && ride>dive);
+  assert(film.slice(ride).some(p=>p.height>38));
+  const landing = film[film.length-1];
+  assert.deepEqual([landing.x,landing.height,Math.abs(landing.angle),landing.squash],[start,38,0,1]);
+}
