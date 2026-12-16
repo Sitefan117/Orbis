@@ -352,7 +352,7 @@
 						<div class="teacher-header-actions"><span class="live-status"><i></i> Données synchronisées</span><a class="mode-link" href={`${base}/teacher/admin`}>Administration →</a><button class="logout-button" onclick={() => void logout()}>Se déconnecter</button></div>
 					</header>
 					<RemoteTeacherDashboard {classes} students={remoteStudents} documents={remoteDocuments} />
-					<CompetencyTracker />
+					<details class="teacher-competency"><summary>Suivi manuel des compétences</summary><CompetencyTracker /></details>
 				</main>
 			</div>
 		{:else}
@@ -548,6 +548,8 @@
 	.logout-button { padding: .55rem .9rem; }
 	.teacher-header-actions { margin-left:auto; display:flex; align-items:center; gap:.65rem; flex-wrap:wrap; justify-content:flex-end; }
 	.mode-link { color:#315849; background:white; border:1px solid #9eb2a5; border-radius:10px; padding:.55rem .9rem; text-decoration:none; font-weight:700; }
+	.teacher-competency { margin:1.5rem 0; padding:.8rem 1rem; border:1px solid #5365a766; border-radius:14px; background:#111831; color:#edf4ff; }
+	.teacher-competency summary { cursor:pointer; font-weight:700; min-height:44px; display:flex; align-items:center; }
 	.classes-card { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 1.25rem; margin: 1.5rem 0; }
 	.class-create-row { display: flex; gap: .75rem; flex-wrap: wrap; }
 	.class-create-row input { flex: 1 1 260px; padding: .7rem; border-radius: 6px; border: 1px solid #777; }

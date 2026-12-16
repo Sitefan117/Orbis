@@ -1,8 +1,7 @@
 <script lang="ts">
   import {status as algebraStatus,type Book} from '$lib/games/maree-x/journal';
   import {stages as stops} from '$lib/games/maree-x/curriculum';
-  import { base } from '$app/paths';
-  import { copyStudentSave, listRemoteActivityEvents, listRemoteGameSaves, type OrbisClass, type OrbisStudent, type RemoteActivityEvent, type RemoteGameSave } from './remote';
+    import { copyStudentSave, listRemoteActivityEvents, listRemoteGameSaves, type OrbisClass, type OrbisStudent, type RemoteActivityEvent, type RemoteGameSave } from './remote';
   import { resultRowsToCsv, resultRowsToPdf, safeExportPart, type ResultExportRow } from './result-export';
   import { skillLabel, taxonomyFor } from './learning-taxonomy';
   import { summarizeNexusConstruction } from './nexus-construction-summary';
@@ -21,6 +20,7 @@
   let selectedClass = $state('all');
   let selectedGame = $state('all');
   let selectedPeriod = $state('30');
+  let selectedKind = $state('all');
   let selectedDate = $state('');
   let selectedBureauPhase = $state('all');
   const bureauPhases = [
@@ -42,14 +42,15 @@
   let pendingTransferGameId = $state('');
   let exportingPdf = $state(false);
   let expandedEventId = $state<string | null>(null);
-  let dashboardView = $state<'today' | 'overview'>('today');
+  let dashboardView = $state<'activities' | 'today' | 'overview'>('activities');
 
   const visibleStudents = $derived(selectedClass === 'all' ? students : students.filter((item) => item.class_id === selectedClass));
   const visibleStudentIds = $derived(new Set(visibleStudents.map((item) => item.user_id)));
   const studentScope = $derived(activities.filter(item => visibleStudentIds.has(item.student_id)
     && (selectedStudentId === 'all' || item.student_id === selectedStudentId)));
-  const availableGames = $derived([...new Set(studentScope.map(item => item.game_id))].sort());
-  const gameScope = $derived(studentScope.filter(item => selectedGame === 'all' || item.game_id === selectedGame));
+  const availableGames = $derived([...new Set(studentScope.filter(item => selectedKind === 'all' || item.activity_kind === selectedKind).map(item => item.game_id))].sort());
+  const kindScope = $derived(studentScope.filter(item => selectedKind === 'all' || item.activity_kind === selectedKind));
+  const gameScope = $derived(kindScope.filter(item => selectedGame === 'all' || item.game_id === selectedGame));
   const phaseScope = $derived(gameScope.filter(item => selectedGame !== 'bureau_algebre' || selectedBureauPhase === 'all'
     || item.metadata?.phase === selectedBureauPhase));
   const availableDates = $derived([...new Set(phaseScope.map(item => dateKey(item.occurred_at)).filter(Boolean))].sort().reverse());
@@ -58,11 +59,35 @@
     if (selectedPeriod === 'all') return true;
     return new Date(item.occurred_at).getTime() >= Date.now() - Number(selectedPeriod) * 86_400_000;
   }));
+  const activityGroups = $derived.by(() => {
+    const groups = new Map<string, { key: string; studentId: string; gameId: string; activityId: string; kind: string; date: string; events: RemoteActivityEvent[]; correct: number; questions: number; errors: number; duration: number; timed: number }>();
+    for (const item of filteredActivities) {
+      const date = dateKey(item.occurred_at);
+      const key = [item.student_id, item.game_id, item.activity_id, date].join('|');
+      let group = groups.get(key);
+      if (!group) {
+        group = { key, studentId: item.student_id, gameId: item.game_id, activityId: item.activity_id, kind: item.activity_kind, date, events: [], correct: 0, questions: 0, errors: 0, duration: 0, timed: 0 };
+        groups.set(key, group);
+      }
+      group.events.push(item);
+      group.correct += item.correct_count;
+      group.questions += item.question_count;
+      group.errors += item.error_count;
+      const seconds = activityDurationSeconds(item);
+      if (seconds !== null) { group.duration += seconds; group.timed += 1; }
+    }
+    return [...groups.values()];
+  });
+  let groupLimit = $state(15);
+  function resetFilters() {
+    selectedClass = 'all'; selectedStudentId = 'all'; selectedGame = 'all'; selectedKind = 'all';
+    selectedPeriod = '30'; selectedDate = ''; selectedBureauPhase = 'all'; expandedEventId = null;
+  }
   const visibleSaves = $derived(saves.filter((item) => visibleStudentIds.has(item.student_id)
     && (selectedStudentId === 'all' || item.student_id === selectedStudentId)
     && (selectedGame === 'all' || item.game_id === selectedGame)));
   let recentLimit = $state(20);
-  const expandedEvent = $derived(filteredActivities.slice(0, recentLimit).find(item => item.event_id === expandedEventId));
+  const expandedEvent = $derived(filteredActivities.find(item => item.event_id === expandedEventId));
   const expandedQuestions = $derived(expandedEvent && expandedEvent.game_id !== 'bureau_algebre' ? activityQuestionHistory(expandedEvent) : []);
   const expandedRoom = $derived.by(() => {
     if (expandedEvent?.game_id !== 'bureau_algebre') return null;
@@ -178,6 +203,7 @@
     if (selectedGame !== 'all' && !availableGames.includes(selectedGame)) selectedGame = 'all';
     if (selectedGame !== 'bureau_algebre') selectedBureauPhase = 'all';
     if (selectedDate && !availableDates.includes(selectedDate)) selectedDate = '';
+    if (expandedEventId && !filteredActivities.some(item => item.event_id === expandedEventId)) expandedEventId = null;
   });
 
   function studentName(id: string) { return students.find((item) => item.user_id === id)?.display_name ?? 'Élève'; }
@@ -209,8 +235,9 @@
     const pupil = selectedStudent?.display_name ?? 'Tous les élèves';
     const period = selectedDate ? dateLabel(selectedDate) : selectedPeriod === 'all' ? 'Toute la période' : `${selectedPeriod} derniers jours`;
     const game = selectedGame === 'all' ? 'Toutes les activités' : gameName(selectedGame);
+    const kind = selectedKind === 'all' ? 'Jeux et cours' : selectedKind === 'course' ? 'Cours' : 'Jeux';
     const phase = selectedGame === 'bureau_algebre' ? bureauPhases.find(item => item.id === selectedBureauPhase)?.label : undefined;
-    return [classroom, pupil, period, game, phase].filter(Boolean).join(' · ');
+    return [classroom, pupil, period, kind, game, phase].filter(Boolean).join(' · ');
   }
   function downloadCsv() {
     const rows = exportRows();
@@ -255,32 +282,55 @@
 
 <section class="remote-dashboard" id="details" aria-labelledby="remote-title">
   <header>
-    <div><p class="eyebrow">ORBIS · OBSERVATOIRE PÉDAGOGIQUE</p><h2 id="remote-title">{dashboardView === 'today' ? 'À voir aujourd’hui' : 'Vue générale'}</h2><p>{dashboardView === 'today' ? 'Les signaux utiles pour préparer les prochaines interventions.' : 'Les tendances de la classe, sans réduire les élèves à une moyenne.'}</p></div>
-    <div class="header-actions"><button onclick={refresh} disabled={loading}>{loading ? 'Actualisation…' : 'Actualiser'}</button><button class="secondary" onclick={downloadCsv}>Télécharger CSV</button><button class="secondary" onclick={() => void downloadPdf()} disabled={exportingPdf}>{exportingPdf ? 'Création du PDF…' : 'Télécharger PDF'}</button></div>
+    <div><p class="eyebrow">ORBIS · SUIVI DES APPRENTISSAGES</p><h2 id="remote-title">{dashboardView === 'activities' ? 'Parcours des activités' : dashboardView === 'today' ? 'À voir aujourd’hui' : 'Vue générale'}</h2><p>{dashboardView === 'activities' ? 'Choisis une activité, puis ouvre les questions pour voir les réponses dans l’ordre.' : dashboardView === 'today' ? 'Les signaux utiles pour préparer les prochaines interventions.' : 'Les tendances de la classe et des activités.'}</p></div>
+    <div class="header-actions"><button class="secondary" onclick={refresh} disabled={loading}>{loading ? 'Actualisation…' : 'Actualiser'}</button></div>
   </header>
-  <nav class="dashboard-nav" aria-label="Navigation du tableau enseignant">
-    <button class:active={dashboardView === 'today'} aria-pressed={dashboardView === 'today'} onclick={() => dashboardView = 'today'}><span aria-hidden="true">✦</span> À voir aujourd’hui</button>
-    <button class:active={dashboardView === 'overview'} aria-pressed={dashboardView === 'overview'} onclick={() => dashboardView = 'overview'}><span aria-hidden="true">◫</span> Vue générale</button>
-    <a href={`${base}/teacher/admin`}><span aria-hidden="true">⚙</span> Administration</a>
-  </nav>
   <div class="filters" aria-label="Filtres du tableau">
+    <div class="filter-title"><strong>Rechercher un parcours</strong><button type="button" class="reset-button" onclick={resetFilters}>Effacer les filtres</button></div>
     <label>Classe<select bind:value={selectedClass}><option value="all">Toutes les classes</option>{#each classes as classroom}<option value={classroom.id}>{classroom.name}</option>{/each}</select></label>
     <label>Élève<select bind:value={selectedStudentId}><option value="all">Tous les élèves</option>{#each visibleStudents as student}<option value={student.user_id}>{student.display_name}</option>{/each}</select></label>
+    <label>Type<select bind:value={selectedKind}><option value="all">Jeux et cours</option><option value="game">Jeux</option><option value="course">Cours</option></select></label>
     <label>Jeu ou cours<select bind:value={selectedGame}><option value="all">Toutes les activités</option>{#each availableGames as game}<option value={game}>{gameName(game)}</option>{/each}</select></label>
     <label>Période<select bind:value={selectedPeriod} onchange={() => selectedDate = ''}><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option><option value="90">90 derniers jours</option><option value="all">Toute la période</option></select></label>
-    <label>Date de l’activité<select bind:value={selectedDate} onchange={(event) => { if (event.currentTarget.value) selectedPeriod = 'all'; }}>
-      <option value="">Toutes les dates de la période</option>
-      {#each availableDates as key (key)}<option value={key}>{dateLabel(key)}</option>{/each}
-    </select></label>
-    {#if selectedGame === 'bureau_algebre'}
-      <label>Étape du jeu<select bind:value={selectedBureauPhase}>
-        <option value="all">Toutes les étapes</option>
-        {#each bureauPhases as phase (phase.id)}<option value={phase.id}>{phase.label}</option>{/each}
-      </select></label>
-    {/if}
+    <label>Date<select bind:value={selectedDate} onchange={(event) => { if (event.currentTarget.value) selectedPeriod = 'all'; }}><option value="">Toutes les dates</option>{#each availableDates as key (key)}<option value={key}>{dateLabel(key)}</option>{/each}</select></label>
+    {#if selectedGame === 'bureau_algebre'}<label>Étape<select bind:value={selectedBureauPhase}><option value="all">Toutes les étapes</option>{#each bureauPhases as phase (phase.id)}<option value={phase.id}>{phase.label}</option>{/each}</select></label>{/if}
   </div>
-  <p class="export-help">Les fichiers CSV et PDF reprennent les résultats correspondant aux filtres actifs.</p>
+  <nav class="dashboard-nav" aria-label="Navigation du tableau enseignant">
+    <button class:active={dashboardView === 'activities'} aria-pressed={dashboardView === 'activities'} onclick={() => dashboardView = 'activities'}>Parcours</button>
+    <button class:active={dashboardView === 'today'} aria-pressed={dashboardView === 'today'} onclick={() => dashboardView = 'today'}>À voir</button>
+    <button class:active={dashboardView === 'overview'} aria-pressed={dashboardView === 'overview'} onclick={() => dashboardView = 'overview'}>Vue générale</button>
+    <details class="export-menu"><summary>Exporter</summary><div><button type="button" onclick={downloadCsv}>CSV</button><button type="button" onclick={() => void downloadPdf()} disabled={exportingPdf}>{exportingPdf ? 'PDF…' : 'PDF'}</button></div></details>
+  </nav>
   {#if message}<p class="notice" role="alert">{message}</p>{/if}
+  {#if dashboardView === 'activities'}
+    {#if selectedStudent && ((selectedGame === 'all' || selectedGame === 'maree_x') && (algebraGame || algebraBook) || (selectedGame === 'all' || selectedGame === 'bureau_algebre') && bureauProgress.length)}
+      <details class="progress-summary"><summary>Progression de {selectedStudent.display_name} · Voir les salles et escales</summary>
+        {#if (selectedGame === 'all' || selectedGame === 'maree_x') && (algebraGame || algebraBook)}<p><strong>Marée X</strong> · {passedStops.length}/16 escales validées</p>{/if}
+        {#if (selectedGame === 'all' || selectedGame === 'bureau_algebre') && bureauProgress.length}<p><strong>Bureau des objets introuvables</strong> · {bureauValidated}/{bureauProgress.length} salles validées</p>{/if}
+        <p>La vue générale donne le détail des étapes, y compris les révisions du cahier.</p>
+      </details>
+    {/if}
+    <section class="activity-path" aria-label="Parcours filtrés">
+      <div class="path-heading"><div><h3>{activityGroups.length} parcours</h3><p>{filteredActivities.length} traces · {totalCorrect}/{totalQuestions} réponses justes{activitiesWithDuration.length ? ` · ${duration(totalDuration)} mesurées` : ''}</p></div><span>Ouvre un parcours pour lire les questions.</span></div>
+      {#if activityGroups.length === 0}<p class="empty">Aucune activité pour ces filtres. Essaie une autre date ou une autre période.</p>{:else}
+        <div class="path-list">{#each activityGroups.slice(0, groupLimit) as group (group.key)}
+          <details class="path-group">
+            <summary><span class="path-main"><strong>{studentName(group.studentId)} · {gameName(group.gameId)}</strong><span>{group.gameId === 'bureau_algebre' ? bureauActivityLabel(group.events[0]) : gameName(group.activityId)}</span></span><span class="path-stats"><span>{group.kind === 'course' ? 'Cours' : 'Jeu'}</span><span>{group.correct}/{group.questions} justes</span><span>{group.errors} {group.errors === 1 ? 'erreur' : 'erreurs'}</span><span>{group.timed ? duration(group.duration) : 'Temps inconnu'}</span><time>{dateLabel(group.date)}</time></span></summary>
+            <div class="path-events"><p>{group.events.length} {group.events.length === 1 ? 'question ou séance' : 'questions ou séances'} · Clique pour voir les essais et le temps de chacune.</p>
+              {#each group.events as item (item.event_id)}
+                <div class="path-event"><button type="button" class="event-toggle" aria-expanded={expandedEventId === item.event_id} onclick={() => expandedEventId = expandedEventId === item.event_id ? null : item.event_id}><span>{item.game_id === 'bureau_algebre' ? bureauActivityLabel(item) : gameName(item.activity_id)}</span><span>{item.correct_count}/{item.question_count} · {item.error_count} erreur(s) · {activityDurationSeconds(item) === null ? 'Temps inconnu' : duration(activityDurationSeconds(item)!)}</span><span>{expandedEventId === item.event_id ? 'Masquer' : 'Voir les réponses'}</span></button>
+                {#if expandedEventId === item.event_id}
+                  {#if item.game_id === 'bureau_algebre' && expandedRoom}<h4>{expandedRoom.name} · {expandedRoom.validated ? 'Validée' : 'En cours'}</h4><ActivityQuestionHistory questions={expandedRoom.questions} selectedEventId={item.event_id} />{:else}<ActivityQuestionHistory questions={activityQuestionHistory(item)} />{/if}
+                {/if}</div>
+              {/each}
+            </div>
+          </details>
+        {/each}</div>
+        {#if activityGroups.length > groupLimit}<button type="button" class="more-groups" onclick={() => groupLimit += 15}>Afficher 15 parcours de plus</button>{/if}
+      {/if}
+    </section>
+  {/if}
+  {#if dashboardView !== 'activities'}
   {#if selectedStudent&&(selectedGame==='all'||selectedGame==='maree_x')&&(algebraBook||algebraGame)}
     <details class="algebra-review">
       <summary>Algèbre · Cahier et Marée X · {passedStops.length}/16 escales validées</summary>
@@ -430,6 +480,7 @@
       <div class="table-wrap"><table><thead><tr><th>Jeu</th><th>Catégorie</th><th>Compétence</th><th>#</th><th>Question</th><th>Réponse</th><th>Attendu</th><th>Résultat</th><th>Essais</th><th>Indices</th><th>Temps</th></tr></thead><tbody>{#each selectedResponses as response}<tr><td>{gameName(response.game)}</td><td>{response.category ?? '—'}</td><td>{skillLabel(response.skill)}</td><td>{response.questionIndex + 1}</td><td>{response.prompt ?? '—'}</td><td>{response.response ?? '—'}</td><td>{response.expected ?? '—'}</td><td><span class:correct-response={response.correct} class:error-response={!response.correct}>{response.correct ? 'Juste' : 'À reprendre'}</span></td><td>{response.attempts ?? '—'}</td><td>{response.hintsUsed ?? '—'}</td><td>{(response.attemptDurationSeconds ?? response.durationSeconds) != null ? duration((response.attemptDurationSeconds ?? response.durationSeconds)!) : '—'}</td></tr>{/each}</tbody></table></div>
     </article>
   {/if}
+  {/if}
 </section>
 
 <style>
@@ -443,7 +494,7 @@
   .remote-dashboard{color:#21332f;background:linear-gradient(145deg,#f9fbf5,#edf4ed);border:1px solid #ceddce;border-radius:24px;padding:clamp(1rem,3vw,2rem);margin:1.5rem 0;box-shadow:0 18px 45px #0d2b2012}.remote-dashboard>header{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;border:0;margin:0 0 1.4rem;padding:0}.remote-dashboard h2{margin:.25rem 0;font-size:clamp(1.6rem,3vw,2.35rem);color:#173c31}.remote-dashboard h3{margin-top:0}.remote-dashboard h4{margin:0 0 .8rem;color:#274b40}.remote-dashboard p{margin:.35rem 0;color:#506760}.eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.15em;color:#2c7158!important}.remote-dashboard button{border:1px solid #2b6b55;border-radius:10px;background:#265f4c;color:white;padding:.7rem 1rem;font-weight:700}.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.8rem;margin-bottom:1rem;padding:1rem;background:#e5eee5;border-radius:14px}.filters label{font-weight:700;font-size:.82rem;color:#38564c}.filters select,.transfer-choice select{display:block;width:100%;margin-top:.35rem;padding:.65rem;border:1px solid #9fb5a7;border-radius:9px;background:white;color:#21332f}.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}.metric-grid article,.panel{background:white;border:1px solid #d9e4d8;border-radius:16px;padding:1rem}.metric-grid span,.metric-grid small{display:block;color:#60736c}.metric-grid strong{display:block;font-size:clamp(1.7rem,4vw,2.5rem);color:#173c31;margin:.25rem 0}.dashboard-columns{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}.bars{display:grid;gap:1rem}.bar-row,.student-row,.skill-row{display:grid;grid-template-columns:minmax(120px,1.4fr) minmax(90px,2fr) 3rem;align-items:center;gap:.75rem}.bar-row small,.student-row small,.skill-row small{display:block;color:#6a7c75;margin-top:.2rem}.student-row{width:100%;text-align:left;background:#f7faf7!important;color:#21332f!important;border-color:#dbe7dc!important;padding:.75rem!important}.student-row.active{outline:3px solid #87b99e}.student-row strong,.skill-row strong{font-size:1rem!important;margin:0!important}.track{display:block;height:12px;border-radius:99px;background:#e5ece6;overflow:hidden}.track span,.track i{display:block;height:100%;background:linear-gradient(90deg,#2b795b,#63b878);border-radius:inherit}.track.games span{background:linear-gradient(90deg,#2d6f91,#65b5bb)}.bar-row b,.student-row b,.skill-row b{text-align:right;color:#214b3e}.student-detail{margin-top:1rem;border-color:#9dc3ac}.detail-heading{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}.detail-heading h3{font-size:1.65rem;margin:.2rem 0}.secondary{background:white!important;color:#285f4d!important}.detail-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:1.5rem;margin-top:1.2rem}.error-list,.save-list{list-style:none;margin:0 0 1.4rem;padding:0;display:grid;gap:.5rem}.error-list li,.save-list li{display:flex;justify-content:space-between;align-items:center;gap:1rem;background:#f3f7f3;border-radius:10px;padding:.7rem}.error-list b{background:#f4d9c5;color:#783a1b;border-radius:99px;padding:.15rem .55rem}.save-list small{display:block}.transfer-choice{margin:.5rem 0 1rem}.transfer-choice label{font-weight:700;font-size:.82rem}.copy-button{padding:.4rem .65rem!important;font-size:.78rem}.copy-button.confirm{background:#9b4b24!important;border-color:#7d3718!important}.transfer-message{padding:.65rem;background:#e5f4e8;border-radius:9px}.recent{margin-top:1rem}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:.9rem}th,td{padding:.8rem;border-bottom:1px solid #e1e9e1}th{color:#52665f;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}.notice{background:#fff3d8;padding:.8rem;border-left:4px solid #b77720}.empty{padding:1rem 0}@media(max-width:800px){.filters{grid-template-columns:1fr}.metric-grid{grid-template-columns:repeat(2,1fr)}.dashboard-columns,.detail-grid{grid-template-columns:1fr}.remote-dashboard>header,.detail-heading{flex-direction:column}.bar-row,.student-row,.skill-row{grid-template-columns:1fr 3rem}.track{grid-column:1/3}}
   .visual-summary{display:grid;grid-template-columns:1.2fr 1fr;gap:1rem;margin-top:1rem}.ring-panel{display:flex;align-items:center;gap:1.2rem}.success-ring{width:116px;height:116px;flex:0 0 116px;border-radius:50%;display:grid;place-items:center;position:relative}.success-ring::before{content:"";position:absolute;inset:10px;border-radius:50%;background:white}.success-ring span{position:relative;font-weight:800;font-size:1.35rem;color:#173c31}.ring-panel h3{margin:.25rem 0}.ring-panel small{display:block;color:#718078;margin-top:.65rem;line-height:1.4}.quick-reading h3{margin-bottom:1rem}.reading-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem}.reading-grid div{background:#f3f8f3;border-radius:12px;padding:.7rem}.reading-grid strong,.reading-grid span{display:block}.reading-grid strong{font-size:1.4rem;color:#285f4d}.reading-grid span{font-size:.78rem;color:#60736c;margin-top:.2rem}@media(max-width:800px){.visual-summary{grid-template-columns:1fr}}
   .header-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem}.header-actions .secondary{background:white!important;color:#285f4d!important}.trend-panel{margin-top:1rem}.panel-heading{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}.panel-heading p{font-size:.9rem}.panel-heading small{color:#718078}.trend-chart{height:150px;display:flex;align-items:end;gap:clamp(.3rem,1vw,.8rem);padding:1rem .4rem .2rem;border-bottom:1px solid #dbe7dc}.trend-column{height:100%;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:.35rem;min-width:18px}.trend-column span{width:100%;max-width:34px;min-height:5px;border-radius:7px 7px 0 0;background:linear-gradient(180deg,#63b878,#2b795b)}.trend-column small{font-size:.65rem;color:#718078;writing-mode:vertical-rl;transform:rotate(180deg)}.teacher-summary{background:#eef6ef;border-left:4px solid #5eaa75;padding:.75rem;border-radius:8px;line-height:1.45}.document-list{list-style:none;padding:0;display:grid;gap:.6rem}.document-list li{padding:.7rem;background:#f3f7f3;border-radius:10px}.document-list small{display:block;color:#718078;margin:.2rem 0 .45rem}.document-list pre{white-space:pre-wrap;overflow:auto;max-height:240px;font:inherit;font-size:.84rem;background:white;padding:.6rem;border-radius:7px}.response-detail-panel{margin-top:1rem}.response-detail-panel td{vertical-align:top;max-width:240px;word-break:break-word}@media print{.remote-dashboard>header button,.filters,.transfer-choice,.copy-button,:global(.secondary-zone),:global(.classes-card),.student-detail .document-list{display:none!important}.remote-dashboard{box-shadow:none;border:0}.trend-panel{break-inside:avoid}}
-  .export-help{margin:-.55rem 0 1rem!important;font-size:.82rem;color:#60736c!important}
+
   .correct-response{color:#216443;font-weight:800}.error-response{color:#a34b2b;font-weight:800}
   .vocabulary-status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin:0 0 1rem}.vocabulary-status span{padding:.55rem;background:#eef6ef;border-radius:8px;color:#52665f}.vocabulary-status b{color:#285f4d;margin-right:.25rem}
   .nexus-construction-followup{margin-top:1rem}.student-construction{margin-top:1.2rem}
@@ -453,18 +504,20 @@
   .remote-dashboard::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background-image:radial-gradient(circle,#d9e7ff 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,black,transparent 45%)}
   .remote-dashboard>*{position:relative}.remote-dashboard h2,.remote-dashboard h3,.remote-dashboard h4{color:#f3f7ff}.remote-dashboard p{color:#aebbd4}.eyebrow{color:#73d9ff!important}
   .dashboard-nav{display:flex;gap:.55rem;align-items:center;margin:0 0 1rem;padding:.45rem;border:1px solid #6071ab55;border-radius:15px;background:#090d20aa;backdrop-filter:blur(16px)}
-  .dashboard-nav button,.dashboard-nav a{display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:42px;padding:.65rem .9rem;border:0;border-radius:10px;background:transparent!important;color:#aebbd4!important;text-decoration:none;font-weight:800;cursor:pointer}
-  .dashboard-nav .active{color:white!important;background:linear-gradient(135deg,#6657e8,#258bb5)!important;box-shadow:0 8px 22px #3b4ab755}.dashboard-nav a{margin-left:auto}.dashboard-nav a:hover{background:#ffffff0d!important;color:white!important}
-  .filters{position:sticky;top:.6rem;z-index:4;background:#111831e8;border:1px solid #5d6da855;box-shadow:0 14px 35px #03061570;backdrop-filter:blur(18px)}.filters label{color:#aebbd4}.filters select,.transfer-choice select{background:#090d1f;color:#edf4ff;border-color:#5d70a3}.export-help{color:#8796b5!important}
-  .remote-dashboard button{background:linear-gradient(135deg,#5d50d6,#237fa8);border-color:#7f8bea;color:white;cursor:pointer}.remote-dashboard button:focus-visible,.dashboard-nav a:focus-visible{outline:3px solid #ffd66b;outline-offset:3px}.secondary,.header-actions .secondary{background:#151c38!important;color:#dfe9ff!important;border-color:#596a9d!important}
+  .dashboard-nav button{display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:42px;padding:.65rem .9rem;border:0;border-radius:10px;background:transparent!important;color:#aebbd4!important;text-decoration:none;font-weight:800;cursor:pointer}
+  .dashboard-nav .active{color:white!important;background:linear-gradient(135deg,#6657e8,#258bb5)!important;box-shadow:0 8px 22px #3b4ab755}
+  .filters{position:sticky;top:.6rem;z-index:4;background:#111831e8;border:1px solid #5d6da855;box-shadow:0 14px 35px #03061570;backdrop-filter:blur(18px)}.filters label{color:#aebbd4}.filters select,.transfer-choice select{background:#090d1f;color:#edf4ff;border-color:#5d70a3}
+  .remote-dashboard button{background:linear-gradient(135deg,#5d50d6,#237fa8);border-color:#7f8bea;color:white;cursor:pointer}.remote-dashboard button:focus-visible{outline:3px solid #ffd66b;outline-offset:3px}.secondary,.header-actions .secondary{background:#151c38!important;color:#dfe9ff!important;border-color:#596a9d!important}
   .metric-grid article,.panel,.mission-card,.today-metrics article{background:linear-gradient(150deg,#171e3cdd,#0e142cdd);border:1px solid #52639755;box-shadow:inset 0 1px #ffffff0a,0 16px 32px #03061555}.metric-grid span,.metric-grid small,.bar-row small,.student-row small,.skill-row small{color:#94a2be}.metric-grid strong{color:#f7fbff}
   .today-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}.today-metrics article{padding:1rem;border-radius:16px;animation:rise-in .4s ease-out both}.today-metrics article:nth-child(2){animation-delay:.05s}.today-metrics article:nth-child(3){animation-delay:.1s}.today-metrics article:nth-child(4){animation-delay:.15s}.today-metrics span{color:#8fa0c3;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em}.today-metrics strong{display:block;margin:.35rem 0;color:#f5f8ff;font-size:clamp(1.75rem,4vw,2.55rem)}.today-metrics strong small{font-size:1rem;color:#7d8ca9}.today-metrics p{font-size:.78rem;line-height:1.4}.today-metrics .attention{border-color:#ff9f6b66;background:linear-gradient(150deg,#39203bdd,#12152ddd)}
   .mission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1rem}.mission-card{padding:1.1rem;border-radius:18px;min-height:230px;animation:rise-in .42s .08s ease-out both}.mission-card.priority{border-color:#f68f6c66}.mission-card.encouragements{border-color:#5be2b455}.mission-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}.mission-heading h3{margin:.2rem 0}.mission-heading>span{display:grid;place-items:center;min-width:40px;height:40px;border-radius:12px;background:#ffffff0c;color:white;font-weight:900}.signal-list{display:grid;gap:.45rem;margin-top:.8rem}.signal-list button{width:100%;display:grid;grid-template-columns:12px 1fr auto;align-items:center;gap:.7rem;padding:.7rem;background:#ffffff08!important;border-color:#ffffff0b!important;text-align:left}.signal-list button:hover{transform:translateX(3px);background:#ffffff10!important}.signal-list strong,.signal-list small{display:block}.signal-list small{margin-top:.15rem;color:#92a1bf}.signal-list b{color:#8edaff;font-size:.78rem}.signal-orb{width:10px;height:10px;border-radius:50%;box-shadow:0 0 14px currentColor}.signal-orb.warning{color:#ff936a;background:currentColor}.signal-orb.quiet{color:#8d9bbb;background:currentColor}.signal-orb.success{color:#58dfac;background:currentColor}.calm-state{padding:1.4rem;border:1px dashed #5b6c9d66;border-radius:12px;text-align:center}.data-gauges{margin-top:1rem}.data-gauges>div{height:7px;border-radius:999px;background:#070b1b;overflow:hidden}.data-gauges>div span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#6f5cff,#42c7dc)}.data-gauges p{font-size:.82rem;margin:.35rem 0 .8rem}.data-card>small{display:block;color:#8796b5;line-height:1.45}
   .student-row{background:#111831!important;color:#edf4ff!important;border-color:#4f608f55!important}.student-row.active{outline-color:#68d5e8}.track{background:#080d1f}.track span,.track i{background:linear-gradient(90deg,#735eff,#48d2bd)}.track.games span{background:linear-gradient(90deg,#337fbd,#55d4e2)}.bar-row b,.student-row b,.skill-row b{color:#dfe9ff}.success-ring::before{background:#111831}.success-ring span{color:white}.reading-grid div,.error-list li,.save-list li,.document-list li,.vocabulary-status span{background:#0b1128;color:#dce7fb}.reading-grid strong,.vocabulary-status b{color:#7de0f4}.reading-grid span,.ring-panel small,.panel-heading small,.document-list small{color:#8d9bb7}.teacher-summary{background:#172946;border-left-color:#55d1bc}.transfer-message{background:#193b39}.table-wrap{border:1px solid #42517a55;border-radius:12px}table{color:#dfe8f8}th,td{border-color:#354363}th{color:#8fa0c1}tbody tr:hover{background:#ffffff05}.notice{background:#3e321d;color:#ffe2a4}.correct-response{color:#60e0ad}.error-response{color:#ff9c7c}.document-list pre{background:#070b1b;color:#dce8ff}.trend-chart{border-color:#344263}.trend-column span{background:linear-gradient(180deg,#55d8e0,#6657e8)}
   @keyframes rise-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-  @media(max-width:900px){.today-metrics{grid-template-columns:repeat(2,1fr)}.mission-grid{grid-template-columns:1fr}.dashboard-nav{overflow-x:auto}.dashboard-nav button,.dashboard-nav a{white-space:nowrap}.dashboard-nav a{margin-left:0}}
+  @media(max-width:900px){.today-metrics{grid-template-columns:repeat(2,1fr)}.mission-grid{grid-template-columns:1fr}.dashboard-nav{overflow-x:auto}.dashboard-nav button{white-space:nowrap}}
   @media(max-width:560px){.today-metrics{grid-template-columns:1fr}.dashboard-nav{align-items:stretch}.header-actions{justify-content:flex-start}.signal-list button{grid-template-columns:12px 1fr}.signal-list b{grid-column:2}}
   @media(prefers-reduced-motion:reduce){.response-detail-panel,.today-metrics article,.mission-card{animation:none}.signal-list button:hover{transform:none}}
   .recent :global(.question-card h5),.recent :global(.question-card p),.recent :global(.question-card li strong){white-space:pre-line;line-height:1.6}
   .algebra-review{margin:16px 0;padding:16px;border:1px solid #8395a8;border-radius:14px}.algebra-review summary{font-weight:700;cursor:pointer}
+
+  .filter-title{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:.8rem;color:#f0f5ff}.filter-title strong{font-size:1rem}.filters .reset-button{padding:.45rem .7rem;background:#243657;color:#e3eeff;border-color:#5c7097;font-size:.82rem}.export-menu{margin-left:auto;position:relative;color:#dce7fa}.export-menu summary{list-style:none;cursor:pointer;padding:.7rem .9rem;min-height:42px;border-radius:10px;font-weight:800}.export-menu summary::-webkit-details-marker{display:none}.export-menu[open] div{position:absolute;right:0;top:100%;z-index:6;display:flex;gap:.4rem;padding:.5rem;background:#121b35;border:1px solid #526397;border-radius:10px}.export-menu button{white-space:nowrap}.progress-summary{margin:0 0 1rem;padding:.7rem 1rem;border:1px solid #596a9d;border-radius:10px;background:#1a2442}.progress-summary summary{cursor:pointer;font-weight:700}.progress-summary p{margin:.6rem 0}.activity-path{margin-top:1rem}.path-heading{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.85rem}.path-heading h3{margin:0}.path-heading>span{color:#aebbd4;font-size:.84rem}.path-list{display:grid;gap:.65rem}.path-group{background:#121a33;border:1px solid #51618c;border-radius:13px;overflow:hidden}.path-group>summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;cursor:pointer;padding:.9rem 1rem;min-height:68px}.path-group>summary:hover,.path-group[open]>summary{background:#26365c}.path-main{display:grid;gap:.15rem}.path-main strong{font-size:1rem}.path-main>span{font-size:.85rem;color:#bdc9e1}.path-stats{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.4rem;color:#dae8fb;font-size:.78rem}.path-stats>*{padding:.25rem .45rem;background:#34446b;border-radius:6px;white-space:nowrap}.path-stats time{background:transparent;color:#acbde0}.path-events{padding:.5rem 1rem 1rem;border-top:1px solid #46577e}.path-events>p{font-size:.83rem;margin:.25rem 0 .7rem}.path-event{margin:.5rem 0;padding:.5rem;border:1px solid #46577e;border-radius:9px}.path-event .event-toggle{display:flex;align-items:center;justify-content:space-between;gap:.7rem;width:100%;text-align:left;background:#26365c;color:#f4f8ff}.event-toggle span:last-child{white-space:nowrap;text-decoration:underline}.more-groups{margin-top:1rem}@media(max-width:760px){.path-group>summary,.path-event .event-toggle,.path-heading{display:grid}.path-stats{justify-content:flex-start}.dashboard-nav{overflow:visible;flex-wrap:wrap}.export-menu{margin-left:0}}
 </style>
