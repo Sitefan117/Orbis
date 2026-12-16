@@ -18,6 +18,7 @@
   import {generateMission,missionKey} from './generator';
   import {praiseFor,errorTip,type CoachPose} from './coach';
   import {lessonMission,LESSON_STEPS,voyageScene} from './lessons';
+  import {approachPad}from './pad-motion';
   import { padActions, visiblePads, padCenters, landedPad, type PadAction } from './jump-controls';
   import { stages, mission, transform, equationText, term, numberText, isCorrect, solved, normalizeMissionNotation, ActiveClock, MAX_ATTEMPTS, correctionSteps, type Equation, type Phase, type Mission } from './curriculum';
 
@@ -33,6 +34,8 @@
   let winching=false, padPage=0, jumpConsumed=false;
   let selectedOperator:EquationOperator|null=null;
   let objectStreak=0,objectSupport:boolean|null=null;
+  let autoPad:number|null=null,autoSignature='',autoJumpStarted=false;
+  let reaction:'thumb'|'slip'|null=null,reactionTimer:ReturnType<typeof setTimeout>;
   const touchPointers=new Map<number,string>();
   let demonstration=0, foam=false, optionalTimer=false, elapsed=0, reduced=false;
   let operation:'add'|'x'|'divide'|'multiply'='add', operand=-1;
@@ -59,7 +62,8 @@
   $: workLines=equationWork(steps);
   $: pads=visiblePads(actions,padPage);
   $: centers=padCenters(pads.length);
-  $: jumpInstruction=current.kind==='concept'?'Saute sur ta réponse.':current.kind==='compare'?'Saute sur le bon signe.':current.kind==='number'?'Saute sur le total correct.':current.kind==='build'?'Construis ton expression en sautant.':equation&&solved(equation)?'Vérifie ta solution.':splitChoices?(selectedOperator?'Saute sur la quantité à utiliser.':'Saute sur le signe de l’opération.'):'Choisis tes opérations en sautant.';
+  $: padSignature=`${current.id}:${padPage}:${JSON.stringify(pads)}`;
+  $: jumpInstruction=current.kind==='concept'?'Choisis ta réponse.':current.kind==='compare'?'Choisis le bon signe.':current.kind==='number'?'Choisis le total correct.':current.kind==='build'?'Construis ton expression.':equation&&solved(equation)?'Vérifie ta solution.':splitChoices?(selectedOperator?'Choisis la quantité à utiliser.':'Choisis le signe de l’opération.'):'Choisis tes opérations.';
   $: phaseLabel=phase==='guide'?'Avec le guide':phase==='practice'?'À toi de manœuvrer':'En autonomie';
   $: response=current.kind==='balance' && equation ? equationText(equation) : current.kind==='number' ? String(amount) : pieces.join(' ');
   $: required=phase==='guide'?LESSON_STEPS:phase==='practice'?practiceGoal(stage):testLength(stage);
@@ -81,6 +85,7 @@
     void pending.then(result=>{ if(result.ok && result.synced)saveStatus='Bilan synchronisé avec Orbis'; else if(!result.ok)saveStatus='Bilan à conserver sur cet appareil'; });
   }
   function fresh() {
+    cancelAuto();clearTimeout(reactionTimer);reaction=null;
     objectSupport=null;selectedOperator=null;padPage=0;jump=0;velocity=0;jumpConsumed=false;keys.clear();pieces=[];amount=0;
     if(phase==='guide')question=null;
     else {const generated=generateMission(stage,phase,round,generatorSeed,recentKeys);question=generated.question;round=generated.serial;recentKeys=[...recentKeys,generated.key].slice(-20);}
@@ -94,7 +99,7 @@
     clearTimeout(travelTimer);travel='';map=false;fresh();requestAnimationFrame(()=>window.scrollTo({top:0,behavior:reduced?'auto':'smooth'}));
   }
   function sail(message:string) {
-    clearTimeout(travelTimer);keys.clear();travel=message;
+    clearTimeout(travelTimer);cancelAuto();keys.clear();travel=message;
     travelTimer=setTimeout(()=>travel='',reduced?500:2200);
   }
   function next() {
@@ -121,12 +126,22 @@
     if(previousPhase!==phase)sail(phase==='practice'?'On quitte le port. En route vers les exercices !':'Cap au large. Retrouve le phare dans le brouillard.');
   }
   function retryTest() {testHistory=[];testFinished=false;phaseWins=0;round++;clearTimeout(travelTimer);travel='';fresh();}
+  function cancelAuto() {if(autoJumpStarted)jumpConsumed=true;autoPad=null;autoSignature='';autoJumpStarted=false;}
+  function queuePad(index:number) {
+    if(!ready||map||showDemo||showLog||travel||testFinished||success||revealed||reaction||jump>0||!pads[index])return;
+    if(autoPad===index&&autoSignature===padSignature)return;
+    cancelAuto();keys.clear();touchPointers.clear();autoPad=index;autoSignature=padSignature;
+  }
+  function react(effect:'thumb'|'slip') {
+    cancelAuto();clearTimeout(reactionTimer);keys.clear();touchPointers.clear();jump=0;velocity=0;moving=false;reaction=effect;
+    reactionTimer=setTimeout(()=>reaction=null,effect==='slip'?1150:950);
+  }
   function startJump() {
-    if(!ready||map||showDemo||showLog||travel||testFinished||success||revealed||jump>0)return;
-    velocity=390;jumpConsumed=false;
+    if(!ready||map||showDemo||showLog||travel||testFinished||success||revealed||reaction||jump>0)return;
+    velocity=reduced?140:390;jumpConsumed=false;
   }
   function activatePad(action:PadAction) {
-    if(success||revealed||travel||testFinished)return;
+    if(success||revealed||travel||testFinished||reaction)return;
     if(action.kind==='page'){padPage++;save();return;}
     if(action.kind==='answer'){
       if(current.kind==='number')amount=Number(action.value);else pieces=[action.value!];
@@ -143,7 +158,7 @@
   }
   function touchStart(event:PointerEvent,key:string) {
     event.preventDefault();(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-    touchPointers.set(event.pointerId,key);if(key==='jump')startJump();else keys.add(key);
+    cancelAuto();touchPointers.set(event.pointerId,key);if(key==='jump')startJump();else keys.add(key);
   }
   function touchEnd(event:PointerEvent) {
     const key=touchPointers.get(event.pointerId);touchPointers.delete(event.pointerId);
@@ -151,14 +166,14 @@
     save();
   }
   function validate() {
-    if(success||revealed||attempts.length>=MAX_ATTEMPTS)return;
+    if(success||revealed||reaction||attempts.length>=MAX_ATTEMPTS)return;
     if(splitChoices&&selectedOperator){notice='Choisis un nombre, ou reviens aux signes.';return;}
     const answer=current.kind==='balance'&&equation ? equationText(equation) : current.kind==='number'?String(amount):pieces.join(' ');
     const correct=isCorrect(current,answer,equation??undefined);
     const seconds=clock.take(performance.now());totalSeconds+=seconds;
     attempts=[...attempts,{questionIndex:0,questionId:current.id,skillId:`algebra-stage-${stage}`,category:phaseLabel,prompt:[...current.lines,current.meaning,current.display??'',current.instruction].filter(Boolean).join('\n'),response:answer||'(aucune cargaison)',expected:current.expected,correct,attempts:attempts.length+1,hintsUsed:hints,attemptDurationSeconds:Number(seconds.toFixed(3)),durationSeconds:Number(seconds.toFixed(3))}];
-    if(correct){success=true;lastPraise=praiseFor(lastPraise);coachPose=Math.random()<.5?'praise':'clap';notice=phase==='solo'&&hints>0?lastPraise+' Réussi avec aide.':lastPraise;flush();}
-    else{resource=Math.max(0,resource-1);foam=true;setTimeout(()=>foam=false,1800);coachPose='think';notice='Pas encore. '+errorTip(stage);if(resource===0)resource=3;}
+    if(correct){success=true;react('thumb');lastPraise=praiseFor(lastPraise);coachPose=Math.random()<.5?'praise':'clap';notice=phase==='solo'&&hints>0?lastPraise+' Réussi avec aide.':lastPraise;flush();}
+    else{react('slip');resource=Math.max(0,resource-1);foam=true;setTimeout(()=>foam=false,1800);coachPose='think';notice='Pas encore. '+errorTip(stage);if(resource===0)resource=3;}
     if(!correct&&attempts.length>=MAX_ATTEMPTS){
       revealed=true;hints++;keys.clear();moving=false;
       coachPose='explain';notice='Regardons le corrigé ensemble.';
@@ -182,7 +197,7 @@
     pieces=pieces.slice(0,-1);notice='Pièce effacée.';save();
   }
   function confirmAnswer() {
-    if(!ready||map||showDemo||showLog||travel||testFinished)return;
+    if(!ready||map||showDemo||showLog||travel||testFinished||autoPad!==null||reaction==='slip')return;
     if(success||revealed){next();return;}
     if(current.kind!=='build'&&current.kind!=='balance')return;
     if(current.kind==='build'&&!pieces.length){notice='Construis ton expression en sautant sur les pièces.';return;}
@@ -195,18 +210,19 @@
     if(event.key==='Escape'&&splitChoices&&selectedOperator&&!map&&!showDemo&&!showLog){event.preventDefault();selectedOperator=null;padPage=0;notice='';save();return;}
     if(ready&&!map&&!showDemo&&!showLog&&!testFinished){
       const target=event.target as HTMLElement;
-      const menu=target.closest('button,a')&&!target.closest('.touch-controls,.edit-controls,.feedback');
+      const menu=target.closest('button,a')&&!target.closest('.touch-controls,.edit-controls,.feedback')&&!((success||revealed)&&target.closest('.answer-pad'));
       if(event.key==='Enter'&&!menu){event.preventDefault();if(!event.repeat)confirmAnswer();return;}
       if((event.key==='Backspace'||event.key==='Delete')&&current.kind==='build'&&!menu){event.preventDefault();if(!event.repeat)erasePiece();return;}
     }
     if(event.key===' '&&(event.target as HTMLElement)?.closest('button,a'))return;
     if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(event.key))event.preventDefault();
+    if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(event.key))cancelAuto();
     keys.add(event.key);
     if((event.key===' '||event.key==='ArrowUp')&&!event.repeat)startJump();
   }
-  function pause() {if(!clock)return;clock.visible(!document.hidden&&!map&&!showDemo&&!showLog&&!travel&&!testFinished&&!success&&!revealed,performance.now());if(document.hidden){keys.clear();save();}}
+  function pause() {if(!clock)return;clock.visible(!document.hidden&&!map&&!showDemo&&!showLog&&!travel&&!testFinished&&!success&&!revealed&&!reaction,performance.now());if(document.hidden){cancelAuto();keys.clear();save();}}
   function leave() {flush();save();}
-  function resetBoard() {if(success||revealed)return;selectedOperator=null;const before=equation?equationText(equation):'';equation=current.equation?{...current.equation}:null;if(equation)steps=[...steps,`${before} → ${equationText(equation)} (Retour à l’équation de départ)`];else steps=[];pieces=[];amount=0;padPage=0;save();}
+  function resetBoard() {if(success||revealed||reaction)return;cancelAuto();selectedOperator=null;const before=equation?equationText(equation):'';equation=current.equation?{...current.equation}:null;if(equation)steps=[...steps,`${before} → ${equationText(equation)} (Retour à l’équation de départ)`];else steps=[];pieces=[];amount=0;padPage=0;save();}
   onMount(()=>{
     student=getStudentName();service=createGameProgressService<Save>(student,'maree_x');reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     let cancelled=false,legacyGuide=false;
@@ -222,28 +238,37 @@
     let last=performance.now(),saveMovement=0;
     const frame=(now:number)=>{
       const dt=Math.min(.04,(now-last)/1000);last=now;
-      if(ready&&!map&&!showDemo&&!showLog&&!travel&&!testFinished&&!success&&!revealed&&!document.hidden){
-        let step=keys.has('ArrowRight')?1:keys.has('ArrowLeft')?-1:0;
-        moving=step!==0;if(step){position=Math.max(7,Math.min(90,position+step*23*dt));direction=step;saveMovement+=dt;if(saveMovement>1){saveMovement=0;save();}}
+      if(ready&&!map&&!showDemo&&!showLog&&!travel&&!testFinished&&!success&&!revealed&&!reaction&&!document.hidden){
+        if(autoPad!==null&&autoSignature!==padSignature)cancelAuto();
+        if(autoPad!==null){
+          if(!autoJumpStarted){
+            const move=approachPad(position,centers[autoPad],dt);position=move.position;direction=move.direction;moving=move.moving;
+            if(move.arrived){startJump();autoJumpStarted=true;}
+          }else moving=false;
+        }else{
+          const step=keys.has('ArrowRight')?1:keys.has('ArrowLeft')?-1:0;
+          moving=step!==0;if(step){position=Math.max(7,Math.min(90,position+step*23*dt));direction=step;}
+        }
+        if(moving){saveMovement+=dt;if(saveMovement>1){saveMovement=0;save();}}
         if(jump>0||velocity>0){
           const previous=jump;velocity-=1400*dt;jump=Math.max(0,jump+velocity*dt);
           const index=landedPad(previous,jump,velocity,position,pads.length);
-          if(index>=0&&!jumpConsumed){jumpConsumed=true;activatePad(pads[index]);}
+          if(index>=0&&!jumpConsumed){const action=pads[index];jumpConsumed=true;cancelAuto();activatePad(action);}
           if(jump===0)velocity=0;
         }
-      }else moving=false;
+      }else{moving=false;cancelAuto();}
       raf=requestAnimationFrame(frame);
     };
     raf=requestAnimationFrame(frame);clockInterval=setInterval(()=>{if(ready&&!document.hidden&&!success&&!revealed)elapsed=Math.round(totalSeconds+clock.elapsed/1000+(clock.active?(performance.now()-clock.last)/1000:0));},1000);
     window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);window.addEventListener('blur',blur);document.addEventListener('visibilitychange',pause);window.addEventListener('pagehide',leave);
-    return ()=>{cancelled=true;clearTimeout(travelTimer);leave();cancelAnimationFrame(raf);clearInterval(clockInterval);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',pause);window.removeEventListener('pagehide',leave);};
+    return ()=>{cancelled=true;clearTimeout(reactionTimer);clearTimeout(travelTimer);leave();cancelAnimationFrame(raf);clearInterval(clockInterval);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',pause);window.removeEventListener('pagehide',leave);};
   });
-  $: if(ready&&clock)clock.visible(!document.hidden&&!map&&!showDemo&&!showLog&&!travel&&!testFinished&&!success&&!revealed,performance.now());
+  $: if(ready&&clock)clock.visible(!document.hidden&&!map&&!showDemo&&!showLog&&!travel&&!testFinished&&!success&&!revealed&&!reaction,performance.now());
   function keyup(e:KeyboardEvent){keys.delete(e.key);}
-  function blur(){keys.clear();touchPointers.clear();}
+  function blur(){cancelAuto();keys.clear();touchPointers.clear();}
 </script>
 
-<svelte:head><link rel="stylesheet" href={`${base}/jeux/maree-x/fonts/fonts.css`}/><title>Marée X — Le remorqueur des inconnues</title><meta name="description" content="Une aventure d’algèbre en pâte à modeler. Manipule les cargaisons, équilibre les pontons et apprends à résoudre des équations." /></svelte:head>
+<svelte:head><link rel="preload" as="image" href={`${base}/jeux/maree-x/crew-thumb.png`}/><link rel="stylesheet" href={`${base}/jeux/maree-x/fonts/fonts.css`}/><title>Marée X — Le remorqueur des inconnues</title><meta name="description" content="Une aventure d’algèbre en pâte à modeler. Manipule les cargaisons, équilibre les pontons et apprends à résoudre des équations." /></svelte:head>
 
 <main class="ocean" class:reduced style={`--clay-texture:url('${base}/jeux/maree-x/ui-clay.jpg')`}>
   <header>
@@ -284,7 +309,7 @@
       {#if splitChoices}<p class="choice-intro">Choisis le signe, puis la quantité.<br/>Le geste agit sur les deux côtés.</p>{/if}
       <div class="help-row"><button onclick={toggleObjects} aria-pressed={objectsVisible}>{objectsVisible?'Masquer les objets':'Voir les objets'}</button><button onclick={hint} disabled={success||revealed}>{showHint?'Fermer l’indice':'Un indice'}</button><button onclick={demo} disabled={success||revealed}>Voir le geste</button></div>
       {#if showHint}<p class="hint">{hintText}</p>{/if}
-      <details class="command-help"><summary>Commandes</summary><p>← → marcher · Espace ou ↑ sauter.<br/>Entrée : vérifier ou continuer.<br/>Retour arrière : effacer une pièce.</p><p>Tablette : maintiens une flèche et touche Sauter avec l’autre doigt.</p></details>
+      <details class="command-help"><summary>Commandes</summary><p>← → marcher · Espace ou ↑ sauter.<br/>Entrée : vérifier ou continuer.<br/>Retour arrière : effacer une pièce.</p><p>Clique ou touche une réponse : le personnage y va et saute.</p><p>Tablette : maintiens une flèche et touche Sauter avec l’autre doigt.</p></details>
     </aside>
     <section class="vessel" aria-label="Le pont du remorqueur">
       <section class="workspace" aria-label="Données de la mission">
@@ -316,14 +341,14 @@
           {:else}<span class:active={!selectedOperator}>Signe</span><span aria-hidden="true">→</span><span class:active={Boolean(selectedOperator)}>Quantité</span><strong class="pending-operation">{selectedOperator?`${selectedOperator} ?`:'?'}</strong>{/if}
         </div>
       {/if}
-      <div class="scene" style={`--deck:url('${base}/jeux/maree-x/${sceneName}.jpg');--crew:url('${base}/jeux/maree-x/crew.png');--walk:url('${base}/jeux/maree-x/crew-walk-v2.png')`}>
+      <div class="scene" style={`--deck:url('${base}/jeux/maree-x/${sceneName}.jpg');--crew:url('${base}/jeux/maree-x/crew.png');--walk:url('${base}/jeux/maree-x/crew-walk-v2.png');--thumb:url('${base}/jeux/maree-x/crew-thumb.png')`}>
         {#each ['harbor','coast','fog'] as view}<img class="scenery" class:visible-scene={sceneName===view} src={`${base}/jeux/maree-x/${view}.jpg`} alt="" aria-hidden="true"/>{/each}
         <div class="sea-glimmer"></div>
         {#if phase==='solo'}<div class="fog-veil" style={`opacity:${.45*(1-voyageProgress)}`}></div><div class="return-beacon" style={`left:${sceneName==='fog'?75:sceneName==='coast'?76:78}%;top:${sceneName==='fog'?31:sceneName==='coast'?28:20}%;transform:scale(${.6+voyageProgress*.7});opacity:${.4+voyageProgress*.6}`} aria-hidden="true"><span class="beacon-light"></span></div>{/if}
         {#if travel}<div class="travel-banner" role="status"><span class="sailing-boat" aria-hidden="true"><svg width="64" height="42" viewBox="0 0 90 60"><path d="M6 36 H83 L73 53 Q43 62 15 51Z" fill="#377d7d" stroke="#395451" stroke-width="3"/><path d="M21 16 H56 V36 H21Z" fill="#d58b4d" stroke="#835b3b" stroke-width="3"/><path d="M29 9 H40 V17 H29Z" fill="#594e42"/><rect x="29" y="22" width="16" height="9" rx="3" fill="#bde0df"/><path d="M5 55 Q20 50 34 55 T65 55 T88 55" fill="none" stroke="#8ebbc0" stroke-width="3"/></svg></span><strong>{travel}</strong><button onclick={()=>{clearTimeout(travelTimer);travel='';}}>Continuer</button></div>{/if}
-        {#each pads as pad,i}<div class="answer-pad" class:action-pad={pad.kind!=='answer'&&pad.kind!=='piece'} style={`left:${centers[i]}%`} data-pad-kind={pad.kind}><span>{pad.label}</span></div>{/each}
-        <div class="character" class:winching={winching} class:walk={moving&&!reduced} class:jump={jump>0} class:celebrate={success} style={`left:${position}%;bottom:calc(38% + ${jump}px);transform:translateX(-50%) scaleX(${direction});`}><div class="sprite"></div></div>
-        {#if foam}<div class="foam" aria-hidden="true">🫧 🦀 🫧</div>{/if}
+        {#each pads as pad,i}<button type="button" class="answer-pad" class:targeted={autoPad===i} class:action-pad={pad.kind!=='answer'&&pad.kind!=='piece'} style={`left:${centers[i]}%`} data-pad-kind={pad.kind} onclick={()=>queuePad(i)} disabled={success||revealed||Boolean(travel)||testFinished||Boolean(reaction)} aria-label={`Aller et sauter sur ${pad.label}`}><span>{pad.label}</span></button>{/each}
+        <div class="character" class:winching={winching} class:walk={moving&&!reduced} class:jump={jump>0} class:celebrate={success} class:thumb={reaction==='thumb'} class:slip={reaction==='slip'} style={`left:${position}%;bottom:calc(38% + ${jump}px);transform:translateX(-50%) scaleX(${direction});`}><div class="character-motion"><div class="sprite"></div></div></div>
+        {#if foam}<div class="foam" aria-hidden="true"><span></span><span></span><span></span></div>{/if}
 
       </div>
       {#if current.kind==='build'}<div class="deck-answer" aria-label="Expression construite">{#each pieces as piece}<span class="piece">{piece}</span>{/each}{#if !pieces.length}<span>Ton expression</span>{/if}</div>{/if}
@@ -334,9 +359,9 @@
       </div>
       {#if current.kind==='build'||current.kind==='balance'}
         <div class="edit-controls" aria-label="Corriger et vérifier">
-          {#if current.kind==='build'}<button aria-label="Effacer la dernière pièce" onclick={erasePiece} disabled={success||revealed||!pieces.length}>Effacer ⌫</button>{/if}
-          <button onclick={resetBoard} disabled={success||revealed}>Recommencer</button>
-          <button class="primary" onclick={confirmAnswer} disabled={success||revealed||(current.kind==='build'&&!pieces.length)}>Vérifier ↵</button>
+          {#if current.kind==='build'}<button aria-label="Effacer la dernière pièce" onclick={erasePiece} disabled={success||revealed||Boolean(reaction)||!pieces.length}>Effacer ⌫</button>{/if}
+          <button onclick={resetBoard} disabled={success||revealed||Boolean(reaction)}>Recommencer</button>
+          <button class="primary" onclick={confirmAnswer} disabled={success||revealed||Boolean(reaction)||autoPad!==null||(current.kind==='build'&&!pieces.length)}>Vérifier ↵</button>
         </div>
       {/if}
       <p class="attempt-budget">{Math.min(attempts.length,MAX_ATTEMPTS)}/{MAX_ATTEMPTS} essais</p>
@@ -380,4 +405,8 @@
 .symbolic-data{display:block;min-width:0;width:100%;font-size:22px;overflow-wrap:anywhere;text-align:left}
 .operation-choice{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:12px 0;padding:10px 16px;background:#f7e9c9;border:2px solid #9e784f;border-radius:18px 24px 17px 20px}.operation-choice .active{font-weight:700;border-bottom:3px solid #5c8272}.pending-operation{margin-left:auto;min-width:65px;font-size:24px}.choice-intro{font-size:14px;border-left:3px solid #648d78;padding-left:10px}
 .equation-work{margin:14px 0 0;padding:14px 18px;background:#fff2d7;border:2px solid #c3a278;border-radius:18px 24px 17px 20px}.equation-work h3{margin:0 0 10px;font-size:21px}.work-start{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.work-start>span{font-size:13px;color:#67513d}.work-start strong,.work-result{font-family:'Andika',sans-serif;font-size:23px;font-weight:700}.work-step{border-top:1px solid #c9b28b;margin-top:12px;padding-top:10px}.work-step p{margin:4px 0;overflow-wrap:anywhere}.work-action{font-size:14px;color:#654b31}.work-expanded{font-size:18px}.work-result{padding-left:12px;border-left:4px solid #5c8272}@media(max-width:600px){.equation-work{padding:12px}.work-expanded{font-size:15px}.work-start strong,.work-result{font-size:20px}}
+
+
+.foam{display:flex;align-items:center;gap:14px}.foam span{display:block;width:28px;height:28px;background:radial-gradient(circle at 30% 25%,#f2ffffe8,#a6d9d077 45%,#7baeb733);border:2px solid #d5f7edaa;border-radius:48% 52% 46% 54%;box-shadow:inset -3px -3px 4px #6b9b9f55,inset 2px 2px 3px #ffffff99}.foam span:nth-child(2){width:18px;height:18px}.foam span:nth-child(3){width:35px;height:35px}
+.scene button.answer-pad{pointer-events:auto;cursor:pointer;touch-action:manipulation;user-select:none;min-height:48px;padding:3px;letter-spacing:normal}.scene button.answer-pad:disabled{opacity:1;cursor:default}.scene button.answer-pad.targeted{outline:4px solid #fff4bc;outline-offset:3px}.scene button.answer-pad:hover:enabled{filter:brightness(1.08)}.scene button.answer-pad:focus-visible{outline:4px solid #f47e45;outline-offset:4px}.character-motion{width:100%;height:100%;transform-origin:50% 90%}.character.celebrate .sprite{background-image:var(--thumb);background-size:contain;background-position:center;background-repeat:no-repeat;filter:drop-shadow(3px 4px 1px #23434c44)}.character.thumb .character-motion{animation:thumb-bounce .95s ease-out both}.character.slip .character-motion{animation:slip-fall 1.15s ease-in-out both}.character.slip .sprite{background-image:var(--crew);background-size:300% 200%;background-position:0 100%;animation:none}@keyframes thumb-bounce{0%{transform:translateY(0) scale(.98)}30%{transform:translateY(-13px) scale(1.04)}60%{transform:translateY(0) scale(1)}80%{transform:translateY(-3px)}100%{transform:translateY(0)}}@keyframes slip-fall{0%{transform:translate(0,0) rotate(0)}18%{transform:translate(17px,0) rotate(-13deg)}46%{transform:translate(39px,18px) rotate(72deg)}64%{transform:translate(42px,23px) rotate(78deg)}80%{transform:translate(18px,7px) rotate(24deg)}100%{transform:translate(0,0) rotate(0)}}
 </style>

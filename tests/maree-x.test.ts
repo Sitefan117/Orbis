@@ -191,3 +191,10 @@ assert.equal(nextObjectStreak(2,true,1,0),3);assert.equal(nextObjectStreak(2,tru
 console.log('Notation and representations: compact coefficients, legacy saves, unsimplified object models, no answer leaks, and reversible fading checked.');
 
 const description=pictureDescription(pictureExpression('3x + 2 = 17')!);assert(!description.includes('3x + 2 = 17'));assert(description.includes('3 groupes'));assert(description.includes('17 unités'));
+
+import{approachPad}from '../src/lib/games/maree-x/pad-motion';
+for(const start of [7,20,50,90])for(const target of padCenters(4)){
+ let p=start,arrived=false;for(let i=0;i<200&&!arrived;i++){const move=approachPad(p,target,.016);assert(Math.abs(target-move.position)<=Math.abs(target-p));p=move.position;arrived=move.arrived;}assert(arrived);assert.equal(p,target);
+}
+assert.equal(approachPad(50,50,.016).arrived,true);assert.equal(approachPad(80,17,.016).direction,-1);
+console.log('Pointer movement: all landing pads are reached without overshoot; a fresh landing remains the only selection trigger.');

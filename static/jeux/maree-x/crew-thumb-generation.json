@@ -1,0 +1,7 @@
+{
+  "tool": "image_gen intégré",
+  "mode": "édition avec référence",
+  "reference": "crew.png",
+  "output": "crew-thumb.png",
+  "prompt": "Use case: identity-preserve. Edit target: the attached sprite sheet of the clay ocean sailor, used only as character identity reference. Create ONE single full-body transparent game sprite of EXACTLY the same young sailor: medium brown skin, curly dark brown hair tied low, orange knitted beanie, cream scarf, dark charcoal shirt, teal green bib overalls with a small coil of rope on the hip, heavy dark boots. Same tactile handmade modelling-clay stop-motion style, same face, warm soft studio light, same proportions. Pose: standing balanced on both feet at the bottom, three-quarter view facing RIGHT, smiling warmly, their visible right hand raised at chest/shoulder height giving ONE very clearly recognizable THUMBS UP, thumb vertical, four curled fingers. The other hand rests naturally at their side. Entire character visible, boots not cut off, centered, ample transparent margin. Do not copy the whole sprite sheet. Output ONE character only, no panels, no grid, no props, no background, no floor, no shadow outside the character, no text, no watermark. Actual transparent alpha background."
+}
