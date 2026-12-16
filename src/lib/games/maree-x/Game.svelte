@@ -133,7 +133,7 @@
     cancelAuto();keys.clear();touchPointers.clear();autoPad=index;autoSignature=padSignature;
   }
   function react(effect:'thumb'|'slip') {
-    cancelAuto();clearTimeout(reactionTimer);keys.clear();touchPointers.clear();jump=0;velocity=0;moving=false;reaction=effect;
+    cancelAuto();clearTimeout(reactionTimer);keys.clear();touchPointers.clear();jump=0;velocity=0;moving=false;winching=false;reaction=effect;
     reactionTimer=setTimeout(()=>reaction=null,effect==='slip'?1150:950);
   }
   function startJump() {
