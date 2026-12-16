@@ -24,6 +24,7 @@ export const coursePaths = {
     aideMemoire: '/cours/maths/geometrie/aide-memoire.html'
   },
   french: {
+    grammarWorkshop: '/cours/francais/grammatelier/index.html',
     grammar: '/cours/francais/grammaire/atelier-des-phrases.html',
     grammarWorkbook: '/cours/francais/grammaire/cahier-des-phrases.html',
     grammarAnswers: '/cours/francais/grammaire/corrige-des-phrases.html'

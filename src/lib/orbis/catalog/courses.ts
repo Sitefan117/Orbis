@@ -27,6 +27,17 @@ export interface CourseEntry extends CatalogDates {
 // Chaque entrée donne le titre, la matière, le chemin publié et, si utile, le jeu associé.
 export const courses: CourseEntry[] = [
   {
+    id: 'grammatelier',
+    releaseDate: '2026-12-16',
+    grades: { from: 7, to: 9 },
+    title: 'Gramm’Atelier',
+    subject: 'Français', domain: 'Grammaire', status: 'prototype',
+    description: 'Deux thèmes et trois compétences : séances en ligne, fiches et corrigés de grammaire.',
+    level: 'Prototype · compétences', startingGrade: 7, duration: 'À ton rythme',
+    isInteractive: true, href: coursePaths.french.grammarWorkshop
+  },
+
+  {
     id: 'calcul-mental-atelier',
     releaseDate: '2026-11-04',
     updatedDate: '2026-11-30',
