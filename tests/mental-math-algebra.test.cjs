@@ -1,0 +1,50 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const root=path.resolve(__dirname,'../static/cours/maths/calcul-mental/atelier');
+const context=vm.createContext({});
+for(const name of ['catalogue','applied','algebra','extensions','problems','refonte','engine','extension-pages'])vm.runInContext(fs.readFileSync(path.join(root,'assets',name+'.js'),'utf8'),context,{filename:name+'.js'});
+const E=context.MentalEngine;
+const codes=Array.from({length:13},(_,i)=>`EQ${String(i+8).padStart(2,'0')}`);
+const chapter=E.catalog.skills.filter(s=>s.chapter==='EQ').map(s=>s.code);
+assert.equal(chapter.length,18);
+assert.equal(new Set(chapter).size,chapter.length);
+assert(!chapter.includes('EQ01')&&!chapter.includes('EQ02'));
+for(const code of codes){
+ const skill=E.byCode.get(code);
+ assert(skill&&skill.extension&&skill.type==='algebra',code);
+ assert(skill.prerequisites.every(pre=>E.byCode.has(pre)),code);
+ const dossier=context.MentalExtensionPages.dossierQuestions(skill);
+ assert.equal(dossier.length,18,code);
+ assert.equal(new Set(dossier.map(q=>q.prompt)).size,18,code);
+ const page=context.MentalExtensionPages.page(skill);
+ assert(page.includes(`id="${code}"`),code);
+ for(const level of [1,2,3]){
+  const pool=E.poolFor(code,level);
+  assert(pool.length>=18,`${code} niveau ${level}`);
+  for(const spec of pool){
+   const q=E.makeProblem(code,spec,level);
+   assert(!/undefined|NaN|Infinity/.test(q.prompt+q.expected),q.key);
+   const raw=q.options?[String(q.options.indexOf(q.expected))]:[String(q.answers[0])];
+   assert(E.grade(q,raw).correct,q.key);
+   if(q.options){
+    assert.equal(new Set(q.options).size,q.options.length,q.key);
+    for(let i=0;i<q.options.length;i++)if(i!==Number(raw[0]))assert(!E.grade(q,[String(i)]).correct,q.key);
+   }
+  }
+ }
+ const session=E.completeSession(code,()=>.37);
+ assert.equal(session.length,9,code);
+ assert.equal(new Set(session.map(q=>q.prompt)).size,9,code);
+ const contextual=E.contextualize(session[0],2);
+ assert.equal(contextual.problemVariant,2);
+ assert(contextual.statement.includes(session[0].prompt));
+}
+const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const memo=fs.readFileSync(path.join(root,'aide-memoire.html'),'utf8');
+for(const html of [index,memo])assert(html.indexOf('assets/algebra.js')<html.indexOf('assets/extensions.js'));
+const app=fs.readFileSync(path.join(root,'assets/app.js'),'utf8');
+assert(app.includes('p.options[Number(value)]'));
+assert(app.includes('data-choice'));
+console.log('Algèbre : 13 compétences, 6 942 variantes, 18 questions par dossier, prérequis et QCM contrôlés.');

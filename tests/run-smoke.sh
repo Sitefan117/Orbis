@@ -34,6 +34,7 @@ bash tests/run-conju-lab-smoke.sh
 
 node tests/mental-math-workshop.test.cjs
 node tests/mental-math-refonte.test.cjs
+node tests/mental-math-algebra.test.cjs
 node tests/mental-math-problems.test.cjs
 node --import tsx tests/mental-math-tracking.test.ts
 node --import tsx tests/shift-task-generator.test.ts

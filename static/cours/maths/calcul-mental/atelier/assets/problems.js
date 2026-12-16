@@ -190,6 +190,7 @@
  }
  function contextualize(p,index=variantIndex(p)){
   const i=((index%count)+count)%count,f=p.family,{a,b}=p;
+  if(p.kind==='algebra')return result(p,i,p.contexts[i]);
   if(p.kind==='conversion')return conversion(p,i);
   if(p.kind==='geometry')return geometry(p,i);
   if(p.kind==='equation')return equation(p,i);

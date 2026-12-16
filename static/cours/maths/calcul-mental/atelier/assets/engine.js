@@ -5,8 +5,10 @@ const catalog=typeof module!=='undefined'&&module.exports?require('./catalogue.j
 const extensions=typeof module!=='undefined'&&module.exports?require('./extensions.js'):g.MentalExtensions;
 const problems=typeof module!=='undefined'&&module.exports?require('./problems.js'):g.MentalProblems;
 const refonte=typeof module!=='undefined'&&module.exports?require('./refonte.js'):g.MentalRefonte;
+const algebra=typeof module!=='undefined'&&module.exports?require('./algebra.js'):g.MentalAlgebra;
 extensions.extend(catalog);
 refonte.register(catalog);
+algebra.register(catalog);
 const byCode=new Map(catalog.skills.map(s=>[s.code,s]));
 const printLimit=1000;
 const cache=new Map();
@@ -433,6 +435,7 @@ function hints(p){
  if(p.kind==='geometry')return ['Repère les mesures utiles sur le plan.',p.model,'Écris une opération ou découpe le plan en figures connues, puis vérifie l’unité demandée.'];
  if(p.kind==='conversion')return ['Repère l’unité de départ et celle demandée.','Cherche le lien entre les deux unités.','Décide si tu regroupes ou si tu comptes de plus petites unités. Pour les durées mixtes, traite les heures et les minutes séparément.'];
  if(p.kind==='equation')return ['Quel nombre cherches-tu ?',p.model,'Isole les termes en x, puis vérifie ta valeur en la remplaçant dans l’égalité.'];
+ if(p.kind==='algebra')return ['Repère ce que représente x et les quantités connues.',p.model,'Vérifie ton choix avec les objets ou dans l’égalité.'];
  return ['Relis ce qu’il faut trouver.',`Essaie la méthode « ${skill.method1} ».`,'Effectue le calcul, puis vérifie si ta réponse est plausible.'];
 }
 function includeProblems(questions){

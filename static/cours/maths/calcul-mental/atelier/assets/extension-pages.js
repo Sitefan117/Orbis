@@ -40,7 +40,7 @@
   const practice=questions.filter(p=>p.phase==='practice'), validation=questions.filter(p=>p.phase==='validation');
   const used=new Set(questions.map(p=>p.key));
   const example=s.type==='geometry'&&E.poolFor(s.code,1).map(spec=>E.makeProblem(s.code,spec,1)).find(p=>!used.has(p.key));
-  const list=items=>`<ul>${items.map(p=>`<li${p.statement||p.figure?' class="wide-question"':''}><strong>${esc(p.statement||p.prompt)}</strong>${p.figure||''}<div class="paper-answers">${p.labels.map(l=>`<span>${esc(l)} : <i class="paper-blank"></i></span>`).join('')}</div><div class="paper-work"></div></li>`).join('')}</ul>`;
+  const list=items=>`<ul>${items.map(p=>`<li${p.statement||p.figure?' class="wide-question"':''}><strong>${esc(p.statement||p.prompt)}</strong>${p.figure||''}${p.options?`<div class="algebra-print-options">${p.options.map((choice,i)=>`<span>${'ABC'[i]}. ${esc(choice)}</span>`).join('')}</div>`:''}<div class="paper-answers">${p.labels.map(l=>`<span>${esc(l)} : <i class="paper-blank"></i></span>`).join('')}</div><div class="paper-work"></div></li>`).join('')}</ul>`;
   const key=items=>`<ul>${items.map(p=>`<li><strong>${esc(p.statement||p.prompt)} → ${esc(p.expected)}</strong>${p.figure||''}<ul>${E.strategy(p).steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ul></li>`).join('')}</ul>`;
   const title=`<span class="code">${s.code}</span> ${esc(s.title)}`;
   const requirements=s.prerequisites.length?`<p>À travailler avant : ${s.prerequisites.map(code=>`<a href="aide-memoire.html#${code}">${code}</a>`).join(', ')}.</p>`:'';

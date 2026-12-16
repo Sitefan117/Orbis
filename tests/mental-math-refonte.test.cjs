@@ -4,12 +4,12 @@ const path=require('node:path');
 const vm=require('node:vm');
 const root=path.resolve(__dirname,'../static/cours/maths/calcul-mental/atelier');
 const context=vm.createContext({});
-for(const name of ['catalogue','applied','extensions','problems','refonte','engine','extension-pages']){
+for(const name of ['catalogue','applied','algebra','extensions','problems','refonte','engine','extension-pages']){
  vm.runInContext(fs.readFileSync(path.join(root,'assets',name+'.js'),'utf8'),context,{filename:name+'.js'});
 }
 const E=context.MentalEngine,R=context.MentalRefonte;
 assert.equal(R.rows.length,44);
-assert.equal(E.catalog.skills.length,113);
+assert.equal(E.catalog.skills.length,126);
 assert.equal(E.catalog.archivedSkills.length,26);
 assert(E.byCode.has('PC09'));
 assert(!E.byCode.has('PC12'));
@@ -76,4 +76,4 @@ assert(app.includes('Méga défi !'));
 assert(app.includes('session.megaQuestions'));
 assert(app.includes('ordered.map((q,i)=>'));
 assert(fs.readFileSync(path.join(root,'assets/worksheet.css'),'utf8').includes('break-inside: avoid-page'));
-console.log('Refonte et Méga défi : 113 compétences actives, 26 historiques, générateurs et fiches contrôlés.');
+console.log(`Refonte et Méga défi : ${E.catalog.skills.length} compétences actives, ${E.catalog.archivedSkills.length} historiques, générateurs et fiches contrôlés.`);

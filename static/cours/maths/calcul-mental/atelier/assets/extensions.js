@@ -1,6 +1,7 @@
 (function (g) {
  'use strict';
  const applied=typeof module!=='undefined'&&module.exports?require('./applied.js'):g.MentalApplied;
+ const algebra=typeof module!=='undefined'&&module.exports?require('./algebra.js'):g.MentalAlgebra;
 
  const chapters = [
   {prefix:'FR', title:'Calculs avec des fractions'},
@@ -114,6 +115,7 @@
  const fmt=n=>String(Math.round(n*10000)/10000).replace('.',',');
  const signed=n=>n<0?`(−${-n})`:String(n);
  function pool(s,level){
+  if(s.type==='algebra')return algebra.pool(s,level);
   if(['conversion','equation','geometry'].includes(s.type))return applied.pool({...s,code:s.sourceCode||s.code},['inverse','mixedDuration','distantArea','otherCompound'].includes(s.variant)&&level===1?2:level);
   if(['unrelated','composed','parenSub','negativeAdd','negativeSub'].includes(s.variant)&&level===1)level=2;
   const out=[];
@@ -180,6 +182,7 @@
   return out;
  }
  function question(s,spec,level){
+  if(s.type==='algebra')return algebra.question(s,spec,level);
   if(['conversion','equation','geometry'].includes(s.type)){
    const result=applied.question({...s,code:s.sourceCode||s.code},spec,level);
    return {...result,code:s.code,key:`${s.code}:${JSON.stringify(spec)}`};
