@@ -268,7 +268,7 @@
   function blur(){cancelAuto();keys.clear();touchPointers.clear();}
 </script>
 
-<svelte:head><link rel="preload" as="image" href={`${base}/jeux/maree-x/crew-thumb.png`}/><link rel="stylesheet" href={`${base}/jeux/maree-x/fonts/fonts.css`}/><title>Marée X — Le remorqueur des inconnues</title><meta name="description" content="Une aventure d’algèbre en pâte à modeler. Manipule les cargaisons, équilibre les pontons et apprends à résoudre des équations." /></svelte:head>
+<svelte:head><link rel="preload" as="image" href={`${base}/jeux/maree-x/crew-cutout-v3.png`}/><link rel="preload" as="image" href={`${base}/jeux/maree-x/crew-walk-cutout-v3.png`}/><link rel="preload" as="image" href={`${base}/jeux/maree-x/crew-thumb.png`}/><link rel="stylesheet" href={`${base}/jeux/maree-x/fonts/fonts.css`}/><title>Marée X — Le remorqueur des inconnues</title><meta name="description" content="Une aventure d’algèbre en pâte à modeler. Manipule les cargaisons, équilibre les pontons et apprends à résoudre des équations." /></svelte:head>
 
 <main class="ocean" class:reduced style={`--clay-texture:url('${base}/jeux/maree-x/ui-clay.jpg')`}>
   <header>
@@ -341,7 +341,7 @@
           {:else}<span class:active={!selectedOperator}>Signe</span><span aria-hidden="true">→</span><span class:active={Boolean(selectedOperator)}>Quantité</span><strong class="pending-operation">{selectedOperator?`${selectedOperator} ?`:'?'}</strong>{/if}
         </div>
       {/if}
-      <div class="scene" style={`--deck:url('${base}/jeux/maree-x/${sceneName}.jpg');--crew:url('${base}/jeux/maree-x/crew.png');--walk:url('${base}/jeux/maree-x/crew-walk-v2.png');--thumb:url('${base}/jeux/maree-x/crew-thumb.png')`}>
+      <div class="scene" style={`--deck:url('${base}/jeux/maree-x/${sceneName}.jpg');--crew:url('${base}/jeux/maree-x/crew-cutout-v3.png');--walk:url('${base}/jeux/maree-x/crew-walk-cutout-v3.png');--thumb:url('${base}/jeux/maree-x/crew-thumb.png')`}>
         {#each ['harbor','coast','fog'] as view}<img class="scenery" class:visible-scene={sceneName===view} src={`${base}/jeux/maree-x/${view}.jpg`} alt="" aria-hidden="true"/>{/each}
         <div class="sea-glimmer"></div>
         {#if phase==='solo'}<div class="fog-veil" style={`opacity:${.45*(1-voyageProgress)}`}></div><div class="return-beacon" style={`left:${sceneName==='fog'?75:sceneName==='coast'?76:78}%;top:${sceneName==='fog'?31:sceneName==='coast'?28:20}%;transform:scale(${.6+voyageProgress*.7});opacity:${.4+voyageProgress*.6}`} aria-hidden="true"><span class="beacon-light"></span></div>{/if}

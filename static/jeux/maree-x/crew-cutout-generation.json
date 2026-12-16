@@ -1,0 +1,16 @@
+{
+  "tool": "image_gen intégré",
+  "mode": "suppression du fond avec transparence",
+  "assets": [
+    {
+      "reference": "crew.png",
+      "output": "crew-cutout-v3.png",
+      "prompt": "Use case: background-extraction. Edit target: the supplied clay sailor sprite sheet. Precise cutout cleanup ONLY. Remove EVERY TRACE of the pale/gray/white studio backdrop, haze, warm glow, cast shadow and translucent rectangular matte surrounding every character. The empty area around all poses must be genuinely invisible, alpha exactly zero. The character interiors, including hat, skin, scarf, clothing, ropes and boots, must be fully opaque. Keep fine natural antialiasing only within 1-2 pixels of the silhouette, without any light-colored fringe. Preserve the existing sailor identity, outfit, face, colours, texture, anatomy and poses. Preserve each frame's scale, position and ground baseline. Sprite grid: EXACTLY 3 columns by 2 rows, same six poses, same order, square cells, output canvas 1536 by 1024 pixels. Keep all cells, do not add or remove frames, do not move characters between cells, do not zoom or crop boots, no text, no drawn grid, no new shadow, no checkerboard picture. Actual transparent PNG alpha background, absolutely NO solid or translucent background."
+    },
+    {
+      "reference": "crew-walk-v2.png",
+      "output": "crew-walk-cutout-v3.png",
+      "prompt": "Use case: background-extraction. Edit target: the supplied clay sailor sprite sheet. Precise cutout cleanup ONLY. Remove EVERY TRACE of the pale/gray/white studio backdrop, haze, warm glow, cast shadow and translucent rectangular matte surrounding every character. The empty area around all poses must be genuinely invisible, alpha exactly zero. The character interiors, including hat, skin, scarf, clothing, ropes and boots, must be fully opaque. Keep fine natural antialiasing only within 1-2 pixels of the silhouette, without any light-colored fringe. Preserve the existing sailor identity, outfit, face, colours, texture, anatomy and poses. Preserve each frame's scale, position and ground baseline. Sprite grid: EXACTLY 4 columns by 2 rows, same eight walking poses, same order, square cells, output canvas 2048 by 1024 pixels. Keep all cells, do not add or remove frames, do not move characters between cells, do not zoom or crop boots, no text, no drawn grid, no new shadow, no checkerboard picture. Actual transparent PNG alpha background, absolutely NO solid or translucent background."
+    }
+  ]
+}
