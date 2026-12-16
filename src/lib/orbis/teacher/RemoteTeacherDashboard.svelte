@@ -1,4 +1,6 @@
 <script lang="ts">
+  import {status as algebraStatus,type Book} from '$lib/games/maree-x/journal';
+  import {stages as stops} from '$lib/games/maree-x/curriculum';
   import { base } from '$app/paths';
   import { copyStudentSave, listRemoteActivityEvents, listRemoteGameSaves, type OrbisClass, type OrbisStudent, type RemoteActivityEvent, type RemoteGameSave } from './remote';
   import { resultRowsToCsv, resultRowsToPdf, safeExportPart, type ResultExportRow } from './result-export';
@@ -117,6 +119,9 @@
       saves.filter(item => item.student_id === selectedStudent.user_id),
       activities.filter(item => item.student_id === selectedStudent.user_id)
     ) : []);
+  const algebraGame=$derived(saves.find(row=>row.student_id===selectedStudentId&&row.game_id==='maree_x')?.state);
+  const algebraBook=$derived(saves.find(row=>row.student_id===selectedStudentId&&row.game_id==='maree_x_carnet')?.state as Book|undefined);
+  const passedStops=$derived(Array.isArray(algebraGame?.done)?algebraGame.done:[]);
   const bureauValidated = $derived(bureauProgress.filter(room => room.validated).length);
   const selectedVocabularySave = $derived(selectedStudentSaves.find((save) => save.game_id === 'english_lab')
     ?? selectedStudentSaves.find((save) => save.game_id === 'musee_vocabulaire')
@@ -178,6 +183,8 @@
   function studentName(id: string) { return students.find((item) => item.user_id === id)?.display_name ?? 'Élève'; }
   function classNameForStudent(id: string) { const student = students.find((item) => item.user_id === id); return classes.find((item) => item.id === student?.class_id)?.name ?? 'Classe'; }
   function gameName(id: string) {
+    if(id==='maree_x_carnet')return 'Cahier de Marée X';
+    if(id.includes(' · '))return id;
     if (id === 'atelier_calcul_mental') return 'Atelier de calcul mental';
     const title = worlds.find(world => world.id === id)?.title;
     if (title) return title;
@@ -274,6 +281,25 @@
   </div>
   <p class="export-help">Les fichiers CSV et PDF reprennent les résultats correspondant aux filtres actifs.</p>
   {#if message}<p class="notice" role="alert">{message}</p>{/if}
+  {#if selectedStudent&&(selectedGame==='all'||selectedGame==='maree_x')&&(algebraBook||algebraGame)}
+    <details class="algebra-review">
+      <summary>Algèbre · Cahier et Marée X · {passedStops.length}/16 escales validées</summary>
+      <p>Dernier état sauvegardé, toutes dates. Les réponses libres du cahier restent à relire.</p>
+      <div style="overflow:auto"><table>
+        <thead><tr><th>Escale</th><th>Test du jeu</th><th>Défi écrit</th><th>Progression</th><th>Révision</th></tr></thead>
+        <tbody>{#each stops as stop,n}
+          {@const mark=algebraBook?.marks?.[n]}
+          {@const passed=passedStops.includes(n)}
+          {@const state=algebraGame?.stage===n?algebraGame:(algebraGame?.bookmarks as Record<number,Record<string,unknown>>)?.[n]}
+          <tr><td>{stop[0]}</td><td>{passed?'Validé':state?.phase==='solo'?'Test en cours ou à reprendre':'—'}</td>
+          <td>{mark?.written?dateLabel(dateKey(new Date(mark.written).toISOString())):'—'}</td>
+          <td>{!passed&&!mark?.written&&!mark?.retry&&state?(state.phase==='guide'?'En découverte':state.phase==='practice'?'En entraînement':'Prêt pour le test'):algebraStatus(mark,passed)}</td>
+          <td>{mark?.due?mark.due<=Date.now()?'À revoir':dateLabel(dateKey(new Date(mark.due).toISOString())):'—'}</td></tr>
+        {/each}</tbody>
+      </table></div>
+      {#each [4,9,15] as n}{#if algebraBook?.scores?.['trip'+n]}<p>Bilan après la séquence {n} · {algebraBook.scores['trip'+n]} sans aide</p>{/if}{/each}
+    </details>
+  {/if}
   {#if dashboardView === 'today'}
     <div class="today-metrics" aria-label="Résumé du jour">
       <article><span>Élèves observés</span><strong>{byStudent.filter((row) => row.questions > 0).length}<small> / {visibleStudents.length}</small></strong><p>avec des réponses sur la période</p></article>
@@ -439,4 +465,6 @@
   @media(max-width:900px){.today-metrics{grid-template-columns:repeat(2,1fr)}.mission-grid{grid-template-columns:1fr}.dashboard-nav{overflow-x:auto}.dashboard-nav button,.dashboard-nav a{white-space:nowrap}.dashboard-nav a{margin-left:0}}
   @media(max-width:560px){.today-metrics{grid-template-columns:1fr}.dashboard-nav{align-items:stretch}.header-actions{justify-content:flex-start}.signal-list button{grid-template-columns:12px 1fr}.signal-list b{grid-column:2}}
   @media(prefers-reduced-motion:reduce){.response-detail-panel,.today-metrics article,.mission-card{animation:none}.signal-list button:hover{transform:none}}
+  .recent :global(.question-card h5),.recent :global(.question-card p),.recent :global(.question-card li strong){white-space:pre-line;line-height:1.6}
+  .algebra-review{margin:16px 0;padding:16px;border:1px solid #8395a8;border-radius:14px}.algebra-review summary{font-weight:700;cursor:pointer}
 </style>

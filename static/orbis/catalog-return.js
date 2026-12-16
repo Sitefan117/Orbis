@@ -75,7 +75,9 @@
   const syncNote = syncButton ? document.querySelector('#save-note') : null;
   let remoteRevision = 0;
   let saveTimer;
-  const storageKey = syncButton
+  // Keep the historical guest key. Authenticated written drafts belong to one account.
+  const writtenOnly = script.dataset.writtenOnly !== undefined;
+  const storageKey = syncButton || (writtenOnly && session)
     ? `orbis:course-progress:${courseGameId}:${session?.userId ?? 'guest'}`
     : `orbis:course-progress:${courseGameId}`;
   const questions = () => Array.from(document.querySelectorAll('[data-digital-exercise], .task, .checkrow'));
@@ -113,7 +115,7 @@
       if (element && item.completed) element.dataset.completed = 'true';
       else if (element && syncButton && item.verified) element.dataset.completed = 'false';
     }
-    if (Number.isFinite(state.scrollY)) window.scrollTo({ top: state.scrollY, behavior: 'instant' });
+    if (!location.hash && Number.isFinite(state.scrollY)) window.scrollTo({ top: state.scrollY, behavior: 'instant' });
   };
   const localRestore = () => {
     try { applyState(JSON.parse(localStorage.getItem(storageKey) || 'null')); } catch { /* progression locale indisponible */ }
@@ -141,7 +143,7 @@
     } catch { /* la prochaine ouverture resynchronisera la progression locale */ }
   };
   const sendCourseEvent = async (state = collectState(), reportId = null) => {
-    if (!session) return false;
+    if (!session || writtenOnly) return false;
     const items = questions();
     if (syncButton) {
       const verified = state.completed.filter(item => item.verified);

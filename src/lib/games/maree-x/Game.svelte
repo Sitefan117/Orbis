@@ -1,4 +1,5 @@
 <script lang="ts">
+  import {trips,accepts} from './journal';
   import Whale from './Whale.svelte';
   import { exposure, rescueDuration, rescuePose } from './rescue';
   import { onMount } from 'svelte';
@@ -24,7 +25,9 @@
   import { padActions, visiblePads, padCenters, landedPad, type PadAction } from './jump-controls';
   import { stages, mission, transform, equationText, term, numberText, isCorrect, solved, normalizeMissionNotation, ActiveClock, MAX_ATTEMPTS, correctionSteps, type Equation, type Phase, type Mission } from './curriculum';
 
-  type Save = { objectStreak?:number; objectSupport?:boolean|null; selectedOperator?:EquationOperator|null; question?:Mission; generatorSeed?:number; recentKeys?:string[]; practiceHistory?:boolean[]; practiceSuccesses?:number; practiceCompleted?:number; testHistory?:boolean[]; testFinished?:boolean; praise?:string; lessonStep?:number; revealed?:boolean; padPage?:number; stage:number; phase:Phase; round:number; done:number[]; phaseWins:number; pieces:string[]; amount:number; equation:Equation|null; steps:string[]; attempts:ResponseDetail[]; hints:number; resource:number; session:string; position:number; success:boolean; published:number; totalSeconds:number };
+  let bookmarks:Record<number,Save>={};
+  let calculation=false, draft='';
+  type Save = { bookmarks?:Record<number,Save>; calc?:{operation:typeof operation;operand:number;draft:string}; objectStreak?:number; objectSupport?:boolean|null; selectedOperator?:EquationOperator|null; question?:Mission; generatorSeed?:number; recentKeys?:string[]; practiceHistory?:boolean[]; practiceSuccesses?:number; practiceCompleted?:number; testHistory?:boolean[]; testFinished?:boolean; praise?:string; lessonStep?:number; revealed?:boolean; padPage?:number; stage:number; phase:Phase; round:number; done:number[]; phaseWins:number; pieces:string[]; amount:number; equation:Equation|null; steps:string[]; attempts:ResponseDetail[]; hints:number; resource:number; session:string; position:number; success:boolean; published:number; totalSeconds:number };
   let question:Mission|null=null,generatorSeed=0,recentKeys:string[]=[],practiceHistory:boolean[]=[],practiceSuccesses=0,practiceCompleted=0,testHistory:boolean[]=[],testFinished=false;
   let stage=0, phase:Phase='guide', round=0, done:number[]=[], phaseWins=0;
   let pieces:string[]=[], amount=0, equation:Equation|null=null, steps:string[]=[], attempts:ResponseDetail[]=[], hints=0, resource=3;
@@ -60,21 +63,29 @@
   $: sceneName=phase==='solo'?(examPassed?'harbor':voyageScene('solo',Math.min(examWins,examGoal-.1),examGoal,false)):phase==='guide'?'harbor':'coast';
   $: voyageProgress=phase==='solo'?(examPassed?1:Math.min(.95,examWins/examGoal)):0;
   $: splitChoices=current.kind==='balance'&&separateEquationChoices(phase,practiceSuccesses);
-  $: actions=splitChoices&&equation?equationChoicePads(equation,selectedOperator):padActions(current,equation);
+  $: actions=calculation?[]:splitChoices&&equation?equationChoicePads(equation,selectedOperator):padActions(current,equation);
   $: workLines=equationWork(steps);
   $: pads=visiblePads(actions,padPage);
   $: centers=padCenters(pads.length);
   $: padSignature=`${current.id}:${padPage}:${JSON.stringify(pads)}`;
-  $: jumpInstruction=current.kind==='concept'?'Choisis ta réponse.':current.kind==='compare'?'Choisis le bon signe.':current.kind==='number'?'Choisis le total correct.':current.kind==='build'?'Construis ton expression.':equation&&solved(equation)?'Vérifie ta solution.':splitChoices?(selectedOperator?'Choisis la quantité à utiliser.':'Choisis le signe de l’opération.'):'Choisis tes opérations.';
+  $: bookHref=base+'/cours/maths/algebre/cours-algebre-sequences-0-a-4.html?eleve='+encodeURIComponent(student)+'#sequence'+stage;
+  $: link=base+'/maree-x?eleve='+encodeURIComponent(student)+'&zone='+stage;
+  $: jumpInstruction=calculation?'Calcule le membre de droite.':current.kind==='concept'?'Choisis ta réponse.':current.kind==='compare'?'Choisis le bon signe.':current.kind==='number'?'Choisis le total correct.':current.kind==='build'?'Construis ton expression.':equation&&solved(equation)?'Vérifie ta solution.':splitChoices?(selectedOperator?'Choisis la quantité à utiliser.':'Choisis le signe de l’opération.'):'Choisis tes opérations.';
   $: phaseLabel=phase==='guide'?'Avec le guide':phase==='practice'?'À toi de manœuvrer':'En autonomie';
   $: response=current.kind==='balance' && equation ? equationText(equation) : current.kind==='number' ? String(amount) : pieces.join(' ');
   $: required=phase==='guide'?LESSON_STEPS:phase==='practice'?practiceGoal(stage):testLength(stage);
-  $: hintText=current.kind==='balance' && equation ? Math.abs(equation.c)>1e-8 ? 'Retire d’abord les x du côté droit, avec le même geste à gauche.' : Math.abs(equation.b)>1e-8 ? 'Quel nombre ajouté aux deux côtés annulerait l’ajout près de x ?' : 'Le coefficient multiplie x. Quelle opération permet de retrouver un seul x ?' : current.hint;
+  $: hintText=calculation?'Applique le geste choisi au nombre situé à droite du signe égal.':current.kind==='balance' && equation ? Math.abs(equation.c)>1e-8 ? 'Retire d’abord les x du côté droit, avec le même geste à gauche.' : Math.abs(equation.b)>1e-8 ? 'Quel nombre ajouté aux deux côtés annulerait l’ajout près de x ?' : 'Le coefficient multiplie x. Quelle opération permet de retrouver un seul x ?' : current.hint;
 
-  function state():Save { return {objectStreak,objectSupport,selectedOperator,question:question??undefined,generatorSeed,recentKeys,practiceHistory,practiceSuccesses,practiceCompleted,testHistory,testFinished,praise:lastPraise,lessonStep,revealed,padPage,stage,phase,round,done,phaseWins,pieces,amount,equation,steps,attempts,hints,resource,session,position,success,published,totalSeconds}; }
+  function state():Save { return {calc:calculation?{operation,operand,draft}:undefined,objectStreak,objectSupport,selectedOperator,question:question??undefined,generatorSeed,recentKeys,practiceHistory,practiceSuccesses,practiceCompleted,testHistory,testFinished,praise:lastPraise,lessonStep,revealed,padPage,stage,phase,round,done,phaseWins,pieces,amount,equation,steps,attempts,hints,resource,session,position,success,published,totalSeconds}; }
+  let previousSave="";
   function save() {
     if(!ready)return;
-    void service.saveProgress(state(),1,{label:`${stages[stage][0]} · ${phaseLabel}`,completed:done.length,total:16}).then(result=>{
+    const snapshot={...state(),bookmarks};
+    const signature=JSON.stringify(snapshot);
+    if(signature===previousSave)return;
+    previousSave=signature;
+    void service.saveProgress(snapshot,1,{label:`${stages[stage][0]} · ${phaseLabel}`,completed:done.length,total:16}).then(result=>{
+      if(!result.ok)previousSave='';
       saveStatus=result.ok?'Sauvegardé sur cet appareil':'Sauvegarde impossible sur cet appareil';
     });
   }
@@ -88,14 +99,31 @@
   }
   function fresh() {
     cancelAuto();clearTimeout(reactionTimer);reaction=null;
-    objectSupport=null;selectedOperator=null;padPage=0;jump=0;velocity=0;jumpConsumed=false;keys.clear();pieces=[];amount=0;
+    calculation=false;draft='';objectSupport=null;selectedOperator=null;padPage=0;jump=0;velocity=0;jumpConsumed=false;keys.clear();pieces=[];amount=0;
     if(phase==='guide')question=null;
     else {const generated=generateMission(stage,phase,round,generatorSeed,recentKeys);question=generated.question;round=generated.serial;recentKeys=[...recentKeys,generated.key].slice(-20);}
     const nextMission=phase==='guide'?lessonMission(stage,lessonStep,round):question!;
     equation=nextMission.equation?{...nextMission.equation}:null;steps=[];attempts=[];hints=0;showHint=false;showDemo=false;success=false;revealed=false;published=0;totalSeconds=0;notice='';
     clock=new ActiveClock(performance.now());session=crypto.randomUUID();elapsed=0;save();
   }
-  function goStage(value:number) {
+  function restore(s:Save){
+    calculation=!!s.calc;draft=s.calc?.draft??'';
+    if(s.calc){operand=s.calc.operand;operation=s.calc.operation}
+          generatorSeed=Number.isInteger(s.generatorSeed)?s.generatorSeed!:(crypto.getRandomValues(new Uint32Array(1))[0]);recentKeys=s.recentKeys??[];practiceHistory=s.practiceHistory??[];practiceSuccesses=s.practiceSuccesses??0;practiceCompleted=s.practiceCompleted??0;testHistory=s.testHistory??(s.phase==='solo'?Array.from({length:Math.min(testLength(s.stage),s.phaseWins||0)},()=>true):[]);testFinished=Boolean(s.testFinished)||(s.testHistory===undefined&&s.phase==='solo'&&(s.phaseWins||0)>=testLength(s.stage)&&(s.done||[]).includes(s.stage));question=s.question??(s.phase==='guide'?null:mission(s.stage,s.phase,s.round));if(question&&!recentKeys.includes(missionKey(question)))recentKeys=[...recentKeys,missionKey(question)].slice(-20);const legacyGuide=s.phase==='guide'&&s.lessonStep===undefined;lessonStep=Math.min(2,Math.max(0,s.lessonStep??0));padPage=Number.isInteger(s.padPage)&&s.padPage!>=0?s.padPage!:0;stage=s.stage;phase=s.phase;objectStreak=Math.min(OBJECT_FADE_STREAK,Math.max(0,s.objectStreak??0));objectSupport=typeof s.objectSupport==='boolean'?s.objectSupport:null;selectedOperator=isEquationOperator(s.selectedOperator)?s.selectedOperator:null;round=s.round;done=(s.done||[]).filter(n=>Number.isInteger(n)&&n>=0&&n<16);phaseWins=s.phaseWins||0;pieces=algebraNotation((s.pieces||[]).join(' ')).split(' ').filter(t=>t&&t!=='·');amount=s.amount||0;equation=s.equation;steps=s.steps||[];attempts=s.attempts||[];hints=s.hints||0;resource=s.resource??3;session=s.session;position=s.position||20;success=Boolean(s.success);published=s.published||0;totalSeconds=s.totalSeconds||0;revealed=!success&&(Boolean(s.revealed)||attempts.length>=MAX_ATTEMPTS);lastPraise=s.praise||'Bien joué !';coachPose=success?'praise':revealed?'explain':'think';if(success)notice=lastPraise;else if(revealed)notice='Regardons le corrigé ensemble.';
+    return legacyGuide;
+  }
+  function goStage(value:number,restart=false) {
+    if(session&&stage!==value)bookmarks={...bookmarks,[stage]:state()};
+    if(!restart&&session&&(stage===value||bookmarks[value])){
+      if(stage!==value){
+        const completed=done;
+        clearTimeout(reactionTimer);reaction=null;cancelAuto();keys.clear();touchPointers.clear();
+        jump=0;velocity=0;notice='';showHint=false;showDemo=false;
+        const old=restore(bookmarks[value]);done=completed;delete bookmarks[value];
+        clock=new ActiveClock(performance.now());if(old)fresh();
+      }
+      map=false;showLog=false;travel='';save();return;
+    }
     flush();objectStreak=0;stage=value;phase='guide';lessonStep=0;round=0;phaseWins=0;
     practiceHistory=[];practiceSuccesses=0;practiceCompleted=0;testHistory=[];testFinished=false;
     clearTimeout(travelTimer);travel='';map=false;fresh();requestAnimationFrame(()=>window.scrollTo({top:0,behavior:reduced?'auto':'smooth'}));
@@ -144,6 +172,7 @@
     reactionTimer=setTimeout(()=>reaction=null,effect==='slip'?(reduced?450:rescueDuration):950);
   }
   function startJump() {
+    if(calculation)return;
     if(!ready||map||showDemo||showLog||travel||testFinished||success||revealed||reaction||jump>0)return;
     velocity=reduced?140:390;jumpConsumed=false;
   }
@@ -172,26 +201,38 @@
     if(key&&!Array.from(touchPointers.values()).includes(key))keys.delete(key);
     save();
   }
-  function validate() {
+  function validate(wrongStep?:string) {
     if(success||revealed||reaction||attempts.length>=MAX_ATTEMPTS)return;
-    if(splitChoices&&selectedOperator){notice='Choisis un nombre, ou reviens aux signes.';return;}
-    const answer=current.kind==='balance'&&equation ? equationText(equation) : current.kind==='number'?String(amount):pieces.join(' ');
-    const correct=isCorrect(current,answer,equation??undefined);
+    if(!wrongStep&&splitChoices&&selectedOperator){notice='Choisis un nombre, ou reviens aux signes.';return;}
+    const answer=wrongStep??(current.kind==='balance'&&equation ? equationText(equation) : current.kind==='number'?String(amount):pieces.join(' '));
+    const correct=!wrongStep&&isCorrect(current,answer,equation??undefined);
     const seconds=clock.take(performance.now());totalSeconds+=seconds;
     attempts=[...attempts,{questionIndex:0,questionId:current.id,skillId:`algebra-stage-${stage}`,category:phaseLabel,prompt:[...current.lines,current.meaning,current.display??'',current.instruction].filter(Boolean).join('\n'),response:answer||'(aucune cargaison)',expected:current.expected,correct,attempts:attempts.length+1,hintsUsed:hints,attemptDurationSeconds:Number(seconds.toFixed(3)),durationSeconds:Number(seconds.toFixed(3))}];
     if(correct){success=true;react('thumb');lastPraise=praiseFor(lastPraise);coachPose=Math.random()<.5?'praise':'clap';notice=phase==='solo'&&hints>0?lastPraise+' Réussi avec aide.':lastPraise;flush();}
-    else{react('slip');resource=Math.max(0,resource-1);coachPose='think';notice='Pas encore. '+errorTip(stage);if(resource===0)resource=3;}
+    else{react('slip');resource=Math.max(0,resource-1);coachPose='think';notice=wrongStep?'Recalcule le membre de droite avec le signe choisi.':'Pas encore. '+(current.kind==='concept'?current.hint:errorTip(stage));if(resource===0)resource=3;}
     if(!correct&&attempts.length>=MAX_ATTEMPTS){
-      revealed=true;hints++;keys.clear();moving=false;
+      calculation=false;revealed=true;hints++;keys.clear();moving=false;
       coachPose='explain';notice='Regardons le corrigé ensemble.';
     }
     flush();save();
   }
-  function apply() {
+  function checkCalculation(){
+    if(!equation||!calculation||reaction||!draft.trim())return;
+    const result=transform(equation,operation,operand);
+    if(!accepts({label:'',rule:'number',value:numberText(result.d)},draft)){
+      validate(equationText(equation)+' ; '+operationLabel(operation,operand)+' → à droite : '+draft);
+      return;
+    }
+    calculation=false;draft='';apply(true);
+  }
+  function apply(confirmed=false) {
     if(!equation||success||revealed)return;
     if(!Number.isFinite(operand)||operand===0){notice='Utilise un nombre non nul pour une multiplication ou un partage.';return;}
     const old=equationText(equation);const e=transform(equation,operation,operand);
     if(Object.values(e).some(v=>!Number.isFinite(v)||Math.abs(v)>9999)){notice='Ce réglage est trop grand. Reviens à une opération simple.';return;}
+    if(!confirmed&&(phase==='solo'||practiceSuccesses>=4)&&e.c===0&&operation!=='x'&&Number.isInteger(e.d)){
+      calculation=true;draft='';notice='';padPage=0;save();requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.calculate input')?.focus());return;
+    }
     selectedOperator=null;equation=e;winching=true;setTimeout(()=>winching=false,900);const label=operationLabel(operation,operand);
     steps=[...steps,`${old} → ${equationText(equation)} (${label} des deux côtés)`];
     padPage=0;notice=Math.abs(e.a-1)<1e-8&&Math.abs(e.b)<1e-8&&Math.abs(e.c)<1e-8?'x est seul. Tu peux vérifier.':'L’égalité est conservée. Continue pour isoler x.';save();
@@ -206,6 +247,7 @@
   function confirmAnswer() {
     if(!ready||map||showDemo||showLog||travel||testFinished||autoPad!==null||reaction==='slip')return;
     if(success||revealed){next();return;}
+    if(calculation){checkCalculation();return;}
     if(current.kind!=='build'&&current.kind!=='balance')return;
     if(current.kind==='build'&&!pieces.length){notice='Construis ton expression en sautant sur les pièces.';return;}
     if(jump>0){notice='Attends de retomber avant de vérifier.';return;}
@@ -214,7 +256,7 @@
   function keydown(event:KeyboardEvent) {
     if((event.target as HTMLElement)?.closest('input,select,textarea,[contenteditable]'))return;
     if(event.defaultPrevented)return;
-    if(event.key==='Escape'&&splitChoices&&selectedOperator&&!map&&!showDemo&&!showLog){event.preventDefault();selectedOperator=null;padPage=0;notice='';save();return;}
+    if(event.key==='Escape'&&!calculation&&splitChoices&&selectedOperator&&!map&&!showDemo&&!showLog){event.preventDefault();selectedOperator=null;padPage=0;notice='';save();return;}
     if(ready&&!map&&!showDemo&&!showLog&&!testFinished){
       const target=event.target as HTMLElement;
       const menu=target.closest('button,a')&&!target.closest('.touch-controls,.edit-controls,.feedback')&&!((success||revealed)&&target.closest('.answer-pad'));
@@ -229,7 +271,7 @@
   }
   function pause() {if(!clock)return;clock.visible(!document.hidden&&!map&&!showDemo&&!showLog&&!travel&&!testFinished&&!success&&!revealed&&!reaction,performance.now());if(document.hidden){cancelAuto();keys.clear();save();}}
   function leave() {flush();save();}
-  function resetBoard() {if(success||revealed||reaction)return;cancelAuto();selectedOperator=null;const before=equation?equationText(equation):'';equation=current.equation?{...current.equation}:null;if(equation)steps=[...steps,`${before} → ${equationText(equation)} (Retour à l’équation de départ)`];else steps=[];pieces=[];amount=0;padPage=0;save();}
+  function resetBoard() {if(success||revealed||reaction)return;cancelAuto();calculation=false;draft='';selectedOperator=null;const before=equation?equationText(equation):'';equation=current.equation?{...current.equation}:null;if(equation)steps=[...steps,`${before} → ${equationText(equation)} (Retour à l’équation de départ)`];else steps=[];pieces=[];amount=0;padPage=0;save();}
   onMount(()=>{
     student=getStudentName();service=createGameProgressService<Save>(student,'maree_x');reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     let cancelled=false,legacyGuide=false;
@@ -237,16 +279,30 @@
       if(cancelled)return;
       if(result.ok&&result.value?.state){const s=result.value.state;
         if(Number.isInteger(s.stage)&&s.stage>=0&&s.stage<16&&['guide','practice','solo'].includes(s.phase)&&Number.isInteger(s.round)&&s.round>=0){
-          generatorSeed=Number.isInteger(s.generatorSeed)?s.generatorSeed!:(crypto.getRandomValues(new Uint32Array(1))[0]);recentKeys=s.recentKeys??[];practiceHistory=s.practiceHistory??[];practiceSuccesses=s.practiceSuccesses??0;practiceCompleted=s.practiceCompleted??0;testHistory=s.testHistory??(s.phase==='solo'?Array.from({length:Math.min(testLength(s.stage),s.phaseWins||0)},()=>true):[]);testFinished=Boolean(s.testFinished)||(s.testHistory===undefined&&s.phase==='solo'&&(s.phaseWins||0)>=testLength(s.stage)&&(s.done||[]).includes(s.stage));question=s.question??(s.phase==='guide'?null:mission(s.stage,s.phase,s.round));if(question&&!recentKeys.includes(missionKey(question)))recentKeys=[...recentKeys,missionKey(question)].slice(-20);legacyGuide=s.phase==='guide'&&s.lessonStep===undefined;lessonStep=Math.min(2,Math.max(0,s.lessonStep??0));padPage=Number.isInteger(s.padPage)&&s.padPage!>=0?s.padPage!:0;stage=s.stage;phase=s.phase;objectStreak=Math.min(OBJECT_FADE_STREAK,Math.max(0,s.objectStreak??0));objectSupport=typeof s.objectSupport==='boolean'?s.objectSupport:null;selectedOperator=isEquationOperator(s.selectedOperator)?s.selectedOperator:null;round=s.round;done=(s.done||[]).filter(n=>Number.isInteger(n)&&n>=0&&n<16);phaseWins=s.phaseWins||0;pieces=algebraNotation((s.pieces||[]).join(' ')).split(' ').filter(t=>t&&t!=='·');amount=s.amount||0;equation=s.equation;steps=s.steps||[];attempts=s.attempts||[];hints=s.hints||0;resource=s.resource??3;session=s.session;position=s.position||20;success=Boolean(s.success);published=s.published||0;totalSeconds=s.totalSeconds||0;revealed=!success&&(Boolean(s.revealed)||attempts.length>=MAX_ATTEMPTS);lastPraise=s.praise||'Bien joué !';coachPose=success?'praise':revealed?'explain':'think';if(success)notice=lastPraise;else if(revealed)notice='Regardons le corrigé ensemble.';
+          bookmarks=s.bookmarks??{};
+          legacyGuide=restore(s);
         }
-      } else if(!result.ok)saveStatus=result.message||'La sauvegarde distante est indisponible.';
+      } else if(!result.ok){saveStatus=result.message||'La sauvegarde distante est indisponible.';return;}
+      const params=new URLSearchParams(location.search);
+      const zone=Number(params.get('zone'));
       if(!generatorSeed)generatorSeed=crypto.getRandomValues(new Uint32Array(1))[0];ready=true;clock=new ActiveClock(performance.now());if(!session||legacyGuide){fresh();if(legacyGuide)notice='Au port : trois petites étapes pour comprendre avant de partir.';}
+      if(params.has('zone')&&Number.isInteger(zone)&&zone>=0&&zone<16){
+        goStage(zone);
+        const requested=params.get('phase');
+        if(requested==='practice'&&(phase==='guide'||testFinished)){phase='practice';testFinished=false;testHistory=[];phaseWins=0;round++;fresh()}
+        if(requested==='solo'&&phase!=='solo'){
+          if(practiceReady(stage,practiceSuccesses,practiceHistory)){phase='solo';phaseWins=0;round++;fresh()}
+          else notice='Pour partir au large, réussis '+practiceGoal(stage)+' exercices avec plus de 80 % de réussite.';
+        }
+        params.delete('zone');params.delete('phase');
+        history.replaceState(history.state,'',location.pathname+'?'+params);
+      }
     });
     let last=performance.now(),saveMovement=0;
     const frame=(now:number)=>{
       if(reaction==='slip'&&!reduced)shot=Math.max(0,Math.floor((now-slipStart)/exposure));
       const dt=Math.min(.04,(now-last)/1000);last=now;
-      if(ready&&!map&&!showDemo&&!showLog&&!travel&&!testFinished&&!success&&!revealed&&!reaction&&!document.hidden){
+      if(ready&&!calculation&&!map&&!showDemo&&!showLog&&!travel&&!testFinished&&!success&&!revealed&&!reaction&&!document.hidden){
         if(autoPad!==null&&autoSignature!==padSignature)cancelAuto();
         if(autoPad!==null){
           if(!autoJumpStarted){
@@ -285,8 +341,14 @@
     <button onclick={()=>{map=!map;save();}}>Carte · {done.length}/16</button>
     <button onclick={()=>showLog=!showLog}>Mon carnet</button>
   </header>
-  {#if !ready}<p class="loading">Préparation du bateau…</p>{:else}
-  <nav class="learning-path" aria-label="Étapes d’apprentissage">
+  {#if !ready}<p class="loading">{saveStatus||'Préparation du bateau…'}</p>{:else}
+  <nav class="bridge" aria-label="Cahier et révisions" data-sveltekit-reload>
+    <a href={bookHref}>Cahier · séquence {stage}</a>
+    <a href={link+'&atelier=cahier'}>Défi écrit</a>
+    <a href={link+'&atelier=revision'}>Mes révisions</a>
+    {#if trips[stage]}<a href={link+'&atelier=bilan'}>{trips[stage].name}</a>{/if}
+  </nav>
+  <nav class="learning-path"  aria-label="Étapes d’apprentissage">
     <span class:active={phase==='guide'}>Comprendre</span><span aria-hidden="true">→</span>
     <span class:active={phase==='practice'}>S’entraîner</span><span aria-hidden="true">→</span>
     <span class:active={phase==='solo'}>Test de la zone</span>
@@ -296,9 +358,12 @@
     {:else if phase==='solo'}<span>Question {Math.min(testHistory.length+1,required)}/{required} · {examWins} juste{examWins>1?'s':''}</span><progress aria-label="Retour vers le phare" max="100" value={Math.round(voyageProgress*100)}></progress>{/if}
   </section>
   <section class="heading"><div><p class="eyebrow">{phase==='guide'?`Au port · ${Math.min(required,phaseWins+1)}/${required}`:phase==='practice'?'Près de la côte':'Test au large'}</p><h2>{stages[stage][0]}</h2></div><div class="reserves" aria-label={`${resource} biscuits de réserve`}>{#each Array(resource) as _}<ObjectIcon kind="meal" size={27}/>{/each}<label><input type="checkbox" bind:checked={optionalTimer}/> Chrono facultatif</label>{#if optionalTimer}<output>{elapsed} s</output>{/if}</div></section>
-  {#if testFinished}<section class="test-summary" aria-label="Bilan du test"><div class="coach-feedback"><Noireau pose={testPassed(testHistory,stage)?'clap':'think'} size={92}/><div><h2>{testPassed(testHistory,stage)?'Phare rejoint !':'Test terminé'}</h2><p>{testHistory.filter(Boolean).length}/{testLength(stage)} réponses justes sans aide · {Math.round(successRate(testHistory)*100)} %</p><p>{testPassed(testHistory,stage)?'Escale validée.':'Cette escale reste à retravailler.'}</p></div></div><div class="help-row"><button onclick={()=>{map=true;save();}}>Carte des escales</button><button onclick={retryTest}>Refaire un test</button>{#if !testPassed(testHistory,stage)}<button onclick={()=>goStage(stage)}>Revoir avec Noireau</button>{/if}</div></section>{/if}
+  {#if testFinished}<section class="test-summary" aria-label="Bilan du test"><div class="coach-feedback"><Noireau pose={testPassed(testHistory,stage)?'clap':'think'} size={92}/><div><h2>{testPassed(testHistory,stage)?'Phare rejoint !':'Test terminé'}</h2><p>{testHistory.filter(Boolean).length}/{testLength(stage)} réponses justes sans aide · {Math.round(successRate(testHistory)*100)} %</p><p>{testPassed(testHistory,stage)?'Escale validée.':'Cette escale reste à retravailler.'}</p></div></div><div class="help-row"><a data-sveltekit-reload href={link+'&atelier=cahier'}>Résoudre seul dans le cahier</a>
+    {#if trips[stage]}<a data-sveltekit-reload href={link+'&atelier=bilan'}>Bilan · {trips[stage].name}</a>{/if}
+    <button onclick={()=>{map=true;save();}}>Carte des escales</button><button onclick={retryTest}>Refaire un test</button>{#if !testPassed(testHistory,stage)}<button onclick={()=>goStage(stage,true)}>Revoir avec Noireau</button>{/if}</div></section>{/if}
   {#if map}
-    <section class="chart" aria-label="Carte de l’expédition"><h2>Choisis ton escale</h2><p>Toutes les escales sont accessibles pour tester. Une escale est validée après les défis en autonomie.</p><div class="islands">{#each stages as item,i}<button class:complete={done.includes(i)} onclick={()=>goStage(i)}><span class="island-icon">{done.includes(i)?'⚑':'⚓'}</span><strong>{item[0]}</strong><small>{item[1]}</small><span>{done.includes(i)?'Validée':'Explorer'}</span></button>{/each}</div><button onclick={()=>map=false}>Retour au bateau</button></section>
+    <section class="chart" aria-label="Carte de l’expédition"><h2>Choisis ton escale</h2>
+    <nav class="bridge" data-sveltekit-reload>{#each [4,9,15] as n}<a href={base+'/maree-x?eleve='+encodeURIComponent(student)+'&zone='+n+'&atelier=bilan'}>{trips[n].name}</a>{/each}</nav><p>Toutes les escales sont accessibles pour tester. Une escale est validée après les défis en autonomie.</p><div class="islands">{#each stages as item,i}<button class:complete={done.includes(i)} onclick={()=>goStage(i)}><span class="island-icon">{done.includes(i)?'⚑':'⚓'}</span><strong>{item[0]}</strong><small>{item[1]}</small><span>{done.includes(i)?'Validée':'Explorer'}</span></button>{/each}</div><button onclick={()=>map=false}>Retour au bateau</button></section>
   {/if}
   {#if showLog}
     <section class="log"><h2>Mon carnet de bord</h2><p>{done.length} escales validées sur 16.</p><p>Cette mission · {success?'Réussie':revealed?'Corrigé consulté · à retravailler':'En cours'} · {attempts.length} essai{attempts.length>1?'s':''} · {Math.round(totalSeconds)} s de travail.</p><ul>{#each done as n}<li>⚑ {stages[n][0]}</li>{/each}</ul>{#if attempts.length}<details><summary>Mes essais de cette mission</summary>{#each attempts as attempt}<p>{attempt.correct?'✓':'↻'} {algebraNotation(attempt.response??'')} · {attempt.attemptDurationSeconds} s</p>{/each}</details>{/if}<button onclick={()=>showLog=false}>Refermer</button></section>
@@ -343,7 +408,15 @@
           </section>
         {/if}
       </section>
-      {#if splitChoices&&equation&&!success&&!revealed&&!testFinished}
+       {#if calculation&&equation}
+        <form class="calculate" onsubmit={e=>{e.preventDefault();checkCalculation()}}>
+          <label>À droite · ({numberText(equation.d)}) {operationLabel(operation,operand)} =
+            <input maxlength="30" autocomplete="off" bind:value={draft} oninput={()=>queueMicrotask(save)} disabled={!!reaction}/>
+          </label>
+          <button class="primary" disabled={!!reaction||!draft.trim()}>Valider le calcul</button>
+          <button type="button" disabled={!!reaction} onclick={()=>{calculation=false;selectedOperator=null;save()}}>Changer de geste</button>
+        </form>
+      {:else if splitChoices&&equation&&!success&&!revealed&&!testFinished}
         <div class="operation-choice" aria-label="Choix de l’opération" aria-live="polite">
           {#if actions.some(a=>a.kind==='verify')}<strong>x est isolé. Vérifie.</strong>
           {:else}<span class:active={!selectedOperator}>Signe</span><span aria-hidden="true">→</span><span class:active={Boolean(selectedOperator)}>Quantité</span><strong class="pending-operation">{selectedOperator?`${selectedOperator} ?`:'?'}</strong>{/if}
@@ -374,12 +447,13 @@
 
       </div>
       {#if current.kind==='build'}<div class="deck-answer" aria-label="Expression construite">{#each pieces as piece}<span class="piece">{piece}</span>{/each}{#if !pieces.length}<span>Ton expression</span>{/if}</div>{/if}
-      <div class="touch-controls" aria-label="Commandes du personnage">
+      {#if !calculation}<div class="touch-controls" aria-label="Commandes du personnage">
         <button onpointerdown={(e)=>touchStart(e,'ArrowLeft')} onpointerup={touchEnd} onpointercancel={touchEnd} onlostpointercapture={touchEnd} aria-label="Marcher à gauche">←</button>
         <button onpointerdown={(e)=>touchStart(e,'ArrowRight')} onpointerup={touchEnd} onpointercancel={touchEnd} onlostpointercapture={touchEnd} aria-label="Marcher à droite">→</button>
         <button onpointerdown={(e)=>touchStart(e,'jump')} onpointerup={touchEnd} onpointercancel={touchEnd} onlostpointercapture={touchEnd} onkeydown={(e)=>{if(e.key===' '){e.preventDefault();startJump();}}} aria-label="Sauter">Sauter ↑</button>
       </div>
-      {#if current.kind==='build'||current.kind==='balance'}
+      {/if}
+      {#if !calculation&&(current.kind==='build'||current.kind==='balance')}
         <div class="edit-controls" aria-label="Corriger et vérifier">
           {#if current.kind==='build'}<button aria-label="Effacer la dernière pièce" onclick={erasePiece} disabled={success||revealed||Boolean(reaction)||!pieces.length}>Effacer ⌫</button>{/if}
           <button onclick={resetBoard} disabled={success||revealed||Boolean(reaction)}>Recommencer</button>
@@ -436,4 +510,13 @@
   .whale{width:clamp(110px,22%,164px);transform-origin:36% 0;line-height:0;filter:drop-shadow(1px 4px 2px #162b4266)}
   .spray{bottom:15%;z-index:6}
   .spray i{position:absolute;width:14px;height:26px;border-radius:60% 48% 56% 49%;background:radial-gradient(ellipse at 34% 26%,#fff,#94ede7 44%,#359798 84%);box-shadow:1px 2px 2px #114557aa}
+
+  .scene{width:100%;max-width:100%;box-sizing:border-box}
+  .bridge,.calculate{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 0}
+  .bridge a{color:#fff1c9;font-weight:bold;text-underline-offset:4px}
+  .chart .bridge a,.test-summary a{color:#164d59}
+  .calculate{background:#f9e6be;color:#243e41;padding:14px;border-radius:17px;margin-bottom:14px}
+  .calculate input{width:100px;padding:10px;font:inherit;border-radius:10px;border:2px solid #765733}
+  .scene button.answer-pad{font-size:clamp(13px,1.55vw,21px);line-height:1.12;overflow-wrap:anywhere}
+  @media(max-width:590px){.scene button.answer-pad{width:21%;font-size:13px}}
 </style>

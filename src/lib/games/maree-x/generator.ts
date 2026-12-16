@@ -1,3 +1,4 @@
+import {variation} from './variations';
 import{mission,type Mission,type Phase}from './curriculum';
 function mix(n:number):number {n=Math.imul(n^(n>>>16),0x21f0aaad);n=Math.imul(n^(n>>>15),0x735a2d97);return(n^(n>>>15))>>>0;}
 export function missionKey(m:Mission):string{return JSON.stringify([m.stage,m.kind,m.display,m.lines,m.equation,m.expected]);}
@@ -10,6 +11,8 @@ function candidate(stage:number,phase:Phase,serial:number,seed:number):Mission{
  const m=mission(stage,phase,serial,{a,x,b,k:roll(1000000),left,right,whole});
  if(m.tokens){const tokens=[...m.tokens];for(let i=tokens.length-1;i>0;i--){const j=roll(i+1);[tokens[i],tokens[j]]=[tokens[j],tokens[i]];}m.tokens=tokens;}
  const theme=roll(3);
+ const varied=variation(m,a,b,x,serial,roll);
+ if(varied!==m)return varied;
  if(stage===1&&theme){const item=theme===1?'biscuits':'pièces';return {...m,visual:theme===1?'meal':'coin',lines:[`Une boîte fermée et ${b} ${item} à côté donnent ${x+b} ${item}.`,'Retrouve le contenu de la boîte.'],meaning:`x représente le nombre de ${item} dans la boîte.`};}
  if(stage===3&&phase==='practice'&&theme){const item=theme===1?'biscuits':'pièces';return {...m,visual:theme===1?'meal':'coin',lines:[`Chaque boîte contient ${a} ${item}.`,`${x} boîtes et ${b} ${item} à côté.`],meaning:`x compte les boîtes. Ici, x vaut ${x}.`};}
  if(stage===8&&theme===1)return{...m,visual:'coin',display:'Sortie en kayak',lines:[`Une entrée coûte ${a} francs.`,`La réservation coûte ${b} francs.`,`Le groupe paie ${a*x+b} francs.`],meaning:'x représente le nombre d’entrées.'};

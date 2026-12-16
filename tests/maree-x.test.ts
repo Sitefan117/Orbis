@@ -210,3 +210,34 @@ for (const start of [7, 25, 50, 75, 90]) {
   const landing = film[film.length-1];
   assert.deepEqual([landing.x,landing.height,Math.abs(landing.angle),landing.squash],[start,38,0,1]);
 }
+
+import {sheet,accepts,trips,status} from '../src/lib/games/maree-x/journal';
+for(let stage=0;stage<16;stage++)for(let seed=0;seed<140;seed++){
+ const challenge=sheet(stage,seed);
+ for(const field of challenge.fields){
+   assert(accepts(field,field.value),JSON.stringify(field));
+   assert(!accepts(field,''));
+   assert(!accepts(field,'9999999'));
+   if(field.choices)for(const c of field.choices)assert.equal(accepts(field,c),c===field.value);
+ }
+}
+assert.equal(new Set(Object.values(trips).flatMap(t=>t.skills)).size,16);
+assert.equal(status({written:1},false),'Cahier réussi');
+assert.equal(status({written:1},true),'Maîtrisé');
+assert.equal(status({written:1,reviewed:2},true),'Consolidé');
+assert.equal(status({written:1,reviewed:2,retry:true},true),'À retravailler');
+assert(accepts({rule:'check',label:'',value:'2 · 8 + 4 = 20'},'20=4+8*2'));
+assert(!accepts({rule:'check',label:'',value:'2 · 8 + 4 = 20'},'20=20'));
+assert(!accepts({rule:'reduced',label:'',value:'3x'},'x+x+x'));
+assert(accepts({rule:'line',label:'',value:'3x = 12'},'12 = 3x'));
+console.log('Cahier Marée X · 2 240 défis, trois bilans, syntaxe et statuts vérifiés.');
+
+import {markResult, delay} from '../src/lib/games/maree-x/journal';
+const written=markResult(undefined,'cahier',true,true,100);
+assert.equal(written.due,100+delay);
+assert.equal(markResult(written,'revision',true,true,delay).reviewed,undefined);
+assert.equal(markResult(written,'revision',true,false,100+delay).reviewed,undefined);
+const afterThreeDays=markResult(written,'revision',true,true,100+delay);
+assert.equal(afterThreeDays.due,100+delay+7*86400000);
+assert.equal(status(afterThreeDays,true),'Consolidé');
+assert.equal(status(markResult(afterThreeDays,'revision',false,true,afterThreeDays.due!),true),'À retravailler');
