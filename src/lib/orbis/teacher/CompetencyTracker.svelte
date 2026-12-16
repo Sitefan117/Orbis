@@ -7,6 +7,7 @@
   type Student = { id: string; name: string };
   type Cell = { mark: Mark; note: string };
 
+  const archivedCodes = new Set('PC05 DC04 DC05 DC08 DC09 DC10 CD01 CD02 FR03 FR04 PO01 NE01 NE02 PA01 CV01 CV02 CV03 CV04 CV05 EQ01 EQ02 GE01 GE02 GE05 GE06 GE07'.split(' '));
   const skills: Skill[] = [
     ['PC01','Ajouter dans les petits nombres','Maths'],['PC02','Enlever dans les petits nombres','Maths'],['PC03','Doubles jusqu’à 20','Maths'],['PC04','Moitiés jusqu’à 20','Maths'],['PC05','Compléments à 10 et à 20','Maths'],['PC06','Additionner en passant par 10','Maths'],['PC07','Soustraire en passant par 10','Maths'],['PC08','Ajouter ou retirer zéro','Maths'],['PC09','Multiplier par 0 ou par 1','Maths'],
     ['DC01','Ajouter des dizaines','Maths'],['DC02','Soustraire des dizaines','Maths'],['DC03','Compléments à 100','Maths'],['DC04','Additionner mentalement jusqu’à 100','Maths'],['DC05','Soustraire mentalement jusqu’à 100','Maths'],['DC06','Doubler des nombres plus grands','Maths'],['DC07','Moitiés de nombres plus grands','Maths'],['DC08','Additionner des centaines et dizaines','Maths'],['DC09','Soustraire des centaines et dizaines','Maths'],['DC10','Estimer et contrôler','Maths'],
@@ -57,15 +58,37 @@
     ['GE06','Calculer l’aire d’une figure composée','Maths'],
     ['GE07','Calculer une ligne brisée ou retrouver un segment','Maths'],
     ['GE08','Calculer l’aire d’un parallélogramme','Maths'],
-    ['GE09','Calculer l’aire d’un losange','Maths']
-  ].map(([code, label, branch]) => ({ code, label, branch }));
+    ['GE09','Calculer l’aire d’un losange','Maths'],
+    ['PC10','Compléter jusqu’à 10','Maths'],['PC11','Compléter jusqu’à 20','Maths'],
+    ['DC17','Additionner jusqu’à 100 sans retenue','Maths'],['DC18','Soustraire jusqu’à 100 sans emprunt','Maths'],
+    ['DC19','Additionner des centaines et dizaines sans retenue','Maths'],['DC20','Soustraire des centaines et dizaines sans emprunt','Maths'],
+    ['DC21','Estimer un résultat','Maths'],['DC22','Contrôler un résultat exact','Maths'],
+    ['FR07','Additionner des fractions avec dénominateurs multiples','Maths'],['FR08','Additionner des fractions avec un dénominateur commun à trouver','Maths'],
+    ['FR09','Soustraire des fractions avec dénominateurs multiples','Maths'],['FR10','Soustraire des fractions avec un dénominateur commun à trouver','Maths'],
+    ['PO03','Calculer 10 %, 25 % ou 50 %','Maths'],['PO04','Calculer un pourcentage composé','Maths'],
+    ['NE05','Additionner deux nombres de signes différents','Maths'],['NE06','Additionner deux nombres négatifs','Maths'],
+    ['NE07','Soustraire un nombre positif','Maths'],['NE08','Soustraire un nombre négatif','Maths'],
+    ['PA02','Calculer a × (b + c)','Maths'],['PA03','Calculer a × (b − c)','Maths'],
+    ['CV07','Convertir des longueurs avec les unités usuelles','Maths'],['CV08','Convertir des longueurs avec toutes les unités','Maths'],
+    ['CV09','Convertir des contenances avec les unités usuelles','Maths'],['CV10','Convertir des contenances avec toutes les unités','Maths'],
+    ['CV11','Convertir des masses avec les unités usuelles','Maths'],['CV12','Convertir des masses avec toutes les unités','Maths'],
+    ['CV13','Convertir heures, minutes et secondes','Maths'],['CV14','Convertir une durée en heures et minutes','Maths'],
+    ['CV15','Convertir des aires entre unités voisines','Maths'],['CV16','Convertir des aires entre unités éloignées','Maths'],
+    ['EQ04','Résoudre x + a = b ou x − a = b','Maths'],['EQ05','Résoudre ax = b ou x : a = b','Maths'],
+    ['EQ06','Résoudre ax + b = c ou ax − b = c','Maths'],['EQ07','Résoudre (x + b) : a = c ou (x − b) : a = c','Maths'],
+    ['GE10','Calculer le périmètre d’un rectangle ou carré','Maths'],['GE11','Retrouver un côté à partir du périmètre','Maths'],
+    ['GE12','Calculer l’aire d’un rectangle ou carré','Maths'],['GE13','Retrouver un côté à partir de l’aire','Maths'],
+    ['GE14','Calculer la longueur d’une ligne brisée','Maths'],['GE15','Retrouver un segment d’une ligne brisée','Maths'],
+    ['GE16','Calculer le périmètre d’une figure en L','Maths'],['GE17','Calculer le périmètre d’une figure composée','Maths'],
+    ['GE18','Calculer l’aire d’une figure en L','Maths'],['GE19','Calculer l’aire d’une figure composée','Maths']
+  ].map(([code, label, branch]) => ({ code, label, branch: archivedCodes.has(code) ? 'Historique' : branch }));
   const defaultStudents: Student[] = ['KB','DM','TD','DR','ND','TJ'].map(name => ({ id: name, name }));
   let students = $state<Student[]>(defaultStudents);
   let selectedBranch = $state('Toutes');
   let cells = $state<Record<string, Cell>>({});
   let newStudent = $state('');
   let message = $state('');
-  const visibleSkills = $derived(skills.filter(skill => selectedBranch === 'Toutes' || skill.branch === selectedBranch));
+  const visibleSkills = $derived(skills.filter(skill => selectedBranch === 'Toutes' ? skill.branch !== 'Historique' : skill.branch === selectedBranch));
 
   onMount(() => {
     try { const saved = JSON.parse(localStorage.getItem('orbis-competency-tracker') ?? '{}'); students = saved.students?.length ? saved.students : defaultStudents; cells = saved.cells ?? {}; } catch { /* empty state */ }

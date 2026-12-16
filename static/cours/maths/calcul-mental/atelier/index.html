@@ -4,17 +4,18 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Calcul mental — mon atelier | Orbis</title>
 <link rel="stylesheet" href="assets/style.css">
-<link rel="stylesheet" href="assets/worksheet.css?v=95p6">
-<link rel="stylesheet" href="assets/course-print.css?v=95p6">
-<link rel="stylesheet" href="assets/extensions.css?v=95p6">
+<link rel="stylesheet" href="assets/worksheet.css?v=113p1">
+<link rel="stylesheet" href="assets/course-print.css?v=113p1">
+<link rel="stylesheet" href="assets/extensions.css?v=113p1">
 <script defer src="assets/catalogue.js"></script>
-<script defer src="assets/applied.js?v=95p6"></script>
-<script defer src="assets/extensions.js?v=95p6"></script>
-<script defer src="assets/problems.js?v=95p6"></script>
-<script defer src="assets/engine.js?v=95p6"></script>
-<script defer src="assets/extension-pages.js?v=95p6"></script>
-<script defer src="assets/tracking.js?v=95p6"></script>
-<script defer src="assets/app.js?v=95p6"></script>
+<script defer src="assets/applied.js?v=113p1"></script>
+<script defer src="assets/extensions.js?v=113p1"></script>
+<script defer src="assets/problems.js?v=113p1"></script>
+<script defer src="assets/refonte.js?v=113p1"></script>
+<script defer src="assets/engine.js?v=113p1"></script>
+<script defer src="assets/extension-pages.js?v=113p1"></script>
+<script defer src="assets/tracking.js?v=113p1"></script>
+<script defer src="assets/app.js?v=113p1"></script>
 </head>
 <body>
 <aside class="rotate-notice" role="alert" aria-label="Orientation portrait nécessaire">
@@ -62,8 +63,7 @@
      <input type="number" id="print-per-skill" min="1" step="1" value="1" required aria-describedby="print-count-preview">
     </label>
    </fieldset>
-   <label for="level">Niveau choisi<select id="level"><option value="1">1 · Je démarre</option><option value="2">2 · Je consolide</option><option value="3">3 · Je progresse</option></select></label>
-   <p class="muted" id="settings-note">Le niveau change les nombres proposés.<br>Il ne dépend pas de ta vitesse.</p>
+   <p class="muted" id="settings-note">Chaque compétence correspond à un type de calcul précis.</p>
   </div>
   <label class="problem-option" id="include-problems-label"><input type="checkbox" id="include-problems"> Transformer certains calculs en problèmes courts</label>
  </div>
@@ -74,7 +74,7 @@
  </div>
  <div id="chapters" class="chapters"></div>
  <div class="selection-bar"><div><strong id="selection-count" aria-live="polite">0 compétence sélectionnée</strong><p id="print-count-preview" class="muted" aria-live="polite" hidden></p><p class="muted">Certaines petites tables reviennent plusieurs fois pour les mémoriser.</p><p id="setup-error" class="error" role="alert"></p></div><button id="start" type="button" class="primary">Valider ma sélection →</button></div>
- <p class="small-note">Le dossier imprimable enchaîne théorie verte (« Je comprends »), exercices bleus (« Je m’entraîne ») et validation rouge (« Je montre ce que je sais ») ; le corrigé s’imprime séparément. Les niveaux ajustent la difficulté, sans classer les élèves.</p>
+ <p class="small-note">Le dossier imprimable enchaîne théorie verte (« Je comprends »), exercices bleus (« Je m’entraîne ») et validation rouge (« Je montre ce que je sais ») ; le corrigé s’imprime séparément. Chaque code cible un type de calcul précis.</p>
 </section>
 <section id="workspace" hidden aria-live="off"></section>
 </main>

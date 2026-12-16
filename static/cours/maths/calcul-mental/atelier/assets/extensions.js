@@ -114,7 +114,8 @@
  const fmt=n=>String(Math.round(n*10000)/10000).replace('.',',');
  const signed=n=>n<0?`(−${-n})`:String(n);
  function pool(s,level){
-  if(['conversion','equation','geometry'].includes(s.type))return applied.pool(s,level);
+  if(['conversion','equation','geometry'].includes(s.type))return applied.pool({...s,code:s.sourceCode||s.code},['inverse','mixedDuration','distantArea','otherCompound'].includes(s.variant)&&level===1?2:level);
+  if(['unrelated','composed','parenSub','negativeAdd','negativeSub'].includes(s.variant)&&level===1)level=2;
   const out=[];
   if(s.type==='exchange'){
    const {subtract,noExchange}=s,rank=s.rank??(level===3?100:10);
@@ -161,14 +162,14 @@
     }
    }
   }else if(['percent','discount'].includes(s.type)){
-   for(const percent of [[10,25,50],[5,20,50,75],[15,30,35,60]][level-1]){
+   for(const percent of (s.variant==='benchmark'?[10,25,50]:s.variant==='composed'?[15,30,35,60]:[[10,25,50],[5,20,50,75],[15,30,35,60]][level-1])){
     for(let amount=20;amount<=100+level*40;amount+=5){
      if(percent*amount%100===0)out.push({percent,amount});
     }
    }
   }else if(s.type==='parentheses'){
    for(let a=2;a<=3+level;a++)for(let b=3;b<=5+level;b++)for(let c=1;c<b;c++){
-    out.push({a,b,c,op:level===1?'+':level===2?'−':c%2===0?'−':'+'});
+    out.push({a,b,c,op:s.variant==='parenAdd'?'+':s.variant==='parenSub'?'−':level===1?'+':level===2?'−':c%2===0?'−':'+'});
    }
   }else{
    for(let a=-3*level;a<=3*level;a++)for(let b=-4*level;b<=4*level;b++){
@@ -179,7 +180,10 @@
   return out;
  }
  function question(s,spec,level){
-  if(['conversion','equation','geometry'].includes(s.type))return applied.question(s,spec,level);
+  if(['conversion','equation','geometry'].includes(s.type)){
+   const result=applied.question({...s,code:s.sourceCode||s.code},spec,level);
+   return {...result,code:s.code,key:`${s.code}:${JSON.stringify(spec)}`};
+  }
   const {a,b,c,d,left,right,upper,amount,percent}=spec;
   let prompt,answer,detail,model,context,labels=['Réponse'],answers;
   if(s.type==='cascade'){

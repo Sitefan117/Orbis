@@ -32,4 +32,16 @@
   .paper-question-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  body[data-print-kind="worksheet"] .paper-group {
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+  }
+  body[data-print-kind="worksheet"] .paper-question {
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+  }
+  body[data-print-kind="worksheet"] .paper-group h3,
+  body[data-print-kind="worksheet"] .paper-group h4 {
+    break-after: avoid-page;
+  }
 }

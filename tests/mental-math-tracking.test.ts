@@ -24,6 +24,16 @@ assert.equal(event.errorCount, 1);
 assert.equal(event.questionCount, 2);
 assert.deepEqual(event.responseDetails?.map(detail => detail.response), [item.response, '99999']);
 assert.equal(event.responseDetails?.[1].attemptDurationSeconds, 0.12345);
+const revised = mentalMathResults({ ...report, items: [
+  { ...item, skillId: 'GE19', prompt: 'Calcule l’aire de la figure composée.', expected: '24 cm²',
+    response: '24', durationSeconds: 1.234, correct: true },
+  { ...item, skillId: 'GE19', prompt: 'Calcule l’aire de la figure composée.', expected: '24 cm²',
+    response: '25', durationSeconds: 0.234, correct: false }
+] }, 'Élève test');
+assert(revised);
+assert.equal(revised[0].skillId, 'GE19');
+assert.deepEqual(revised[0].responseDetails?.map(detail => [detail.response, detail.correct, detail.attemptDurationSeconds]),
+  [['24', true, 1.234], ['25', false, 0.234]]);
 const activity = {
   activity_id: event.activityId, skill_id: event.skillId ?? null, game_id: event.gameId,
   event_id: id, student_id: id, question_count: event.questionCount, correct_count: event.correctCount,

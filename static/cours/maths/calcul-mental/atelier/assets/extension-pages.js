@@ -55,7 +55,7 @@
     <section class="manipulate"><h3>Je représente le calcul</h3><p>${esc(s.manipulation)}</p></section>
     ${example?`<section class="memo-example"><h3>J’observe un autre exemple</h3>${example.figure}<p>${esc(example.detail)}</p></section>`:''}
    </div>
-   <section class="course-exercises"><h3>${title} · Je m’entraîne</h3>${[1,2,3].map(level=>`<h4>Niveau ${level}</h4>${list(practice.filter(p=>p.level===level))}`).join('')}</section>
+   <section class="course-exercises"><h3>${title} · Je m’entraîne</h3>${list(practice)}</section>
    <section class="course-validation"><h3>${title} · Je montre ce que je sais</h3><p>Calcule sans consulter les aides.</p>${list(validation)}</section>
    <section class="course-answer-key"><h3>${title} · Corrigé enseignant</h3><h4>Entraînement</h4>${key(practice)}<h4>Validation</h4>${key(validation)}</section>
    <p class="memo-bottom"><a href="index.html?skill=${s.code}">M’entraîner sur ${s.code} →</a></p>

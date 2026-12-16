@@ -4,7 +4,9 @@
 const catalog=typeof module!=='undefined'&&module.exports?require('./catalogue.js'):g.MentalCatalogue;
 const extensions=typeof module!=='undefined'&&module.exports?require('./extensions.js'):g.MentalExtensions;
 const problems=typeof module!=='undefined'&&module.exports?require('./problems.js'):g.MentalProblems;
+const refonte=typeof module!=='undefined'&&module.exports?require('./refonte.js'):g.MentalRefonte;
 extensions.extend(catalog);
+refonte.register(catalog);
 const byCode=new Map(catalog.skills.map(s=>[s.code,s]));
 const printLimit=1000;
 const cache=new Map();
@@ -17,7 +19,7 @@ function poolFor(code,level){
  if(!byCode.has(code)||![1,2,3].includes(level))throw Error('Compétence ou niveau inconnu.');
  const key=code+':'+level;if(cache.has(key))return cache.get(key);
  const s=byCode.get(code),f=s.family,L=level-1,p=[];
- if(s.extension){const pool=extensions.pool(s,level);cache.set(key,pool);return pool;}
+ if(s.extension){const pool=refonte.filter(s,extensions.pool(s,level));if(!pool.length)throw Error('Aucun calcul disponible : '+code);cache.set(key,pool);return pool;}
  const add=(a,b,op,kind='number',unit=0)=>p.push({a:clean(a),b:clean(b),op,kind,unit});
  const pairs=(as,bs,op,filter=()=>true,kind='number')=>{for(const a of as)for(const b of bs)if(filter(a,b))add(a,b,op,kind);};
  switch(f){
@@ -25,7 +27,7 @@ function poolFor(code,level){
  case 'small-sub': pairs(range(2,[5,8,10][L]),range(1,[4,7,9][L]),'-',(a,b)=>a>=b);break;
  case 'double-small': for(const n of range(1,[4,7,10][L]))add(n,n,'+');break;
  case 'half-small': for(const n of range(1,[4,7,10][L]))add(n*2,2,'/');break;
- case 'complement-small': {const target=[10,10,20][L];for(const n of range(1,[5,9,19][L]))add(target,n,'-','complement');break;}
+ case 'complement-small': {const target=s.variant==='to10'?10:s.variant==='to20'?20:[10,10,20][L];for(const n of range(1,target-1)){add(target,n,'-','complement');if(s.variant==='to10')p.push({a:target,b:n,op:'-',kind:'complement',form:'subtract'});}break;}
  case 'bridge-add': pairs(range([8,6,3][L],9),range(2,[4,6,9][L]),'+',(a,b)=>a+b>10);break;
  case 'bridge-sub': pairs(range(11,[12,15,18][L]),range([3,4,2][L],[5,8,9][L]),'-',(a,b)=>a-b<10);break;
  case 'zero-add': for(const n of range(1,[10,30,100][L])){add(n,0,'+');add(n,0,'-');}break;
@@ -33,8 +35,8 @@ function poolFor(code,level){
  case 'tens-add':pairs(range(10,[30,50,90][L],10),range(10,[30,50,90][L],10),'+');break;
  case 'tens-sub':pairs(range(20,[50,80,100][L],10),range(10,[40,70,90][L],10),'-',(a,b)=>a>=b);break;
  case 'complement-100':for(const n of range([10,5,1][L],[90,95,99][L],[10,5,1][L]))add(100,n,'-','complement');break;
- case 'mental-add':pairs(range(11,[39,69,89][L]),range(11,[30,40,49][L]),'+',(a,b)=>a+b<=100&&(L===0?(a%10+b%10)<10:L===2?(a%10+b%10)>=10:true));break;
- case 'mental-sub':pairs(range(20,[49,79,99][L]),range(11,[30,50,89][L]),'-',(a,b)=>a>b&&(L===0?a%10>=b%10:L===2?a%10<b%10:true));break;
+ case 'mental-add':pairs(range(11,[39,69,89][L]),range(11,[30,40,49][L]),'+',(a,b)=>a+b<=100&&(s.variant==='noCarry'||L===0?(a%10+b%10)<10:L===2?(a%10+b%10)>=10:true));break;
+ case 'mental-sub':pairs(range(20,[49,79,99][L]),range(11,[30,50,89][L]),'-',(a,b)=>a>b&&(s.variant==='noBorrow'||L===0?a%10>=b%10:L===2?a%10<b%10:true));break;
  case 'double-large':for(const n of range([10,15,25][L],[20,40,99][L]))add(n,n,'+');break;
  case 'half-large':for(const n of range([10,15,25][L],[20,40,99][L]))add(n*2,2,'/');break;
  case 'hundreds-add':pairs(range(100,[400,600,800][L],[100,50,10][L]),range(100,[400,400,600][L],[100,50,10][L]),'+',(a,b)=>a+b<=1000);break;
@@ -58,17 +60,20 @@ function poolFor(code,level){
  case 'decimal-divide10':for(const n of range([1,11,11][L],[9,49,99][L]))for(const d of (L===0?[10]:L===1?[10,100]:[10,100,1000]))add(n,d,'/');break;
  default:throw Error('Famille non gérée : '+f);
  }
- if(!p.length)throw Error('Aucun calcul disponible.');cache.set(key,p);return p;
+ const filtered=refonte.filter(s,p);
+ if(!filtered.length)throw Error('Aucun calcul disponible : '+code);
+ cache.set(key,filtered);return filtered;
 }
 function makeProblem(code,spec,level=2){
  if(byCode.get(code).extension)return extensions.question(byCode.get(code),spec,level);
- const s=byCode.get(code),{a,b,op,kind='number',unit=0}=spec;
+ const s=byCode.get(code),{a,b,op,unit=0}=spec;let {kind='number'}=spec;
  const result=clean(op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:a/b);
  let answers=[result], labels=['Réponse'],prompt=`${fmt(a)} ${signs[op]} ${fmt(b)}`;
- if(kind==='complement')prompt=`${fmt(b)} + ____ = ${fmt(a)}`;
+ if(kind==='complement')prompt=spec.form==='subtract'?`${fmt(a)} − ${fmt(b)} = ____`:`${fmt(b)} + ____ = ${fmt(a)}`;
  if(kind==='remainder'){answers=[Math.floor(a/b),a%b];labels=['Quotient','Reste'];prompt=`${fmt(a)} : ${fmt(b)}`;}
  if(kind==='estimate'){const ra=Math.round(a/unit)*unit,rb=Math.round(b/unit)*unit;answers=[op==='+'?ra+rb:ra-rb,result];labels=['Estimation','Résultat exact'];}
- return {code,family:s.family,factor:s.factor||0,level,a,b,op,kind,unit,answers,labels,prompt,key:`${code}:${a}:${op}:${b}:${kind}`};
+ if(s.variant==='check'){answers=[result];labels=['Résultat exact'];kind='number';}
+ return {code,family:s.family,factor:s.factor||0,level,a,b,op,kind,unit,answers,labels,prompt,key:`${code}:${a}:${op}:${b}:${kind}:${spec.form||''}`};
 }
 function shuffled(xs,rng=Math.random){const a=[...xs];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function practiceBag(code,level,rng){
@@ -90,11 +95,11 @@ function practiceBag(code,level,rng){
   while(groups.some(group=>group.length))for(const group of groups)if(group.length)mixed.push(group.pop());
   return mixed;
  }
- if(['EQ01','EQ02','GE01','GE02','GE07'].includes(code)){
+ if(['EQ01','EQ02','EQ04','EQ05','EQ06','EQ07','GE01','GE02','GE07'].includes(code)){
   const groups=new Map();
   for(const spec of pool){
    const key=code.startsWith('GE')?(spec.missing===undefined?'direct':'inverse'):
-    spec.form??(code==='EQ01'?(spec.a>1?'multiplier':spec.b<0?'soustraire':'additionner'):(spec.b<0?'soustraire':'additionner'));
+    spec.form??(['EQ01','EQ05'].includes(code)?(spec.a>1?'multiplier':spec.b<0?'soustraire':'additionner'):(spec.b<0?'soustraire':'additionner'));
    if(!groups.has(key))groups.set(key,[]);
    groups.get(key).push(spec);
   }
@@ -450,6 +455,23 @@ function printExercises(codes,level,count,content){
  for(const question of questions)groups.get(question.code).push(question);
  return [...groups.values()].flat();
 }
-const api={catalog,byCode,fmt,esc,poolFor,makeProblem,generate,completeSession,grade,answerText,strategy,diagram,summary,numeric,recommended,includeProblems,contextualize,hints,printLimit,printExercises,practiceBag};
+function shuffleSheet(questions,rng=Math.random){
+ const groups=new Map();
+ for(const question of shuffled(questions,rng)){
+  if(!groups.has(question.code))groups.set(question.code,[]);
+  groups.get(question.code).push(question);
+ }
+ const order=[],entries=[...groups.entries()];
+ while(entries.some(([,items])=>items.length)){
+  const available=entries.filter(([code,items])=>items.length&&code!==order.at(-1)?.code);
+  const choices=available.length?available:entries.filter(([,items])=>items.length);
+  const total=choices.reduce((sum,[,items])=>sum+items.length,0);
+  let ticket=rng()*total,chosen=choices.at(-1);
+  for(const entry of choices){ticket-=entry[1].length;if(ticket<0){chosen=entry;break;}}
+  order.push(chosen[1].pop());
+ }
+ return order;
+}
+const api={catalog,byCode,fmt,esc,poolFor,makeProblem,generate,completeSession,grade,answerText,strategy,diagram,summary,numeric,recommended,includeProblems,contextualize,hints,printLimit,printExercises,shuffleSheet,practiceBag};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else g.MentalEngine=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
