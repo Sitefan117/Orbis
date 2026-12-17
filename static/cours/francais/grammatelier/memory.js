@@ -1,5 +1,61 @@
-(function(){
- 'use strict';
- function init(){const C=window.GrammarCatalogue,root=document.querySelector('#pages'),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));if(!C||!root)return;root.innerHTML=C.skills.map(s=>`<article class="memo-page" id="${s.code}" data-chapter="${s.chapter}"><div class="memo-title"><span class="code">${s.code}</span><div><p class="memo-chapter">${esc(s.grades)} · Prérequis : ${esc(s.prerequisite)}</p><h2>${esc(s.title)}</h2></div></div><div class="learn"><h3>Je retiens</h3><p>${esc(s.objective)}</p></div><div class="method"><h3>1 · ${esc(s.method1)}</h3><p>${esc(s.example1)}</p></div><div class="method"><h3>2 · ${esc(s.method2)}</h3><p>${esc(s.example2)}</p></div><div class="manipulate"><h3>Je manipule</h3><p>${esc(s.manipulation)}</p></div><div class="memo-example"><h3>Repère</h3><p><strong>${esc(s.visual)}</strong></p></div></article>`).join('');const chapter=document.querySelector('#memo-chapter'),skill=document.querySelector('#memo-skill');chapter.innerHTML='<option value="all">Tous les chapitres</option>'+C.chapters.map(c=>`<option value="${c.prefix}">${esc(c.title)}</option>`).join('');skill.innerHTML='<option value="all">Toutes les fiches</option>'+C.skills.map(s=>`<option value="${s.code}">${s.code} · ${esc(s.title)}</option>`).join('');const builder=document.querySelector('#course-builder'),wrap=document.createElement('div');wrap.innerHTML=C.skills.map(s=>`<label><input type="checkbox" data-course-skill value="${s.code}"> ${s.code} · ${esc(s.title)}</label><br>`).join('');builder.querySelectorAll('[data-course-skill],br').forEach(x=>x.remove());builder.querySelector('p').insertAdjacentElement('afterend',wrap);const all=[...document.querySelectorAll('[data-course-skill]')];function filter(){document.querySelectorAll('.memo-page').forEach(p=>p.hidden=(chapter.value!=='all'&&p.dataset.chapter!==chapter.value)||(skill.value!=='all'&&p.id!==skill.value));}chapter.onchange=()=>{skill.value='all';filter();};skill.onchange=filter;function print(kind){const chosen=new Set(all.filter(x=>x.checked).map(x=>x.value));if(!chosen.size){document.querySelector('#course-error').textContent='Choisis au moins une compétence.';return;}document.querySelectorAll('.memo-page').forEach(p=>p.classList.toggle('chosen',chosen.has(p.id)));document.body.dataset.printKind=kind;window.print();}document.querySelector('#print-course').onclick=()=>print('course');document.querySelector('#print-answers').onclick=()=>print('course-answers');window.addEventListener('afterprint',()=>{document.body.removeAttribute('data-print-kind');filter();});const requested=new Set((new URLSearchParams(location.search).get('skills')||'').split(',').filter(Boolean));all.forEach(x=>x.checked=requested.has(x.value));if(location.hash==='#course-builder')builder.open=true;const target=location.hash.slice(1);if(target&&document.getElementById(target)){skill.value=target;filter();document.getElementById(target).scrollIntoView();}}
- if(window.GrammarCatalogue)init();else{const s=document.createElement('script');s.src='catalogue.js';s.onload=init;document.head.append(s);}
+(function () {
+  'use strict';
+  // Load both dependencies in order, including when this page is opened directly.
+  function load(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src + '?v=progressif2';
+      script.onload = resolve;
+      script.onerror = () => reject(Error('Impossible de charger le dossier. Recharge la page.'));
+      document.head.append(script);
+    });
+  }
+  async function init() {
+    if (!window.GrammarCatalogue) await load('catalogue.js');
+    if (!window.GrammarEngine) await load('engine.js');
+    const E = window.GrammarEngine, C = E.catalog, esc = E.esc;
+    const root = document.querySelector('#pages');
+    const builder = document.querySelector('#course-builder');
+    document.querySelector('.memo-intro p:last-child').textContent =
+      'Une théorie courte, des exercices du plus facile au plus difficile et une validation pour chaque compétence.';
+    // Rebuild the selection from the same catalogue as the workshop (no obsolete codes).
+    builder.innerHTML = '<summary>Créer mon dossier complet</summary><p>Choisis les compétences à imprimer.</p><div id="course-skills"></div><p id="course-error" class="error" role="alert"></p><div class="course-actions"><button id="print-course" class="primary">Imprimer le dossier élève</button><button id="print-answers" class="secondary">Imprimer le corrigé</button></div>';
+    document.querySelector('#course-skills').innerHTML = C.skills.map(s =>
+      '<label style="display:block"><input type="checkbox" data-course-skill value="' + s.code + '"> ' + s.code + ' · ' + esc(s.title) + '</label>').join('');
+    const exercise = (q, i) => '<li><p>' + esc(q.prompt).replace(/\n/g, '<br>') + '</p><p class="response-line">Réponse : __________________________________________________</p></li>';
+    root.innerHTML = C.skills.map(s => {
+      const practice = E.generate([s.code], null, 12, 'print');
+      const validation = E.generate([s.code], 3, 3, 'print');
+      return '<article class="memo-page" id="' + s.code + '" data-chapter="' + s.chapter + '"><span class="code">' + s.code + '</span><h2>' + esc(s.title) + '</h2><p>' + esc(s.grades) + ' · Prérequis : ' + esc(s.prerequisite) + '</p><section class="learn"><h3>Je retiens</h3><p>' + esc(s.objective) + '</p><p>' + esc(s.method1) + '</p><p>' + esc(s.example1) + '</p><p>' + esc(s.method2) + '</p><p>' + esc(s.example2) + '</p></section><section class="course-exercises"><h3>Je m’entraîne · du plus facile au plus difficile</h3><ol>' + practice.map(exercise).join('') + '</ol><h3>Je vérifie ce que je sais · sans aide</h3><ol>' + validation.map(exercise).join('') + '</ol></section><section class="answer-key"><h3>Corrigé · entraînement</h3><ol>' + practice.map(q => '<li>' + esc(E.answerText(q)) + '</li>').join('') + '</ol><h3>Corrigé · validation</h3><ol>' + validation.map(q => '<li>' + esc(E.answerText(q)) + '</li>').join('') + '</ol></section></article>';
+    }).join('');
+    const chapter = document.querySelector('#memo-chapter'), skill = document.querySelector('#memo-skill');
+    chapter.innerHTML = '<option value="all">Tous les chapitres</option>' + C.chapters.map(c => '<option value="' + c.prefix + '">' + esc(c.title) + '</option>').join('');
+    skill.innerHTML = '<option value="all">Toutes les fiches</option>' + C.skills.map(s => '<option value="' + s.code + '">' + s.code + ' · ' + esc(s.title) + '</option>').join('');
+    function filter() { document.querySelectorAll('.memo-page').forEach(p => {
+      p.hidden = (chapter.value !== 'all' && p.dataset.chapter !== chapter.value) || (skill.value !== 'all' && p.id !== skill.value);
+    }); }
+    chapter.onchange = () => { skill.value = 'all'; filter(); };
+    skill.onchange = filter;
+    const checks = [...document.querySelectorAll('[data-course-skill]')];
+    const requested = new Set((new URLSearchParams(location.search).get('skills') || '').split(','));
+    checks.forEach(c => c.checked = requested.has(c.value));
+    function print(kind) {
+      const chosen = new Set(checks.filter(c => c.checked).map(c => c.value));
+      if (!chosen.size) { document.querySelector('#course-error').textContent = 'Choisis au moins une compétence.'; return; }
+      // Clear screen filters before printing, so all selected pages are included.
+      document.querySelectorAll('.memo-page').forEach(p => { p.hidden = false; p.classList.toggle('chosen', chosen.has(p.id)); });
+      document.body.dataset.printKind = kind;
+      window.print();
+    }
+    document.querySelector('#print-course').onclick = () => print('course');
+    document.querySelector('#print-answers').onclick = () => print('course-answers');
+    window.addEventListener('afterprint', () => { document.body.removeAttribute('data-print-kind'); filter(); });
+    const target = location.hash.slice(1);
+    if (target === 'course-builder') builder.open = true;
+    else if (E.byCode.has(target)) { skill.value = target; filter(); document.getElementById(target).scrollIntoView(); }
+    const style = document.createElement('style');
+    style.textContent = '.course-exercises li{break-inside:avoid;margin-bottom:1.3rem}.response-line{margin:1rem 0 1.6rem}.answer-key{border-left:4px solid #954134;padding:1rem} @media print{.memo-intro,.memo-tools,.course-builder,.site-footer{display:none!important}.memo-page{break-before:page;break-inside:auto;border:0;padding:0}body[data-print-kind=course] .memo-page:not(.chosen),body[data-print-kind=course-answers] .memo-page:not(.chosen){display:none!important}.memo-page:first-child{break-before:auto}body[data-print-kind=course] .answer-key{display:none!important}body[data-print-kind=course-answers] .learn,body[data-print-kind=course-answers] .course-exercises{display:none!important}.response-line{font-size:12pt}h3{break-after:avoid}}';
+    document.head.append(style);
+  }
+  init().catch(error => { document.querySelector('#pages').textContent = error.message; });
 })();
