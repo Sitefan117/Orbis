@@ -21,12 +21,20 @@
     const out=[];
     const instructions={G101:'Remets les mots dans l’ordre pour écrire une phrase.',G102:'Écris « complète » ou « incomplète ».',G201:'Écris le groupe sujet puis le groupe verbal, séparés par /.',G202:'Écris le sujet puis le verbe, séparés par /.',G301:'Écris le déterminant puis le nom, séparés par /.',G302:'Recopie le verbe conjugué.',G401:'Écris le type de phrase.',G402:'Écris « affirmative » ou « négative ».',G501:'Indique la valeur du groupe entre crochets : temps, lieu ou manière.',G502:'Recopie le complément du verbe ou écris « attribut ».',G601:'Indique la classe de chaque mot dans l’ordre : D, N, Adj, Pro, V ou Adv.',G602:'Écris « juxtaposition », « coordination » ou « subordination ».'};
     for(let i=0;i<count;i++){
-      const code=codes[i%codes.length],s=byCode.get(code),bank=banks[code];
-      if(!s||!bank?.length)throw Error(`La compétence ${code} ne dispose pas encore d’exercices.`);
+      const code=codes[i%codes.length],s=byCode.get(code),bank=banks[code],extension=g.GrammarExtensions?.[code];
+      if(!s||(!extension&&!bank?.length))throw Error(`La compétence ${code} ne dispose pas encore d’exercices.`);
       const position=Math.floor(i/codes.length),total=Math.floor(count/codes.length)+(codes.indexOf(code)<count%codes.length?1:0);
       const difficulty=level||Math.min(3,1+Math.floor(position*3/Math.max(1,total)));
       // Keep all sentences within one stage distinct; validation uses the last
       // three entries, leaving the practice examples available separately.
+      if(extension){
+        const start=mode==='validation'?6:level?(level-1)*2:0;
+        const size=mode==='validation'?2:level?2:6;
+        const [sentence,answer]=extension.items[start+position%size];
+        const stage=mode==='validation'?3:level||Math.floor(position%size/2)+1;
+        out.push({id:code+'-'+mode+'-'+i,code,level:stage,prompt:extension.task+'\\n« '+sentence+' »',labels:['Réponse'],answer,kind:'text',phase:'practice'});
+        continue;
+      }
       const pool=g.GrammarQuestions?.[code]?.[difficulty-1];
       const stageSize=level?total:Math.ceil(total/3);
       const offset=mode==='validation'?5+position:position%Math.max(1,stageSize);
@@ -38,8 +46,8 @@
     }
     return out;
   }
-  function completeSession(code){const qs=[];for(let level=1;level<=3;level++)qs.push(...generate([code],level,2,'course'));qs.push(...generate([code],3,3,'validation').map(q=>({...q,phase:'validation'})));return qs;}
-  function normal(v){return String(v??'').trim().toLocaleLowerCase('fr').replace(/[’']/g,"'").replace(/[.!?,;:]/g,'').replace(/\s+/g,' ');}
+  function completeSession(code){const qs=[];for(let level=1;level<=3;level++)qs.push(...generate([code],level,2,'course'));qs.push(...generate([code],3,g.GrammarExtensions?.[code]?2:3,'validation').map(q=>({...q,phase:'validation'})));return qs;}
+  function normal(v){return String(v??'').trim().toLocaleLowerCase('fr').replace(/[’']/g,"'").replace(/[.!?;:]/g,'').replace(/\s*,\s*/g,',').replace(/\s+/g,' ');}
   function grade(q,raw){const answer=normal(Array.isArray(raw)?raw[0]:raw).replace(/\s*[|/]\s*/g,'|'),expected=normal(q.answer);return {valid:Boolean(answer),correct:answer===expected,message:'Écris une réponse avant de valider.'};}
   function answerText(q){return q.answer.replace('|',' / ');} function strategy(q){const s=byCode.get(q.code);return {h2:s.method1,h3:s.method2,steps:[s.method1,s.method2,`Réponse attendue : ${answerText(q)}`]};} function diagram(q){const s=byCode.get(q.code);return `<div class="diagram"><strong>${esc(s.visual)}</strong><p>${esc(s.example1)}</p></div>`;}
   function summary(questions,records){const skills=[...new Set(questions.map(q=>q.code))].map(code=>{const s=byCode.get(code),rs=records.filter(r=>r.code===code),v=rs.filter(r=>r.phase==='validation');return {code,title:s.title,done:rs.length,planned:questions.filter(q=>q.code===code).length,independent:rs.filter(r=>r.correct&&!r.hints).length,aided:rs.filter(r=>r.correct&&r.hints).length,corrected:rs.filter(r=>!r.correct).length,validationDone:v.length,validationCorrect:v.filter(r=>r.correct).length};});return {done:records.length,planned:questions.length,independent:records.filter(r=>r.correct&&!r.hints).length,aided:records.filter(r=>r.correct&&r.hints).length,corrected:records.filter(r=>!r.correct).length,skills};}
