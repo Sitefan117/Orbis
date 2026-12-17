@@ -25,15 +25,20 @@
       if(!s||!bank?.length)throw Error(`La compétence ${code} ne dispose pas encore d’exercices.`);
       const position=Math.floor(i/codes.length),total=Math.floor(count/codes.length)+(codes.indexOf(code)<count%codes.length?1:0);
       const difficulty=level||Math.min(3,1+Math.floor(position*3/Math.max(1,total)));
-      const row=bank[Math.min(difficulty-1,bank.length-1)];
+      // Keep all sentences within one stage distinct; validation uses the last
+      // three entries, leaving the practice examples available separately.
+      const pool=g.GrammarQuestions?.[code]?.[difficulty-1];
+      const stageSize=level?total:Math.ceil(total/3);
+      const offset=mode==='validation'?5+position:position%Math.max(1,stageSize);
+      const row=pool?.length?pool[offset%pool.length]:bank[Math.min(difficulty-1,bank.length-1)];
       let sentence=row[0];
       if(code==='G101')sentence=sentence.replace(/[.]/g,'').split(' ').reverse().join(' / ');
-      if(code==='G501')sentence=['[Demain], nous partons.','Le chat dort [sur le canapé].','Il répond [calmement].'][difficulty-1];
+      if(code==='G501'&&!pool)sentence=['[Demain], nous partons.','Le chat dort [sur le canapé].','Il répond [calmement].'][difficulty-1];
       out.push({id:`${code}-${difficulty}-${i}-${Date.now()}`,code,level:difficulty,prompt:`${instructions[code]}\n« ${sentence} »`,labels:['Réponse'],answer:row[1],kind:'text',phase:'practice'});
     }
     return out;
   }
-  function completeSession(code){const qs=[];for(let level=1;level<=3;level++)qs.push(...generate([code],level,2,'course'));qs.push(...generate([code],3,3,'course').map(q=>({...q,phase:'validation'})));return qs;}
+  function completeSession(code){const qs=[];for(let level=1;level<=3;level++)qs.push(...generate([code],level,2,'course'));qs.push(...generate([code],3,3,'validation').map(q=>({...q,phase:'validation'})));return qs;}
   function normal(v){return String(v??'').trim().toLocaleLowerCase('fr').replace(/[’']/g,"'").replace(/[.!?,;:]/g,'').replace(/\s+/g,' ');}
   function grade(q,raw){const answer=normal(Array.isArray(raw)?raw[0]:raw).replace(/\s*[|/]\s*/g,'|'),expected=normal(q.answer);return {valid:Boolean(answer),correct:answer===expected,message:'Écris une réponse avant de valider.'};}
   function answerText(q){return q.answer.replace('|',' / ');} function strategy(q){const s=byCode.get(q.code);return {h2:s.method1,h3:s.method2,steps:[s.method1,s.method2,`Réponse attendue : ${answerText(q)}`]};} function diagram(q){const s=byCode.get(q.code);return `<div class="diagram"><strong>${esc(s.visual)}</strong><p>${esc(s.example1)}</p></div>`;}

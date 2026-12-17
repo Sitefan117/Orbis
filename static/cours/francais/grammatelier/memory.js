@@ -4,7 +4,7 @@
   function load(src) {
     return new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = src + '?v=progressif2';
+      script.src = src + '?v=dossier3';
       script.onload = resolve;
       script.onerror = () => reject(Error('Impossible de charger le dossier. Recharge la page.'));
       document.head.append(script);
@@ -12,6 +12,7 @@
   }
   async function init() {
     if (!window.GrammarCatalogue) await load('catalogue.js');
+    if (!window.GrammarQuestions) await load('questions.js');
     if (!window.GrammarEngine) await load('engine.js');
     const E = window.GrammarEngine, C = E.catalog, esc = E.esc;
     const root = document.querySelector('#pages');
@@ -21,11 +22,11 @@
     // Rebuild the selection from the same catalogue as the workshop (no obsolete codes).
     builder.innerHTML = '<summary>Créer mon dossier complet</summary><p>Choisis les compétences à imprimer.</p><div id="course-skills"></div><p id="course-error" class="error" role="alert"></p><div class="course-actions"><button id="print-course" class="primary">Imprimer le dossier élève</button><button id="print-answers" class="secondary">Imprimer le corrigé</button></div>';
     document.querySelector('#course-skills').innerHTML = C.skills.map(s =>
-      '<label style="display:block"><input type="checkbox" data-course-skill value="' + s.code + '"> ' + s.code + ' · ' + esc(s.title) + '</label>').join('');
+      '<label style="display:block"><input type="checkbox" data-course-skill="' + s.code + '" value="' + s.code + '"> ' + s.code + ' · ' + esc(s.title) + '</label>').join('');
     const exercise = (q, i) => '<li><p>' + esc(q.prompt).replace(/\n/g, '<br>') + '</p><p class="response-line">Réponse : __________________________________________________</p></li>';
     root.innerHTML = C.skills.map(s => {
       const practice = E.generate([s.code], null, 12, 'print');
-      const validation = E.generate([s.code], 3, 3, 'print');
+      const validation = E.generate([s.code], 3, 3, 'validation');
       return '<article class="memo-page" id="' + s.code + '" data-chapter="' + s.chapter + '"><span class="code">' + s.code + '</span><h2>' + esc(s.title) + '</h2><p>' + esc(s.grades) + ' · Prérequis : ' + esc(s.prerequisite) + '</p><section class="learn"><h3>Je retiens</h3><p>' + esc(s.objective) + '</p><p>' + esc(s.method1) + '</p><p>' + esc(s.example1) + '</p><p>' + esc(s.method2) + '</p><p>' + esc(s.example2) + '</p></section><section class="course-exercises"><h3>Je m’entraîne · du plus facile au plus difficile</h3><ol>' + practice.map(exercise).join('') + '</ol><h3>Je vérifie ce que je sais · sans aide</h3><ol>' + validation.map(exercise).join('') + '</ol></section><section class="answer-key"><h3>Corrigé · entraînement</h3><ol>' + practice.map(q => '<li>' + esc(E.answerText(q)) + '</li>').join('') + '</ol><h3>Corrigé · validation</h3><ol>' + validation.map(q => '<li>' + esc(E.answerText(q)) + '</li>').join('') + '</ol></section></article>';
     }).join('');
     const chapter = document.querySelector('#memo-chapter'), skill = document.querySelector('#memo-skill');
@@ -38,9 +39,9 @@
     skill.onchange = filter;
     const checks = [...document.querySelectorAll('[data-course-skill]')];
     const requested = new Set((new URLSearchParams(location.search).get('skills') || '').split(','));
-    checks.forEach(c => c.checked = requested.has(c.value));
+    checks.forEach(c => c.checked = requested.has(c.dataset.courseSkill));
     function print(kind) {
-      const chosen = new Set(checks.filter(c => c.checked).map(c => c.value));
+      const chosen = new Set(checks.filter(c => c.checked).map(c => c.dataset.courseSkill));
       if (!chosen.size) { document.querySelector('#course-error').textContent = 'Choisis au moins une compétence.'; return; }
       // Clear screen filters before printing, so all selected pages are included.
       document.querySelectorAll('.memo-page').forEach(p => { p.hidden = false; p.classList.toggle('chosen', chosen.has(p.id)); });

@@ -5,7 +5,7 @@
 <title>Gramm’Atelier | Orbis</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="worksheet.css">
-<script defer src="catalogue.js?v=progressif2"></script><script defer src="engine.js?v=progressif2"></script><script defer src="app.js?v=progressif2"></script>
+<script defer src="catalogue.js?v=dossier3"></script><script defer src="questions.js?v=dossier3"></script><script defer src="engine.js?v=dossier3"></script><script defer src="app.js?v=dossier3"></script>
 </head>
 <body>
 <aside class="rotate-notice" role="alert" aria-label="Orientation portrait nécessaire">
@@ -27,10 +27,10 @@
  <div class="config-card">
   <p class="eyebrow">1 · JE PRÉPARE MA SÉANCE</p><h2 id="config-title">Comment veux-tu travailler ?</h2>
   <fieldset class="mode-picker"><legend class="visually-hidden">Mode de travail</legend>
-   <label><input type="radio" name="mode" value="print" checked><span><strong>Fiches imprimables</strong><small>Les exercices sont regroupés par compétence.</small></span></label>
-   <label><input type="radio" name="mode" value="drill"><span><strong>Entraînement en ligne</strong><small>Les compétences sont mélangées dans la série.</small></span></label>
-   <label><input type="radio" name="mode" value="course"><span><strong>Séance complète</strong><small>Une théorie courte, 6 exercices progressifs et 3 validations.</small></span></label>
-   <label><input type="radio" name="mode" value="theory-print"><span><strong>Dossier complet</strong><small>Théorie, exercices et validation pour chaque compétence.</small></span></label>
+   <label><input type="radio" name="mode" data-mode="print" value="print" checked><span><strong>Fiches imprimables</strong><small>Les exercices sont regroupés par compétence.</small></span></label>
+   <label><input type="radio" name="mode" data-mode="drill" value="drill"><span><strong>Entraînement en ligne</strong><small>Les compétences sont mélangées dans la série.</small></span></label>
+   <label><input type="radio" name="mode" data-mode="course" value="course"><span><strong>Séance complète</strong><small>Une théorie courte, 6 exercices progressifs et 3 validations.</small></span></label>
+   <label><input type="radio" name="mode" data-mode="theory-print" value="theory-print"><span><strong>Dossier complet</strong><small>Théorie, exercices et validation pour chaque compétence.</small></span></label>
   </fieldset>
   <div class="settings">
    <label for="count">Nombre total d’exercices<select id="count"><option value="10">10 exercices</option><option value="20">20 exercices</option><option value="30">30 exercices</option></select></label>
