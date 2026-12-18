@@ -9,6 +9,23 @@
   grid-column: 1 / -1;
 }
 
+.paper-question-list > .equation-box-question {
+  grid-column: span 2;
+}
+
+.paper-question-list .equation-draw-space {
+  min-height: 96px;
+  margin: 10px 0;
+  padding: 12px;
+  border: 2px dashed #a97632;
+  border-radius: 10px;
+  background: #fffaf0;
+}
+
+.paper-question-list .equation-draw-space strong,
+.paper-question-list .equation-draw-space span { display: block; }
+.paper-question-list .equation-draw-space span { margin-top: 4px; color: #52645b; font-size: .9em; }
+
 .paper-question-list > .paper-question {
   min-width: 0;
 }
@@ -32,6 +49,7 @@
   .paper-question-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .paper-question-list > .equation-box-question { grid-column: span 2; }
   body[data-print-kind="worksheet"] .paper-group {
     break-inside: avoid-page;
     page-break-inside: avoid;

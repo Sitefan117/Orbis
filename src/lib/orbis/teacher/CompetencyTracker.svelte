@@ -7,7 +7,7 @@
   type Student = { id: string; name: string };
   type Cell = { mark: Mark; note: string };
 
-  const archivedCodes = new Set('PC05 DC04 DC05 DC08 DC09 DC10 CD01 CD02 FR03 FR04 PO01 NE01 NE02 PA01 CV01 CV02 CV03 CV04 CV05 EQ01 EQ02 GE01 GE02 GE05 GE06 GE07'.split(' '));
+  const archivedCodes = new Set('PC05 DC04 DC05 DC08 DC09 DC10 CD01 CD02 FR03 FR04 PO01 NE01 NE02 PA01 CV01 CV02 CV03 CV04 CV05 EQ01 EQ02 EQ03 GE01 GE02 GE05 GE06 GE07'.split(' '));
   const skills: Skill[] = [
     ['PC01','Ajouter dans les petits nombres','Maths'],['PC02','Enlever dans les petits nombres','Maths'],['PC03','Doubles jusqu’à 20','Maths'],['PC04','Moitiés jusqu’à 20','Maths'],['PC05','Compléments à 10 et à 20','Maths'],['PC06','Additionner en passant par 10','Maths'],['PC07','Soustraire en passant par 10','Maths'],['PC08','Ajouter ou retirer zéro','Maths'],['PC09','Multiplier par 0 ou par 1','Maths'],
     ['DC01','Ajouter des dizaines','Maths'],['DC02','Soustraire des dizaines','Maths'],['DC03','Compléments à 100','Maths'],['DC04','Additionner mentalement jusqu’à 100','Maths'],['DC05','Soustraire mentalement jusqu’à 100','Maths'],['DC06','Doubler des nombres plus grands','Maths'],['DC07','Moitiés de nombres plus grands','Maths'],['DC08','Additionner des centaines et dizaines','Maths'],['DC09','Soustraire des centaines et dizaines','Maths'],['DC10','Estimer et contrôler','Maths'],
@@ -89,6 +89,9 @@
     ['EQ20','Résoudre avec une fraction simple','Maths'],
     ['EQ04','Résoudre x + a = b ou x − a = b','Maths'],['EQ05','Résoudre ax = b ou x : a = b','Maths'],
     ['EQ06','Résoudre ax + b = c ou ax − b = c','Maths'],['EQ07','Résoudre (x + b) : a = c ou (x − b) : a = c','Maths'],
+    ['EQ08','Compléter une égalité avec un nombre manquant','Maths'],['EQ09','Résoudre une équation avec une soustraction','Maths'],
+    ['EQ10','Résoudre une équation avec une division','Maths'],['EQ11','Résoudre une équation avec des opérations variées','Maths'],
+    ['EQ12','Traduire une situation en équation','Maths'],
     ['GE10','Calculer le périmètre d’un rectangle ou carré','Maths'],['GE11','Retrouver un côté à partir du périmètre','Maths'],
     ['GE12','Calculer l’aire d’un rectangle ou carré','Maths'],['GE13','Retrouver un côté à partir de l’aire','Maths'],
     ['GE14','Calculer la longueur d’une ligne brisée','Maths'],['GE15','Retrouver un segment d’une ligne brisée','Maths'],

@@ -36,6 +36,11 @@
   ['EQ05','Résoudre ax = b ou x : a = b','EQ01','multiplicativeEq',['EQ04','DM01']],
   ['EQ06','Résoudre ax + b = c ou ax − b = c','EQ02','linearEq',['EQ05']],
   ['EQ07','Résoudre (x + b) : a = c ou (x − b) : a = c','EQ02','splitEq',['EQ06']],
+  ['EQ08','Compléter une égalité avec un nombre manquant','EQ01','missingBox',['EQ04','EQ05']],
+  ['EQ09','Résoudre une équation avec une soustraction','EQ01','reverseSub',['EQ04','DC18']],
+  ['EQ10','Résoudre une équation avec une division','EQ01','reverseDiv',['EQ05','DM01']],
+  ['EQ11','Résoudre une équation avec des opérations variées','EQ02','varied',['EQ06','EQ09','EQ10']],
+  ['EQ12','Traduire une situation en équation','EQ03','modelSituation',['EQ06','EQ11']],
   ['GE10','Calculer le périmètre d’un rectangle ou carré','GE01','direct',['DC17']],
   ['GE11','Retrouver un côté à partir du périmètre','GE01','inverse',['GE10','EQ04']],
   ['GE12','Calculer l’aire d’un rectangle ou carré','GE02','direct',['LM01']],
@@ -83,6 +88,11 @@
   EQ05:'3x = 18 : divise les deux membres par 3 ; x = 6.',
   EQ06:'3x + 5 = 20 : retire 5, puis divise par 3 ; x = 5.',
   EQ07:'(x + 5) : 3 = 7 : multiplie par 3, puis retire 5 ; x = 16.',
+  EQ08:'□ − 7 = 5 : cherche le nombre qui, diminué de 7, donne 5. Le nombre manquant est 12.',
+  EQ09:'12 − x = 5 : retire 5 aux deux membres après avoir isolé x, ou cherche l’écart entre 12 et 5. x = 7.',
+  EQ10:'24 : x = 6 : cherche le nombre de parts égales. Comme 6 × 4 = 24, x = 4.',
+  EQ11:'2(x + 3) = 14 : partage par 2, puis retire 3. x = 4.',
+  EQ12:'Un lot augmente toujours de la même quantité. Observe le nombre de lots et le résultat final pour écrire puis résoudre l’équation.',
   GE14:'3 m + 4 m + 2 m = 9 m : suis chaque segment de la ligne ouverte.',
   GE15:'Une ligne mesure 9 m. Deux segments mesurent 3 m et 4 m. Le troisième mesure 9 − 3 − 4 = 2 m.',
   GE17:'Pour un contour composé, trouve d’abord les côtés cachés, puis additionne les côtés du bord extérieur.',
@@ -131,6 +141,11 @@
    if(kind==='multiplicativeEq')return (spec.a>1&&spec.b===0&&!spec.form)||spec.form==='divide';
    if(kind==='linearEq')return !spec.form;
    if(kind==='splitEq')return spec.form?.startsWith('split-');
+   if(kind==='missingBox')return spec.form==='missing';
+   if(kind==='reverseSub')return spec.form==='reverse-sub';
+   if(kind==='reverseDiv')return spec.form==='reverse-div';
+   if(kind==='varied')return ['reverse-sub','reverse-div','varied-product','varied-split'].includes(spec.form);
+   if(kind==='modelSituation')return spec.form==='model-situation';
    if(kind==='direct')return spec.missing===undefined;
    if(kind==='inverse')return spec.missing!==undefined;
    if(kind==='L'||kind==='otherCompound')return (spec.shape==='L')===(kind==='L');

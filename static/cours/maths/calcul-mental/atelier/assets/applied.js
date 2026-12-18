@@ -86,6 +86,30 @@
      out.push({x,a:1,b:k,c:0,d:x+k},{x,a:k,b:0,c:0,d:k*x});
      if(x>k)out.push({x,a:1,b:-k,c:0,d:x-k});
      if(x%k===0||level===3&&(2*x)%k===0)out.push({x,a:1,b:0,c:0,d:x/k,form:'divide',divisor:k});
+    }else if(s.code==='EQ08'){
+     out.push({x,a:1,b:k,c:0,d:x+k,form:'missing',missingSide:'left'});
+     if(x>k)out.push({x,a:1,b:-k,c:0,d:x-k,form:'missing',missingSide:'left'});
+     if(x>k)out.push({x,a:0,b:x,c:1,d:x-k,form:'missing',missingSide:'right',operation:'−',display:`${x} − □ = ${x-k}`});
+     if(x%k===0)out.push({x,a:k,b:0,c:0,d:x,form:'missing',missingSide:'left',operation:'×'});
+     if(x%k===0)out.push({x,a:0,b:x,c:1,d:k,form:'missing',missingSide:'right',operation:'÷',display:`${x*k} : □ = ${k}`});
+    }else if(s.code==='EQ09'){
+     out.push({x,a:1,b:-k,c:0,d:x-k,form:'reverse-sub'});
+     if(x>k)out.push({x,a:0,b:x+k,c:1,d:k,form:'reverse-sub',reverse:true,display:`${x+k} − x = ${k}`});
+     if(x%k===0)out.push({x,a:0,b:x,c:1,d:k,form:'reverse-div',reverse:true,display:`${x*k} : x = ${k}`});
+    }else if(s.code==='EQ10'){
+     if(x%k===0)out.push({x,a:1,b:0,c:0,d:x/k,form:'reverse-div',divisor:k,display:`x : ${k} = ${x/k}`});
+     if(x%k===0)out.push({x,a:k,b:0,c:0,d:x,form:'reverse-div',reverse:true,divisor:k,display:`${x*k} : x = ${k}`});
+     out.push({x,a:1,b:k,c:0,d:x+k,form:'reverse-sub'});
+    }else if(s.code==='EQ11'){
+     out.push({x,a:k,b:k+1,c:0,d:k*x+k+1,form:'varied-product'});
+     out.push({x,a:1,b:-k,c:0,d:x-k,form:'reverse-sub'});
+     if(x%k===0)out.push({x,a:0,b:x,c:1,d:k,form:'reverse-div',reverse:true,divisor:k,display:`${x*k} : x = ${k}`});
+     out.push({x,a:k,b:0,c:0,d:k*x,form:'varied-split'});
+    }else if(s.code==='EQ12'){
+     const fixed=k+1, lots=Math.max(2,Math.min(6,level+2));
+     out.push({x,a:lots,b:fixed,c:0,d:lots*x+fixed,form:'model-situation',lots,fixed});
+     out.push({x,a:lots,b:0,c:0,d:lots*x,form:'model-situation',lots,fixed:0});
+     out.push({x,a:lots,b:-fixed,c:0,d:lots*x-fixed,form:'model-situation',lots,fixed:-fixed});
     }else{
      const b=level===3?s.code==='EQ03'?2*x+k:-k:k+1;
      const c=s.code==='EQ03'?(level===1?1:level===2?2:k+2):0;
@@ -172,9 +196,36 @@
  }
  const term=(a,b)=>`${a===0?'':a===1?'x':a+'x'}${a&&b?' '+(b<0?'−':'+')+' ':''}${a?(b?Math.abs(b):''):fmt(b)}`;
  function equation(v){
-  const {x,a,b,c,d}=v, left=v.form==='divide'?`x : ${v.divisor}`:v.form?.startsWith('split-')?`(x ${b<0?'−':'+'} ${Math.abs(b)}) : ${v.divisor}`:term(a,b),right=term(c,d),factor=a-c,target=d-b;
+  const {x,a,b,c,d}=v;
+  let left=v.form==='divide'?`x : ${v.divisor}`:v.form?.startsWith('split-')?`(x ${b<0?'−':'+'} ${Math.abs(b)}) : ${v.divisor}`:term(a,b),right=term(c,d);
+  if(v.display){left=v.display;right='';}
+  if(v.form==='missing'&&!v.display){
+   const op=v.operation|| (b<0?'−':b>0?'+':'×');
+   left=v.missingSide==='right'?`${fmt(b)} ${op} □`:op==='×'?`${a} × □`:op==='÷'?`□ : ${d}`:`□ ${op} ${Math.abs(b)}`;
+   right=v.missingSide==='right'?`${d}`:`${d}`;
+  }
+  if(v.form==='reverse-div'&&!v.display)left=`x : ${v.divisor} = ${d}`;
+  const factor=a-c,target=d-b;
   const steps=[];
-  if(v.form){
+  if(v.form==='missing'){
+   steps.push(`Le carré représente le nombre inconnu : il vaut ${x}.`);
+   steps.push(`Vérifie en remplaçant le carré par ${x} : les deux membres sont égaux.`);
+  }else if(v.form==='reverse-sub'){
+   steps.push(`Compare les deux nombres connus pour trouver l’écart : ${x}.`);
+   steps.push(`Vérifie en remplaçant x par ${x}.`);
+  }else if(v.form==='reverse-div'){
+   steps.push(`Cherche le nombre qui, multiplié par le diviseur, redonne le total.`);
+   steps.push(`Vérifie en remplaçant x par ${x}.`);
+  }else if(v.form==='varied-product'){
+   steps.push(`Retire l’ajout fixe de ${b} aux deux membres.`);
+   steps.push(`Partage ensuite par ${a} : x = ${x}.`);
+  }else if(v.form==='varied-split'){
+   steps.push(`Partage les deux membres par ${a}.`);
+   steps.push(`Vérifie en remplaçant x par ${x}.`);
+  }else if(v.form==='model-situation'){
+   if(v.fixed)steps.push(`Retire l’ajout fixe de ${v.fixed>0?v.fixed:-v.fixed} aux deux membres.`);
+   steps.push(`Partage ensuite le résultat par ${v.lots} pour trouver x = ${x}.`);
+  }else if(v.form){
    steps.push(`Multiplie les deux côtés par ${v.divisor} : ${term(1,b)} = ${fmt(d*v.divisor)}.`);
    if(b)steps.push(`${b>0?'Retire':'Ajoute'} ${Math.abs(b)} des deux côtés : x = ${x}.`);
   }else{
@@ -184,10 +235,17 @@
   }
   steps.push(`Vérifie avec x = ${x} : chaque membre vaut ${fmt(v.form?d:a*x+b)}.`);
   let context;
-  if(c){
+  if(v.form==='model-situation'){
+   const lots=v.lots,fixed=v.fixed;
+   context=`Une boutique prépare ${lots} lots identiques.\n\nChaque lot contient x objets${fixed>0?` et ${fixed} objets sont ajoutés à côté`:fixed<0?` ; ${-fixed} objets sont retirés du résultat`:''}.\n\nLe résultat final est de ${d} objets.\n\nx représente le nombre d’objets dans un lot.\nQuelle est la valeur de x ?`;
+  }else if(c){
    context=`Une salle propose deux tarifs.\n\nTarif A\n${a} CHF par partie.\n${b} CHF de frais fixes.\n\nTarif B\n${c} CHF par partie.\n${d} CHF de frais fixes.\n\nPour combien de parties paie-t-on le même prix ?`;
   }else if(v.form==='divide'){
    context=`Une dépense totale est partagée entre ${v.divisor} personnes.\nChacune paie ${fmt(d)} CHF.\n\nx représente la dépense totale, en CHF.\nQuelle était cette dépense ?`;
+  }else if(v.form==='reverse-div'){
+   context=`Une somme totale de ${fmt(a||d)} CHF est répartie en ${v.divisor||b} parts égales.\nChaque part vaut ${fmt(d)} CHF.\n\nx représente la quantité totale, en CHF.\nQuelle est la valeur de x ?`;
+  }else if(v.form==='varied-product'){
+   context=`${a} billets identiques et ${b} CHF de frais fixes coûtent ${d} CHF en tout.\n\nx représente le prix d’un billet, en CHF.\nQuel est ce prix ?`;
   }else if(v.form?.startsWith('split-')){
    context=v.form==='split-add'?`Une sortie coûte x CHF, plus ${fmt(b)} CHF de frais de réservation.\nLa somme est partagée entre ${v.divisor} personnes.\nChacune paie ${fmt(d)} CHF.\n\nx représente le prix de la sortie avant les frais.\nQuel est ce prix, en CHF ?`:`Une collecte rapporte x CHF.\nOn paie ${fmt(-b)} CHF de matériel.\nLe reste est partagé entre ${v.divisor} personnes.\nChacune reçoit ${fmt(d)} CHF.\n\nx représente la somme collectée.\nCombien a-t-on collecté, en CHF ?`;
   }else if(b<0){
@@ -195,9 +253,18 @@
   }else{
    context=`Tu achètes ${a===1?'un article':a+' articles identiques'}${b?' et paies '+b+' CHF de livraison':''}. Tu paies ${fmt(d)} CHF en tout. Quel est le prix d’un article ?`;
   }
-  return {prompt:`${left} = ${right}`,answers:[x],labels:['Valeur de x'],expected:`x = ${x}`,
-   model:'Effectue la même opération des deux côtés.',detail:steps.join(' '),context,
-   contextualLabels:[c?'Nombre de parties':v.form?'Réponse en CHF':'Prix d’un article en CHF']};
+  const prompt=v.display||`${left} = ${right}`;
+  return {prompt,answers:[x],labels:['Valeur de x'],expected:`x = ${x}`,
+   model:v.form==='missing'?'Le carré cache le nombre inconnu.':v.form==='model-situation'?'Repère ce qui augmente à chaque lot et ce qui est fixe.':'Effectue la même opération des deux côtés.',detail:steps.join(' '),context,
+   figure:equationFigure(v,prompt),
+   contextualLabels:[c?'Nombre de parties':v.form==='missing'?'Valeur du carré':v.form==='model-situation'?'Valeur de x':v.form?'Réponse':'Prix d’un article en CHF']};
+ }
+ function equationFigure(v,label){
+  const prompt=String(label).replaceAll('□','▢');
+  const safe=prompt.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const box=v.form==='missing'?`<rect x="220" y="52" width="120" height="72" rx="12" fill="#fffaf0" stroke="#9a5d20" stroke-width="3" stroke-dasharray="8 5"/><text x="280" y="98" text-anchor="middle" font-size="42" font-family="Arial,sans-serif" fill="#9a5d20">□</text>`:'';
+  const balance=`<path d="M55 130 H505 M280 45 V130 M180 130 L120 75 H240 Z M340 130 L280 75 H400 Z" fill="none" stroke="#326c58" stroke-width="3"/><path d="M90 75 H250 M310 75 H470" stroke="#9a4638" stroke-width="4"/>`;
+  return `<figure class="hint-figure equation-figure"><svg viewBox="0 0 560 180" role="img" aria-label="Représentation de l’équation ${safe}">${balance}${box}<rect x="95" y="18" width="370" height="38" rx="10" fill="#e4eee7"/><text x="280" y="45" text-anchor="middle" font-size="22" font-family="Arial,sans-serif" fill="#20332e">${safe}</text></svg><figcaption>Les deux plateaux restent en équilibre. Le carré représente le nombre inconnu.</figcaption></figure>`;
  }
  function geometry(s,v){
   const {shape,w,h,cutW,cutH,roof,side}=v;

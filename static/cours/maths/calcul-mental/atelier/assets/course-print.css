@@ -30,6 +30,27 @@
   grid-column: 1 / -1;
 }
 
+.course-exercises > ul > .equation-box-question,
+.course-validation > ul > .equation-box-question {
+  grid-column: span 2;
+}
+
+.equation-draw-space {
+  min-height: 116px;
+  margin: 12px 0;
+  padding: 16px;
+  border: 2px dashed #a97632;
+  border-radius: 10px;
+  background: #fffaf0;
+}
+
+.equation-draw-space strong,
+.equation-draw-space span { display: block; }
+.equation-draw-space span { margin-top: 6px; color: #52645b; font-size: .9em; }
+
+.equation-figure { margin: 10px 0; }
+.equation-figure svg { max-height: 150px; }
+
 .course-exercises .paper-blank,
 .course-validation .paper-blank {
   width: 72px;
@@ -42,6 +63,12 @@
   margin: 12px 0;
   padding: 8px 0;
   break-inside: avoid;
+}
+
+@media print {
+  .course-exercises > ul > .equation-box-question,
+  .course-validation > ul > .equation-box-question { grid-column: span 2; }
+  .equation-draw-space { min-height: 30mm; }
 }
 
 .course-exercises small {

@@ -13,12 +13,13 @@
   ['EQ16','Traduire une situation en équation',['EQ11','EQ06'],'Repère ce que x représente, la quantité répétée et les frais fixes.','Trois billets à x francs et 2 francs de réservation coûtent 20 francs : 3x + 2 = 20.','Dessine trois billets identiques, puis un seul supplément.'],
   ['EQ17','Distribuer un nombre devant une parenthèse',['EQ11','PA02'],'Chaque groupe contient la même somme ; multiplie chaque terme.','3(x + 2) = 3x + 6.','Dessine trois casiers, chacun avec une boîte x et deux jetons.'],
   ['EQ18','Regrouper les termes semblables',['EQ17'],'Réunis les x avec les x et les unités avec les unités.','2x + 3x + 4 = 5x + 4.','Trie les boîtes identiques et les jetons seuls en deux tas.'],
-  ['EQ19','Résoudre avec une solution négative',['EQ03','NE05','NE07'],'Une solution peut être sous zéro ; vérifie son signe.','x + 5 = 2 donne x = −3, car −3 + 5 = 2.','Pars de zéro sur une droite et montre les déplacements.'],
+  ['EQ19','Résoudre avec une solution négative',['NE05','NE07'],'Une solution peut être sous zéro ; vérifie son signe.','x + 5 = 2 donne x = −3, car −3 + 5 = 2.','Pars de zéro sur une droite et montre les déplacements.'],
   ['EQ20','Résoudre avec une fraction simple',['EQ05','FR05'],'Une moitié ou un tiers peut aussi représenter x.','x/2 = 3/4 donne x = 3/2, car deux fois 3/4 font 3/2.','Partage une bande en parts égales, puis reconstruis le tout.']
  ];
- const ordered=['EQ08','EQ09','EQ10','EQ11','EQ12','EQ13','EQ14','EQ15','EQ04','EQ05','EQ06','EQ07','EQ16','EQ17','EQ18','EQ03','EQ19','EQ20'];
+ const ordered=['EQ04','EQ05','EQ06','EQ07','EQ08','EQ09','EQ10','EQ11','EQ12','EQ13','EQ14','EQ15','EQ16','EQ17','EQ18','EQ19','EQ20'];
  function register(catalog){
-  const newSkills=definitions.map(([code,title,prerequisites,method1,example1,manipulation])=>({code,chapter:'EQ',title,objective:title+'.',prerequisites,extension:true,type:'algebra',family:'algebra',per:'9H · Cycle 3 · MSN 33',method1,example1,method2:'Contrôler avec un schéma ou une substitution',example2:'Reviens aux objets ou à l’égalité de départ pour vérifier le sens du résultat.',manipulation}));
+  const existing=new Set(catalog.skills.map(s=>s.code));
+  const newSkills=definitions.filter(([code])=>!existing.has(code)).map(([code,title,prerequisites,method1,example1,manipulation])=>({code,chapter:'EQ',title,objective:title+'.',prerequisites,extension:true,type:'algebra',family:'algebra',per:'9H · Cycle 3 · MSN 33',method1,example1,method2:'Contrôler avec un schéma ou une substitution',example2:'Reviens aux objets ou à l’égalité de départ pour vérifier le sens du résultat.',manipulation}));
   const old=catalog.skills.filter(s=>s.chapter==='EQ');
   const start=catalog.skills.findIndex(s=>s.chapter==='EQ');
   const byCode=new Map([...old,...newSkills].map(s=>[s.code,s]));
@@ -26,8 +27,8 @@
   if(reordered.some(s=>!s)||reordered.length!==old.length+newSkills.length)throw Error('Ordre des compétences EQ incomplet.');
   catalog.skills=catalog.skills.filter(s=>s.chapter!=='EQ');
   catalog.skills.splice(start,0,...reordered);
-  byCode.get('EQ04').prerequisites=['EQ15','DC17','DC18'];
-  byCode.get('EQ03').prerequisites=['EQ06','EQ18'];
+  if(!existing.has('EQ04'))byCode.get('EQ04').prerequisites=['EQ15','DC17','DC18'];
+  if(byCode.has('EQ03'))byCode.get('EQ03').prerequisites=['EQ06','EQ18'];
  }
  const fmt=n=>String(n).replace('-','−');
  function pool(s,level){

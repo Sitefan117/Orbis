@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 const courseStyles=document.createElement('link');
-courseStyles.rel='stylesheet';courseStyles.href='assets/course-print.css?v=113p1';document.head.append(courseStyles);
+courseStyles.rel='stylesheet';courseStyles.href='assets/course-print.css?v=114p1';document.head.append(courseStyles);
 const chapter=document.querySelector('#memo-chapter'),skill=document.querySelector('#memo-skill');
 const E=window.MentalEngine;
 const problems=new URLSearchParams(location.search).get('problems')==='1';

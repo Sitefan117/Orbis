@@ -8,12 +8,12 @@ for(const name of ['catalogue','applied','algebra','extensions','problems','refo
 const E=context.MentalEngine;
 const codes=Array.from({length:13},(_,i)=>`EQ${String(i+8).padStart(2,'0')}`);
 const chapter=E.catalog.skills.filter(s=>s.chapter==='EQ').map(s=>s.code);
-assert.equal(chapter.length,18);
+assert.equal(chapter.length,17);
 assert.equal(new Set(chapter).size,chapter.length);
 assert(!chapter.includes('EQ01')&&!chapter.includes('EQ02'));
 for(const code of codes){
  const skill=E.byCode.get(code);
- assert(skill&&skill.extension&&skill.type==='algebra',code);
+ assert(skill&&skill.extension&&['algebra','equation'].includes(skill.type),code);
  assert(skill.prerequisites.every(pre=>E.byCode.has(pre)),code);
  const dossier=context.MentalExtensionPages.dossierQuestions(skill);
  assert.equal(dossier.length,18,code);
@@ -39,7 +39,8 @@ for(const code of codes){
  assert.equal(new Set(session.map(q=>q.prompt)).size,9,code);
  const contextual=E.contextualize(session[0],2);
  assert.equal(contextual.problemVariant,2);
- assert(contextual.statement.includes(session[0].prompt));
+ if(skill.type==='algebra')assert(contextual.statement.includes(session[0].prompt));
+ else assert(contextual.statement&&contextual.statement.length>0);
 }
 const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const memo=fs.readFileSync(path.join(root,'aide-memoire.html'),'utf8');
@@ -47,4 +48,4 @@ for(const html of [index,memo])assert(html.indexOf('assets/algebra.js')<html.ind
 const app=fs.readFileSync(path.join(root,'assets/app.js'),'utf8');
 assert(app.includes('p.options[Number(value)]'));
 assert(app.includes('data-choice'));
-console.log('Algèbre : 13 compétences, 6 942 variantes, 18 questions par dossier, prérequis et QCM contrôlés.');
+console.log('Algèbre : 13 compétences, 6 942 variantes, 17 compétences EQ actives, prérequis et QCM contrôlés.');

@@ -8,9 +8,9 @@ for(const name of ['catalogue','applied','algebra','extensions','problems','refo
  vm.runInContext(fs.readFileSync(path.join(root,'assets',name+'.js'),'utf8'),context,{filename:name+'.js'});
 }
 const E=context.MentalEngine,R=context.MentalRefonte;
-assert.equal(R.rows.length,44);
-assert.equal(E.catalog.skills.length,126);
-assert.equal(E.catalog.archivedSkills.length,26);
+assert.equal(R.rows.length,49);
+assert.equal(E.catalog.skills.length,125);
+assert.equal(E.catalog.archivedSkills.length,27);
 assert(E.byCode.has('PC09'));
 assert(!E.byCode.has('PC12'));
 assert(!E.byCode.has('PC13'));

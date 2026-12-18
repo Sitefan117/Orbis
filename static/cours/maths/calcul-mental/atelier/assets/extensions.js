@@ -115,8 +115,11 @@
  const fmt=n=>String(Math.round(n*10000)/10000).replace('.',',');
  const signed=n=>n<0?`(−${-n})`:String(n);
  function pool(s,level){
+  if(['conversion','equation','geometry'].includes(s.type)){
+   const generatedCode=s.type==='equation'&&/^EQ(08|09|10|11|12)$/.test(s.code)?s.code:(s.sourceCode||s.code);
+   return applied.pool({...s,code:generatedCode},['inverse','mixedDuration','distantArea','otherCompound'].includes(s.variant)&&level===1?2:level);
+  }
   if(s.type==='algebra')return algebra.pool(s,level);
-  if(['conversion','equation','geometry'].includes(s.type))return applied.pool({...s,code:s.sourceCode||s.code},['inverse','mixedDuration','distantArea','otherCompound'].includes(s.variant)&&level===1?2:level);
   if(['unrelated','composed','parenSub','negativeAdd','negativeSub'].includes(s.variant)&&level===1)level=2;
   const out=[];
   if(s.type==='exchange'){
