@@ -21,11 +21,11 @@
   const mixedClasses=rows.find(row=>row[0]==='G303');
   const mixedGroups=rows.find(row=>row[0]==='G304');
   mixedClasses[3]='Mélanger adjectif, pronom et adverbe';
-  mixedClasses[12]='G305,G306,G307';
+  mixedClasses[11]='G305,G306,G307';
   mixedGroups[3]='Mélanger les groupes grammaticaux';
-  mixedGroups[12]='G308,G309,G310,G311';
+  mixedGroups[11]='G308,G309,G310,G311';
   rows.find(row=>row[0]==='G607')[2]='7H–8H';
-  rows.find(row=>row[0]==='G506')[12]='G501';
+  rows.find(row=>row[0]==='G506')[11]='G501';
   rows.sort((a,b)=>{
     const order=code=>code==='G303'?'G399A':code==='G304'?'G399B':code;
     return order(a[0]).localeCompare(order(b[0]));
@@ -41,7 +41,10 @@
     ['G311','Reconnaître un groupe adverbial','Le groupe adverbial est organisé autour d’un adverbe.','assez lentement → lentement','G307']
   ];
   for(const [code,title,rule,example,pre] of focused)rows.push([code,'G3','5H–8H',title,title+'.','Je cherche le noyau ou le mot indiqué',example,'Je vérifie avec un exemple',rule,'Je lis la phrase et je justifie mon choix.',example,pre]);
-  rows.sort((a,b)=>a[0].localeCompare(b[0]));
+  rows.sort((a,b)=>{
+    const order=code=>code==='G303'?'G399A':code==='G304'?'G399B':code;
+    return order(a[0]).localeCompare(order(b[0]));
+  });
   const data={chapters:[['G1','Entrer dans la phrase · 1H–4H'],['G2','Groupes et fonctions · 3H–4H'],['G3','Classes grammaticales · 5H–8H'],['G4','Types et formes · 5H–8H'],['G5','Compléments · 5H–9H'],['G6','Analyse avancée · 7H–9H']].map(x=>({prefix:x[0],title:x[1]})),skills:rows.map(([code,chapter,grades,title,objective,method1,example1,method2,example2,manipulation,visual,prerequisite])=>({code,chapter,grades,title,objective,method1,example1,method2,example2,manipulation,visual,prerequisite,family:code}))};
   if(typeof module!=='undefined'&&module.exports)module.exports=data;else g.GrammarCatalogue=data;
 })(typeof globalThis!=='undefined'?globalThis:this);

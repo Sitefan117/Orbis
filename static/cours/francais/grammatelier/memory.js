@@ -4,7 +4,7 @@
   function load(src) {
     return new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = src + '?v=cours5';
+      script.src = src + '?v=cours6';
       script.onload = resolve;
       script.onerror = () => reject(Error('Impossible de charger le dossier. Recharge la page.'));
       document.head.append(script);
