@@ -8,6 +8,10 @@ for(const name of ['catalogue','applied','algebra','extensions','problems','refo
  vm.runInContext(fs.readFileSync(path.join(root,'assets',name+'.js'),'utf8'),context,{filename:name+'.js'});
 }
 const E=context.MentalEngine,R=context.MentalRefonte;
+const P=context.MentalExtensionPages;
+for(const file of fs.readdirSync(path.join(root,'assets')).filter(name=>name.endsWith('.js'))){
+ new vm.Script(fs.readFileSync(path.join(root,'assets',file),'utf8'),{filename:file});
+}
 assert.equal(R.rows.length,49);
 assert.equal(E.catalog.skills.length,125);
 assert.equal(E.catalog.archivedSkills.length,27);
@@ -33,6 +37,7 @@ for(const [code,,source,variant] of R.rows){
  assert.equal(skill.variant,variant);
  const dossier=context.MentalExtensionPages.dossierQuestions(skill);
  assert.equal(dossier.length,18,code);
+ assert(!/→ (?:undefined|NaN)/.test(P.page(skill)),code+' : corrigé complet');
  assert.equal(new Set(dossier.map(q=>q.key)).size,18,code);
  for(const level of [1,2,3]){
   const pool=E.poolFor(code,level);
@@ -49,6 +54,28 @@ for(const [code,,source,variant] of R.rows){
  assert(problems.every(q=>q.statement?.includes('\n')),code);
  assert.equal(new Set(problems.slice(0,5).map(q=>q.problemType)).size,5,code);
 }
+for(const skill of E.catalog.skills){
+ const questions=E.completeSession(skill.code,()=>0.37);
+ assert.equal(questions.length,9,skill.code);
+ assert.equal(questions.filter(q=>q.phase==='validation').length,3,skill.code);
+ for(const q of questions){
+  if(q.kind==='geometry')assert(P.exerciseVisual(q).includes('math-figure'),skill.code);
+  if(q.kind==='equation'&&q.phase==='validation')assert.equal(P.exerciseVisual(q),'',skill.code);
+  if(q.options)assert(P.printChoices(q).includes(E.esc(q.options[q.answers[0]])),skill.code);
+ }
+}
+for(const code of ['GE12','GE13','GE18','GE19']){
+ const q=E.contextualize(E.makeProblem(code,E.poolFor(code,2)[0],2),0);
+ assert(q.statement.includes(code==='GE13'?'Aire :':'Quelle aire'),code);
+}
+for(const code of ['GE14','GE15']){
+ const q=E.contextualize(E.makeProblem(code,E.poolFor(code,2)[0],2),0);
+ assert(/trajet ouvert/.test(q.statement)&&!/NaN|undefined/.test(q.statement),code);
+}
+assert(E.byCode.get('DC18').example2.includes('63 − 21'));
+assert(E.byCode.get('DC20').example2.includes('680 − 230'));
+assert(E.byCode.get('PC11').manipulation.includes('deux boîtes'));
+assert(E.byCode.get('PA03').example2.includes('− 2'));
 for(const code of ['PC10','PC11'])for(const spec of E.poolFor(code,3))assert.equal(spec.a,code==='PC10'?10:20);
 for(const code of ['DC17','DC18'])for(const spec of E.poolFor(code,3))assert(code==='DC17'?spec.a%10+spec.b%10<10:spec.a%10>=spec.b%10);
 for(const code of ['GE10','GE12','GE14'])assert(E.poolFor(code,3).every(spec=>spec.missing===undefined));
@@ -74,6 +101,9 @@ assert(!index.includes('id="level"'));
 const app=fs.readFileSync(path.join(root,'assets/app.js'),'utf8');
 assert(app.includes('Méga défi !'));
 assert(app.includes('session.megaQuestions'));
+assert(app.includes('MentalExtensionPages.exerciseVisual(p)'));
+assert(app.includes('MentalExtensionPages.printChoices(p)'));
+assert(app.includes("$('#print-course-answers').onclick=()=>print('course-answers')"));
 assert(app.includes('ordered.map((q,i)=>'));
 assert(fs.readFileSync(path.join(root,'assets/worksheet.css'),'utf8').includes('break-inside: avoid-page'));
 console.log(`Refonte et Méga défi : ${E.catalog.skills.length} compétences actives, ${E.catalog.archivedSkills.length} historiques, générateurs et fiches contrôlés.`);

@@ -114,6 +114,29 @@
  }
  function equation(p,i){
   const {a,b,c,d,form,divisor}=p.spec;
+  const {x,reverse,missingSide,operation}=p.spec;
+  const settings=['À la bibliothèque','Dans un atelier de bricolage','Dans un club de sport','Dans une réserve','Dans une boutique'];
+  const setting=settings[i],objects='objets';
+  if(form==='model-situation'){
+   const {lots,fixed}=p.spec;
+   return result(p,i,lines(`${setting}, on prépare ${lots} lots identiques.`, 'Chaque lot contient x objets.',
+    fixed>0?`On ajoute ${fixed} objets au total.`:fixed<0?`On retire ${-fixed} objets du total.`:'Tous les objets sont dans les lots.',
+    `Il y a ${d} objets à la fin.`,'Écris l’équation, puis trouve la valeur de x.'),['Objets par lot']);
+  }
+  if(form==='missing'){
+   if(missingSide==='right'&&operation==='−')return result(p,i,lines(`${setting}, il y avait ${b} ${objects}.`,`Il reste ${d} ${objects} après un retrait.`,'Combien d’objets a-t-on retirés ?'),['Objets retirés']);
+   if(missingSide==='right'&&operation==='÷')return result(p,i,lines(`${setting}, on partage ${x*d} ${objects} en groupes égaux.`,`Chaque groupe contient ${d} ${objects}.`,'Combien de groupes a-t-on formés ?'),['Nombre de groupes']);
+   if(operation==='×')return result(p,i,lines(`${setting}, on prépare ${a} lots identiques.`,`Il y a ${d} ${objects} en tout.`,'Combien d’objets contient un lot ?'),['Objets par lot']);
+   return result(p,i,lines(`${setting}, le nombre d’objets au départ est inconnu.`,b<0?`On retire ${-b} ${objects}.`:`On ajoute ${b} ${objects}.`,`Il y a ${d} ${objects} à la fin.`,'Combien d’objets y avait-il au départ ?'),['Objets au départ']);
+  }
+  if(form==='reverse-sub'){
+   if(reverse)return result(p,i,lines(`${setting}, il y avait ${b} ${objects}.`,`Il en reste ${d} après un retrait.`,'x représente le nombre d’objets retirés.','Combien d’objets a-t-on retirés ?'),['Objets retirés']);
+   return result(p,i,lines(`${setting}, le nombre d’objets au départ est inconnu.`,b<0?`On retire ${-b} ${objects}.`:`On ajoute ${b} ${objects}.`,`Il en reste ${d}.`,'x représente le nombre au départ.','Combien d’objets y avait-il au départ ?'),['Objets au départ']);
+  }
+  if(form==='reverse-div'){
+   if(reverse)return result(p,i,lines(`${setting}, on partage ${x*d} ${objects}.`,`Chaque groupe contient ${d} ${objects}.`,'x représente le nombre de groupes.','Combien de groupes a-t-on formés ?'),['Nombre de groupes']);
+   return result(p,i,lines(`${setting}, on forme ${divisor} groupes identiques.`,`Chaque groupe contient ${fmt(d)} ${objects}.`,'x représente le total.','Combien d’objets a-t-on répartis ?'),['Total d’objets']);
+  }
   if(c){
    const topics=[
     ['Une salle propose deux tarifs.','partie','parties'],
@@ -166,7 +189,7 @@
     value<2000?['de la farine pour une recette','des fruits pour un goûter','du riz pour un repas','un objet à expédier','un lot de vis']:
     value<100000?['une commande de produits','une récolte de fruits','un stock de sacs de farine','les bagages d’un groupe','un lot de colis']:
     ['un stock de céréales','une récolte agricole','un chargement de marchandises','des matériaux pour un chantier','un ensemble de palettes'];
-  }else if(code==='CV04'){
+  }else if(code==='CV04'||code==='CV13'){
    quantity='Durée';topics=['un enregistrement vidéo','le cumul de plusieurs trajets','une activité chronométrée','une préparation en cuisine','le fonctionnement d’un appareil'];
   }else{
    quantity='Aire';topics=value<0.01?['une pièce de papier','une étiquette','une petite plaque','un autocollant','une pièce de maquette']:
@@ -177,7 +200,7 @@
   return result(p,i,lines(`La mesure concerne ${topics[i]}.`,`${quantity} à convertir : ${fmt(v.n)} ${v.from}.`,`Exprime cette mesure en ${v.to}.`),p.labels,v.to);
  }
  function geometry(p,i){
-  const unit=p.spec.unit||'m',line=p.code==='GE07',area=['GE02','GE04','GE06','GE08','GE09'].includes(p.code);
+  const unit=p.spec.unit||'m',line=p.spec.shape==='line',area=['GE02','GE04','GE06','GE08','GE09','GE12','GE13','GE18','GE19'].includes(p.code);
   const topics=line?(unit==='m'?['une guirlande le long de plusieurs murs','un câble suivant un trajet','un ruban pour baliser un passage','un tuyau suivant un tracé','un cordon de décoration']:['un fil de broderie','un ruban de couture','un fil électrique pour une maquette','un cordon pour une petite installation','un tracé à suivre au feutre']):
    area?(unit==='m'?['une terrasse à recouvrir de dalles','une parcelle où semer du gazon','un mur à peindre','un sol à recouvrir','une surface à protéger avec une bâche']:['une découpe de papier','une pièce de tissu à découper','un panneau à peindre','une étiquette adhésive','une pièce de carton pour une maquette']):
    unit==='m'?['la bordure d’un jardin','la clôture d’un enclos','un ruban pour baliser un terrain','une guirlande sur un contour','un câble le long d’un espace']:

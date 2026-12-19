@@ -89,8 +89,8 @@
     }else if(s.code==='EQ08'){
      out.push({x,a:1,b:k,c:0,d:x+k,form:'missing',missingSide:'left'});
      if(x>k)out.push({x,a:1,b:-k,c:0,d:x-k,form:'missing',missingSide:'left'});
-     if(x>k)out.push({x,a:0,b:x,c:1,d:x-k,form:'missing',missingSide:'right',operation:'−',display:`${x} − □ = ${x-k}`});
-     if(x%k===0)out.push({x,a:k,b:0,c:0,d:x,form:'missing',missingSide:'left',operation:'×'});
+     if(x>k)out.push({x:k,a:0,b:x,c:1,d:x-k,form:'missing',missingSide:'right',operation:'−',display:`${x} − □ = ${x-k}`});
+     if(x%k===0)out.push({x,a:k,b:0,c:0,d:k*x,form:'missing',missingSide:'left',operation:'×'});
      if(x%k===0)out.push({x,a:0,b:x,c:1,d:k,form:'missing',missingSide:'right',operation:'÷',display:`${x*k} : □ = ${k}`});
     }else if(s.code==='EQ09'){
      out.push({x,a:1,b:-k,c:0,d:x-k,form:'reverse-sub'});
@@ -98,7 +98,7 @@
      if(x%k===0)out.push({x,a:0,b:x,c:1,d:k,form:'reverse-div',reverse:true,display:`${x*k} : x = ${k}`});
     }else if(s.code==='EQ10'){
      if(x%k===0)out.push({x,a:1,b:0,c:0,d:x/k,form:'reverse-div',divisor:k,display:`x : ${k} = ${x/k}`});
-     if(x%k===0)out.push({x,a:k,b:0,c:0,d:x,form:'reverse-div',reverse:true,divisor:k,display:`${x*k} : x = ${k}`});
+     if(x%k===0)out.push({x,a:k,b:0,c:0,d:k,form:'reverse-div',reverse:true,divisor:k,display:`${x*k} : x = ${k}`});
      out.push({x,a:1,b:k,c:0,d:x+k,form:'reverse-sub'});
     }else if(s.code==='EQ11'){
      out.push({x,a:k,b:k+1,c:0,d:k*x+k+1,form:'varied-product'});
@@ -211,11 +211,11 @@
    steps.push(`Le carré représente le nombre inconnu : il vaut ${x}.`);
    steps.push(`Vérifie en remplaçant le carré par ${x} : les deux membres sont égaux.`);
   }else if(v.form==='reverse-sub'){
-   steps.push(`Compare les deux nombres connus pour trouver l’écart : ${x}.`);
-   steps.push(`Vérifie en remplaçant x par ${x}.`);
+   if(v.reverse)steps.push(`Cherche combien retirer : ${fmt(b)} − ${fmt(d)} = ${x}.`);
+   else steps.push(`Ajoute ${fmt(-b)} aux deux membres : x = ${x}.`);
   }else if(v.form==='reverse-div'){
-   steps.push(`Cherche le nombre qui, multiplié par le diviseur, redonne le total.`);
-   steps.push(`Vérifie en remplaçant x par ${x}.`);
+   if(v.reverse)steps.push(`Divise ${fmt(x*d)} par ${fmt(d)} pour retrouver le diviseur : x = ${x}.`);
+   else steps.push(`Multiplie ${fmt(d)} par ${v.divisor} pour retrouver le total : x = ${x}.`);
   }else if(v.form==='varied-product'){
    steps.push(`Retire l’ajout fixe de ${b} aux deux membres.`);
    steps.push(`Partage ensuite par ${a} : x = ${x}.`);
@@ -223,7 +223,8 @@
    steps.push(`Partage les deux membres par ${a}.`);
    steps.push(`Vérifie en remplaçant x par ${x}.`);
   }else if(v.form==='model-situation'){
-   if(v.fixed)steps.push(`Retire l’ajout fixe de ${v.fixed>0?v.fixed:-v.fixed} aux deux membres.`);
+   steps.push(`Écris l’équation : ${term(a,b)} = ${fmt(d)}.`);
+   if(v.fixed)steps.push(`${v.fixed>0?'Retire':'Ajoute'} ${Math.abs(v.fixed)} aux deux membres.`);
    steps.push(`Partage ensuite le résultat par ${v.lots} pour trouver x = ${x}.`);
   }else if(v.form){
    steps.push(`Multiplie les deux côtés par ${v.divisor} : ${term(1,b)} = ${fmt(d*v.divisor)}.`);
@@ -237,7 +238,7 @@
   let context;
   if(v.form==='model-situation'){
    const lots=v.lots,fixed=v.fixed;
-   context=`Une boutique prépare ${lots} lots identiques.\n\nChaque lot contient x objets${fixed>0?` et ${fixed} objets sont ajoutés à côté`:fixed<0?` ; ${-fixed} objets sont retirés du résultat`:''}.\n\nLe résultat final est de ${d} objets.\n\nx représente le nombre d’objets dans un lot.\nQuelle est la valeur de x ?`;
+   context=`Une boutique prépare ${lots} lots identiques.\n\nChaque lot contient x objets.${fixed>0?`\nOn ajoute ${fixed} objets au total.`:fixed<0?`\nOn retire ${-fixed} objets du total.`:''}\n\nLe résultat final est de ${d} objets.\n\nx représente le nombre d’objets dans un lot.\nQuelle est la valeur de x ?`;
   }else if(c){
    context=`Une salle propose deux tarifs.\n\nTarif A\n${a} CHF par partie.\n${b} CHF de frais fixes.\n\nTarif B\n${c} CHF par partie.\n${d} CHF de frais fixes.\n\nPour combien de parties paie-t-on le même prix ?`;
   }else if(v.form==='divide'){
@@ -253,10 +254,12 @@
   }else{
    context=`Tu achètes ${a===1?'un article':a+' articles identiques'}${b?' et paies '+b+' CHF de livraison':''}. Tu paies ${fmt(d)} CHF en tout. Quel est le prix d’un article ?`;
   }
-  const prompt=v.display||`${left} = ${right}`;
-  return {prompt,answers:[x],labels:['Valeur de x'],expected:`x = ${x}`,
+  const formula=v.display||`${left} = ${right}`;
+  const prompt=v.form==='model-situation'?context.replace('Quelle est la valeur de x ?', 'Écris l’équation, puis trouve la valeur de x.'):formula;
+  const unknown=v.form==='missing'?'□':'x';
+  return {prompt,answers:[x],labels:[v.form==='missing'?'Valeur du carré':'Valeur de x'],expected:`${unknown} = ${x}`,
    model:v.form==='missing'?'Le carré cache le nombre inconnu.':v.form==='model-situation'?'Repère ce qui augmente à chaque lot et ce qui est fixe.':'Effectue la même opération des deux côtés.',detail:steps.join(' '),context,
-   figure:equationFigure(v,prompt),
+   figure:v.form==='model-situation'?'':equationFigure(v,formula),
    contextualLabels:[c?'Nombre de parties':v.form==='missing'?'Valeur du carré':v.form==='model-situation'?'Valeur de x':v.form?'Réponse':'Prix d’un article en CHF']};
  }
  function equationFigure(v,label){

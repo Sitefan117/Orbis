@@ -11,6 +11,26 @@ const chapter=E.catalog.skills.filter(s=>s.chapter==='EQ').map(s=>s.code);
 assert.equal(chapter.length,17);
 assert.equal(new Set(chapter).size,chapter.length);
 assert(!chapter.includes('EQ01')&&!chapter.includes('EQ02'));
+// Evaluate the displayed equality independently of the answer stored by the generator.
+function evaluateSide(side,answer){
+ const expression=side.replace(/(\d)(?=x|□)/g,'$1*').replace(/x|□/g,`(${answer})`)
+  .replace(/−/g,'-').replace(/×/g,'*').replace(/:/g,'/').replace(/,/g,'.');
+ assert(/^[\d\s()+*./-]+$/.test(expression),expression);
+ return Function(`return (${expression})`)();
+}
+for(const skill of E.catalog.skills.filter(s=>s.type==='equation')){
+ for(const level of [1,2,3])for(const spec of E.poolFor(skill.code,level)){
+  const q=E.makeProblem(skill.code,spec,level),answer=q.answers[0];
+  if(spec.form==='model-situation'){
+   assert(q.prompt.includes('Écris l’équation'));
+   assert.equal(spec.a*answer+spec.b,spec.d);
+   continue;
+  }
+  const [left,right]=q.prompt.split('=');
+  assert(right,q.prompt);
+  assert(Math.abs(evaluateSide(left,answer)-evaluateSide(right,answer))<1e-7,q.prompt+' : '+answer);
+ }
+}
 for(const code of codes){
  const skill=E.byCode.get(code);
  assert(skill&&skill.extension&&['algebra','equation'].includes(skill.type),code);

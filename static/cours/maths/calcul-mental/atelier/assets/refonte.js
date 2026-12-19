@@ -89,14 +89,35 @@
   EQ06:'3x + 5 = 20 : retire 5, puis divise par 3 ; x = 5.',
   EQ07:'(x + 5) : 3 = 7 : multiplie par 3, puis retire 5 ; x = 16.',
   EQ08:'□ − 7 = 5 : cherche le nombre qui, diminué de 7, donne 5. Le nombre manquant est 12.',
-  EQ09:'12 − x = 5 : retire 5 aux deux membres après avoir isolé x, ou cherche l’écart entre 12 et 5. x = 7.',
+  EQ09:'12 − x = 5 : cherche ce qu’il faut retirer de 12 pour obtenir 5. 12 − 5 = 7, donc x = 7.',
   EQ10:'24 : x = 6 : cherche le nombre de parts égales. Comme 6 × 4 = 24, x = 4.',
   EQ11:'2(x + 3) = 14 : partage par 2, puis retire 3. x = 4.',
-  EQ12:'Un lot augmente toujours de la même quantité. Observe le nombre de lots et le résultat final pour écrire puis résoudre l’équation.',
+  EQ12:'Trois lots de x objets et deux objets supplémentaires donnent 14 objets. Écris 3x + 2 = 14, puis résous : x = 4.',
   GE14:'3 m + 4 m + 2 m = 9 m : suis chaque segment de la ligne ouverte.',
   GE15:'Une ligne mesure 9 m. Deux segments mesurent 3 m et 4 m. Le troisième mesure 9 − 3 − 4 = 2 m.',
   GE17:'Pour un contour composé, trouve d’abord les côtés cachés, puis additionne les côtés du bord extérieur.',
-  GE19:'Découpe une figure en rectangles sans compter deux fois une même surface.'
+  GE19:'Un rectangle de 8 m sur 3 m est surmonté d’un triangle de base 8 m et de hauteur 3 m. L’aire totale vaut 24 + 12 = 36 m².'
+ };
+ const lessons={
+  PC11:{method1:'Utiliser deux boîtes de dix',example2:'De 13 à 20 : 14, 15, 16, 17, 18, 19, 20. Il manque 7.',manipulation:'Dessine deux boîtes de 10 cases. Place 13 jetons et compte les cases vides.'},
+  DC18:{method2:'Soustraire les dizaines et les unités',example2:'63 − 21 : 60 − 20 = 40 et 3 − 1 = 2. Il reste 42.',manipulation:'Avec 63 jetons regroupés par dizaines, retire 2 paquets puis 1 jeton.'},
+  DC20:{method2:'Calculer séparément par rang',example2:'680 − 230 : 600 − 200 = 400 et 80 − 30 = 50. Il reste 450.',manipulation:'Représente 680 avec des centaines et des dizaines. Retire 2 centaines puis 3 dizaines.'},
+  DC22:{method1:'Vérifier par l’opération inverse',method2:'Recalculer en décomposant',example2:'48 + 31 : 40 + 30 = 70 et 8 + 1 = 9. Le résultat exact est 79.',manipulation:'Représente 48 puis 31. Réunis-les et vérifie en retirant 31 du total.'},
+  PO03:{method2:'Trouver 10 % ou 50 %',example2:'10 % de 80 = 8. 50 % de 80 = 40.',manipulation:'Sur une grille de 100 cases, colorie successivement 10, 25 puis 50 cases.'},
+  PO04:{method1:'Décomposer le pourcentage',example2:'35 % de 80 : 25 % vaut 20 et 10 % vaut 8. Le total est 28.',method2:'Réunir des pourcentages connus',manipulation:'Colorie 25 cases puis 10 autres sur une grille de 100 cases. Tu obtiens 35 %.'},
+  NE06:{method2:'Réunir deux quantités négatives',example2:'Une dette de 3 francs et une dette de 5 francs donnent une dette de 8 francs : −3 + (−5) = −8.'},
+  NE07:{example2:'Si 2 − 5 = −3, alors −3 + 5 = 2.',manipulation:'Pars de 2 sur la droite graduée et recule de 5 pas.'},
+  PA03:{example2:'Dessine 3 groupes de 6 objets. Retire 2 objets de chaque groupe : 3 × (6 − 2) = 12.',manipulation:'Forme 3 groupes de 6 jetons. Retire 2 jetons dans chaque groupe, puis compte le total.'},
+  EQ08:{example2:'Remplace le carré par 12 : 12 − 7 = 5.',manipulation:'Dessine un carré pour le nombre manquant. Cherche sa valeur puis vérifie l’égalité.'},
+  EQ09:{example2:'x − 4 = 8 : ajoute 4 aux deux membres, donc x = 12. Vérifie : 12 − 4 = 8.'},
+  EQ10:{example2:'x : 3 = 4 : multiplie par 3, donc x = 12. Vérifie : 12 : 3 = 4.'},
+  EQ12:{method1:'Écrire une équation à partir du texte',method2:'Vérifier dans la situation',example2:'Avec x = 4, trois lots contiennent 12 objets. En ajoutant 2 objets, on obtient bien 14.',manipulation:'Dessine trois sachets identiques et deux jetons à côté. Répartis 12 jetons entre les sachets.'},
+  GE10:{example1:'Un rectangle de 8 m sur 3 m a un périmètre de 8 + 3 + 8 + 3 = 22 m.',example2:'Un carré de 4 m de côté a quatre côtés égaux : 4 × 4 = 16 m.',manipulation:'Suis le bord d’une feuille avec ton doigt et additionne les quatre côtés.'},
+  GE11:{example1:'Le périmètre est de 22 m et la longueur est de 8 m. Retire les deux longueurs puis partage le reste : (22 − 16) : 2 = 3 m.',example2:'Vérifie avec la largeur trouvée : 2 × (8 + 3) = 22 m.'},
+  GE12:{example1:'Un rectangle de 6 cm sur 4 cm contient 6 rangées de 4 carrés de 1 cm². Son aire est de 24 cm².',example2:'Un carré de 5 cm de côté a une aire de 5 × 5 = 25 cm².',manipulation:'Quadrille un rectangle de 6 cm sur 4 cm et compte ses carrés.'},
+  GE13:{example1:'L’aire est de 24 cm² et la longueur est de 6 cm. La largeur vaut 24 : 6 = 4 cm.',example2:'Vérifie : 6 × 4 = 24 cm².'},
+  GE17:{manipulation:'Suis le bord extérieur d’un rectangle surmonté d’un triangle. Le côté commun se trouve à l’intérieur.'},
+  GE19:{manipulation:'Trace la séparation entre le rectangle et le triangle. Calcule leurs aires séparément puis additionne-les.'}
  };
  function register(catalog){
   const original=new Map(catalog.skills.map(skill=>[skill.code,skill]));
@@ -105,7 +126,7 @@
   for(const [code,title,sourceCode,variant,prerequisites] of rows){
    const source=original.get(sourceCode);
    if(!source)throw Error('Code source introuvable : '+sourceCode);
-   catalog.skills.push({...source,code,title,objective:title+'.',prerequisites,sourceCode,variant,dynamicPage:true,example1:examples[code]||source.example1,
+   catalog.skills.push({...source,code,title,objective:title+'.',prerequisites,sourceCode,variant,dynamicPage:true,example1:examples[code]||source.example1,...lessons[code],
     per:source.per||'7H–8H · Cycle 2 · MSN 23'});
   }
   const replacements={PC05:'PC10',DC04:'DC17',DC05:'DC18',DC08:'DC19',DC09:'DC20',DC10:'DC21',CD01:'CD09',CD02:'CD10',FR03:'FR07',FR04:'FR09',PO01:'PO03',NE01:'NE05',NE02:'NE07',PA01:'PA02',CV01:'CV07',CV02:'CV09',CV03:'CV11',CV04:'CV13',CV05:'CV15',EQ01:'EQ04',EQ02:'EQ06',GE01:'GE10',GE02:'GE12',GE05:'GE16',GE06:'GE18',GE07:'GE14'};
