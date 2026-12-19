@@ -105,5 +105,7 @@ assert(app.includes('MentalExtensionPages.exerciseVisual(p)'));
 assert(app.includes('MentalExtensionPages.printChoices(p)'));
 assert(app.includes("$('#print-course-answers').onclick=()=>print('course-answers')"));
 assert(app.includes('ordered.map((q,i)=>'));
-assert(fs.readFileSync(path.join(root,'assets/worksheet.css'),'utf8').includes('break-inside: avoid-page'));
+const printCSS=fs.readFileSync(path.join(root,'assets/worksheet.css'),'utf8');
+assert.match(printCSS,/\.paper-group\s*\{[^}]*break-inside:\s*auto/);
+assert.match(printCSS,/\.paper-question\s*\{[^}]*break-inside:\s*avoid-page/);
 console.log(`Refonte et Méga défi : ${E.catalog.skills.length} compétences actives, ${E.catalog.archivedSkills.length} historiques, générateurs et fiches contrôlés.`);

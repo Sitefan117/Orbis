@@ -51,8 +51,8 @@
   }
   .paper-question-list > .equation-box-question { grid-column: span 2; }
   body[data-print-kind="worksheet"] .paper-group {
-    break-inside: avoid-page;
-    page-break-inside: avoid;
+    /* Une compétence peut occuper plusieurs pages. Seuls les exercices restent entiers. */
+    break-inside: auto;
   }
   body[data-print-kind="worksheet"] .paper-question {
     break-inside: avoid-page;
