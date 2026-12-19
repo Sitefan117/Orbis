@@ -1,625 +1,1245 @@
-/* Shared, aligned sentence/answer banks. Each stage offers distinct contexts.
-   Practice and validation draw without replacement from the same stage. */
-(function(g){
- 'use strict';
- const subjects=[
-  ['Lina','La jeune musicienne','La jeune musicienne du village','chante','une chanson','a chanté'],
-  ['Noé','Le petit garçon','Le petit garçon de notre quartier','dessine','un bateau','a dessiné'],
-  ['Mila','La nouvelle élève','La nouvelle élève de notre classe','prépare','une affiche','a préparé'],
-  ['Tom','Le jeune jardinier','Le jeune jardinier de la commune','arrose','les fleurs','a arrosé'],
-  ['Inès','La petite fille','La petite fille de mes voisins','regarde','les étoiles','a regardé'],
-  ['Adam','Le jeune lecteur','Le jeune lecteur de la bibliothèque','cherche','un livre','a cherché'],
-  ['Zoé','La jeune sportive','La jeune sportive de notre équipe','porte','son sac','a porté'],
-  ['Sami','Le nouveau cuisinier','Le nouveau cuisinier de la cantine','découpe','une carotte','a découpé']
- ];
- const data={},make=(code,fn)=>data[code]=[1,2,3].map(l=>subjects.map((s,i)=>fn(s,l,i)));
- // Stage 1 uses naturally complete intransitive sentences; later stages add
- // an object before expanding the subject.
- const simple=['Lina chante.','Noé court.','Mila sourit.','Tom marche.','Inès danse.','Adam dort.','Zoé nage.','Sami arrive.'];
- make('G101',(s,l,i)=>{const text=l===1?simple[i]:l===2?s[0]+' '+s[3]+' '+s[4]+'.':s[2]+' '+s[3]+' '+s[4]+'.';return [text,text];});
- make('G201',(s,l,i)=>{if(l===1){const [subject,verb]=simple[i].slice(0,-1).split(' ');return [simple[i],subject+'|'+verb];}const gv=s[3]+' '+s[4];return [s[l-1]+' '+gv+'.',s[l-1]+'|'+gv];});
- make('G202',(s,l,i)=>{if(l===1){const [subject,verb]=simple[i].slice(0,-1).split(' ');return [simple[i],subject+'|'+verb];}const v=l===3?s[5]:s[3];return [s[l-1]+' '+v+' '+s[4]+'.',s[l-1]+'|'+v];});
- const infinitives=['chanter','dessiner','préparer','arroser','regarder','chercher','porter','découper'];
- make('G302',(s,l,i)=>{const v=l===3?s[5]:s[3];return [s[l-1]+' '+v+' '+s[4]+'.',v+'|'+infinitives[i]];});
- make('G102',(s,l,i)=>i%2?[['Sous la table','Dans le petit jardin','Pendant les longues vacances'][l-1]+' '+['de Lina','de Noé','de Mila','de Tom','de Zoé','de Sami','de mon voisin','de notre classe'][i],'incomplète']:[l===1?simple[i]:s[l-1]+' '+s[3]+' '+s[4]+'.','complète']);
- data.G301=[['le vélo|le|vélo','une lampe|une|lampe','des chaussures|des|chaussures','mon cahier|mon|cahier','cette forêt|cette|forêt','ton ballon|ton|ballon','la fenêtre|la|fenêtre','nos voisins|nos|voisins'],['le vieux vélo|le|vélo','une petite lampe|une|lampe','des chaussures rouges|des|chaussures','mon grand cahier|mon|cahier','cette forêt sombre|cette|forêt','ton nouveau ballon|ton|ballon','la fenêtre ouverte|la|fenêtre','nos jeunes voisins|nos|voisins'],['le vieux vélo de mon frère|le|vélo','une petite lampe de poche|une|lampe','des chaussures rouges de randonnée|des|chaussures','mon grand cahier de français|mon|cahier','cette forêt sombre de montagne|cette|forêt','ton nouveau ballon de basket|ton|ballon','la fenêtre ouverte du salon|la|fenêtre','nos jeunes voisins du troisième étage|nos|voisins']].map(rows=>rows.map(r=>{const [text,d,n]=r.split('|');return [text,d+'|'+n];}));
- make('G401',(s,l,i)=>{const text=s[l-1]+' '+s[3]+' '+s[4];const types=[['déclarative','interrogative','impérative','exclamative'],['interrogative','exclamative','déclarative','impérative'],['impérative','déclarative','exclamative','interrogative']];const type=types[l-1][i%4];return [type==='interrogative'?'Est-ce que '+(l>1?text[0].toLowerCase()+text.slice(1):text)+' ?':type==='impérative'?['Ferme la porte.','Range ton cahier.','Écoute cette chanson.','Prépare ton sac.','Regarde le ciel.','Cherche ton livre.','Porte ce panier.','Découpe cette feuille.'][i].replace('.',l>1?' avec soin !':'.'):type==='exclamative'?['Quelle belle chanson !','Quel magnifique bateau !','Comme cette affiche est réussie !','Que ces fleurs sont belles !','Quel beau ciel étoilé !','Quelle histoire passionnante !','Quelle course incroyable !','Quel délicieux repas !'][i]:text+'.',type];});
- make('G402',(s,l,i)=>{const neg=i%2===1,v=s[3];const sentence=neg?s[l-1]+(/^[aeiouyàâéèêëîïôùûü]/i.test(v)?" n’":' ne ')+v+' '+(l===1?'pas':l===2?'jamais':'plus')+' '+s[4]+'.':s[l-1]+' '+v+' '+s[4]+'.';return [sentence,neg?'négative':'affirmative'];});
- const times=['demain','ce matin','lundi','après le repas','avant la récréation','pendant les vacances','chaque mercredi','en hiver'];
- const places=['dans le jardin','près de la rivière','à la bibliothèque','sous le préau','devant la maison','au parc','dans la salle','sur la terrasse'];
- const manners=['calmement','avec soin','en silence','avec attention','tranquillement','sans bruit','avec patience','doucement'];
- make('G501',(s,l,i)=>{const value=['temps','lieu','manière'][(i+l-1)%3],cp=(value==='temps'?times:value==='lieu'?places:manners)[i];return [s[l-1]+' '+s[3]+' '+s[4]+' ['+cp+'].',value];});
- make('G502',(s,l,i)=>l===3&&i%2? [s[2]+' semble '+['heureuse','fatigué','contente','calme','attentive','surpris','prête','satisfait'][i]+'.','attribut']:[s[l-1]+' '+s[3]+' '+s[4]+'.',s[4]]);
- data.G601=[
-  [['La pluie tombe.','D,N,V'],['Le chien dort.','D,N,V'],['Un oiseau chante.','D,N,V'],['Les enfants jouent.','D,N,V'],['Une étoile brille.','D,N,V'],['Mon frère arrive.','D,N,V'],['Ce train ralentit.','D,N,V'],['Des feuilles tombent.','D,N,V']],
-  [['Nous visitons le musée.','Pro,V,D,N'],['Elle prépare une soupe.','Pro,V,D,N'],['Ils regardent les étoiles.','Pro,V,D,N'],['Tu ranges ton bureau.','Pro,V,D,N'],['Vous écoutez cette chanson.','Pro,V,D,N'],['Il porte un panier.','Pro,V,D,N'],['Je ferme la fenêtre.','Pro,V,D,N'],['Elles dessinent des fleurs.','Pro,V,D,N']],
-  [['Le petit renard avance rapidement.','D,Adj,N,V,Adv'],['La jeune fille chante doucement.','D,Adj,N,V,Adv'],['Un vieux monsieur marche lentement.','D,Adj,N,V,Adv'],['Les nouveaux élèves travaillent calmement.','D,Adj,N,V,Adv'],['Une grande voiture roule prudemment.','D,Adj,N,V,Adv'],['Mon jeune cousin parle souvent.','D,Adj,N,V,Adv'],['Ce joli bateau flotte tranquillement.','D,Adj,N,V,Adv'],['Des petites graines poussent vite.','D,Adj,N,V,Adv']]
- ];
- const clauses=[['Le vent souffle','la porte claque'],['La pluie tombe','nous restons dedans'],['Le soleil se couche','les lampes s’allument'],['Le bus arrive','les élèves se lèvent'],['Le repas est prêt','les enfants viennent'],['Le téléphone sonne','mon frère répond'],['La cloche retentit','la cour se vide'],['La nuit tombe','les étoiles brillent']];
- data.G602=[1,2,3].map(l=>clauses.map(([a,b])=>l===1?[a+', '+b+'.','juxtaposition']:l===2?[a+' et '+b+'.','coordination']:[a+' pendant que '+b+'.','subordination']));
- g.GrammarQuestions=data;
- // Each entry pairs the pupil prompt with an exact model answer.
- g.GrammarExtensions={
-  "G103": {
-    "task": "Ajoute la majuscule et le signe final qui convient.",
-    "items": [
-      [
-        "où est le bus",
-        "Où est le bus ?"
-      ],
-      [
-        "le train arrive",
-        "Le train arrive."
-      ],
-      [
-        "as-tu ton billet",
-        "As-tu ton billet ?"
-      ],
-      [
-        "la bibliothèque ferme à six heures",
-        "La bibliothèque ferme à six heures."
-      ],
-      [
-        "quand commence le match",
-        "Quand commence le match ?"
-      ],
-      [
-        "peux-tu m’aider",
-        "Peux-tu m’aider ?"
-      ],
-      [
-        "nous avons retrouvé la clé",
-        "Nous avons retrouvé la clé."
-      ],
-      [
-        "est-ce que le magasin est ouvert",
-        "Est-ce que le magasin est ouvert ?"
-      ]
+// Trois séries progressives par fiche. Les corrections restent attachées aux énoncés.
+(function(g) {
+  const banks = {};
+  banks.G101 = {
+    task: "Écoute les morceaux. Remets-les en ordre et dis la phrase.",
+    kind: "oral",
+    items: [
+      ["rit / Mila","Mila rit."],
+      ["nage / Tom","Tom nage."],
+      ["danse / Zoé","Zoé danse."],
+      ["sourit / Lina","Lina sourit."],
+      ["court / Noé","Noé court."],
+      ["chante / Inès","Inès chante."],
+      ["saute / Ali","Ali saute."],
+      ["dort / Sami","Sami dort."],
+      ["ferme / la porte / Ma sœur","Ma sœur ferme la porte."],
+      ["son sac / range / Luc","Luc range son sac."],
+      ["prend / le bus / Zoé","Zoé prend le bus."],
+      ["le repas / prépare / Mila","Mila prépare le repas."],
+      ["attrape / la balle / Le chat","Le chat attrape la balle."],
+      ["un livre / lit / Mon frère","Mon frère lit un livre."],
+      ["coupe / une pomme / Nora","Nora coupe une pomme."],
+      ["son os / cherche / Le chien","Le chien cherche son os."],
+      ["lave / son vélo / Le voisin","Le voisin lave son vélo."],
+      ["un message / écrit / Ma cousine","Ma cousine écrit un message."],
+      ["choisit / un film / La classe","La classe choisit un film."],
+      ["la salle / rangent / Les enfants","Les enfants rangent la salle."],
+      ["livre / le colis / Le facteur","Le facteur livre le colis."],
+      ["la coupe / gagne / Mon équipe","Mon équipe gagne la coupe."],
+      ["plie / sa veste / La petite fille","La petite fille plie sa veste."],
+      ["des fleurs / plante / Notre voisine","Notre voisine plante des fleurs."]
     ]
-  },
-  "G203": {
-    "task": "Remplace le sujet entre crochets par il, elle, ils ou elles.",
-    "items": [
-      [
-        "[Le bus] démarre.",
-        "il"
-      ],
-      [
-        "[La porte] claque.",
-        "elle"
-      ],
-      [
-        "[Les filles] jouent.",
-        "elles"
-      ],
-      [
-        "[Les chiens] courent.",
-        "ils"
-      ],
-      [
-        "[La clé du garage] a disparu.",
-        "elle"
-      ],
-      [
-        "[Les vélos de Léa] sont rangés.",
-        "ils"
-      ],
-      [
-        "[Les grandes fenêtres du salon] restent ouvertes.",
-        "elles"
-      ],
-      [
-        "[Le bruit des voitures] me réveille.",
-        "il"
-      ]
+  };
+  banks.G102 = {
+    task: "Est-ce une phrase verbale complète ?",
+    choices: ["complète","incomplète"],
+    items: [
+      ["Tom rit","complète"],
+      ["Le chat","incomplète"],
+      ["Mia part","complète"],
+      ["Une ville","incomplète"],
+      ["La lune brille","complète"],
+      ["La lampe","incomplète"],
+      ["La roue tourne","complète"],
+      ["Notre équipe","incomplète"],
+      ["Le chat a faim","complète"],
+      ["Sur la table","incomplète"],
+      ["Ma sœur aime lire","complète"],
+      ["Sous le vieux pont","incomplète"],
+      ["Les enfants jouent au foot","complète"],
+      ["Le sac de ma sœur","incomplète"],
+      ["La pluie tombe sur le toit","complète"],
+      ["La fin du spectacle","incomplète"],
+      ["Mon frère passe à la gare","complète"],
+      ["La porte du vieux garage","incomplète"],
+      ["Les élèves ont préparé un spectacle","complète"],
+      ["Une petite maison en bois","incomplète"],
+      ["Le vélo du voisin a disparu","complète"],
+      ["Les enfants de notre quartier","incomplète"]
     ]
-  },
-  "G303": {
-    "task": "Donne la classe du mot entre crochets.",
-    "items": [
-      [
-        "La soupe est [chaude].",
-        "adjectif"
-      ],
-      [
-        "[Nous] partons.",
-        "pronom"
-      ],
-      [
-        "Il vient [souvent].",
-        "adverbe"
-      ],
-      [
-        "Un [petit] détour suffit.",
-        "adjectif"
-      ],
-      [
-        "Ces billets, je [les] garde.",
-        "pronom"
-      ],
-      [
-        "Cette boîte est [très] lourde.",
-        "adverbe"
-      ],
-      [
-        "Les clés [perdues] sont ici.",
-        "adjectif"
-      ],
-      [
-        "[Elles] sont prêtes.",
-        "pronom"
-      ]
+  };
+  banks.G103 = {
+    task: "Réécris avec une majuscule et un point ou un point d’interrogation.",
+    items: [
+      ["où est le bus","Où est le bus ?"],
+      ["le train arrive","Le train arrive."],
+      ["as-tu ton billet","As-tu ton billet ?"],
+      ["la bibliothèque ferme à six heures","La bibliothèque ferme à six heures."],
+      ["quand commence le match","Quand commence le match ?"],
+      ["peux-tu m’aider","Peux-tu m’aider ?"],
+      ["nous avons retrouvé la clé","Nous avons retrouvé la clé."],
+      ["est-ce que le magasin est ouvert","Est-ce que le magasin est ouvert ?"],
+      ["le concert commence demain","Le concert commence demain."],
+      ["pourquoi le bus est-il en retard","Pourquoi le bus est-il en retard ?"],
+      ["nous avons fermé la fenêtre","Nous avons fermé la fenêtre."],
+      ["où se trouve la gare","Où se trouve la gare ?"],
+      ["le magasin ouvre à neuf heures","Le magasin ouvre à neuf heures."],
+      ["as-tu retrouvé tes clés","As-tu retrouvé tes clés ?"],
+      ["mon stage commence lundi","Mon stage commence lundi."],
+      ["qui a envoyé ce message","Qui a envoyé ce message ?"],
+      ["le repas est prêt","Le repas est prêt."],
+      ["quand part le dernier train","Quand part le dernier train ?"],
+      ["je prépare mon sac pour demain","Je prépare mon sac pour demain."],
+      ["peux-tu répéter la consigne","Peux-tu répéter la consigne ?"]
     ]
-  },
-  "G304": {
-    "task": "Donne la classe du groupe entre crochets : GN, GV, GAdj ou GAdv.",
-    "items": [
-      [
-        "[Le train] arrive.",
-        "GN"
-      ],
-      [
-        "Elle [ferme la porte].",
-        "GV"
-      ],
-      [
-        "Ce guide est [très pratique].",
-        "GAdj"
-      ],
-      [
-        "Il roule [assez lentement].",
-        "GAdv"
-      ],
-      [
-        "[Les petits commerces du quartier] ouvrent tôt.",
-        "GN"
-      ],
-      [
-        "Nous [avons rangé la salle].",
-        "GV"
-      ],
-      [
-        "Je suis [fier de toi].",
-        "GAdj"
-      ],
-      [
-        "Le bus arrive [bien trop tard].",
-        "GAdv"
-      ]
+  };
+  banks.G201 = {
+    task: "Sépare le sujet et le groupe verbal.",
+    labels: ["Sujet","Groupe verbal"],
+    items: [
+      ["Mila rit.","Mila|rit"],
+      ["Tom nage.","Tom|nage"],
+      ["Zoé danse.","Zoé|danse"],
+      ["Lina sourit.","Lina|sourit"],
+      ["Noé court.","Noé|court"],
+      ["Inès chante.","Inès|chante"],
+      ["Ali saute.","Ali|saute"],
+      ["Sami dort.","Sami|dort"],
+      ["Ma sœur ferme la porte.","Ma sœur|ferme la porte"],
+      ["Luc range son sac.","Luc|range son sac"],
+      ["Zoé prend le bus.","Zoé|prend le bus"],
+      ["Mila prépare le repas.","Mila|prépare le repas"],
+      ["Le chat attrape la balle.","Le chat|attrape la balle"],
+      ["Mon frère lit un livre.","Mon frère|lit un livre"],
+      ["Nora coupe une pomme.","Nora|coupe une pomme"],
+      ["Le chien cherche son os.","Le chien|cherche son os"],
+      ["Le voisin a lavé son vélo.","Le voisin|a lavé son vélo"],
+      ["Ma cousine a écrit un message.","Ma cousine|a écrit un message"],
+      ["La classe a choisi un film.","La classe|a choisi un film"],
+      ["Les enfants ont rangé la salle.","Les enfants|ont rangé la salle"],
+      ["Le facteur a livré le colis.","Le facteur|a livré le colis"],
+      ["Mon équipe a gagné la coupe.","Mon équipe|a gagné la coupe"],
+      ["La petite fille a plié sa veste.","La petite fille|a plié sa veste"],
+      ["Notre voisine a planté des fleurs.","Notre voisine|a planté des fleurs"]
     ]
-  },
-  "G403": {
-    "task": "Réécris la phrase en mettant le groupe entre crochets en relief avec « c’est… qui » ou « c’est… que ».",
-    "items": [
-      [
-        "[Noé] ouvre la porte.",
-        "C’est Noé qui ouvre la porte."
-      ],
-      [
-        "Je prends [ce bus].",
-        "C’est ce bus que je prends."
-      ],
-      [
-        "[Lina] a appelé.",
-        "C’est Lina qui a appelé."
-      ],
-      [
-        "Nous cherchons [la clé].",
-        "C’est la clé que nous cherchons."
-      ],
-      [
-        "Nous partons [demain].",
-        "C’est demain que nous partons."
-      ],
-      [
-        "[Mon voisin] a réparé le vélo.",
-        "C’est mon voisin qui a réparé le vélo."
-      ],
-      [
-        "Le train s’arrête [ici].",
-        "C’est ici que le train s’arrête."
-      ],
-      [
-        "J’ai choisi [cette route].",
-        "C’est cette route que j’ai choisie."
-      ]
+  };
+  banks.G202 = {
+    task: "Trouve le sujet entier et le verbe conjugué.",
+    labels: ["Sujet","Verbe"],
+    items: [
+      ["Mila rit.","Mila|rit"],
+      ["Tom nage.","Tom|nage"],
+      ["Zoé danse.","Zoé|danse"],
+      ["Lina sourit.","Lina|sourit"],
+      ["Noé court.","Noé|court"],
+      ["Inès chante.","Inès|chante"],
+      ["Ali saute.","Ali|saute"],
+      ["Sami dort.","Sami|dort"],
+      ["Ma sœur ferme la porte.","Ma sœur|ferme"],
+      ["Luc range son sac.","Luc|range"],
+      ["Zoé prend le bus.","Zoé|prend"],
+      ["Mila prépare le repas.","Mila|prépare"],
+      ["Le chat attrape la balle.","Le chat|attrape"],
+      ["Mon frère lit un livre.","Mon frère|lit"],
+      ["Nora coupe une pomme.","Nora|coupe"],
+      ["Le chien cherche son os.","Le chien|cherche"],
+      ["Le voisin a lavé son vélo.","Le voisin|a lavé"],
+      ["Ma cousine a écrit un message.","Ma cousine|a écrit"],
+      ["La classe a choisi un film.","La classe|a choisi"],
+      ["Les enfants ont rangé la salle.","Les enfants|ont rangé"],
+      ["Le facteur a livré le colis.","Le facteur|a livré"],
+      ["Mon équipe a gagné la coupe.","Mon équipe|a gagné"],
+      ["La petite fille a plié sa veste.","La petite fille|a plié"],
+      ["Notre voisine a planté des fleurs.","Notre voisine|a planté"]
     ]
-  },
-  "G503": {
-    "task": "Recopie le complément du nom indiqué entre crochets.",
-    "items": [
-      [
-        "Le billet [de train] est valable.",
-        "de train"
-      ],
-      [
-        "La porte [du garage] est ouverte.",
-        "du garage"
-      ],
-      [
-        "Le livre [que tu lis] est passionnant.",
-        "que tu lis"
-      ],
-      [
-        "Le bus [qui passe ici] est en retard.",
-        "qui passe ici"
-      ],
-      [
-        "Le document [dont tu parles] est prêt.",
-        "dont tu parles"
-      ],
-      [
-        "La boîte [à outils] est sous la table.",
-        "à outils"
-      ],
-      [
-        "Le chemin [que nous prenons] est plus court.",
-        "que nous prenons"
-      ],
-      [
-        "Les voisins [qui ont déménagé] reviennent samedi.",
-        "qui ont déménagé"
-      ]
+  };
+  banks.G203 = {
+    task: "Remplace le sujet entre crochets par il, elle, ils ou elles.",
+    choices: ["il","elle","ils","elles"],
+    items: [
+      ["[Le bus] démarre.","il"],
+      ["[La porte] claque.","elle"],
+      ["[Les filles] jouent.","elles"],
+      ["[Les chiens] courent.","ils"],
+      ["[La clé du garage] a disparu.","elle"],
+      ["[Les vélos de Léa] sont rangés.","ils"],
+      ["[Les grandes fenêtres du salon] restent ouvertes.","elles"],
+      ["[Le bruit des voitures] me réveille.","il"],
+      ["[La voisine] téléphone.","elle"],
+      ["[Les filles du quartier] dessinent.","elles"],
+      ["[Les filles] patientent.","elles"],
+      ["[Le chauffeur] attend.","il"],
+      ["[La lumière] s’éteint.","elle"],
+      ["[Les chiens] aboient.","ils"],
+      ["[Les fenêtres] restent ouvertes.","elles"],
+      ["[Le vélo] roule bien.","il"],
+      ["[La classe] arrive.","elle"],
+      ["[Les garçons] s’entraînent.","ils"],
+      ["[Les affiches] sont prêtes.","elles"],
+      ["[Le train] freine.","il"]
     ]
-  },
-  "G504": {
-    "task": "Réécris la phrase en remplaçant le groupe entre crochets par un pronom.",
-    "items": [
-      [
-        "Je prends [le train].",
-        "Je le prends."
-      ],
-      [
-        "Tu ranges [les livres].",
-        "Tu les ranges."
-      ],
-      [
-        "Elle ouvre [la fenêtre].",
-        "Elle l’ouvre."
-      ],
-      [
-        "Il parle [à sa sœur].",
-        "Il lui parle."
-      ],
-      [
-        "Nous écrivons [aux voisins].",
-        "Nous leur écrivons."
-      ],
-      [
-        "Je téléphone [à mon père].",
-        "Je lui téléphone."
-      ],
-      [
-        "Vous écoutez [le message].",
-        "Vous l’écoutez."
-      ],
-      [
-        "Elle répond [aux élèves].",
-        "Elle leur répond."
-      ]
+  };
+  banks.G301 = {
+    task: "Indique le déterminant et le nom principal.",
+    labels: ["Déterminant","Nom"],
+    items: [
+      ["le vélo","le|vélo"],
+      ["une lampe","une|lampe"],
+      ["des chaussures","des|chaussures"],
+      ["mon cahier","mon|cahier"],
+      ["cette forêt","cette|forêt"],
+      ["ton ballon","ton|ballon"],
+      ["la fenêtre","la|fenêtre"],
+      ["nos voisins","nos|voisins"],
+      ["le vieux vélo","le|vélo"],
+      ["une petite lampe","une|lampe"],
+      ["des chaussures rouges","des|chaussures"],
+      ["mon grand cahier","mon|cahier"],
+      ["cette forêt sombre","cette|forêt"],
+      ["ton nouveau ballon","ton|ballon"],
+      ["la fenêtre ouverte","la|fenêtre"],
+      ["nos jeunes voisins","nos|voisins"],
+      ["le vieux vélo de mon frère","le|vélo"],
+      ["une petite lampe de poche","une|lampe"],
+      ["des chaussures rouges de randonnée","des|chaussures"],
+      ["mon grand cahier de français","mon|cahier"],
+      ["cette forêt sombre de montagne","cette|forêt"],
+      ["ton nouveau ballon de basket","ton|ballon"],
+      ["la fenêtre ouverte du salon","la|fenêtre"],
+      ["nos jeunes voisins du troisième étage","nos|voisins"]
     ]
-  },
-  "G505": {
-    "task": "Indique la fonction de l’élément entre crochets : modificateur du verbe ou complément de phrase.",
-    "items": [
-      [
-        "Il dort [peu].",
-        "modificateur du verbe"
-      ],
-      [
-        "[Ce matin], il pleut.",
-        "complément de phrase"
-      ],
-      [
-        "Elle travaille [beaucoup].",
-        "modificateur du verbe"
-      ],
-      [
-        "[Après le repas], nous sortirons.",
-        "complément de phrase"
-      ],
-      [
-        "Il a [presque] fini.",
-        "modificateur du verbe"
-      ],
-      [
-        "[Dans la cour], les élèves discutent.",
-        "complément de phrase"
-      ],
-      [
-        "Il a [trop] mangé.",
-        "modificateur du verbe"
-      ],
-      [
-        "[Avant la fermeture], nous ferons les courses.",
-        "complément de phrase"
-      ]
+  };
+  banks.G302 = {
+    task: "Souligne le verbe conjugué puis écris son infinitif.",
+    labels: ["Verbe","Infinitif"],
+    kind: "verb",
+    items: [
+      ["Mila rit.","rit|rire"],
+      ["Tom nage.","nage|nager"],
+      ["Zoé danse.","danse|danser"],
+      ["Lina sourit.","sourit|sourire"],
+      ["Noé court.","court|courir"],
+      ["Inès chante.","chante|chanter"],
+      ["Ali saute.","saute|sauter"],
+      ["Sami dort.","dort|dormir"],
+      ["Ma sœur ferme la porte.","ferme|fermer"],
+      ["Luc range son sac.","range|ranger"],
+      ["Zoé prend le bus.","prend|prendre"],
+      ["Mila prépare le repas.","prépare|préparer"],
+      ["Le chat attrape la balle.","attrape|attraper"],
+      ["Mon frère lit un livre.","lit|lire"],
+      ["Nora coupe une pomme.","coupe|couper"],
+      ["Le chien cherche son os.","cherche|chercher"],
+      ["Le voisin a lavé son vélo.","a lavé|laver"],
+      ["Ma cousine a écrit un message.","a écrit|écrire"],
+      ["La classe a choisi un film.","a choisi|choisir"],
+      ["Les enfants ont rangé la salle.","ont rangé|ranger"],
+      ["Le facteur a livré le colis.","a livré|livrer"],
+      ["Mon équipe a gagné la coupe.","a gagné|gagner"],
+      ["La petite fille a plié sa veste.","a plié|plier"],
+      ["Notre voisine a planté des fleurs.","a planté|planter"]
     ]
-  },
-  "G603": {
-    "task": "Combine les deux phrases avec le mot ou le signe indiqué.",
-    "items": [
-      [
-        "Il fait froid. Je ferme la fenêtre. [donc]",
-        "Il fait froid, donc je ferme la fenêtre."
-      ],
-      [
-        "Je lis. Ma sœur dessine. [et]",
-        "Je lis et ma sœur dessine."
-      ],
-      [
-        "Nous partirons. Le bus arrivera. [quand]",
-        "Nous partirons quand le bus arrivera."
-      ],
-      [
-        "Le feu passe au vert. Les voitures avancent. [virgule]",
-        "Le feu passe au vert, les voitures avancent."
-      ],
-      [
-        "Je pars tôt. Le trajet est long. [parce que]",
-        "Je pars tôt parce que le trajet est long."
-      ],
-      [
-        "Il neige. Nous jouerons dedans. [si en tête]",
-        "S’il neige, nous jouerons dedans."
-      ],
-      [
-        "Tu peux demander de l’aide. Tu peux réessayer seul. [ou]",
-        "Tu peux demander de l’aide ou tu peux réessayer seul."
-      ],
-      [
-        "Elle a réussi. Elle a persévéré. [parce que]",
-        "Elle a réussi parce qu’elle a persévéré."
-      ]
+  };
+  banks.G303 = {
+    task: "Donne la classe du mot entre crochets.",
+    choices: ["adjectif","pronom","adverbe"],
+    items: [
+      ["La soupe est [chaude].","adjectif"],
+      ["[Nous] partons.","pronom"],
+      ["Il vient [souvent].","adverbe"],
+      ["Un [petit] détour suffit.","adjectif"],
+      ["Ces billets, je [les] garde.","pronom"],
+      ["Cette boîte est [très] lourde.","adverbe"],
+      ["Les clés [perdues] sont ici.","adjectif"],
+      ["[Elles] sont prêtes.","pronom"],
+      ["Le ciel est [gris].","adjectif"],
+      ["[Ils] rangent la salle.","pronom"],
+      ["Elle arrive [tôt].","adverbe"],
+      ["Un [long] trajet commence.","adjectif"],
+      ["[Vous] écoutez la consigne.","pronom"],
+      ["Il roule [prudemment].","adverbe"],
+      ["La porte reste [fermée].","adjectif"],
+      ["[Elles] préparent le repas.","pronom"],
+      ["Tu réponds [calmement].","adverbe"],
+      ["Un message [urgent] arrive.","adjectif"],
+      ["[Nous] cherchons un chemin.","pronom"],
+      ["Elle travaille [souvent].","adverbe"]
     ]
-  },
-  "G604": {
-    "task": "Réécris la phrase avec la forme correcte indiquée par le contexte.",
-    "items": [
-      [
-        "Les portes sont [ouvert].",
-        "Les portes sont ouvertes."
-      ],
-      [
-        "La salle est [rangé].",
-        "La salle est rangée."
-      ],
-      [
-        "Les enfants [joue] dehors.",
-        "Les enfants jouent dehors."
-      ],
-      [
-        "Ces [petit] lampes éclairent bien.",
-        "Ces petites lampes éclairent bien."
-      ],
-      [
-        "Le bruit des voitures me [réveillent].",
-        "Le bruit des voitures me réveille."
-      ],
-      [
-        "Les clés du garage [est] ici.",
-        "Les clés du garage sont ici."
-      ],
-      [
-        "Une boîte de vis [traînent] sur la table.",
-        "Une boîte de vis traîne sur la table."
-      ],
-      [
-        "Les fenêtres de cette maison restent [fermé].",
-        "Les fenêtres de cette maison restent fermées."
-      ]
+  };
+  banks.G304 = {
+    task: "Classe le groupe entre crochets.",
+    choices: ["GN","GV","GAdj","GAdv","GN avec préposition"],
+    items: [
+      ["[Le train] arrive.","GN"],
+      ["Elle [ferme la porte].","GV"],
+      ["Ce guide est [très pratique].","GAdj"],
+      ["Il roule [assez lentement].","GAdv"],
+      ["Il pense [à son frère].","GN avec préposition"],
+      ["[Les petits commerces du quartier] ouvrent tôt.","GN"],
+      ["Nous [avons rangé la salle].","GV"],
+      ["Je suis [fier de toi].","GAdj"],
+      ["Le bus arrive [bien trop tard].","GAdv"],
+      ["[Le repas] est prêt.","GN"],
+      ["Lina [range son sac].","GV"],
+      ["Nous jouons [dans le jardin].","GN avec préposition"],
+      ["Il est [très calme].","GAdj"],
+      ["Elle marche [assez vite].","GAdv"],
+      ["[La clé du garage] a disparu.","GN"],
+      ["Le bus [transporte les élèves].","GV"],
+      ["La route est [trop longue].","GAdj"],
+      ["Il part [bien trop tôt].","GAdv"],
+      ["Je parle [du voyage].","GN avec préposition"],
+      ["[Une grande affiche] tombe.","GN"],
+      ["Nous [lisons le message].","GV"],
+      ["La salle est [vraiment claire].","GAdj"],
+      ["Elle avance [très lentement].","GAdv"]
     ]
-  }
-};
- Object.assign(g.GrammarExtensions,{
-  "G506": {
-    "task": "Indique la relation exprimée par le groupe entre crochets : cause, but ou conséquence.",
-    "items": [
-      [
-        "Je rentre [parce que je suis fatigué].",
-        "cause"
-      ],
-      [
-        "Je prends un sac [pour porter mes courses].",
-        "but"
-      ],
-      [
-        "La route est fermée, [donc le bus change de trajet].",
-        "conséquence"
-      ],
-      [
-        "[Comme le magasin est fermé], nous reviendrons demain.",
-        "cause"
-      ],
-      [
-        "Je parle doucement [afin que le bébé puisse dormir].",
-        "but"
-      ],
-      [
-        "Le sol est gelé, [si bien que le chemin est glissant].",
-        "conséquence"
-      ],
-      [
-        "[Puisqu’il est tard], nous rentrons.",
-        "cause"
-      ],
-      [
-        "Affiche ton itinéraire [pour que chacun puisse le lire].",
-        "but"
-      ]
+  };
+  banks.G305 = {
+    task: "Souligne l’adjectif.",
+    kind: "locate",
+    items: [
+      ["Le sac est lourd.","lourd"],
+      ["La mer est bleue.","bleue"],
+      ["Un petit chien court.","petit"],
+      ["Le plat est chaud.","chaud"],
+      ["La route est longue.","longue"],
+      ["Le ciel est gris.","gris"],
+      ["Ce chat est noir.","noir"],
+      ["Une feuille jaune tombe.","jaune"],
+      ["Elle lit un récit drôle.","drôle"],
+      ["Un vieux pont grince.","vieux"],
+      ["Je ferme la porte rouge.","rouge"],
+      ["Notre nouveau voisin arrive.","nouveau"],
+      ["Elle achète un pull vert.","vert"],
+      ["Il range ses chaussures sales.","sales"],
+      ["Ma sœur semble contente.","contente"],
+      ["Ces fleurs sont très belles.","belles"],
+      ["Un sentier étroit traverse la forêt.","étroit"],
+      ["Le mur de la cuisine est blanc.","blanc"],
+      ["La rue paraît assez sombre.","sombre"],
+      ["Mon chien devient impatient.","impatient"],
+      ["Le vélo de ma sœur est neuf.","neuf"]
     ]
-  },
-  "G605": {
-    "task": "Recopie le nom repris par le pronom relatif entre crochets.",
-    "items": [
-      [
-        "Le bus [qui] arrive est plein.",
-        "bus"
-      ],
-      [
-        "Le livre [que] tu cherches est ici.",
-        "livre"
-      ],
-      [
-        "La voisine [qui] téléphone s’appelle Léa.",
-        "voisine"
-      ],
-      [
-        "Le dossier [dont] tu parles est prêt.",
-        "dossier"
-      ],
-      [
-        "La salle [où] nous travaillons est fermée.",
-        "salle"
-      ],
-      [
-        "Le coureur [qui] part tôt arrive avant les autres.",
-        "coureur"
-      ],
-      [
-        "Le métier [dont] je rêve demande de la patience.",
-        "métier"
-      ],
-      [
-        "Les idées [que] tu proposes sont utiles.",
-        "idées"
-      ]
+  };
+  banks.G306 = {
+    task: "Souligne le pronom personnel.",
+    kind: "locate",
+    items: [
+      ["Il joue.","Il"],
+      ["Elle rit.","Elle"],
+      ["Nous partons.","Nous"],
+      ["Je cours.","Je"],
+      ["Tu marches.","Tu"],
+      ["Vous arrivez.","Vous"],
+      ["Elles dansent.","Elles"],
+      ["Lina le regarde.","le"],
+      ["Noé la cherche.","la"],
+      ["Ma sœur les attend.","les"],
+      ["Nina lui répond.","lui"],
+      ["Le vent nous surprend.","nous"],
+      ["Léo leur écrit.","leur"],
+      ["Le chien me suit.","me"],
+      ["Le guide vous explique le trajet.","vous"],
+      ["Cette porte, Léa la ferme.","la"],
+      ["Ces billets, Tom les garde.","les"],
+      ["Le voisin lui prête sa clé.","lui"],
+      ["Le bébé se réveille.","se"],
+      ["Les amis passent chez elle.","elle"],
+      ["Le directeur leur donne un conseil.","leur"]
     ]
-  },
-  "G606": {
-    "task": "Classe le mot entre crochets : préposition, conjonction ou interjection.",
-    "items": [
-      [
-        "Je pars [avec] toi.",
-        "préposition"
-      ],
-      [
-        "Il pleut [et] je rentre.",
-        "conjonction"
-      ],
-      [
-        "[Aïe], je me suis cogné !",
-        "interjection"
-      ],
-      [
-        "Je viens [sans] mon vélo.",
-        "préposition"
-      ],
-      [
-        "Nous partirons [quand] tu seras prêt.",
-        "conjonction"
-      ],
-      [
-        "[Oh], quelle bonne nouvelle !",
-        "interjection"
-      ],
-      [
-        "Regarde [sous] la table.",
-        "préposition"
-      ],
-      [
-        "Je reste [car] j’ai promis de t’aider.",
-        "conjonction"
-      ]
+  };
+  banks.G307 = {
+    task: "Souligne l’adverbe.",
+    kind: "locate",
+    items: [
+      ["Il parle doucement.","doucement"],
+      ["Elle marche lentement.","lentement"],
+      ["Nous arrivons demain.","demain"],
+      ["Le bus passe souvent.","souvent"],
+      ["Tu réponds calmement.","calmement"],
+      ["Elle travaille beaucoup.","beaucoup"],
+      ["Ils jouent dehors.","dehors"],
+      ["Je viendrai bientôt.","bientôt"],
+      ["Le train arrive tard.","tard"],
+      ["Il cherche partout.","partout"],
+      ["Nous partons ensemble.","ensemble"],
+      ["Elle court vite.","vite"],
+      ["Il comprend bien.","bien"],
+      ["Le magasin ouvre tôt.","tôt"],
+      ["Elle répond poliment.","poliment"],
+      ["Nous restons ici.","ici"],
+      ["Il voyage rarement.","rarement"],
+      ["Elle parle fort.","fort"],
+      ["Ils arrivent maintenant.","maintenant"],
+      ["Je vérifie toujours.","toujours"]
     ]
-  },
-  "G607": {
-    "task": "Recopie le groupe infinitif qui occupe la fonction de sujet.",
-    "items": [
-      [
-        "Lire détend.",
-        "Lire"
-      ],
-      [
-        "Courir fatigue.",
-        "Courir"
-      ],
-      [
-        "Demander de l’aide est utile.",
-        "Demander de l’aide"
-      ],
-      [
-        "Préparer son sac fait gagner du temps.",
-        "Préparer son sac"
-      ],
-      [
-        "Prendre le bus réduit les frais.",
-        "Prendre le bus"
-      ],
-      [
-        "Apprendre de ses erreurs aide à progresser.",
-        "Apprendre de ses erreurs"
-      ],
-      [
-        "Arriver à l’heure facilite le départ.",
-        "Arriver à l’heure"
-      ],
-      [
-        "Écouter jusqu’au bout évite les malentendus.",
-        "Écouter jusqu’au bout"
-      ]
+  };
+  banks.G308 = {
+    task: "Souligne le groupe nominal qui suit le verbe.",
+    kind: "locate",
+    items: [
+      ["Je prends le bus.","le bus"],
+      ["Tu ranges ton sac.","ton sac"],
+      ["Il lit une histoire.","une histoire"],
+      ["Elle répare son vélo.","son vélo"],
+      ["Nous ouvrons la porte.","la porte"],
+      ["Ils préparent le repas.","le repas"],
+      ["Je ferme les volets.","les volets"],
+      ["Je cherche ma veste bleue.","ma veste bleue"],
+      ["Elle sert une soupe chaude.","une soupe chaude"],
+      ["Nous suivons ce long chemin.","ce long chemin"],
+      ["Il porte des bottes jaunes.","des bottes jaunes"],
+      ["Tu choisis une grande feuille.","une grande feuille"],
+      ["Vous lisez le dernier message.","le dernier message"],
+      ["Je reconnais ce vieux pont.","ce vieux pont"],
+      ["Je ferme la porte du garage.","la porte du garage"],
+      ["Nous visitons le musée de la ville.","le musée de la ville"],
+      ["Il range les clés du local.","les clés du local"],
+      ["Vous prenez le bus de midi.","le bus de midi"],
+      ["Elle répare le vélo de son frère.","le vélo de son frère"],
+      ["Tu ouvres la boîte de crayons.","la boîte de crayons"],
+      ["Je lis la lettre de mon ami.","la lettre de mon ami"]
     ]
-  }
-});
- // Focused banks precede the mixed classification activities.
- const lists={
-  G305:['un sac [lourd]|lourd','une route [étroite]|étroite','un vélo [rapide]|rapide','un repas [chaud]|chaud','une porte [ouverte]|ouverte','un exercice [facile]|facile','une veste [bleue]|bleue','un magasin [fermé]|fermé','un message [urgent]|urgent','une grande [affiche]|grande','un trajet [court]|court','une question [importante]|importante','des chaussures [propres]|propres','un voisin [sympathique]|sympathique','un film [intéressant]|intéressant','une réponse [claire]|claire','un chien [calme]|calme','un outil [pratique]|pratique','une table [ronde]|ronde','une rue [sombre]|sombre'],
-  G306:['[Elle] prend le train.|Elle','[Ils] attendent le bus.|Ils','[Nous] préparons le repas.|Nous','[Tu] ranges ton sac.|Tu','[Je] ferme la porte.|Je','[Vous] arrivez à midi.|Vous','[Il] écoute la radio.|Il','[Elles] cherchent les clés.|Elles','[On] commence maintenant.|On','[Nous] lisons ce message.|Nous','[Il] répare son vélo.|Il','[Elle] téléphone à sa sœur.|Elle','[Ils] cuisinent ensemble.|Ils','[Vous] traversez la rue.|Vous','[Tu] réponds à ton ami.|Tu','[Je] marche vers la gare.|Je','[Elles] terminent le match.|Elles','[On] revient ce soir.|On','[Nous] visitons le musée.|Nous','[Il] range ses affaires.|Il'],
-  G307:['Il parle [doucement].|doucement','Elle marche [lentement].|lentement','Nous arrivons [demain].|demain','Le bus passe [souvent].|souvent','Tu réponds [calmement].|calmement','Elle travaille [beaucoup].|beaucoup','Ils jouent [dehors].|dehors','Je viendrai [bientôt].|bientôt','Le train arrive [tard].|tard','Il cherche [partout].|partout','Nous partons [ensemble].|ensemble','Elle court [vite].|vite','Il comprend [bien].|bien','Le magasin ouvre [tôt].|tôt','Elle répond [poliment].|poliment','Nous restons [ici].|ici','Il voyage [rarement].|rarement','Elle parle [fort].|fort','Ils arrivent [maintenant].|maintenant','Je vérifie [toujours].|toujours']
- };
- // The bracketed word is the target, so the task is identification, not a
- // multiple-choice classification. Remove accidental brackets from distractors.
- lists.G305[9]='une [grande] affiche|grande';
- for(const code of Object.keys(lists)){
-   const noun={G305:'adjectif',G306:'pronom',G307:'adverbe'}[code];
-   g.GrammarExtensions[code]={task:'Trouve et écris le '+noun+'.',items:lists[code].map(x=>{
-     const [text,answer]=x.replace(/[\[\]]/g,'').split('|');
-     return [code==='G305'?'Voici '+text+'.':text,answer];
-   })};
- }
- const groups={
-  G308:['le bus','une affiche','ton vélo','la grande salle','des chaussures','mon sac de sport','la porte du garage','un billet de train','les clés de Lina','une longue route','le dernier message','notre voisin','les fenêtres de la classe','une veste chaude','ce vieux pont','le livre de cuisine','la gare du village','un repas délicieux','des outils utiles','cette belle idée'],
-  G309:['arrive à midi','prépare le repas','ferme la porte','lit un message','attend le bus','range son sac','répare le vélo','cherche les clés','écoute la radio','termine son travail','traverse la rue','ouvre la fenêtre','choisit un livre','lance le ballon','cuisine des légumes','appelle son ami','découvre le quartier','dessine un plan','organise une sortie','prend le train'],
-  G310:['très utile','vraiment content','assez facile','très calme','particulièrement lourd','bien fermé','trop court','vraiment prêt','assez proche','très intéressant','vraiment simple','assez clair','très patient','bien ouvert','trop sombre','assez fort','très large','vraiment agréable','particulièrement rapide','très prudent'],
-  G311:['très lentement','assez vite','trop tard','bien souvent','très doucement','assez tôt','trop loin','bien avant','très rarement','assez près','trop rapidement','bien mieux','très prudemment','assez régulièrement','trop fréquemment','bien volontiers','très calmement','assez discrètement','trop silencieusement','bien longtemps']
- };
- for(const [code,items] of Object.entries(groups)){
-   const name={G308:'nominal',G309:'verbal',G310:'adjectival',G311:'adverbial'}[code];
-   if(code==='G308')g.GrammarExtensions[code]={task:'Recopie le groupe nominal après le verbe.',items:items.map(x=>['Je regarde '+x+'.',x])};
-   else if(code==='G309')g.GrammarExtensions[code]={task:'Recopie le groupe verbal.',items:items.map(x=>['Lina '+x+'.',x])};
-   else if(code==='G310')g.GrammarExtensions[code]={task:'Recopie le groupe adjectival qui suit le verbe.',items:items.map(x=>['Il reste '+x+'.',x])};
-   else g.GrammarExtensions[code]={task:'Recopie le groupe adverbial qui suit le verbe.',items:items.map(x=>['Il marche '+x+'.',x])};
- }
- // Additional teacher-authored examples keep the words and model answers paired.
- const extra={
- G103:['le concert commence demain|Le concert commence demain.','pourquoi le bus est-il en retard|Pourquoi le bus est-il en retard ?','nous avons fermé la fenêtre|Nous avons fermé la fenêtre.','où se trouve la gare|Où se trouve la gare ?','le magasin ouvre à neuf heures|Le magasin ouvre à neuf heures.','as-tu retrouvé tes clés|As-tu retrouvé tes clés ?','mon stage commence lundi|Mon stage commence lundi.','qui a envoyé ce message|Qui a envoyé ce message ?','le repas est prêt|Le repas est prêt.','quand part le dernier train|Quand part le dernier train ?','je prépare mon sac pour demain|Je prépare mon sac pour demain.','peux-tu répéter la consigne|Peux-tu répéter la consigne ?'],
- G203:['[La voisine] téléphone.|elle','[Les élèves] dessinent.|ils','[Les filles] patientent.|elles','[Le chauffeur] attend.|il','[La lumière] s’éteint.|elle','[Les chiens] aboient.|ils','[Les fenêtres] restent ouvertes.|elles','[Le vélo] roule bien.|il','[La classe] arrive.|elle','[Les garçons] s’entraînent.|ils','[Les affiches] sont prêtes.|elles','[Le train] freine.|il'],
- G303:['Le ciel est [gris].|adjectif','[Ils] rangent la salle.|pronom','Elle arrive [tôt].|adverbe','Un [long] trajet commence.|adjectif','[Vous] écoutez la consigne.|pronom','Il roule [prudemment].|adverbe','La porte reste [fermée].|adjectif','[Elles] préparent le repas.|pronom','Tu réponds [calmement].|adverbe','Un message [urgent] arrive.|adjectif','[Nous] cherchons un chemin.|pronom','Elle travaille [souvent].|adverbe'],
- G304:['[Le repas] est prêt.|GN','Lina [range son sac].|GV','Il est [très calme].|GAdj','Elle marche [assez vite].|GAdv','[La clé du garage] a disparu.|GN','Le bus [arrive à midi].|GV','La route est [trop longue].|GAdj','Il part [bien trop tôt].|GAdv','[Une grande affiche] tombe.|GN','Nous [lisons le message].|GV','La salle est [vraiment claire].|GAdj','Elle avance [très lentement].|GAdv'],
- G403:['[Lina] ferme la porte.|C’est Lina qui ferme la porte.','Je cherche [mon sac].|C’est mon sac que je cherche.','[Noé] prépare le repas.|C’est Noé qui prépare le repas.','Nous choisissons [ce trajet].|C’est ce trajet que nous choisissons.','[Mon frère] arrive demain.|C’est mon frère qui arrive demain.','Elle préfère [le train].|C’est le train qu’elle préfère.','[Les élèves] rangent la classe.|Ce sont les élèves qui rangent la classe.','Tu attends [le bus].|C’est le bus que tu attends.','[La pluie] ferme le sentier.|C’est la pluie qui ferme le sentier.','Nous visitons [le musée].|C’est le musée que nous visitons.','[Ma sœur] ouvre la fenêtre.|C’est ma sœur qui ouvre la fenêtre.','Vous prenez [ce chemin].|C’est ce chemin que vous prenez.'],
- G503:['La clé [du local] est ici.|du local','Le sac [de sport] est lourd.|de sport','Le train [qui arrive] est plein.|qui arrive','La recette [que tu suis] est simple.|que tu suis','Le voisin [dont je parle] arrive.|dont je parle','Le cahier [de maths] est ouvert.|de maths','La porte [du salon] grince.|du salon','La veste [que je porte] est chaude.|que je porte','La fille [qui court] sourit.|qui court','Le sujet [dont nous discutons] est important.|dont nous discutons','Le ticket [de bus] est valable.|de bus','La route [qui monte] est fermée.|qui monte'],
- G504:['Je ferme [la porte].|Je la ferme.','Elle porte [le sac].|Elle le porte.','Il range [les livres].|Il les range.','Nous regardons [le film].|Nous le regardons.','Tu ouvres [la porte].|Tu l’ouvres.','Je parle [à Lina].|Je lui parle.','Il répond [aux enfants].|Il leur répond.','Elle téléphone [à sa mère].|Elle lui téléphone.','Vous prenez [le bus].|Vous le prenez.','Je cherche [les clés].|Je les cherche.','Nous écoutons [la radio].|Nous l’écoutons.','Tu écris [à tes amis].|Tu leur écris.'],
- G505:['Elle dort [peu].|modificateur du verbe','[Ce soir], elle part.|complément de phrase','Il travaille [beaucoup].|modificateur du verbe','[Demain], nous cuisinons.|complément de phrase','Elle a [presque] fini.|modificateur du verbe','[Au jardin], il lit.|complément de phrase','Il a [trop] mangé.|modificateur du verbe','[Après le repas], je pars.|complément de phrase','Elle parle [peu].|modificateur du verbe','[En hiver], la route ferme.|complément de phrase','Il a [déjà] terminé.|modificateur du verbe','[À midi], le bus arrive.|complément de phrase'],
- G506:['Je reste [parce que je suis malade].|cause','Je pars tôt [pour arriver à l’heure].|but','Il pleut, [donc je prends mon parapluie].|conséquence','[Comme le bus tarde], je marche.|cause','Je note l’adresse [pour la retrouver].|but','La route est fermée, [donc nous faisons un détour].|conséquence','[Puisque tu es là], nous commençons.|cause','Je ferme la porte [pour éviter le bruit].|but','Le train est annulé, [donc je prends le bus].|conséquence','Je souris [parce que je suis content].|cause','Je révise [pour mieux comprendre].|but','Il neige, [donc le sentier est fermé].|conséquence'],
- G603:['Il pleut. Je reste ici. [donc]|Il pleut, donc je reste ici.','Je lis. Tu dessines. [et]|Je lis et tu dessines.','Je pars. Le bus arrive. [quand]|Je pars quand le bus arrive.','La porte claque. Le chien aboie. [virgule]|La porte claque, le chien aboie.','Je cours. Je suis en retard. [parce que]|Je cours parce que je suis en retard.','Elle cuisine. Il met la table. [et]|Elle cuisine et il met la table.','Je rentre. La pluie commence. [quand]|Je rentre quand la pluie commence.','Le soleil brille. Nous sortons. [donc]|Le soleil brille, donc nous sortons.','Le jour se lève. Les oiseaux chantent. [virgule]|Le jour se lève, les oiseaux chantent.','Je me repose. Je suis fatigué. [parce que]|Je me repose parce que je suis fatigué.','Tu viens. Je pars. [ou]|Tu viens ou je pars.','Elle sourit. Elle est contente. [parce que]|Elle sourit parce qu’elle est contente.'],
- G604:['Les portes sont [fermé].|Les portes sont fermées.','La fenêtre est [ouvert].|La fenêtre est ouverte.','Les élèves [travaille] ici.|Les élèves travaillent ici.','Les sacs sont [lourd].|Les sacs sont lourds.','La boîte reste [fermé].|La boîte reste fermée.','Les enfants [arrive] demain.|Les enfants arrivent demain.','Les lampes sont [allumé].|Les lampes sont allumées.','Le garçon [écoutent] la radio.|Le garçon écoute la radio.','Les routes restent [glissant].|Les routes restent glissantes.','La clé [sont] sur la table.|La clé est sur la table.','Les chiens [court] au parc.|Les chiens courent au parc.','Les fenêtres sont [propre].|Les fenêtres sont propres.'],
- G605:['Le vélo [qui] roule est bleu.|vélo','La lettre [que] tu lis est courte.|lettre','Le film [dont] tu parles commence.|film','La maison [où] je vis est ancienne.|maison','Le bus [qui] passe est plein.|bus','Les amis [que] je vois arrivent.|amis','Le livre [dont] il parle est ici.|livre','La salle [où] nous entrons est grande.|salle','La personne [qui] attend sourit.|personne','Le sac [que] tu portes est lourd.|sac','Le voyage [dont] elle rêve commence.|voyage','Le parc [où] nous jouons est ouvert.|parc'],
- G606:['Je pars [avec] lui.|préposition','Il entre [et] elle sort.|conjonction','[Ouf], nous sommes arrivés !|interjection','Le sac est [sous] la table.|préposition','Elle rit [car] il plaisante.|conjonction','[Aïe], je me suis cogné !|interjection','Je marche [vers] la gare.|préposition','Tu viens [ou] tu restes ?|conjonction','[Bravo], tu as réussi !|interjection','Il part [sans] son sac.|préposition','Je lirai [quand] je rentrerai.|conjonction','[Oh], quelle surprise !|interjection'],
- G607:['Marcher détend.|Marcher','Dormir repose.|Dormir','Lire aide à apprendre.|Lire','Parler calmement aide à se comprendre.|Parler calmement','Préparer son sac évite les oublis.|Préparer son sac','Demander son chemin est utile.|Demander son chemin','Écouter les autres aide à collaborer.|Écouter les autres','Prendre le bus réduit les frais.|Prendre le bus','Chercher une solution demande du temps.|Chercher une solution','Partager le matériel facilite le travail.|Partager le matériel','Manger ensemble crée des occasions de discuter.|Manger ensemble','Vérifier son trajet évite les surprises.|Vérifier son trajet']
- };
- for(const [code,rows] of Object.entries(extra))g.GrammarExtensions[code].items.push(...rows.map(row=>row.split('|')));
- // Remove accidental duplicate prompts, then provide an additional distinct item.
- const replacements={
-   G505:['[Après la séance], nous rentrerons.','complément de phrase'],
-   G606:['Le colis est [devant] la porte.','préposition'],
-   G607:['Ranger son matériel facilite le travail.','Ranger son matériel']
- };
- for(const [code,replacement] of Object.entries(replacements)){
-   const seen=new Set();
-   g.GrammarExtensions[code].items=g.GrammarExtensions[code].items.filter(item=>{
-     if(seen.has(item[0]))return false;
-     seen.add(item[0]);return true;
-   });
-   g.GrammarExtensions[code].items.push(replacement);
- }
+  };
+  banks.G309 = {
+    task: "Souligne le groupe verbal entier.",
+    kind: "locate",
+    items: [
+      ["La lampe brille.","brille"],
+      ["Le bébé dort.","dort"],
+      ["Les oiseaux chantent.","chantent"],
+      ["Ma sœur rit.","rit"],
+      ["Nos voisins arrivent.","arrivent"],
+      ["Les roues tournent.","tournent"],
+      ["Le train ralentit.","ralentit"],
+      ["Paul range ses livres.","range ses livres"],
+      ["Le vent ferme la porte.","ferme la porte"],
+      ["Le chien cherche son os.","cherche son os"],
+      ["La pluie arrose les plantes.","arrose les plantes"],
+      ["Le chat regarde les oiseaux.","regarde les oiseaux"],
+      ["Ce sac contient mes affaires.","contient mes affaires"],
+      ["La fille lit un conte.","lit un conte"],
+      ["Mon père a réparé le vélo.","a réparé le vélo"],
+      ["La voisine donne du pain aux poules.","donne du pain aux poules"],
+      ["Les élèves écrivent au directeur.","écrivent au directeur"],
+      ["Mon petit frère a perdu son bonnet.","a perdu son bonnet"],
+      ["La porte du garage semble bloquée.","semble bloquée"],
+      ["Mon ami prête son stylo à sa sœur.","prête son stylo à sa sœur"],
+      ["Les roues du bus sont très sales.","sont très sales"]
+    ]
+  };
+  banks.G310 = {
+    task: "Souligne le groupe adjectival qui suit le verbe.",
+    kind: "locate",
+    items: [
+      ["Le sac est très lourd.","très lourd"],
+      ["La soupe est trop chaude.","trop chaude"],
+      ["Léo reste très calme.","très calme"],
+      ["Ce jeu semble assez facile.","assez facile"],
+      ["Le mur paraît trop haut.","trop haut"],
+      ["Le bus est presque vide.","presque vide"],
+      ["Cette salle est très claire.","très claire"],
+      ["Le chien paraît vraiment content.","vraiment content"],
+      ["Cette histoire est très drôle.","très drôle"],
+      ["Le sentier est plutôt étroit.","plutôt étroit"],
+      ["La vitre semble assez propre.","assez propre"],
+      ["Le repas reste bien chaud.","bien chaud"],
+      ["Ce livre est vraiment utile.","vraiment utile"],
+      ["La maison paraît si grande.","si grande"],
+      ["Mon frère est fier de toi.","fier de toi"],
+      ["Le chat est prêt à bondir.","prêt à bondir"],
+      ["La règle semble facile à appliquer.","facile à appliquer"],
+      ["Ma voisine est contente de partir.","contente de partir"],
+      ["Le vélo est difficile à porter.","difficile à porter"],
+      ["Les enfants sont heureux de jouer.","heureux de jouer"],
+      ["Ce film est agréable à regarder.","agréable à regarder"]
+    ]
+  };
+  banks.G311 = {
+    task: "Souligne le groupe adverbial qui suit le verbe.",
+    kind: "locate",
+    items: [
+      ["Il court très vite.","très vite"],
+      ["Tu marches assez lentement.","assez lentement"],
+      ["Elle arrive trop tard.","trop tard"],
+      ["Il parle très fort.","très fort"],
+      ["Je pars assez tôt.","assez tôt"],
+      ["Tu conduis très bien.","très bien"],
+      ["Il revient très souvent.","très souvent"],
+      ["Le bus roule trop vite.","trop vite"],
+      ["Mon frère habite assez loin.","assez loin"],
+      ["Ce train part très tôt.","très tôt"],
+      ["La classe écoute très attentivement.","très attentivement"],
+      ["Le chat avance très doucement.","très doucement"],
+      ["Le vent souffle assez fort.","assez fort"],
+      ["Le piéton traverse très prudemment.","très prudemment"],
+      ["Le colis arrive bien trop tard.","bien trop tard"],
+      ["Notre équipe joue beaucoup mieux.","beaucoup mieux"],
+      ["Ils descendent un peu vite.","un peu vite"],
+      ["La lampe éclaire vraiment bien.","vraiment bien"],
+      ["Les voisins voyagent très rarement.","très rarement"],
+      ["Mes cousins vivent tout près.","tout près"],
+      ["Le chien aboie beaucoup trop fort.","beaucoup trop fort"]
+    ]
+  };
+  banks.G312 = {
+    task: "Classe le nom entre crochets.",
+    choices: ["nom commun","nom propre"],
+    items: [
+      ["Le [chat] dort.","nom commun"],
+      ["[Paul] rit.","nom propre"],
+      ["Ma [sœur] chante.","nom commun"],
+      ["Voici [Nina].","nom propre"],
+      ["Une [ville] grandit.","nom commun"],
+      ["Je vois [Tom].","nom propre"],
+      ["Le [lac] gèle.","nom commun"],
+      ["[Lina] arrive.","nom propre"],
+      ["La [rue] est calme.","nom commun"],
+      ["Je connais [Berne].","nom propre"],
+      ["Un [chien] aboie.","nom commun"],
+      ["Nous visitons [Bienne].","nom propre"],
+      ["Le [train] va à Berne.","nom commun"],
+      ["Le chien se nomme [Tika].","nom propre"],
+      ["Mon [amie] arrive de Bienne.","nom commun"],
+      ["La gare de [Genève] est proche.","nom propre"],
+      ["La [gare] de Lausanne est grande.","nom commun"],
+      ["Le train quitte [Delémont].","nom propre"],
+      ["Lila aime cette [région].","nom commun"],
+      ["Mon ami habite à [Courtelary].","nom propre"]
+    ]
+  };
+  banks.G313 = {
+    task: "Classe le déterminant entre crochets.",
+    choices: ["article défini","article indéfini","possessif","démonstratif"],
+    items: [
+      ["[Le] train part.","article défini"],
+      ["[Un] chien dort.","article indéfini"],
+      ["[Ma] clé tombe.","possessif"],
+      ["[Ce] bus part.","démonstratif"],
+      ["[La] lampe brille.","article défini"],
+      ["[Une] étoile brille.","article indéfini"],
+      ["[Ton] chat joue.","possessif"],
+      ["[Cette] route monte.","démonstratif"],
+      ["Je lave [les] bols.","article défini"],
+      ["Je vois [des] amis.","article indéfini"],
+      ["Je range [mes] livres.","possessif"],
+      ["Regarde [ces] fleurs.","démonstratif"],
+      ["Elle ouvre [la] porte.","article défini"],
+      ["Elle prend [une] pomme.","article indéfini"],
+      ["Il met [son] manteau.","possessif"],
+      ["Je choisis [cet] outil.","démonstratif"],
+      ["Il sort [le] pain du four.","article défini"],
+      ["Tu cherches [un] nouveau sac.","article indéfini"],
+      ["Nous prenons [notre] petit sac.","possessif"],
+      ["Connais-tu [cette] chanson ?","démonstratif"],
+      ["Où sont [les] clés du garage ?","article défini"],
+      ["[Des] enfants jouent au ballon.","article indéfini"],
+      ["Ils rangent [leurs] affaires.","possessif"],
+      ["[Ces] deux vélos sont neufs.","démonstratif"]
+    ]
+  };
+  banks.G314 = {
+    task: "Souligne le groupe nominal avec sa préposition.",
+    kind: "locate",
+    items: [
+      ["Je marche avec Léa.","avec Léa"],
+      ["Il pense à Paul.","à Paul"],
+      ["On joue dans la cour.","dans la cour"],
+      ["Tu vas chez le médecin.","chez le médecin"],
+      ["Je pars sans mon sac.","sans mon sac"],
+      ["Elle parle de son chien.","de son chien"],
+      ["Il dort sur le canapé.","sur le canapé"],
+      ["Le train arrive au quai quatre.","au quai quatre"],
+      ["Léa sort du magasin.","du magasin"],
+      ["Ma sœur écrit aux voisins.","aux voisins"],
+      ["Nous venons du village.","du village"],
+      ["Tu ranges les clés dans ton sac.","dans ton sac"],
+      ["Je monte sur le grand banc.","sur le grand banc"],
+      ["Il entre dans la classe.","dans la classe"],
+      ["La lettre de mon amie arrive.","de mon amie"],
+      ["Le chemin vers la gare monte.","vers la gare"],
+      ["Un oiseau se pose sur la branche.","sur la branche"],
+      ["Elle passe devant la petite école.","devant la petite école"],
+      ["La lampe du salon clignote.","du salon"],
+      ["Un vélo sans lumière reste dangereux.","sans lumière"],
+      ["Le facteur passe après le repas.","après le repas"]
+    ]
+  };
+  banks.G315 = {
+    task: "Classe le pronom entre crochets.",
+    choices: ["personnel","possessif","démonstratif","indéfini"],
+    items: [
+      ["[Elle] chante.","personnel"],
+      ["Voici [le mien].","possessif"],
+      ["[Celui-ci] brille.","démonstratif"],
+      ["[Quelqu’un] arrive.","indéfini"],
+      ["[Vous] venez ?","personnel"],
+      ["[La tienne] roule.","possessif"],
+      ["[Celle-là] roule.","démonstratif"],
+      ["[Chacun] attend.","indéfini"],
+      ["Il parle avec [moi].","personnel"],
+      ["Je prends [le vôtre].","possessif"],
+      ["Je préfère [ceux-ci].","démonstratif"],
+      ["[Personne] ne répond.","indéfini"],
+      ["Nina [lui] écrit.","personnel"],
+      ["Mon vélo est ici. Où est [le tien] ?","possessif"],
+      ["Tu veux [celle-ci] ?","démonstratif"],
+      ["[Certains] jouent dehors.","indéfini"],
+      ["Le guide [nous] attend.","personnel"],
+      ["J’ai mes clés. As-tu [les tiennes] ?","possessif"],
+      ["Mes clés sont ici. Prends [celles-là].","démonstratif"],
+      ["À midi, [plusieurs] sont partis.","indéfini"],
+      ["Lina [leur] dit bonjour.","personnel"],
+      ["Leur train est parti avant [le nôtre].","possessif"],
+      ["Ce sac est lourd. Essaie [celui-là].","démonstratif"],
+      ["Dans la cour, [chacune] a sa place.","indéfini"]
+    ]
+  };
+  banks.G401 = {
+    task: "Donne le type de la phrase.",
+    choices: ["déclarative","interrogative","impérative","exclamative"],
+    items: [
+      ["Lina chante une chanson.","déclarative"],
+      ["Est-ce que Noé dessine un bateau ?","interrogative"],
+      ["Écoute cette chanson.","impérative"],
+      ["Que ces fleurs sont belles !","exclamative"],
+      ["Inès regarde les étoiles.","déclarative"],
+      ["Est-ce qu’Adam cherche un livre ?","interrogative"],
+      ["Porte ce panier.","impérative"],
+      ["Quel délicieux repas !","exclamative"],
+      ["Est-ce que la jeune musicienne chante une chanson ?","interrogative"],
+      ["Quel magnifique bateau !","exclamative"],
+      ["La nouvelle élève prépare une affiche.","déclarative"],
+      ["Prépare ton sac avec soin !","impérative"],
+      ["Est-ce que la petite fille regarde les étoiles ?","interrogative"],
+      ["Quelle histoire passionnante !","exclamative"],
+      ["La jeune sportive porte son sac.","déclarative"],
+      ["Découpe cette feuille avec soin !","impérative"],
+      ["Ferme la porte avec soin !","impérative"],
+      ["Le petit garçon de notre quartier dessine un bateau.","déclarative"],
+      ["Comme cette affiche est réussie !","exclamative"],
+      ["Est-ce que le jeune jardinier de la commune arrose les fleurs ?","interrogative"],
+      ["Regarde bien le ciel !","impérative"],
+      ["Le jeune lecteur de la bibliothèque cherche un livre.","déclarative"],
+      ["Quelle course incroyable !","exclamative"],
+      ["Est-ce que le nouveau cuisinier de la cantine découpe une carotte ?","interrogative"]
+    ]
+  };
+  banks.G402 = {
+    task: "Donne la forme de la phrase.",
+    choices: ["positive","négative"],
+    items: [
+      ["La lune brille.","positive"],
+      ["Il ne rit pas.","négative"],
+      ["Elle danse.","positive"],
+      ["Elle ne chante plus.","négative"],
+      ["Il chante.","positive"],
+      ["Tu ne dors pas.","négative"],
+      ["Nous partons.","positive"],
+      ["Nous ne sortons jamais.","négative"],
+      ["Le jour se lève.","positive"],
+      ["Il n’écoute pas.","négative"],
+      ["Ils vont au marché.","positive"],
+      ["Je ne vois rien.","négative"],
+      ["As-tu vu ma clé ?","positive"],
+      ["Ne cours pas ici !","négative"],
+      ["Le train arrive bientôt.","positive"],
+      ["Le chien ne mord jamais.","négative"],
+      ["Le match commence ce soir.","positive"],
+      ["Nous n’avons plus de pain.","négative"],
+      ["Pose ton sac ici.","positive"],
+      ["Elle n’a pas fini sa soupe.","négative"],
+      ["Les élèves écoutent le guide.","positive"],
+      ["Tu ne veux plus jouer ?","négative"],
+      ["Tu as déjà rangé ta chambre ?","positive"],
+      ["Personne ne connaît la réponse.","négative"]
+    ]
+  };
+  banks.G403 = {
+    task: "Mets le groupe entre crochets en relief avec c’est ou ce sont.",
+    items: [
+      ["[Noé] ouvre la porte.","C’est Noé qui ouvre la porte."],
+      ["Je prends [ce bus].","C’est ce bus que je prends."],
+      ["[Lina] a appelé.","C’est Lina qui a appelé."],
+      ["Nous cherchons [la clé].","C’est la clé que nous cherchons."],
+      ["Nous partons [demain].","C’est demain que nous partons."],
+      ["[Mon voisin] a réparé le vélo.","C’est mon voisin qui a réparé le vélo."],
+      ["Le train s’arrête [ici].","C’est ici que le train s’arrête."],
+      ["J’ai choisi [cette route].","C’est cette route que j’ai choisie."],
+      ["[Lina] ferme la porte.","C’est Lina qui ferme la porte."],
+      ["Je cherche [mon sac].","C’est mon sac que je cherche."],
+      ["[Noé] prépare le repas.","C’est Noé qui prépare le repas."],
+      ["Nous choisissons [ce trajet].","C’est ce trajet que nous choisissons."],
+      ["[Mon frère] arrive demain.","C’est mon frère qui arrive demain."],
+      ["Elle préfère [le train].","C’est le train qu’elle préfère."],
+      ["[Les élèves] rangent la classe.","Ce sont les élèves qui rangent la classe."],
+      ["Tu attends [le bus].","C’est le bus que tu attends."],
+      ["[La neige] bloque la route.","C’est la neige qui bloque la route."],
+      ["Nous visitons [le musée].","C’est le musée que nous visitons."],
+      ["[Ma sœur] ouvre la fenêtre.","C’est ma sœur qui ouvre la fenêtre."],
+      ["Vous prenez [ce chemin].","C’est ce chemin que vous prenez."]
+    ]
+  };
+  banks.G501 = {
+    task: "Souligne le complément de phrase.",
+    kind: "locate",
+    choices: [],
+    items: [
+      ["Le chien aboie ce matin.","ce matin"],
+      ["Les joueurs discutent dans la cour.","dans la cour"],
+      ["Chaque soir, je lis.","chaque soir"],
+      ["On pique-nique au parc.","au parc"],
+      ["Nous dessinons le mercredi.","le mercredi"],
+      ["Devant la gare, les amis bavardent.","devant la gare"],
+      ["Le soleil brille aujourd’hui.","aujourd’hui"],
+      ["Le chat dort sous le banc.","sous le banc"],
+      ["Après le repas, nous jouons.","après le repas"],
+      ["Je rangerai ma chambre demain.","demain"],
+      ["On baisse le son pour écouter le guide.","pour écouter le guide"],
+      ["Sur le tapis, les chats dorment.","sur le tapis"],
+      ["Nous suivons le sentier pour rejoindre le lac.","pour rejoindre le lac"],
+      ["Les enfants rient dehors.","dehors"],
+      ["Pour éviter le bruit, tu fermes la fenêtre.","pour éviter le bruit"],
+      ["La cloche sonne à midi.","à midi"],
+      ["Nous rentrerons quand la nuit tombera.","quand la nuit tombera"],
+      ["Chaque dimanche, les voisins jouent aux cartes.","chaque dimanche"],
+      ["Je prends des notes pour retenir les consignes.","pour retenir les consignes"],
+      ["Les musiciens répètent dans la grande salle.","dans la grande salle"],
+      ["Quand la cloche sonne, les élèves rangent leurs affaires.","quand la cloche sonne"],
+      ["Nous ouvrons les rideaux pour laisser entrer le soleil.","pour laisser entrer le soleil"],
+      ["Mes cousins feront une pause lorsque le car arrivera.","lorsque le car arrivera"],
+      ["Pour corriger les erreurs, je relis mon message.","pour corriger les erreurs"],
+      ["La pluie tombe maintenant.","maintenant"],
+      ["La classe travaille ici.","ici"],
+      ["Quand le chat sort, je ferme la porte.","quand le chat sort"],
+      ["Le repas sera prêt quand tu rentreras.","quand tu rentreras"]
+    ]
+  };
+  banks.G502 = {
+    task: "Souligne le complément direct du verbe.",
+    kind: "locate",
+    items: [
+      ["Le chat attrape la balle.","la balle"],
+      ["Tu lis un livre.","un livre"],
+      ["Mia ferme la porte.","la porte"],
+      ["Nous attendons le train.","le train"],
+      ["Ils rangent les jeux.","les jeux"],
+      ["Je prépare mon sac.","mon sac"],
+      ["Elle cherche sa clé.","sa clé"],
+      ["On ouvre les volets bleus.","les volets bleus"],
+      ["Je regarde un match passionnant.","un match passionnant"],
+      ["Sam répare son vieux vélo.","son vieux vélo"],
+      ["Il écoute cette chanson.","cette chanson"],
+      ["Nous écrivons une courte lettre.","une courte lettre"],
+      ["Tu choisis une autre place.","une autre place"],
+      ["Il coupe une pomme rouge.","une pomme rouge"],
+      ["Le facteur a livré un paquet fragile.","un paquet fragile"],
+      ["La voisine a oublié ses lunettes de soleil.","ses lunettes de soleil"],
+      ["Ma sœur prend le bus de midi.","le bus de midi"],
+      ["Il a retrouvé le livre de Léa.","le livre de Léa"],
+      ["Le vent a cassé une branche du sapin.","une branche du sapin"],
+      ["Vous avez lu la fin du récit.","la fin du récit"],
+      ["Mon ami a gagné deux places de cinéma.","deux places de cinéma"]
+    ]
+  };
+  banks.G503 = {
+    task: "Souligne ce qui précise le premier nom.",
+    kind: "locate",
+    items: [
+      ["Le vélo rouge roule.","rouge"],
+      ["La vitre sale brille.","sale"],
+      ["La petite lampe clignote.","petite"],
+      ["Une soupe chaude réchauffe.","chaude"],
+      ["Le chat noir dort.","noir"],
+      ["Un grand arbre tombe.","grand"],
+      ["La porte bleue grince.","bleue"],
+      ["Le sac de sport est lourd.","de sport"],
+      ["La clé du garage manque.","du garage"],
+      ["La boîte à outils tombe.","à outils"],
+      ["Le vélo de Luc freine mal.","de Luc"],
+      ["Le pont en bois tremble.","en bois"],
+      ["Le bus de midi arrive.","de midi"],
+      ["La montre de Léa retarde.","de Léa"],
+      ["La table du salon est ronde.","du salon"],
+      ["Le chien de ma voisine aboie.","de ma voisine"],
+      ["La lampe de mon bureau est cassée.","de mon bureau"],
+      ["Le train pour Genève repart.","pour Genève"],
+      ["La roue du vieux vélo tourne.","du vieux vélo"],
+      ["Le coffre de la voiture est ouvert.","de la voiture"],
+      ["La porte de notre classe est fermée.","de notre classe"]
+    ]
+  };
+  banks.G504 = {
+    task: "Réécris la phrase en remplaçant le groupe entre crochets par un pronom.",
+    items: [
+      ["Je prends [le train].","Je le prends."],
+      ["Tu ranges [les livres].","Tu les ranges."],
+      ["Elle ouvre [la fenêtre].","Elle l’ouvre."],
+      ["Vous écoutez [le message].","Vous l’écoutez."],
+      ["Je ferme [la porte].","Je la ferme."],
+      ["Elle porte [le sac].","Elle le porte."],
+      ["Il range [les livres].","Il les range."],
+      ["Nous regardons [le film].","Nous le regardons."],
+      ["Tu ouvres [la porte].","Tu l’ouvres."],
+      ["Vous prenez [le bus].","Vous le prenez."],
+      ["Je cherche [les clés].","Je les cherche."],
+      ["Nous écoutons [la radio].","Nous l’écoutons."],
+      ["Il parle [à sa sœur].","Il lui parle."],
+      ["Nous écrivons [aux voisins].","Nous leur écrivons."],
+      ["Je téléphone [à mon père].","Je lui téléphone."],
+      ["Elle répond [aux élèves].","Elle leur répond."],
+      ["Je parle [à Lina].","Je lui parle."],
+      ["Il répond [aux enfants].","Il leur répond."],
+      ["Elle téléphone [à sa mère].","Elle lui téléphone."],
+      ["Tu écris [à tes amis].","Tu leur écris."]
+    ]
+  };
+  banks.G505 = {
+    task: "Quelle est la fonction du passage entre crochets ?",
+    choices: ["modificateur du verbe","complément de phrase"],
+    items: [
+      ["Il dort [peu].","modificateur du verbe"],
+      ["[Ce matin], il pleut.","complément de phrase"],
+      ["Elle travaille [beaucoup].","modificateur du verbe"],
+      ["[Demain], je pars.","complément de phrase"],
+      ["Tu manges [lentement].","modificateur du verbe"],
+      ["Nous jouons [dans la cour].","complément de phrase"],
+      ["Il rit [beaucoup].","modificateur du verbe"],
+      ["Lina lit [le soir].","complément de phrase"],
+      ["Nous roulons [lentement].","modificateur du verbe"],
+      ["On déjeune [sur la terrasse].","complément de phrase"],
+      ["Lina parle [peu].","modificateur du verbe"],
+      ["[En hiver], le lac gèle.","complément de phrase"],
+      ["Les arbres poussent [lentement].","modificateur du verbe"],
+      ["La cloche sonne [à midi].","complément de phrase"],
+      ["Les voisins ont [beaucoup] voyagé.","modificateur du verbe"],
+      ["[Après le match], je rentre.","complément de phrase"],
+      ["Tu as [trop] mangé.","modificateur du verbe"],
+      ["Le chat dort [sous le banc].","complément de phrase"],
+      ["La neige a [presque] fondu.","modificateur du verbe"],
+      ["Je ferme la porte [quand je pars].","complément de phrase"],
+      ["Mon frère a [peu] dormi.","modificateur du verbe"],
+      ["[Quand il pleut], je prends le bus.","complément de phrase"],
+      ["Les enfants ont [beaucoup] ri.","modificateur du verbe"],
+      ["Les élèves ont joué [pendant la pause].","complément de phrase"]
+    ]
+  };
+  banks.G506 = {
+    task: "Indique la relation exprimée par le groupe entre crochets : cause, but ou conséquence.",
+    choices: ["cause","but","conséquence"],
+    items: [
+      ["Je rentre [parce que je suis fatigué].","cause"],
+      ["Je prends un sac [pour porter mes courses].","but"],
+      ["La route est fermée, [donc le bus change de trajet].","conséquence"],
+      ["[Comme le magasin est fermé], nous reviendrons demain.","cause"],
+      ["Je parle doucement [afin que le bébé puisse dormir].","but"],
+      ["Le sol est gelé, [si bien que le chemin est glissant].","conséquence"],
+      ["[Puisqu’il est tard], nous rentrons.","cause"],
+      ["Affiche ton itinéraire [pour que chacun puisse le lire].","but"],
+      ["Je reste [parce que je suis malade].","cause"],
+      ["Je pars tôt [pour arriver à l’heure].","but"],
+      ["Il pleut, [donc je prends mon parapluie].","conséquence"],
+      ["[Comme le bus tarde], je marche.","cause"],
+      ["Je note l’adresse [pour la retrouver].","but"],
+      ["La route est fermée, [donc nous faisons un détour].","conséquence"],
+      ["[Puisque tu es là], nous commençons.","cause"],
+      ["Je ferme la porte [pour éviter le bruit].","but"],
+      ["Le train est annulé, [donc je prends le bus].","conséquence"],
+      ["Je souris [parce que je suis content].","cause"],
+      ["Je révise [pour mieux comprendre].","but"],
+      ["Il neige, [donc le sentier est fermé].","conséquence"]
+    ]
+  };
+  banks.G507 = {
+    task: "Souligne le complément indirect avec sa préposition.",
+    kind: "locate",
+    items: [
+      ["Je pense à toi.","à toi"],
+      ["Il écrit à Mia.","à Mia"],
+      ["Nous parlons du film.","du film"],
+      ["Tu téléphones à Léa.","à Léa"],
+      ["Je rêve de vacances.","de vacances"],
+      ["Le chien obéit à Tom.","à Tom"],
+      ["Elle répond à Luc.","à Luc"],
+      ["Je parle à mes voisins.","à mes voisins"],
+      ["Il se souvient du voyage.","du voyage"],
+      ["Tu participes au tournoi.","au tournoi"],
+      ["Léa profite du soleil.","du soleil"],
+      ["Nous répondons aux questions.","aux questions"],
+      ["Les enfants jouent aux cartes.","aux cartes"],
+      ["Ce livre appartient à ma sœur.","à ma sœur"],
+      ["La classe participe à un grand concours.","à un grand concours"],
+      ["On a discuté du prochain match.","du prochain match"],
+      ["Les amis ont rêvé de cette aventure.","de cette aventure"],
+      ["Le directeur a répondu aux parents.","aux parents"],
+      ["Je me souviens de notre première rencontre.","de notre première rencontre"],
+      ["Les élèves pensent aux vacances de printemps.","aux vacances de printemps"],
+      ["La gardienne s’occupe des jeunes chiens.","des jeunes chiens"]
+    ]
+  };
+  banks.G508 = {
+    task: "Trouve les deux compléments du verbe.",
+    labels: ["CVD","CVI"],
+    items: [
+      ["Mila donne un livre à Léa.","un livre|à Léa"],
+      ["Il offre une fleur à Zoé.","une fleur|à Zoé"],
+      ["Je prête mon vélo à Tom.","mon vélo|à Tom"],
+      ["Tu montres la carte à Léo.","la carte|à Léo"],
+      ["Nous envoyons un colis à Nina.","un colis|à Nina"],
+      ["Je passe la balle à Noé.","la balle|à Noé"],
+      ["Il rend sa clé à Sami.","sa clé|à Sami"],
+      ["Je donne du pain aux canards.","du pain|aux canards"],
+      ["Elle écrit un message au guide.","un message|au guide"],
+      ["Le serveur apporte le menu aux clients.","le menu|aux clients"],
+      ["Tu offres un dessin à ton père.","un dessin|à ton père"],
+      ["Nous lisons une histoire aux enfants.","une histoire|aux enfants"],
+      ["On montre la sortie aux visiteurs.","la sortie|aux visiteurs"],
+      ["Il confie son chat à sa voisine.","son chat|à sa voisine"],
+      ["Le voisin a prêté son échelle à ma mère.","son échelle|à ma mère"],
+      ["Le coach a expliqué la règle aux joueurs.","la règle|aux joueurs"],
+      ["Les élèves ont envoyé une carte au directeur.","une carte|au directeur"],
+      ["Ma sœur a montré ses photos à notre tante.","ses photos|à notre tante"],
+      ["Je propose une nouvelle idée au groupe.","une nouvelle idée|au groupe"],
+      ["Le facteur remet le gros colis à mon frère.","le gros colis|à mon frère"],
+      ["Tu racontes une drôle d’histoire à ta cousine.","une drôle d’histoire|à ta cousine"]
+    ]
+  };
+  banks.G509 = {
+    task: "Souligne l’attribut du sujet.",
+    kind: "locate",
+    items: [
+      ["Le ciel est gris.","gris"],
+      ["La soupe est chaude.","chaude"],
+      ["Le chat semble calme.","calme"],
+      ["La neige est blanche.","blanche"],
+      ["Il reste poli.","poli"],
+      ["La mer devient bleue.","bleue"],
+      ["Le bois paraît sec.","sec"],
+      ["Cette rue semble très étroite.","très étroite"],
+      ["Ma voisine est une artiste.","une artiste"],
+      ["Ce vélo est trop petit.","trop petit"],
+      ["La porte reste bien fermée.","bien fermée"],
+      ["Paul devient un bon nageur.","un bon nageur"],
+      ["Le film paraît assez long.","assez long"],
+      ["La voix semble très proche.","très proche"],
+      ["Le frère de Léa est un excellent cuisinier.","un excellent cuisinier"],
+      ["La cour de récréation reste presque vide.","presque vide"],
+      ["La classe est devenue une équipe soudée.","une équipe soudée"],
+      ["La fin du récit paraît très triste.","très triste"],
+      ["Cet outil est une vraie trouvaille.","une vraie trouvaille"],
+      ["Le capitaine du club semble sûr de lui.","sûr de lui"],
+      ["Son rêve est devenu une réalité.","une réalité"]
+    ]
+  };
+  banks.G510 = {
+    task: "Souligne toute la relative qui précise le nom.",
+    kind: "locate",
+    items: [
+      ["Le bus qui arrive est plein.","qui arrive"],
+      ["La fille qui chante sourit.","qui chante"],
+      ["Le chat qui dort ronronne.","qui dort"],
+      ["Le joueur qui court est rapide.","qui court"],
+      ["La lampe qui clignote est neuve.","qui clignote"],
+      ["Le vélo qui grince est lourd.","qui grince"],
+      ["La vitre qui tremble est fendue.","qui tremble"],
+      ["Le garçon qui joue rit.","qui joue"],
+      ["Le livre que tu lis est court.","que tu lis"],
+      ["La clé que je cherche est ici.","que je cherche"],
+      ["Le repas que tu prépares sent bon.","que tu prépares"],
+      ["Le chien que tu vois est gentil.","que tu vois"],
+      ["Le colis que je porte est léger.","que je porte"],
+      ["La lettre que tu écris est longue.","que tu écris"],
+      ["Le dessin que tu montres est drôle.","que tu montres"],
+      ["Le chemin que nous suivons monte.","que nous suivons"],
+      ["Le film dont tu parles commence.","dont tu parles"],
+      ["La maison dont je rêve est petite.","dont je rêve"],
+      ["La fille dont tu parles arrive.","dont tu parles"],
+      ["Le stylo dont je me sers est bleu.","dont je me sers"],
+      ["Le jeu dont il parle est amusant.","dont il parle"],
+      ["La clé dont nous avons besoin est ici.","dont nous avons besoin"],
+      ["La photo dont je me souviens a disparu.","dont je me souviens"],
+      ["Le meuble dont il se sépare est ancien.","dont il se sépare"]
+    ]
+  };
+  banks.G511 = {
+    task: "Quel sens le groupe entre crochets exprime-t-il ?",
+    kind: "text",
+    choices: ["temps","lieu","but"],
+    items: [
+      ["Le chien aboie [ce matin].","temps"],
+      ["[Dans la cour], les joueurs discutent.","lieu"],
+      ["Je lis [chaque soir].","temps"],
+      ["On pique-nique [au parc].","lieu"],
+      ["[Le mercredi], nous dessinons.","temps"],
+      ["Les amis bavardent [devant la gare].","lieu"],
+      ["Le soleil brille [aujourd’hui].","temps"],
+      ["[Sous le banc], le chat dort.","lieu"],
+      ["Nous jouons [après le repas].","temps"],
+      ["Je rangerai ma chambre [demain].","temps"],
+      ["[Pour écouter le guide], on baisse le son.","but"],
+      ["Les chats dorment [sur le tapis].","lieu"],
+      ["Nous suivons le sentier [pour rejoindre le lac].","but"],
+      ["[Dehors], les enfants rient.","lieu"],
+      ["Tu fermes la fenêtre [pour éviter le bruit].","but"],
+      ["La cloche sonne [à midi].","temps"],
+      ["[Quand la nuit tombera], nous rentrerons.","temps"],
+      ["Les voisins jouent aux cartes [chaque dimanche].","temps"],
+      ["Je prends des notes [pour retenir les consignes].","but"],
+      ["[Dans la grande salle], les musiciens répètent.","lieu"],
+      ["Les élèves rangent leurs affaires [quand la cloche sonne].","temps"],
+      ["Nous ouvrons les rideaux [pour laisser entrer le soleil].","but"],
+      ["[Lorsque le car arrivera], mes cousins feront une pause.","temps"],
+      ["Je relis mon message [pour corriger les erreurs].","but"],
+      ["La pluie tombe [maintenant].","temps"],
+      ["[Ici], la classe travaille.","lieu"],
+      ["Je ferme la porte [quand le chat sort].","temps"],
+      ["Le repas sera prêt [quand tu rentreras].","temps"]
+    ]
+  };
+  banks.G512 = {
+    task: "Classe le complément de phrase entre crochets.",
+    kind: "text",
+    choices: ["GN","GN avec préposition","adverbe","subordonnée"],
+    items: [
+      ["[Ce matin], le chien aboie.","GN"],
+      ["Les joueurs discutent [dans la cour].","GN avec préposition"],
+      ["Je lis [chaque soir].","GN"],
+      ["[Au parc], on pique-nique.","GN avec préposition"],
+      ["Nous dessinons [le mercredi].","GN"],
+      ["Les amis bavardent [devant la gare].","GN avec préposition"],
+      ["[Aujourd’hui], le soleil brille.","adverbe"],
+      ["Le chat dort [sous le banc].","GN avec préposition"],
+      ["Nous jouons [après le repas].","GN avec préposition"],
+      ["[Demain], je rangerai ma chambre.","adverbe"],
+      ["Les chats dorment [sur le tapis].","GN avec préposition"],
+      ["Les enfants rient [dehors].","adverbe"],
+      ["[À midi], la cloche sonne.","GN avec préposition"],
+      ["Nous rentrerons [quand la nuit tombera].","subordonnée"],
+      ["Les voisins jouent aux cartes [chaque dimanche].","GN"],
+      ["[Dans la grande salle], les musiciens répètent.","GN avec préposition"],
+      ["Les élèves rangent leurs affaires [quand la cloche sonne].","subordonnée"],
+      ["Mes cousins feront une pause [lorsque le car arrivera].","subordonnée"],
+      ["[Maintenant], la pluie tombe.","adverbe"],
+      ["La classe travaille [ici].","adverbe"],
+      ["Je ferme la porte [quand le chat sort].","subordonnée"],
+      ["[Quand tu rentreras], le repas sera prêt.","subordonnée"]
+    ]
+  };
+  banks.G513 = {
+    task: "Donne la fonction du groupe entre crochets.",
+    choices: ["CVD","CVI","attribut du sujet"],
+    items: [
+      ["Tu lis [un livre].","CVD"],
+      ["Il écrit [à Mia].","CVI"],
+      ["La soupe est [chaude].","attribut du sujet"],
+      ["Nous attendons [le train].","CVD"],
+      ["Tu téléphones [à Léa].","CVI"],
+      ["La neige est [blanche].","attribut du sujet"],
+      ["Elle cherche [sa clé].","CVD"],
+      ["Elle répond [à Luc].","CVI"],
+      ["Le bois paraît [sec].","attribut du sujet"],
+      ["On ouvre [les volets bleus].","CVD"],
+      ["Je parle [à mes voisins].","CVI"],
+      ["Cette rue semble [très étroite].","attribut du sujet"],
+      ["Nous écrivons [une courte lettre].","CVD"],
+      ["Nous répondons [aux questions].","CVI"],
+      ["Paul devient [un bon nageur].","attribut du sujet"],
+      ["Il coupe [une pomme rouge].","CVD"],
+      ["Ce livre appartient [à ma sœur].","CVI"],
+      ["La voix semble [très proche].","attribut du sujet"],
+      ["Il a retrouvé [le livre de Léa].","CVD"],
+      ["Le directeur a répondu [aux parents].","CVI"],
+      ["La fin du récit paraît [très triste].","attribut du sujet"],
+      ["Mon ami a gagné [deux places de cinéma].","CVD"],
+      ["La gardienne s’occupe [des jeunes chiens].","CVI"],
+      ["Son rêve est devenu [une réalité].","attribut du sujet"]
+    ]
+  };
+  banks.G601 = {
+    task: "Analyse le groupe entre crochets. Indique sa fonction puis sa classe.",
+    labels: ["Fonction","Classe"],
+    items: [
+      ["[Le chat] suit Nina.","sujet|GN"],
+      ["Nina suit [le chat].","CVD|GN"],
+      ["[Le bus] démarre.","sujet|GN"],
+      ["Je prends [le bus].","CVD|GN"],
+      ["[Le chien] regarde Zoé.","sujet|GN"],
+      ["Zoé regarde [le chien].","CVD|GN"],
+      ["[Le train] ralentit.","sujet|GN"],
+      ["Nous attendons [le train].","CVD|GN"],
+      ["[Elle] arrive.","sujet|pronom"],
+      ["Le ciel paraît [très sombre].","attribut du sujet|GAdj"],
+      ["Nous écrivons [à nos amis].","CVI|GN avec préposition"],
+      ["La porte [du salon] est ouverte.","CN|GN avec préposition"],
+      ["Ils liront [ce soir].","CP|GN"],
+      ["Cet homme est [mon voisin].","attribut du sujet|GN"],
+      ["Il court [dans le parc].","CP|GN avec préposition"],
+      ["Mon ami [me] regarde.","CVD|pronom"],
+      ["Je [lui] téléphone.","CVI|pronom"],
+      ["Nous partirons [demain].","CP|adverbe"],
+      ["Les clés [de ma sœur] ont disparu.","CN|GN avec préposition"],
+      ["[Les élèves du village] arrivent.","sujet|GN"],
+      ["Cette veste reste [trop grande].","attribut du sujet|GAdj"],
+      ["Tu [les] invites.","CVD|pronom"],
+      ["Tu parles [du dernier match].","CVI|GN avec préposition"],
+      ["[Après le repas], nous lisons.","CP|GN avec préposition"]
+    ]
+  };
+  banks.G602 = {
+    task: "La subordonnée entre crochets complète-t-elle le nom ou la phrase ?",
+    choices: ["complément du nom","complément de phrase"],
+    items: [
+      ["Le chien [qui aboie] est petit.","complément du nom"],
+      ["[Quand il pleut], je lis.","complément de phrase"],
+      ["Le car [qui passe] est vide.","complément du nom"],
+      ["Je sors [quand il neige].","complément de phrase"],
+      ["La pluie [qui tombe] me réveille.","complément du nom"],
+      ["[Quand tu arrives], je souris.","complément de phrase"],
+      ["Le train [qui arrive] est en retard.","complément du nom"],
+      ["Je dors [quand il fait nuit].","complément de phrase"],
+      ["Le pain [que tu coupes] est frais.","complément du nom"],
+      ["On partira [lorsque tu seras prêt].","complément de phrase"],
+      ["La soupe [que je prépare] est chaude.","complément du nom"],
+      ["[Quand la sonnerie retentit], je sors.","complément de phrase"],
+      ["Le colis [que nous attendons] arrive.","complément du nom"],
+      ["Je rentre [parce que je suis fatigué].","complément de phrase"],
+      ["La fille [que tu appelles] sourit.","complément du nom"],
+      ["[Comme il neige], le car ralentit.","complément de phrase"],
+      ["La personne [dont je parle] est ici.","complément du nom"],
+      ["Je crie [pour que tu m’entendes].","complément de phrase"],
+      ["Le film [dont nous parlons] est long.","complément du nom"],
+      ["[Lorsque tu seras là], nous mangerons.","complément de phrase"],
+      ["Le vélo [dont tu rêves] est en vitrine.","complément du nom"],
+      ["Le sol est mouillé [parce que la pluie tombe].","complément de phrase"]
+    ]
+  };
+  banks.G603 = {
+    task: "Relie dans le même ordre avec le mot proposé. Évite la répétition.",
+    items: [
+      ["Je vois un chat. Il dort. [qui]","Je vois un chat qui dort."],
+      ["Je vois une fille. Elle danse. [qui]","Je vois une fille qui danse."],
+      ["Je vois un chien. Il aboie. [qui]","Je vois un chien qui aboie."],
+      ["Je vois un train. Il arrive. [qui]","Je vois un train qui arrive."],
+      ["Je vois une lampe. Elle clignote. [qui]","Je vois une lampe qui clignote."],
+      ["Je vois un bébé. Il rit. [qui]","Je vois un bébé qui rit."],
+      ["Je vois un avion. Il décolle. [qui]","Je vois un avion qui décolle."],
+      ["Je vois une joueuse. Elle court. [qui]","Je vois une joueuse qui court."],
+      ["Je sors. La pluie cesse. [quand]","Je sors quand la pluie cesse."],
+      ["Je me lève. Le réveil sonne. [quand]","Je me lève quand le réveil sonne."],
+      ["Je lis. Le train roule. [quand]","Je lis quand le train roule."],
+      ["Je ferme les yeux. Le soleil brille. [quand]","Je ferme les yeux quand le soleil brille."],
+      ["Je descends. Le car s’arrête. [quand]","Je descends quand le car s’arrête."],
+      ["Il dessine. Sa sœur écrit. [quand]","Il dessine quand sa sœur écrit."],
+      ["La classe se tait. La directrice entre. [quand]","La classe se tait quand la directrice entre."],
+      ["Nous rentrons. La nuit tombe. [quand]","Nous rentrons quand la nuit tombe."],
+      ["Je bois. J’ai soif. [parce que]","Je bois parce que j’ai soif."],
+      ["Je cours. Le bus approche. [parce que]","Je cours parce que le bus approche."],
+      ["Nous partons tôt. Le trajet est long. [parce que]","Nous partons tôt parce que le trajet est long."],
+      ["Elle se repose. Elle est malade. [parce que]","Elle se repose parce qu’elle est malade."],
+      ["Je ris. Il raconte une blague. [parce que]","Je ris parce qu’il raconte une blague."],
+      ["Il glisse. Le sol est gelé. [parce que]","Il glisse parce que le sol est gelé."],
+      ["Tu souris. Tu es heureux. [parce que]","Tu souris parce que tu es heureux."],
+      ["Je ferme la fenêtre. Il fait froid. [parce que]","Je ferme la fenêtre parce qu’il fait froid."]
+    ]
+  };
+  banks.G604 = {
+    task: "Réécris la phrase avec la forme correcte indiquée par le contexte.",
+    items: [
+      ["Les portes sont [ouvert].","Les portes sont ouvertes."],
+      ["La salle est [rangé].","La salle est rangée."],
+      ["Les enfants [joue] dehors.","Les enfants jouent dehors."],
+      ["Ces [petit] lampes éclairent bien.","Ces petites lampes éclairent bien."],
+      ["Le bruit des voitures me [réveillent].","Le bruit des voitures me réveille."],
+      ["Les clés du garage [est] ici.","Les clés du garage sont ici."],
+      ["Une boîte de vis [traînent] sur la table.","Une boîte de vis traîne sur la table."],
+      ["Les fenêtres de cette maison restent [fermé].","Les fenêtres de cette maison restent fermées."],
+      ["Les portes sont [fermé].","Les portes sont fermées."],
+      ["La fenêtre est [ouvert].","La fenêtre est ouverte."],
+      ["Les élèves [travaille] ici.","Les élèves travaillent ici."],
+      ["Les sacs sont [lourd].","Les sacs sont lourds."],
+      ["La boîte reste [fermé].","La boîte reste fermée."],
+      ["Les enfants [arrive] demain.","Les enfants arrivent demain."],
+      ["Les lampes sont [allumé].","Les lampes sont allumées."],
+      ["Le garçon [écoutent] la radio.","Le garçon écoute la radio."],
+      ["Les routes restent [glissant].","Les routes restent glissantes."],
+      ["La clé [sont] sur la table.","La clé est sur la table."],
+      ["Les chiens [court] au parc.","Les chiens courent au parc."],
+      ["Les fenêtres sont [propre].","Les fenêtres sont propres."]
+    ]
+  };
+  banks.G605 = {
+    task: "Retrouve le nom repris par le pronom entre crochets.",
+    items: [
+      ["Le bus [qui] arrive est plein.","bus"],
+      ["La fille [qui] chante sourit.","fille"],
+      ["Le chat [qui] dort ronronne.","chat"],
+      ["Le joueur [qui] court est rapide.","joueur"],
+      ["La lampe [qui] clignote est neuve.","lampe"],
+      ["Le vélo [qui] grince est lourd.","vélo"],
+      ["La vitre [qui] tremble est fendue.","vitre"],
+      ["Le garçon [qui] joue rit.","garçon"],
+      ["Le livre [que] tu lis est court.","livre"],
+      ["La clé [que] je cherche est ici.","clé"],
+      ["Le repas [que] tu prépares sent bon.","repas"],
+      ["Le chien [que] tu vois est gentil.","chien"],
+      ["Le colis [que] je porte est léger.","colis"],
+      ["La lettre [que] tu écris est longue.","lettre"],
+      ["Le dessin [que] tu montres est drôle.","dessin"],
+      ["Le chemin [que] nous suivons monte.","chemin"],
+      ["Le film [dont] tu parles commence.","film"],
+      ["La maison [dont] je rêve est petite.","maison"],
+      ["La fille [dont] tu parles arrive.","fille"],
+      ["Le stylo [dont] je me sers est bleu.","stylo"],
+      ["Le jeu [dont] il parle est amusant.","jeu"],
+      ["La clé [dont] nous avons besoin est ici.","clé"],
+      ["La photo [dont] je me souviens a disparu.","photo"],
+      ["Le meuble [dont] il se sépare est ancien.","meuble"]
+    ]
+  };
+  banks.G606 = {
+    task: "Classe le mot entre crochets : préposition, conjonction ou interjection.",
+    choices: ["préposition","conjonction","interjection"],
+    items: [
+      ["Je pars [avec] toi.","préposition"],
+      ["Il pleut [et] je rentre.","conjonction"],
+      ["[Aïe], je me suis cogné !","interjection"],
+      ["Je viens [sans] mon vélo.","préposition"],
+      ["Nous partirons [quand] tu seras prêt.","conjonction"],
+      ["[Oh], quelle bonne nouvelle !","interjection"],
+      ["Regarde [sous] la table.","préposition"],
+      ["Je reste [car] j’ai promis de t’aider.","conjonction"],
+      ["Je pars [avec] lui.","préposition"],
+      ["Il entre [et] elle sort.","conjonction"],
+      ["[Ouf], nous sommes arrivés !","interjection"],
+      ["Le sac est [sous] la table.","préposition"],
+      ["Elle rit [car] il plaisante.","conjonction"],
+      ["Je marche [vers] la gare.","préposition"],
+      ["Tu viens [ou] tu restes ?","conjonction"],
+      ["[Bravo], tu as réussi !","interjection"],
+      ["Il part [sans] son sac.","préposition"],
+      ["Je lirai [quand] je rentrerai.","conjonction"],
+      ["[Oh], quelle surprise !","interjection"],
+      ["Le colis est [devant] la porte.","préposition"]
+    ]
+  };
+  banks.G607 = {
+    task: "Souligne tout le sujet à l’infinitif.",
+    kind: "locate",
+    items: [
+      ["Lire détend.","Lire"],
+      ["Lire aide à apprendre.","Lire"],
+      ["Courir fatigue.","Courir"],
+      ["Dormir repose.","Dormir"],
+      ["Marcher détend.","Marcher"],
+      ["Prendre le bus réduit les frais.","Prendre le bus"],
+      ["Manger ensemble crée des occasions de discuter.","Manger ensemble"],
+      ["Préparer son sac fait gagner du temps.","Préparer son sac"],
+      ["Parler calmement aide à se comprendre.","Parler calmement"],
+      ["Préparer son sac évite les oublis.","Préparer son sac"],
+      ["Arriver à l’heure facilite le départ.","Arriver à l’heure"],
+      ["Demander de l’aide est utile.","Demander de l’aide"],
+      ["Écouter les autres aide à collaborer.","Écouter les autres"],
+      ["Demander son chemin est utile.","Demander son chemin"],
+      ["Vérifier son trajet évite les surprises.","Vérifier son trajet"],
+      ["Ranger son matériel facilite le travail.","Ranger son matériel"],
+      ["Partager le matériel facilite le travail.","Partager le matériel"],
+      ["Écouter jusqu’au bout évite les malentendus.","Écouter jusqu’au bout"],
+      ["Chercher une solution demande du temps.","Chercher une solution"],
+      ["Apprendre de ses erreurs aide à progresser.","Apprendre de ses erreurs"]
+    ]
+  };
+  g.GrammarBanks = banks;
 })(globalThis);
+
