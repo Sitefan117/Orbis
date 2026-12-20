@@ -93,6 +93,16 @@
       return '<div><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>';
     }).join('')+'</div>';
   }
+  function illustration(skill){
+    const code=skill.code;
+    if (!['G101','G201','G202','G501','G502'].includes(code)) return '';
+    // These examples are demonstrations, separate from the exercises.
+    const picture=code==='G501'
+      ? '<circle cx="62" cy="40" r="26" fill="#fff" stroke="#205f89" stroke-width="3"/><path d="M62 21v19l13 8" fill="none" stroke="#205f89" stroke-width="3"/><path d="M119 54h45l10-15h-55z" fill="#e7b96f" stroke="#285f4c" stroke-width="2"/><circle cx="130" cy="59" r="6" fill="#285f4c"/><circle cx="163" cy="59" r="6" fill="#285f4c"/>'
+      : '<circle cx="52" cy="27" r="13" fill="#e7b96f" stroke="#285f4c" stroke-width="3"/><path d="M52 41v34m-25-21 25-12 25 12M52 75 35 94m17-19 17 19" fill="none" stroke="#285f4c" stroke-width="4" stroke-linecap="round"/><path d="M99 61h32m-9-8 10 8-10 8" fill="none" stroke="#205f89" stroke-width="3"/><path d="M153 48h45l-6 28h-33z" fill="#e7b96f" stroke="#285f4c" stroke-width="3"/><path d="M158 48c1-14 34-14 35 0" fill="#f6e1b6" stroke="#285f4c" stroke-width="3"/>';
+    const caption=code==='G501'?'Le matin, le bus roule. « Le matin » précise le moment.':'Lina prépare un repas. Le dessin aide à repérer qui agit et ce qui est préparé.';
+    return '<figure class="grammar-illustration"><svg viewBox="0 0 220 105" role="img" aria-label="'+esc(caption)+'" xmlns="http://www.w3.org/2000/svg">'+picture+'</svg><figcaption>'+esc(caption)+'</figcaption></figure>';
+  }
   function summary(questions,records){const skills=[...new Set(questions.map(q=>q.code))].map(code=>{const s=byCode.get(code),rs=records.filter(r=>r.code===code),v=rs.filter(r=>r.phase==='validation');return {code,title:s.title,done:rs.length,planned:questions.filter(q=>q.code===code).length,independent:rs.filter(r=>r.correct&&!r.hints).length,aided:rs.filter(r=>r.correct&&r.hints).length,corrected:rs.filter(r=>!r.correct).length,validationDone:v.length,validationCorrect:v.filter(r=>r.correct).length};});return {done:records.length,planned:questions.length,independent:records.filter(r=>r.correct&&!r.hints).length,aided:records.filter(r=>r.correct&&r.hints).length,corrected:records.filter(r=>!r.correct).length,skills};}
-  g.GrammarEngine={catalog,byCode,esc,generate,dossier,completeSession,grade,answerText,strategy,diagram,summary};
+  g.GrammarEngine={catalog,byCode,esc,generate,dossier,completeSession,grade,answerText,strategy,diagram,illustration,summary};
 })(globalThis);

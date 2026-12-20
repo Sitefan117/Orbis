@@ -48,7 +48,7 @@
       <h2>${esc(s.title)}</h2><h3>Je comprends</h3><p>${esc(s.objective)}</p>
       <div class="method"><strong>1 · ${esc(s.method1)}</strong><p>${esc(s.example1)}</p></div>
       <div class="method"><strong>2 · ${esc(s.method2)}</strong><p>${esc(s.example2)}</p></div>
-      ${E.diagram(s)}<div class="try"><h3>Mon astuce</h3><p>${esc(s.manipulation)}</p></div>
+      ${E.illustration(s)}${E.diagram(s)}<div class="try"><h3>Mon astuce</h3><p>${esc(s.manipulation)}</p></div>
       ${pre?'<p class="pre"><strong>Pour préparer cette fiche</strong><br>'+pre+'</p>':''}</section>
       ${exercises(s,practice,false)}${exercises(s,validation,true)}
       <section class="course-answer-key">${title(s,'Corrigé enseignant')}<p>${esc(s.method1)}</p>
