@@ -509,7 +509,7 @@
   .actions,footer{margin-top:1rem}
   .metrics{padding:.8em 1.3em;font-variant-numeric:tabular-nums}
   .metrics b{display:block;font-size:1.15em}
-  .typing-input{display:block;width:100%;height:2.8rem;font:inherit;border:2px solid #4c7189;border-radius:8px;background:white;color:#18324c}
+  .typing-input{position:absolute;width:1px;height:1px;padding:0;margin:0;border:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap}.copy:focus-within{outline:3px solid #2466c7;outline-offset:3px}
   .copy{font:600 1.8em/1.8 ui-monospace,monospace;letter-spacing:.09em;overflow-wrap:anywhere;background:#f3f7fa;border-radius:12px;padding:.55em;margin-top:.6em}
   .letter{display:inline-block;position:relative;min-width:.7em;text-align:center}
   .wrong{position:absolute;bottom:75%;left:0;width:100%;font-size:.48em;color:#9b2930;line-height:1.1}
