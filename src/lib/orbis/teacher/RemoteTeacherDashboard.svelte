@@ -19,6 +19,7 @@
   let message = $state('');
   let selectedClass = $state('all');
   let selectedGame = $state('all');
+  let selectedSkill = $state('');
   let selectedPeriod = $state('30');
   let selectedKind = $state('all');
   let selectedDate = $state('');
@@ -42,7 +43,7 @@
   let pendingTransferGameId = $state('');
   let exportingPdf = $state(false);
   let expandedEventId = $state<string | null>(null);
-  let dashboardView = $state<'activities' | 'today' | 'overview'>('activities');
+  let dashboardView = $state<'activities' | 'today' | 'overview'>('overview');
 
   const visibleStudents = $derived(selectedClass === 'all' ? students : students.filter((item) => item.class_id === selectedClass));
   const visibleStudentIds = $derived(new Set(visibleStudents.map((item) => item.user_id)));
@@ -55,6 +56,7 @@
     || item.metadata?.phase === selectedBureauPhase));
   const availableDates = $derived([...new Set(phaseScope.map(item => dateKey(item.occurred_at)).filter(Boolean))].sort().reverse());
   const filteredActivities = $derived(phaseScope.filter(item => {
+    if (selectedSkill && (item.skill_id || item.activity_id) !== selectedSkill) return false;
     if (selectedDate) return dateKey(item.occurred_at) === selectedDate;
     if (selectedPeriod === 'all') return true;
     return new Date(item.occurred_at).getTime() >= Date.now() - Number(selectedPeriod) * 86_400_000;
@@ -82,7 +84,7 @@
   let groupLimit = $state(15);
   function resetFilters() {
     selectedClass = 'all'; selectedStudentId = 'all'; selectedGame = 'all'; selectedKind = 'all';
-    selectedPeriod = '30'; selectedDate = ''; selectedBureauPhase = 'all'; expandedEventId = null;
+    selectedPeriod = '30'; selectedDate = ''; selectedBureauPhase = 'all'; selectedSkill = ''; expandedEventId = null;
   }
   const visibleSaves = $derived(saves.filter((item) => visibleStudentIds.has(item.student_id)
     && (selectedStudentId === 'all' || item.student_id === selectedStudentId)
@@ -190,6 +192,15 @@
     group.correct += item.correct_count; group.total += item.question_count; groups[day] = group;
     return groups;
   }, {})).sort(([a], [b]) => a.localeCompare(b)).slice(-14).map(([day, values]) => ({ day, ...values, rate: values.total ? Math.round(values.correct / values.total * 100) : 0 })));
+  const activityDays = $derived(Object.entries(filteredActivities.reduce<Record<string, number>>((days, item) => {
+    const key = dateKey(item.occurred_at);
+    if (key) days[key] = (days[key] ?? 0) + 1;
+    return days;
+  }, {})).sort(([a], [b]) => a.localeCompare(b)).slice(-14));
+  const activityDayMaximum = $derived(Math.max(1, ...activityDays.map(([, count]) => count)));
+  function openGame(gameId: string) { selectedGame = gameId; selectedSkill = ''; selectedBureauPhase = 'all'; dashboardView = 'activities'; }
+  function openSkill(skill: string) { selectedSkill = skill; dashboardView = 'activities'; }
+  function openDay(day: string) { selectedDate = day; selectedPeriod = 'all'; dashboardView = 'activities'; }
   const studentSummary = $derived(selectedStudent ? (() => {
     const own = selectedStudentActivities;
     const weakest = [...skillRows].filter((row) => row.total >= 5).sort((a, b) => a.rate - b.rate)[0];
@@ -288,6 +299,7 @@
   </header>
   <div class="filters" aria-label="Filtres du tableau">
     <div class="filter-title"><strong>Rechercher un parcours</strong><button type="button" class="reset-button" onclick={resetFilters}>Effacer les filtres</button></div>
+    {#if selectedSkill}<p class="skill-filter">Compétence : {skillLabel(selectedSkill)} <button type="button" onclick={() => selectedSkill = ''}>Retirer ce filtre</button></p>{/if}
     <label>Classe<select bind:value={selectedClass}><option value="all">Toutes les classes</option>{#each classes as classroom}<option value={classroom.id}>{classroom.name}</option>{/each}</select></label>
     <label>Élève<select bind:value={selectedStudentId}><option value="all">Tous les élèves</option>{#each visibleStudents as student}<option value={student.user_id}>{student.display_name}</option>{/each}</select></label>
     <label>Type<select bind:value={selectedKind}><option value="all">Jeux et cours</option><option value="game">Jeux</option><option value="course">Cours</option></select></label>
@@ -366,7 +378,7 @@
         {:else}<p class="calm-state">Aucun signal prioritaire avec les filtres actuels.</p>{/if}
       </article>
       <article class="mission-card">
-        <div class="mission-heading"><div><p class="eyebrow">RYTHME</p><h3>À reconnecter</h3></div><span>{inactiveRows.length}</span></div>
+        <div class="mission-heading"><div><p class="eyebrow">RYTHME</p><h3>Sans activité récente enregistrée</h3></div><span>{inactiveRows.length}</span></div>
         {#if inactiveRows.length}
           <div class="signal-list">{#each inactiveRows as row}<button onclick={() => chooseStudent(row.student.user_id)}><span class="signal-orb quiet" aria-hidden="true"></span><span><strong>{row.student.display_name}</strong><small>{row.inactiveDays === null ? 'Aucune activité sur cette période' : `Dernière trace il y a ${row.inactiveDays} jour(s)`}</small></span><b>Voir →</b></button>{/each}</div>
         {:else}<p class="calm-state">Tous les élèves ont une activité récente.</p>{/if}
@@ -387,16 +399,17 @@
     <div class="metric-grid">
       <article><span>Élèves</span><strong>{selectedStudent ? 1 : visibleStudents.length}</strong><small>{selectedStudent?.display_name ?? (selectedClass === 'all' ? `${classes.length} classe(s)` : 'classe filtrée')}</small></article>
       <article><span>Activités</span><strong>{filteredActivities.length}</strong><small>{visibleSaves.length} sauvegarde(s)</small></article>
-      <article><span>Réussite médiane</span><strong>{medianRate === null ? '—' : `${medianRate}%`}</strong><small>moyenne pondérée : {successRate}%</small></article>
+      <article><span>Réussite médiane</span><strong>{medianRate === null ? '—' : `${medianRate}%`}</strong><small>moyenne pondérée : {totalQuestions ? `${successRate}%` : "—"}</small></article>
       <article><span>Temps observé</span><strong>{activitiesWithDuration.length ? duration(totalDuration) : '—'}</strong><small>{activitiesWithDuration.length}/{filteredActivities.length} activité(s) chronométrée(s)</small></article>
     </div>
+    <article class="panel trend-panel"><div class="panel-heading"><div><h3>Activités dans le temps</h3><p>Traces enregistrées par jour · clique sur une barre pour voir les parcours.</p></div><small>14 derniers jours avec des traces</small></div>{#if activityDays.length}<div class="activity-chart" aria-label="Nombre de traces par jour">{#each activityDays as [day, count]}<button type="button" class="activity-day" onclick={() => openDay(day)} aria-label={`${count} traces le ${dateLabel(day)} : voir les parcours`}><span class="activity-count">{count}</span><span class="activity-day-track"><span style={`height:${Math.max(5, count / activityDayMaximum * 100)}%`}></span></span><small>{day.slice(5)}</small></button>{/each}</div>{:else}<p class="empty">Aucune trace pour ces filtres.</p>{/if}</article>
     <div class="visual-summary">
-      <article class="panel ring-panel"><div class="success-ring" style={`background:${successRing}`} role="img" aria-label={`${successRate}% de réussite`}><span>{successRate}%</span></div><div><p class="eyebrow">VUE D’ENSEMBLE</p><h3>Réussite pondérée</h3><p>{totalCorrect} réponses justes sur {totalQuestions}.</p><small>À interpréter avec le nombre de réponses et la distribution des élèves.</small></div></article>
+      <article class="panel ring-panel"><div class="success-ring" style={`background:${successRing}`} role="img" aria-label={totalQuestions ? `${successRate}% de réussite` : "Aucune réponse enregistrée"}><span>{totalQuestions ? `${successRate}%` : "—"}</span></div><div><p class="eyebrow">VUE D’ENSEMBLE</p><h3>Réussite pondérée</h3><p>{totalCorrect} réponses justes sur {totalQuestions}.</p><small>À interpréter avec le nombre de réponses et la distribution des élèves.</small></div></article>
       <article class="panel quick-reading"><h3>Lecture rapide</h3><div class="reading-grid"><div><strong>{byGame.length}</strong><span>jeu(x) pratiqué(s)</span></div><div><strong>{visibleSaves.length}</strong><span>sauvegarde(s)</span></div><div><strong>{totalErrors}</strong><span>erreur(s) à observer</span></div><div><strong>{activitiesWithHints.length ? totalHints : '—'}</strong><span>indice(s) · {activitiesWithHints.length}/{filteredActivities.length} mesuré(s)</span></div></div></article>
     </div>
     <div class="dashboard-columns">
       <article class="panel"><h3>Résultats par élève</h3>{#if byStudent.length === 0}<p class="empty">Aucun élève.</p>{:else}<div class="bars">{#each byStudent as row}<button class="student-row" class:active={selectedStudentId === row.student.user_id} onclick={() => chooseStudent(row.student.user_id)}><span><strong>{row.student.display_name}</strong><small>{row.activities} activité(s) · {row.questions} questions</small></span><span class="track" aria-label={`${row.rate}% de réussite`}><i style={`width:${row.rate}%`}></i></span><b>{row.rate}%</b></button>{/each}</div>{/if}</article>
-      <article class="panel"><h3>Résultats par jeu</h3>{#if byGame.length === 0}<p class="empty">Aucune activité synchronisée.</p>{:else}<div class="bars">{#each byGame as row}<div class="bar-row"><div><strong>{gameName(row.game)}</strong><small>{row.count} activité(s)</small></div><div class="track games"><span style={`width:${row.rate}%`}></span></div><b>{row.rate}%</b></div>{/each}</div>{/if}</article>
+      <article class="panel"><h3>Résultats par jeu</h3>{#if byGame.length === 0}<p class="empty">Aucune activité synchronisée.</p>{:else}<div class="bars">{#each byGame as row}<button type="button" class="bar-row game-link" onclick={() => openGame(row.game)} aria-label={`Voir les parcours : ${gameName(row.game)}`}><span><strong>{gameName(row.game)}</strong><small>{row.count} activité(s) · {row.correct}/{row.total} réponses justes</small></span><span class="track games"><span style={`width:${row.rate}%`}></span></span><b>{row.total ? `${row.rate}%` : "—"}</b></button>{/each}</div>{/if}</article>
     </div>
     <article class="panel trend-panel"><div class="panel-heading"><div><h3>Évolution récente</h3><p>Réussite quotidienne sur les activités visibles.</p></div><small>Lecture descriptive, pas une note.</small></div>{#if trendRows.length}<div class="trend-chart" aria-label="Graphique d’évolution de la réussite">{#each trendRows as row}<div class="trend-column" title={`${row.day} : ${row.rate}%`}><span style={`height:${Math.max(4, row.rate)}%`}></span><small>{row.day.slice(5)}</small></div>{/each}</div>{:else}<p class="empty">Pas encore assez de résultats.</p>{/if}</article>
   {/if}
@@ -414,7 +427,7 @@
     <article class="panel student-detail">
       <div class="detail-heading"><div><p class="eyebrow">FICHE ÉLÈVE</p><h3>{selectedStudent.display_name}</h3><p>Code : {selectedStudent.login_id}</p></div><button class="secondary" onclick={() => chooseStudent('all')}>Fermer la fiche</button></div>
       <div class="detail-grid">
-        <section><h4>Compétences et activités</h4><p class="teacher-summary">{studentSummary}</p>{#if skillRows.length}<div class="bars">{#each skillRows as row}<div class="skill-row"><span><strong>{skillLabel(row.skill)}</strong><small>{taxonomyFor(row.skill)?.category ?? 'Catégorie à préciser'} · {row.correct}/{row.total} · {row.errors} erreur(s) · {row.hints} indice(s)</small></span><span class="track"><i style={`width:${row.rate}%`}></i></span><b>{row.rate}%</b></div>{/each}</div>{:else}<p class="empty">Pas encore de résultat synchronisé.</p>{/if}</section>
+        <section><h4>Compétences et activités</h4><p class="teacher-summary">{studentSummary}</p>{#if skillRows.length}<div class="bars">{#each skillRows as row}<button type="button" class="skill-row game-link" onclick={() => openSkill(row.skill)} aria-label={`Voir les parcours : ${skillLabel(row.skill)}`}><span><strong>{skillLabel(row.skill)}</strong><small>{taxonomyFor(row.skill)?.category ?? 'Catégorie à préciser'} · {row.correct}/{row.total} · {row.errors} erreur(s)</small></span><span class="track"><i style={`width:${row.rate}%`}></i></span><b>{row.total ? `${row.rate}%` : "—"}</b></button>{/each}</div>{:else}<p class="empty">Pas encore de résultat synchronisé.</p>{/if}</section>
         <section><h4>Points à observer</h4>{#if frequentErrors.length}<ul class="error-list">{#each frequentErrors as error}<li><span>{gameName(error.family)}</span><b>{error.count}</b></li>{/each}</ul>{:else}<p class="empty">Aucune famille d’erreur disponible.</p>{/if}{#if selectedVocabulary}<h4>{selectedVocabularySave?.game_id === 'english_lab' ? 'English Lab' : 'Musée des mots'}</h4><div class="vocabulary-status"><span><b>{vocabularyCounts.acquis ?? 0}</b> solides</span><span><b>{vocabularyCounts['a-revoir'] ?? 0}</b> à consolider</span><span><b>{vocabularyCounts.fragile ?? 0}</b> fragiles</span><span><b>{vocabularyCounts.nouveau ?? 0}</b> nouveaux</span></div>{/if}<h4>Sauvegardes reprenables</h4>{#if selectedStudentSaves.length}<div class="transfer-choice"><label>Copier vers<select bind:value={transferTargetId} onchange={() => { pendingTransferGameId = ''; transferMessage = ''; }}><option value="">Choisir un élève</option>{#each transferTargets as target}<option value={target.user_id}>{target.display_name}</option>{/each}</select></label></div><ul class="save-list">{#each selectedStudentSaves as save}<li><span><strong>{gameName(save.game_id)}</strong><small>Révision {save.revision} · {new Date(save.updated_at).toLocaleDateString('fr-CH')}</small></span>{#if save.game_id !== 'bureau_algebre'}<button class="copy-button" class:confirm={pendingTransferGameId === save.game_id} disabled={!transferTargetId || transferBusy} onclick={() => transferSave(save)}>{pendingTransferGameId === save.game_id ? 'Confirmer' : 'Copier'}</button>{/if}</li>{/each}</ul>{#if transferMessage}<p class="transfer-message" role="status">{transferMessage}</p>{/if}{:else}<p class="empty">Aucune sauvegarde distante.</p>{/if}<h4>Documents PCP</h4>{#if selectedDocuments.length}<ul class="document-list">{#each selectedDocuments as document}<li><strong>{document.document_kind === 'cv' ? 'CV' : 'Lettre de motivation'}</strong><small>Mis à jour le {new Date(document.updated_at).toLocaleDateString('fr-CH')}</small><details><summary>Afficher le contenu</summary><pre>{Object.entries(document.content).map(([key, value]) => `${key} : ${value}`).join('\\n\\n')}</pre></details></li>{/each}</ul>{:else}<p class="empty">Aucun document PCP synchronisé.</p>{/if}</section>
       </div>
       {#if studentConstructionRows.length}
@@ -521,4 +534,6 @@
   .algebra-review{margin:16px 0;padding:16px;border:1px solid #8395a8;border-radius:14px}.algebra-review summary{font-weight:700;cursor:pointer}
 
   .filter-title{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:.8rem;color:#f0f5ff}.filter-title strong{font-size:1rem}.filters .reset-button{padding:.45rem .7rem;background:#243657;color:#e3eeff;border-color:#5c7097;font-size:.82rem}.export-menu{margin-left:auto;position:relative;color:#dce7fa}.export-menu summary{list-style:none;cursor:pointer;padding:.7rem .9rem;min-height:42px;border-radius:10px;font-weight:800}.export-menu summary::-webkit-details-marker{display:none}.export-menu[open] div{position:absolute;right:0;top:100%;z-index:6;display:flex;gap:.4rem;padding:.5rem;background:#121b35;border:1px solid #526397;border-radius:10px}.export-menu button{white-space:nowrap}.progress-summary{margin:0 0 1rem;padding:.7rem 1rem;border:1px solid #596a9d;border-radius:10px;background:#1a2442}.progress-summary summary{cursor:pointer;font-weight:700}.progress-summary p{margin:.6rem 0}.activity-path{margin-top:1rem}.path-heading{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.85rem}.path-heading h3{margin:0}.path-heading>span{color:#aebbd4;font-size:.84rem}.path-list{display:grid;gap:.65rem}.path-group{background:#121a33;border:1px solid #51618c;border-radius:13px;overflow:hidden}.path-group>summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;cursor:pointer;padding:.9rem 1rem;min-height:68px}.path-group>summary:hover,.path-group[open]>summary{background:#26365c}.path-main{display:grid;gap:.15rem}.path-main strong{font-size:1rem}.path-main>span{font-size:.85rem;color:#bdc9e1}.path-stats{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.4rem;color:#dae8fb;font-size:.78rem}.path-stats>*{padding:.25rem .45rem;background:#34446b;border-radius:6px;white-space:nowrap}.path-stats time{background:transparent;color:#acbde0}.path-events{padding:.5rem 1rem 1rem;border-top:1px solid #46577e}.path-events>p{font-size:.83rem;margin:.25rem 0 .7rem}.path-event{margin:.5rem 0;padding:.5rem;border:1px solid #46577e;border-radius:9px}.path-event :global(.question-card h5),.path-event :global(.question-card p),.path-event :global(.question-card li){white-space:pre-line;line-height:1.6}.path-event .event-toggle{display:flex;align-items:center;justify-content:space-between;gap:.7rem;width:100%;text-align:left;background:#26365c;color:#f4f8ff}.event-toggle span:last-child{white-space:nowrap;text-decoration:underline}.more-groups{margin-top:1rem}@media(max-width:760px){.path-group>summary,.path-event .event-toggle,.path-heading{display:grid}.path-stats{justify-content:flex-start}.dashboard-nav{overflow:visible;flex-wrap:wrap}.export-menu{margin-left:0}}
+  .skill-filter{grid-column:1 / -1}.skill-filter button{padding:.35rem .6rem;margin-left:.5rem;font-size:.8rem}.game-link{width:100%;text-align:left;background:#111831!important;border-color:#4f608f55!important;color:#edf4ff!important}.game-link:hover,.activity-day:hover{outline:2px solid #a99aff}.game-link:focus-visible,.activity-day:focus-visible{outline:3px solid #c7bbff;outline-offset:3px}.activity-chart{display:flex;align-items:stretch;gap:.45rem;height:190px;margin-top:1rem;overflow-x:auto}.activity-day{min-width:38px;flex:1;display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:.3rem!important;background:transparent!important;border:0!important}.activity-count{font-size:.75rem;color:#d9d5ff}.activity-day-track{height:135px;width:100%;display:flex;align-items:end;justify-content:center}.activity-day-track span{display:block;width:min(32px,90%);background:linear-gradient(#b5a4ff,#6b58e7);border-radius:6px 6px 0 0}.activity-day small{color:#a3adc8;font-size:.65rem}
 </style>
+
