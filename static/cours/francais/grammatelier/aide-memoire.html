@@ -1,1 +1,29 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mon aide-mémoire de grammaire | Orbis</title><link rel="stylesheet" href="style.css"><style>@media print{.site-header,.memo-tools,.course-builder>summary,.course-actions{display:none!important}body[data-print-kind=course] .memo-page:not(.chosen),body[data-print-kind=course-answers] .memo-page:not(.chosen){display:none!important}body[data-print-kind=course] .answer-key{display:none!important}body[data-print-kind=course-answers] .course-exercises{display:none!important}}</style></head><body><header class="site-header"><a href="../../../?vue=cours" data-orbis-catalog-return>← Cours Orbis</a><a href="index.html">Mon atelier →</a></header><main><div class="memo-intro"><p class="eyebrow">LES COURS D’ORBIS · COMPRENDRE</p><h1>Mon aide-mémoire<br>de grammaire</h1><p>Trois compétences, deux thèmes. Une règle et un exemple pour chaque compétence.</p></div><div class="memo-tools"><label>Chapitre<select id="memo-chapter"><option value="all">Tous les chapitres</option><option value="PH">La phrase</option><option value="MF">Les mots et leurs fonctions</option></select></label><label>Fiche<select id="memo-skill"><option value="all">Toutes les fiches</option><option value="PH01">PH01 · Reconnaître une phrase</option><option value="PH02">PH02 · Ponctuer une phrase</option><option value="MF01">MF01 · Trouver le sujet</option></select></label></div><details id="course-builder" class="course-builder"><summary>Créer mon dossier complet</summary><p>Choisis les compétences à imprimer avec leur théorie, leurs exercices et leur corrigé.</p><label><input type="checkbox" data-course-skill value="PH01"> PH01 · Reconnaître une phrase</label><br><label><input type="checkbox" data-course-skill value="PH02"> PH02 · Ponctuer une phrase</label><br><label><input type="checkbox" data-course-skill value="MF01"> MF01 · Trouver le sujet</label><p id="course-error" class="error" role="alert"></p><div class="course-actions"><button id="print-course" class="primary">Imprimer le dossier élève</button><button id="print-answers" class="secondary">Imprimer le corrigé</button></div></details><div id="pages"></div></main><script src="../../../orbis/catalog-return.js"></script><script src="context.js"></script><script src="memory.js?v=cours6"></script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon aide-mémoire de grammaire | Orbis</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="course-print.css?v=8h2">
+<link rel="stylesheet" href="grammar.css?v=8h2">
+<script defer src="catalogue.js?v=8h2"></script>
+<script defer src="questions.js?v=8h2"></script>
+<script defer src="engine.js?v=8h2"></script>
+<script defer src="memory.js?v=8h2"></script>
+</head>
+<body>
+<header class="site-header"><a href="../../../?vue=cours" data-orbis-catalog-return>← Cours Orbis</a><a href="index.html">Mon atelier →</a></header>
+<main>
+<div class="memo-intro"><p class="eyebrow">LES COURS D’ORBIS · FRANÇAIS</p><h1>Mon aide-mémoire<br>de grammaire</h1><p>Une méthode, un exemple et des exercices pour chaque compétence.</p></div>
+<details id="course-builder" class="course-builder"><summary>Créer mon dossier complet</summary>
+<div class="course-actions"><button class="secondary" id="all">Tout cocher · 1H–8H</button><button class="secondary" id="none">Tout décocher</button></div>
+<div id="course-skills"></div>
+<label><input type="checkbox" id="include-transfer"> Ajouter une page de production écrite</label>
+<p id="count" aria-live="polite"></p><p id="course-error" class="error" role="alert"></p>
+<div class="course-actions"><button id="print-course" class="primary">Imprimer le dossier élève</button><button id="print-answers" class="secondary">Imprimer le corrigé</button></div>
+<p>Pour créer un PDF, choisis « Enregistrer au format PDF » dans la fenêtre d’impression. Garde cette page ouverte pour imprimer le corrigé correspondant.</p>
+</details>
+<div class="memo-tools"><label>Chapitre<select id="memo-chapter"></select></label><label>Fiche<select id="memo-skill"></select></label></div>
+<div id="pages"></div></main>
+<script src="context.js"></script>
+</body></html>

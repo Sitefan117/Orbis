@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gramm’Atelier | Orbis</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="worksheet.css">
-<script defer src="catalogue.js?v=cours6"></script><script defer src="questions.js?v=cours6"></script><script defer src="engine.js?v=cours6"></script><script defer src="app.js?v=cours6"></script>
+<link rel="stylesheet" href="worksheet.css"><link rel="stylesheet" href="grammar.css?v=8h2">
+<script defer src="catalogue.js?v=8h2"></script><script defer src="questions.js?v=8h2"></script><script defer src="engine.js?v=8h2"></script><script defer src="results.js?v=8h2"></script><script defer src="app.js?v=8h2"></script>
 </head>
 <body>
 <aside class="rotate-notice" role="alert" aria-label="Orientation portrait nécessaire">
@@ -24,12 +24,13 @@
 </div>
 <noscript><p class="notice">Active JavaScript pour utiliser le générateur. L’<a href="aide-memoire.html">aide-mémoire</a> reste consultable et imprimable.</p></noscript>
 <section id="configuration" aria-labelledby="config-title">
+ <p class="small-note">Pour transmettre tes résultats à ton enseignant·e, ouvre l’atelier depuis ton compte élève et termine ta séance. En cas de coupure, le bilan reste sur cet appareil en attendant la reconnexion de ce compte.</p>
  <div class="config-card">
   <p class="eyebrow">1 · JE PRÉPARE MA SÉANCE</p><h2 id="config-title">Comment veux-tu travailler ?</h2>
   <fieldset class="mode-picker"><legend class="visually-hidden">Mode de travail</legend>
    <label><input type="radio" name="mode" data-mode="print" value="print" checked><span><strong>Fiches imprimables</strong><small>Les exercices sont regroupés par compétence.</small></span></label>
    <label><input type="radio" name="mode" data-mode="drill" value="drill"><span><strong>Entraînement en ligne</strong><small>Les compétences sont mélangées dans la série.</small></span></label>
-   <label><input type="radio" name="mode" data-mode="course" value="course"><span><strong>Séance complète</strong><small>Une théorie courte, 6 exercices progressifs et une validation.</small></span></label>
+   <label><input type="radio" name="mode" data-mode="course" value="course"><span><strong>Séance complète</strong><small>Une théorie courte, 6 exercices progressifs et 6 questions sans aide.</small></span></label>
    <label><input type="radio" name="mode" data-mode="theory-print" value="theory-print"><span><strong>Dossier complet</strong><small>Théorie, exercices et validation pour chaque compétence.</small></span></label>
   </fieldset>
   <div class="settings">
@@ -37,12 +38,12 @@
    <p class="muted" id="settings-note">Les exercices progressent automatiquement du plus facile au plus difficile.</p>
   </div>
  </div>
- <div class="selection-head"><div><p class="eyebrow">2 · JE CHOISIS MES COMPÉTENCES</p><h2>Mon programme</h2></div><div class="selection-actions"><button id="select-all" type="button" class="text-button">Tout cocher</button><button id="clear-selection" type="button" class="text-button">Tout décocher</button></div></div>
+ <div class="selection-head"><div><p class="eyebrow">2 · JE CHOISIS MES COMPÉTENCES</p><h2>Mon programme</h2></div><div class="selection-actions"><button id="select-all" type="button" class="text-button">Tout cocher · 1H–8H</button><button id="clear-selection" type="button" class="text-button">Tout décocher</button></div></div>
  <div id="chapters" class="chapters"></div>
  <div class="selection-bar"><div><strong id="selection-count" aria-live="polite">0 compétence sélectionnée</strong><p class="muted">Choisis les notions que tu souhaites travailler.</p><p id="setup-error" class="error" role="alert"></p></div><button id="start" type="button" class="primary">Valider ma sélection →</button></div>
- <p class="small-note">Le dossier imprimable enchaîne automatiquement théorie verte, exercices bleus et validation rouge ; le corrigé s’imprime séparément.</p>
+ <p class="small-note">Le dossier imprimable enchaîne automatiquement théorie verte, exercices bleus et validation rouge. Le corrigé s’imprime séparément.</p>
 </section>
 <section id="workspace" hidden aria-live="off"></section>
 </main>
 <footer class="site-footer">Gramm’Atelier · Une aide est disponible pour chaque code.<br><a href="aide-memoire.html">Consulter l’aide-mémoire</a></footer>
-<script src="../../../orbis/catalog-return.js"></script><script src="context.js"></script></body></html>
+<script src="context.js"></script></body></html>

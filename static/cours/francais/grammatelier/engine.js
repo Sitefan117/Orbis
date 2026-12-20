@@ -1,75 +1,118 @@
 (function(g){
   'use strict';
-  const catalog=g.GrammarCatalogue||require('./catalogue.js'),byCode=new Map(catalog.skills.map(s=>[s.code,s]));
-  const banks={G101:[['Le chat dort.','Le chat dort.'],['La fille lit.','La fille lit.'],['Les enfants jouent.','Les enfants jouent.']],G102:[['Les enfants jouent.','complète'],['Le chien aboie.','complète'],['Dans le jardin','incomplète']],G201:[['Le renard avance.','Le renard|avance'],['Les filles courent.','Les filles|courent'],['Maman prépare le repas.','Maman|prépare le repas']],G202:[['Le renard avance.','Le renard|avance'],['Les oiseaux chantent.','Les oiseaux|chantent'],['Mila dessine.','Mila|dessine']],G301:[['la maison','la|maison'],['un grand arbre','un|arbre'],['les vacances','les|vacances']],G302:[['Les élèves lisent.','lisent'],['Paul écrira.','écrira'],['Nous avons couru.','avons couru']],G401:[['Tu viens ici ?','interrogative'],['Ferme la porte !','impérative'],['Le soleil brille.','déclarative'],['Quelle belle journée !','exclamative']],G402:[['Lina ne court pas.','négative'],['Nous partons demain.','affirmative'],['Il ne vient jamais.','négative']],G501:[['Demain, nous partons à Berne.','temps'],['Le chat dort sur le canapé.','lieu'],['Il répond calmement.','manière']],G502:[['Mila mange une pomme.','une pomme'],['Tom regarde le film.','le film'],['Léo est malade.','attribut']],G601:[['Le petit renard avance rapidement.','D,N,Adj,V,Adv'],['Nous visitons le musée.','Pro,V,D,N'],['La pluie tombe.','D,N,V']],G602:[['Je viens car tu m’appelles.','subordination'],['Il pleut et je lis.','coordination'],['Le vent souffle, la porte claque.','juxtaposition']]};
-  // Short sentences first; expansions and compound verbs come later.
-  Object.assign(banks,{
-    G101:[['Lina chante.','Lina chante.'],['La fille lit un livre.','La fille lit un livre.'],['Les enfants jouent dans le jardin.','Les enfants jouent dans le jardin.']],
-    G102:[['Lina chante.','complète'],['Dans le jardin','incomplète'],['Les enfants du voisin jouent dans le jardin.','complète']],
-    G201:[['Lina chante.','Lina|chante'],['Les filles courent vite.','Les filles|courent vite'],['Les enfants du voisin préparent un gâteau.','Les enfants du voisin|préparent un gâteau']],
-    G202:[['Lina chante.','Lina|chante'],['Les oiseaux du jardin chantent.','Les oiseaux du jardin|chantent'],['Les enfants du voisin ont préparé un gâteau.','Les enfants du voisin|ont préparé']],
-    G301:[['la maison','la|maison'],['un grand arbre','un|arbre'],['les belles maisons du village','les|maisons']],
-    G401:[['Le soleil brille.','déclarative'],['Est-ce que tu viens demain ?','interrogative'],['Ferme doucement la porte !','impérative']],
-    G601:[['La pluie tombe.','D,N,V'],['Nous visitons le musée.','Pro,V,D,N'],['Le petit renard avance rapidement.','D,Adj,N,V,Adv']],
-    G602:[['Le vent souffle, la porte claque.','juxtaposition'],['Il pleut et je lis.','coordination'],['Je lis pendant que la pluie tombe.','subordination']]
-  });
+  const catalog=g.GrammarCatalogue, byCode=new Map(catalog.skills.map(s=>[s.code,s]));
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  // Each skill advances independently, even when several skills share a worksheet.
-  // Missing banks are reported explicitly instead of dereferencing undefined.length.
-  function generate(codes,level,count,mode){
-    if(!Array.isArray(codes)||!codes.length)throw Error('Choisis au moins une compétence.');
-    const out=[];
-    // Pick a fresh starting point per skill and stage, then cycle without
-    // repeating until the available examples in that stage are exhausted.
-    const rotations=new Map();
-    function rotatedIndex(key,position,size){
-      if(!rotations.has(key))rotations.set(key,Math.floor(Math.random()*size));
-      return (rotations.get(key)+position)%size;
-    }
-    const instructions={G101:'Remets les mots dans l’ordre pour écrire une phrase.',G102:'Écris « complète » ou « incomplète ».',G201:'Écris le groupe sujet puis le groupe verbal, séparés par /.',G202:'Écris le sujet puis le verbe, séparés par /.',G301:'Écris le déterminant puis le nom, séparés par /.',G302:'Recopie le verbe conjugué.',G401:'Écris le type de phrase.',G402:'Écris « affirmative » ou « négative ».',G501:'Indique la valeur du groupe entre crochets : temps, lieu ou manière.',G502:'Recopie le complément du verbe ou écris « attribut ».',G601:'Indique la classe de chaque mot dans l’ordre : D, N, Adj, Pro, V ou Adv.',G602:'Écris « juxtaposition », « coordination » ou « subordination ».'};
-    for(let i=0;i<count;i++){
-      const code=codes[i%codes.length],s=byCode.get(code),bank=banks[code],extension=g.GrammarExtensions?.[code];
-      if(!s||(!extension&&!bank?.length))throw Error(`La compétence ${code} ne dispose pas encore d’exercices.`);
-      const position=Math.floor(i/codes.length),total=Math.floor(count/codes.length)+(codes.indexOf(code)<count%codes.length?1:0);
-      const difficulty=level||Math.min(3,1+Math.floor(position*3/Math.max(1,total)));
-      // Keep all sentences within one stage distinct; validation uses the last
-      // three entries, leaving the practice examples available separately.
-      if(extension){
-        const totalItems=extension.items.length;
-        const validationCount=totalItems>=20?3:2;
-        const practiceCount=totalItems-validationCount;
-        const stage=mode==='validation'?3:difficulty;
-        const start=mode==='validation'?practiceCount:Math.floor((stage-1)*practiceCount/3);
-        const end=mode==='validation'?totalItems:Math.floor(stage*practiceCount/3);
-        const size=end-start;
-        const first=level||mode==='validation'?0:Math.ceil((stage-1)*total/3);
-        const [sentence,answer]=extension.items[start+rotatedIndex(code+':'+stage,position-first,size)];
-        out.push({id:code+'-'+mode+'-'+i,code,level:stage,prompt:extension.task+'\n« '+sentence+' »',labels:['Réponse'],answer,kind:'text',phase:'practice'});
-        continue;
-      }
-      const pool=g.GrammarQuestions?.[code]?.[difficulty-1];
-      const stageSize=level?total:Math.ceil(total/3);
-      const offset=mode==='validation'?5+position:rotatedIndex(code+':'+difficulty,position,Math.max(1,Math.min(5,pool?.length||1)));
-      const row=pool?.length?pool[offset%pool.length]:bank[Math.min(difficulty-1,bank.length-1)];
-      let sentence=row[0];
-      if(code==='G101')sentence=sentence.replace(/[.]/g,'').split(' ').reverse().join(' / ');
-      if(code==='G501'&&!pool)sentence=['[Demain], nous partons.','Le chat dort [sur le canapé].','Il répond [calmement].'][difficulty-1];
-      const task=code==='G302'?(mode==='print'?'Souligne le verbe conjugué et écris son infinitif.':'Écris le verbe conjugué puis son infinitif, séparés par /.'):instructions[code];
-      out.push({id:`${code}-${difficulty}-${i}-${Date.now()}`,code,level:difficulty,prompt:`${task}\n« ${sentence} »`,labels:['Réponse'],answer:row[1],kind:'text',phase:'practice'});
+  function shuffled(rows){
+    const out=rows.slice();
+    for(let i=out.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [out[i],out[j]]=[out[j],out[i]];
     }
     return out;
   }
-  function completeSession(code){const qs=[];for(let level=1;level<=3;level++)qs.push(...generate([code],level,2,'course'));qs.push(...generate([code],3,g.GrammarExtensions?.[code]?2:3,'validation').map(q=>({...q,phase:'validation'})));return qs;}
-  function normal(v){return String(v??'').trim().toLocaleLowerCase('fr').replace(/[’']/g,"'").replace(/[.!?;:]/g,'').replace(/\s*,\s*/g,',').replace(/\s+/g,' ');}
-  function grade(q,raw){
-    const text=String(Array.isArray(raw)?raw[0]:raw??'').trim();
-    // Punctuation and capitals are precisely the skills assessed in G103.
-    const punctuation=s=>s.replace(/[’']/g,"'").replace(/\s+/g,' ').replace(/\s*([?.!])$/,'$1');
-    const answer=q.code==='G103'?punctuation(text):normal(text).replace(/\s*[|/]\s*/g,'|');
-    const expected=q.code==='G103'?punctuation(q.answer):normal(q.answer);
-    return {valid:Boolean(text),correct:answer===expected,message:'Écris une réponse avant de valider.'};
+  function series(code){
+    const bank=g.GrammarBanks[code];
+    if(!byCode.has(code)||!bank?.items.length)throw Error('Compétence inconnue : '+code);
+    const {items,task,labels=['Réponse'],choices=[],kind='text'}=bank;
+    return [0,1,2].map(i=>{
+      const section=items.slice(Math.floor(i*items.length/3),Math.floor((i+1)*items.length/3));
+      // Alterner les réponses possibles pour éviter un bilan tout positif ou tout négatif.
+      let draw=shuffled(section);
+      if(choices.length){
+        const buckets=choices.map(choice=>draw.filter(item=>item[1]===choice));
+        draw=[];
+        while(buckets.some(bucket=>bucket.length)){
+          for(const bucket of shuffled(buckets))if(bucket.length)draw.push(bucket.pop());
+        }
+      }
+      return draw.map(([sentence,answer])=>({
+        code,task,sentence,answer,labels,choices,kind,level:i+1,
+        prompt:task+'\n'+sentence,phase:'practice'
+      }));
+    });
   }
-  function answerText(q){return q.answer.replace('|',' / ');} function strategy(q){const s=byCode.get(q.code);return {h2:s.method1,h3:s.method2,steps:[s.method1,s.method2,`Réponse attendue : ${answerText(q)}`]};} function diagram(q){const s=byCode.get(q.code);return `<div class="diagram"><strong>${esc(s.visual)}</strong><p>${esc(s.example1)}</p></div>`;}
+  // Même tirage pour le dossier, le corrigé et le bilan. Deux phrases inédites par tiers.
+  function dossier(code,perStage=4){
+    const practice=[],validation=[];
+    for(const part of series(code)){
+      practice.push(...part.slice(2,perStage+2));
+      validation.push(...part.slice(0,2).map(q=>({...q,phase:'validation'})));
+    }
+    return {practice,validation};
+  }
+  function completeSession(code){
+    const {practice,validation}=dossier(code,2);
+    return practice.concat(validation);
+  }
+  function generate(codes,level,count,mode){
+    if(!codes?.length)throw Error('Coche au moins une compétence.');
+    count=Math.max(codes.length,Number(count)||1);
+    const queues=codes.map((code,i)=>{
+      const n=Math.ceil((count-i)/codes.length);
+      const parts=series(code);
+      if(level){
+        const part=parts[level-1];
+        return Array.from({length:n},(_,j)=>part[j%part.length]);
+      }
+      // Répartir les exercices entre les trois tiers, sans doublon si la banque suffit.
+      const total=parts.flat().length;
+      const sizes=parts.map(part=>Math.floor(n/total)*part.length);
+      let remainder=n%total;
+      for(let j=0;j<remainder;j++)sizes[Math.floor(3*j/remainder)]++;
+      for(let i=0;i<3;i++){
+        const limit=Math.ceil(n/total)*parts[i].length;
+        if(sizes[i]>limit){
+          const k=sizes.findIndex((s,j)=>s<Math.ceil(n/total)*parts[j].length);
+          if(k>=0){sizes[i]--;sizes[k]++;}
+        }
+      }
+      return parts.flatMap((part,k)=>Array.from({length:sizes[k]},(_,j)=>part[j%part.length]));
+    });
+    return Array.from({length:count},(_,i)=>{
+      const q=queues[i%codes.length][Math.floor(i/codes.length)];
+      return {...q,id:q.code+'-'+i,phase:mode==='validation'?'validation':'practice'};
+    });
+  }
+  const clean=s=>String(s??'').normalize('NFC').trim().replace(/[’‘]/g,"'").replace(/\s+/g,' ').replace(/\s+([?.!,])/g,'$1');
+  const normal=s=>clean(s).toLowerCase().replace(/[.,!?;:]/g,'').trim();
+  const aliases={'complément du nom':'cn','complément de phrase':'cp','complément direct du verbe':'cvd','complément indirect du verbe':'cvi','groupe nominal':'gn','groupe adjectival':'gadj','groupe nominal avec préposition':'gn avec préposition','affirmative':'positive'};
+  function grade(q,input){
+    const raw=Array.isArray(input)?input.join('|'):input;
+    const fields=String(raw??'').split(/[|/]/);
+    const expected=q.answer.split('|');
+    const valid=fields.length===expected.length&&fields.every(x=>x.trim());
+    const format=x=>q.code==='G103'?clean(x):aliases[normal(x)]||normal(x);
+    return {valid,correct:valid&&fields.every((x,i)=>format(x)===format(expected[i])),message:'Complète chaque réponse avant de valider.'};
+  }
+  function answerText(q){return q.answer.replaceAll('|',' / ');}
+  function strategy(q){const s=byCode.get(q.code);return {steps:[s.method1,s.method2]};}
+  function diagram(q){
+    const s=byCode.get(q.code);
+    return '<div class="grammar-puzzle">'+s.parts.split(';').map(x=>{
+      const [label,value]=x.split('|');
+      return '<div><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>';
+    }).join('')+'</div>';
+  }
+  function illustration(skill){
+    const code=skill.code;
+    if (!['G101','G201','G202','G302','G501','G502','G508','G510','G605'].includes(code)) return '';
+    // These examples are demonstrations, separate from the exercises.
+    const picture=code==='G302'
+      ? '<rect x="8" y="16" width="83" height="46" rx="9" fill="#eaf5f0" stroke="#285f4c" stroke-width="2"/><text x="49" y="36" text-anchor="middle" font-size="11" fill="#20332e">AUJOURD’HUI</text><text x="49" y="53" text-anchor="middle" font-size="15" fill="#285f4c">ferme</text><path d="M95 39h22m-7-7 8 7-8 7" fill="none" stroke="#205f89" stroke-width="3"/><rect x="123" y="16" width="88" height="46" rx="9" fill="#edf5fb" stroke="#205f89" stroke-width="2"/><text x="167" y="36" text-anchor="middle" font-size="11" fill="#20332e">HIER</text><text x="167" y="53" text-anchor="middle" font-size="15" fill="#205f89">fermait</text>'
+      : ['G510','G605'].includes(code)
+      ? '<rect x="6" y="14" width="64" height="35" rx="8" fill="#eaf5f0" stroke="#285f4c" stroke-width="2"/><text x="38" y="37" text-anchor="middle" font-size="14" fill="#20332e">le vélo</text><rect x="79" y="14" width="130" height="35" rx="8" fill="#edf5fb" stroke="#205f89" stroke-width="2"/><text x="144" y="37" text-anchor="middle" font-size="14" fill="#20332e">qui roule</text><path d="M145 57c0 23-85 23-85 0m-5 7 5-7 5 7" fill="none" stroke="#205f89" stroke-width="2"/>'
+      : code==='G508'
+      ? '<circle cx="30" cy="30" r="14" fill="#e7b96f" stroke="#285f4c" stroke-width="2"/><path d="M30 44v31m-17-16 17-12 17 12" fill="none" stroke="#285f4c" stroke-width="3"/><rect x="91" y="37" width="36" height="28" rx="3" fill="#edf5fb" stroke="#205f89" stroke-width="3"/><path d="M109 39v24M57 51h23m-7-6 7 6-7 6M136 51h23m-7-6 7 6-7 6" fill="none" stroke="#205f89" stroke-width="3"/><circle cx="188" cy="30" r="14" fill="#e7b96f" stroke="#285f4c" stroke-width="2"/><path d="M188 44v31m-17-16 17-12 17 12" fill="none" stroke="#285f4c" stroke-width="3"/>'
+      : code==='G501'
+      ? '<circle cx="62" cy="40" r="26" fill="#fff" stroke="#205f89" stroke-width="3"/><path d="M62 21v19l13 8" fill="none" stroke="#205f89" stroke-width="3"/><path d="M119 54h45l10-15h-55z" fill="#e7b96f" stroke="#285f4c" stroke-width="2"/><circle cx="130" cy="59" r="6" fill="#285f4c"/><circle cx="163" cy="59" r="6" fill="#285f4c"/>'
+      : '<circle cx="52" cy="27" r="13" fill="#e7b96f" stroke="#285f4c" stroke-width="3"/><path d="M52 41v34m-25-21 25-12 25 12M52 75 35 94m17-19 17 19" fill="none" stroke="#285f4c" stroke-width="4" stroke-linecap="round"/><path d="M99 61h32m-9-8 10 8-10 8" fill="none" stroke="#205f89" stroke-width="3"/><path d="M153 48h45l-6 28h-33z" fill="#e7b96f" stroke="#285f4c" stroke-width="3"/><path d="M158 48c1-14 34-14 35 0" fill="#f6e1b6" stroke="#285f4c" stroke-width="3"/>';
+    const caption=code==='G302'?'Lina ferme la porte aujourd’hui. Hier, elle fermait la porte. Le verbe change avec le temps.'
+      : ['G510','G605'].includes(code)?'Le vélo qui roule est bleu. « Qui roule » précise le vélo. « Qui » reprend le vélo.'
+      : code==='G508'?'Noé donne un livre à Léa. Il donne quoi ? Un livre. Il le donne à qui ? À Léa.'
+      : code==='G501'?'Le matin, le bus roule. « Le matin » précise le moment.'
+      :'Lina prépare un repas. Le dessin aide à repérer qui agit et ce qui est préparé.';
+    return '<figure class="grammar-illustration"><svg viewBox="0 0 220 105" role="img" aria-label="'+esc(caption)+'" xmlns="http://www.w3.org/2000/svg">'+picture+'</svg><figcaption>'+esc(caption)+'</figcaption></figure>';
+  }
   function summary(questions,records){const skills=[...new Set(questions.map(q=>q.code))].map(code=>{const s=byCode.get(code),rs=records.filter(r=>r.code===code),v=rs.filter(r=>r.phase==='validation');return {code,title:s.title,done:rs.length,planned:questions.filter(q=>q.code===code).length,independent:rs.filter(r=>r.correct&&!r.hints).length,aided:rs.filter(r=>r.correct&&r.hints).length,corrected:rs.filter(r=>!r.correct).length,validationDone:v.length,validationCorrect:v.filter(r=>r.correct).length};});return {done:records.length,planned:questions.length,independent:records.filter(r=>r.correct&&!r.hints).length,aided:records.filter(r=>r.correct&&r.hints).length,corrected:records.filter(r=>!r.correct).length,skills};}
-  const api={catalog,byCode,esc,generate,completeSession,grade,answerText,strategy,diagram,summary};if(typeof module!=='undefined'&&module.exports)module.exports=api;else g.GrammarEngine=api;
-})(typeof globalThis!=='undefined'?globalThis:this);
+  g.GrammarEngine={catalog,byCode,esc,generate,dossier,completeSession,grade,answerText,strategy,diagram,illustration,summary};
+})(globalThis);

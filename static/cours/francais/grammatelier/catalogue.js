@@ -1,50 +1,195 @@
-(function(g){
+// Codes stables pour les liens, les anciens dossiers et les bilans Orbis.
+// Les prérequis guident le choix. Ils ne bloquent jamais la sélection.
+(function(g) {
   'use strict';
-  const rows=[
-    ['G101','G1','1H–2H','Construire une phrase à l’oral','Je reformule un énoncé pour produire une phrase compréhensible.','Écouter puis reformuler avec le même sens.','« Le chat dort. »','Ajouter le mot qui manque pour préciser qui fait quoi.','« Le chat dort sur le tapis. »','Faire parler une marionnette : qui fait quoi ?','Sujet + action + précision.','—'],
-    ['G102','G1','3H–4H','Reconnaître une phrase complète','Je repère une phrase qui a du sens et son verbe.','Chercher qui ou quoi, puis ce qui se passe.','« Les enfants jouent. »','Vérifier la majuscule et le point.','« Les enfants jouent. »','Déplacer des étiquettes pour former une phrase.','Qui ? + fait quoi ?','G101'],
-    ['G201','G2','3H–4H','Repérer les groupes de la phrase','Je distingue le groupe sujet et le groupe verbal.','Encadrer de qui/de quoi on parle puis l’action.','[Le chien] [aboie].','Remplacer le groupe sujet par il, elle, ils ou elles.','[Les filles] [courent]. → Elles courent.','Découper une phrase avec des bandes de couleur.','Sujet | prédicat','G102'],
-    ['G202','G2','3H–4H','Identifier le sujet et le verbe','Je trouve le sujet et le verbe dans une phrase simple.','Poser « qui est-ce qui ? » pour le sujet et « que fait-il ? » pour le verbe.','Le renard avance.','Changer le sujet et observer l’accord du verbe.','Les renards avancent.','Faire varier une carte sujet devant le verbe.','Sujet → verbe','G201'],
-    ['G301','G3','5H–6H','Reconnaître le déterminant et le nom','Je repère le déterminant et le nom dans un groupe nominal.','Le déterminant accompagne le nom.','la maison','Ajouter un adjectif sans perdre le nom noyau.','la grande maison','Trier des étiquettes : déterminants et noms.','D + N (+ adjectif)','G202'],
-    ['G302','G3','5H–6H','Reconnaître le verbe','Je repère le verbe conjugué dans une phrase.','Changer le temps ou encadrer par ne… pas.','Les élèves lisent.','Utiliser l’infinitif pour nommer le verbe.','lisent → lire','Faire passer la phrase au passé.','Le verbe varie avec le temps.','G202'],
-    ['G401','G4','5H–6H','Identifier le type de phrase','Je distingue phrase déclarative, interrogative, impérative et exclamative.','Observer le sens et le signe final.','Viens ici !','Transformer une phrase en question.','Tu viens ici ?','Associer phrase et panneau de signalisation.','. ? !','G102'],
-    ['G402','G4','5H–6H','Identifier la forme de phrase','Je distingue forme affirmative et négative.','Chercher les mots ne… pas, ne… jamais, ne… plus.','Lina ne court pas.','Transformer une phrase affirmative en phrase négative.','Lina court. → Lina ne court pas.','Entourer les marqueurs de négation.','affirmative ↔ négative','G302'],
-    ['G501','G5','5H–6H','Repérer les compléments de phrase','Je reconnais un complément de lieu, de temps ou de manière.','Supprimer ou déplacer le groupe pour vérifier.','Demain, nous partons à Berne.','Poser où ? quand ? comment ?','Nous partons à Berne demain.','Déplacer une carte complément.','CP : temps / lieu / manière','G201'],
-    ['G502','G5','5H–6H','Repérer le complément du verbe et l’attribut','Je distingue le groupe lié directement au verbe.','Poser quoi ? à qui ? ou reconnaître être/devenir/sembler.','Mila mange une pomme.','Remplacer le complément par un pronom.','Mila la mange.','Colorier le verbe et son complément.','V + CV / V + attribut','G202'],
-    ['G601','G6','9H','Analyser les classes et fonctions','Je distingue classes grammaticales et fonctions dans une phrase.','Identifier D, N, Adj, Pro, V, Prep, Adv et conjonction.','Le petit renard avance rapidement.','Tester la fonction par la question ou le déplacement.','Le petit renard = sujet.','Annoter chaque mot avec une étiquette.','classe ≠ fonction','G301,G302,G501'],
-    ['G602','G6','9H','Analyser la phrase complexe','Je reconnais juxtaposition, coordination et subordination.','Repérer les signes et mots de liaison.','Je viens parce que tu m’appelles.','Identifier la proposition principale et la subordonnée.','« parce que » introduit une subordonnée.','Relier deux phrases avec une carte-lien.','phrase simple → phrase complexe','G601']
-  ];
-  rows.push(...[["G103","G1","3H–4H","Ponctuer la phrase","Ponctuer la phrase.","Observe l’exemple","où est mon sac → Où est mon sac ?","Vérifie avec une manipulation","La phrase commence par une majuscule. Le signe final indique comment lire la phrase.","Lis ta réponse à voix haute et explique ton choix.","où est mon sac → Où est mon sac ?","G102"],["G203","G2","3H–4H","Remplacer le sujet par un pronom","Remplacer le sujet par un pronom.","Observe l’exemple","[Les voisines] arrivent. → Elles arrivent.","Vérifie avec une manipulation","Le pronom reprend le genre et le nombre du noyau du sujet.","Lis ta réponse à voix haute et explique ton choix.","[Les voisines] arrivent. → Elles arrivent.","G201"],["G303","G3","5H–8H","Reconnaître l’adjectif, le pronom et l’adverbe","Reconnaître l’adjectif, le pronom et l’adverbe.","Observe l’exemple","Elle marche [lentement]. → adverbe","Vérifie avec une manipulation","Un adjectif précise un nom, un pronom peut remplacer un groupe nominal et un adverbe est invariable.","Lis ta réponse à voix haute et explique ton choix.","Elle marche [lentement]. → adverbe","G301,G302"],["G304","G3","7H–9H","Distinguer GN, GV, groupe adjectival et groupe adverbial","Distinguer GN, GV, groupe adjectival et groupe adverbial.","Observe l’exemple","[Très utile] a pour noyau « utile » → GAdj","Vérifie avec une manipulation","Repère le noyau qui organise le groupe.","Lis ta réponse à voix haute et explique ton choix.","[Très utile] a pour noyau « utile » → GAdj","G201,G303"],["G403","G4","7H–9H","Mettre un élément en relief","Mettre un élément en relief.","Observe l’exemple","[Maya] a trouvé le billet. → C’est Maya qui a trouvé le billet.","Vérifie avec une manipulation","Le tour c’est… qui met le sujet en relief. Avec un complément, on utilise c’est… que.","Lis ta réponse à voix haute et explique ton choix.","[Maya] a trouvé le billet. → C’est Maya qui a trouvé le billet.","G401,G202"],["G503","G5","7H–8H","Repérer le complément du nom et la relative","Repérer le complément du nom et la relative.","Observe l’exemple","Le vélo [de ma sœur] est ici. → de ma sœur","Vérifie avec une manipulation","Le complément du nom précise le nom. Il peut être un groupe avec préposition ou une phrase relative.","Lis ta réponse à voix haute et explique ton choix.","Le vélo [de ma sœur] est ici. → de ma sœur","G301,G502"],["G504","G5","7H–9H","Pronominaliser le complément du verbe","Pronominaliser le complément du verbe.","Observe l’exemple","Je ferme [la porte]. → Je la ferme.","Vérifie avec une manipulation","Le, la et les peuvent remplacer un complément direct. Lui et leur peuvent reprendre certains compléments indirects.","Lis ta réponse à voix haute et explique ton choix.","Je ferme [la porte]. → Je la ferme.","G203,G502"],["G505","G5","7H–9H","Distinguer le modificateur du verbe et le complément de phrase","Distinguer le modificateur du verbe et le complément de phrase.","Observe l’exemple","Elle travaille [beaucoup]. → modificateur du verbe","Vérifie avec une manipulation","Teste le déplacement en conservant le sens. Observe aussi ce que l’élément précise.","Lis ta réponse à voix haute et explique ton choix.","Elle travaille [beaucoup]. → modificateur du verbe","G303,G501"],["G603","G6","9H","Combiner deux phrases","Combiner deux phrases.","Observe l’exemple","Je prends un parapluie. Il pleut. → Je prends un parapluie parce qu’il pleut.","Vérifie avec une manipulation","Choisis un lien qui conserve la relation de sens entre les deux idées.","Lis ta réponse à voix haute et explique ton choix.","Je prends un parapluie. Il pleut. → Je prends un parapluie parce qu’il pleut.","G602"],["G604","G6","5H–9H","Faire les accords dans le groupe nominal et avec le sujet","Faire les accords dans le groupe nominal et avec le sujet.","Observe l’exemple","Les portes du garage sont ouvertes. → portes commande « sont » et « ouvertes ».","Vérifie avec une manipulation","Relie le verbe au sujet et l’adjectif au nom qu’il précise.","Lis ta réponse à voix haute et explique ton choix.","Les portes du garage sont ouvertes. → portes commande « sont » et « ouvertes ».","G202,G303"]]);
-  rows.push(...[["G506","G5","7H–9H","Distinguer cause, but et conséquence","Distinguer cause, but et conséquence.","Observe","Je prends un carnet [pour noter l’adresse]. → but","Vérifie","La cause explique pourquoi, le but dit ce que l’on cherche à obtenir et la conséquence dit ce qui en résulte.","Explique ton choix à voix haute.","Je prends un carnet [pour noter l’adresse]. → but","G501,G602"],["G605","G6","7H–9H","Identifier l’antécédent d’un pronom relatif","Identifier l’antécédent d’un pronom relatif.","Observe","La veste [que] je porte est chaude. → veste","Vérifie","Le pronom relatif rattache la relative à un nom ou à un groupe nominal appelé antécédent.","Explique ton choix à voix haute.","La veste [que] je porte est chaude. → veste","G503"],["G606","G6","9H","Reconnaître les mots de liaison et l’interjection","Reconnaître les mots de liaison et l’interjection.","Observe","[Ouf], le bus nous a attendus ! → interjection","Vérifie","Une préposition introduit un groupe. Une conjonction relie des éléments. Une interjection marque une réaction.","Explique ton choix à voix haute.","[Ouf], le bus nous a attendus ! → interjection","G303,G602"],["G607","G6","7H–9H","Identifier un sujet à l’infinitif","Identifier un sujet à l’infinitif.","Observe","Prendre son temps aide à comprendre. → Prendre son temps","Vérifie","Un groupe infinitif peut être remplacé par « cela » pour vérifier sa fonction de sujet.","Explique ton choix à voix haute.","Prendre son temps aide à comprendre. → Prendre son temps","G202,G302"]]);
-  // Mixed recognition comes after the focused subskills; prerequisites remain
-  // advisory and never prevent the teacher from selecting an activity.
-  const mixedClasses=rows.find(row=>row[0]==='G303');
-  const mixedGroups=rows.find(row=>row[0]==='G304');
-  mixedClasses[3]='Mélanger adjectif, pronom et adverbe';
-  mixedClasses[11]='G305,G306,G307';
-  mixedGroups[3]='Mélanger les groupes grammaticaux';
-  mixedGroups[11]='G308,G309,G310,G311';
-  rows.find(row=>row[0]==='G607')[2]='7H–8H';
-  rows.find(row=>row[0]==='G506')[11]='G501';
-  rows.sort((a,b)=>{
-    const order=code=>code==='G303'?'G399A':code==='G304'?'G399B':code;
-    return order(a[0]).localeCompare(order(b[0]));
-  });
-  // Retain the former mixed activities and make focused practice selectable.
-  const focused=[
-    ['G305','Reconnaître un adjectif','Un adjectif apporte une précision au nom.','un vélo rouge → rouge','G301'],
-    ['G306','Reconnaître un pronom','Un pronom peut reprendre un groupe nominal.','Lina arrive. Elle sourit. → Elle','G203'],
-    ['G307','Reconnaître un adverbe','Un adverbe est invariable et peut préciser un verbe.','Il marche lentement. → lentement','G302'],
-    ['G308','Reconnaître un groupe nominal','Le groupe nominal est organisé autour d’un nom.','le bus de la ville → bus','G301'],
-    ['G309','Reconnaître un groupe verbal','Le groupe verbal est organisé autour d’un verbe.','Le bus arrive à midi. → arrive à midi','G202'],
-    ['G310','Reconnaître un groupe adjectival','Le groupe adjectival est organisé autour d’un adjectif.','très utile → utile','G305'],
-    ['G311','Reconnaître un groupe adverbial','Le groupe adverbial est organisé autour d’un adverbe.','assez lentement → lentement','G307']
-  ];
-  for(const [code,title,rule,example,pre] of focused)rows.push([code,'G3','5H–8H',title,title+'.','Je cherche le noyau ou le mot indiqué',example,'Je vérifie avec un exemple',rule,'Je lis la phrase et je justifie mon choix.',example,pre]);
-  rows.sort((a,b)=>{
-    const order=code=>code==='G303'?'G399A':code==='G304'?'G399B':code;
-    return order(a[0]).localeCompare(order(b[0]));
-  });
-  const data={chapters:[['G1','Entrer dans la phrase · 1H–4H'],['G2','Groupes et fonctions · 3H–4H'],['G3','Classes grammaticales · 5H–8H'],['G4','Types et formes · 5H–8H'],['G5','Compléments · 5H–9H'],['G6','Analyse avancée · 7H–9H']].map(x=>({prefix:x[0],title:x[1]})),skills:rows.map(([code,chapter,grades,title,objective,method1,example1,method2,example2,manipulation,visual,prerequisite])=>({code,chapter,grades,title,objective,method1,example1,method2,example2,manipulation,visual,prerequisite,family:code}))};
-  if(typeof module!=='undefined'&&module.exports)module.exports=data;else g.GrammarCatalogue=data;
-})(typeof globalThis!=='undefined'?globalThis:this);
+  const chapters = [
+    ['G1','De l’oral à l’écrit'], ['G2','La phrase simple'],
+    ['G3','Les mots et les groupes'], ['G4','Les types et les formes'],
+    ['G5','Les fonctions et le sens'], ['G6','Relier et analyser'],
+    ['plus','Pour aller plus loin · hors dossier 1H–8H']
+  ].map(([prefix,title])=>({prefix,title}));
+  const skills = [];
+  function skill(code,grades,prerequisite,title,objective,method1,example1,method2,example2,manipulation,parts,extra=false){
+    skills.push({code,chapter:extra?'plus':code.slice(0,2),grades,prerequisite:prerequisite||'—',
+      title,objective,method1,example1,method2,example2,manipulation,parts,extra,family:code});
+  }
+  skill('G101','1H–2H','','Construire une phrase à l’oral',
+    'Je dis une phrase qui raconte quelque chose.','Écoute. De qui parle-t-on ?','Mila sourit.',
+    'Que fait Mila ? Que prépare-t-elle ?','Mila prépare le goûter.',
+    'L’adulte lit les morceaux. Remets-les en ordre à voix haute. L’adulte peut redire la phrase avec toi.',
+    'Qui ?|Mila;Que fait-elle ?|prépare;Quoi ?|le goûter.');
+  skill('G102','3H–4H','G101','Reconnaître une phrase verbale complète',
+    'Je vérifie si la phrase peut se comprendre toute seule.','Cherche le verbe conjugué et son sujet.','Le dernier bus arrive.',
+    'Manque-t-il quelque chose pour comprendre ?','Le dernier bus… → Le dernier bus arrive.',
+    'Complète « Ma sœur range… ». Dis ce qu’elle range. Puis essaie « Ma sœur rit. ».','Sujet|Le dernier bus;Groupe verbal|arrive.');
+  skill('G103','3H–4H','G102','Ponctuer la phrase',
+    'Je marque le début et la fin de la phrase.','Je commence par une majuscule.','le bus arrive → Le bus arrive.',
+    'Est-ce que je pose une question ?','où vas-tu → Où vas-tu ?',
+    'Dis une information, puis pose une question à ton voisin. Pour ces exercices, choisis le point ou le point d’interrogation.','Début|Où;Suite|vas-tu;Fin|?');
+  skill('G201','3H–4H','G102','Repérer le sujet et le groupe verbal',
+    'Je sépare la phrase en deux groupes.','De qui ou de quoi parle-t-on ?','La sonnette du vélo retentit.',
+    'Que dit-on de ce sujet ?','La sonnette du vélo → Elle retentit.',
+    'Place une main sous le sujet et l’autre sous le groupe verbal. Remplace le sujet par un pronom.','Sujet|La sonnette du vélo;Groupe verbal|retentit.');
+  skill('G202','3H–4H','G201','Identifier le sujet et le verbe',
+    'Je trouve le sujet entier et le verbe conjugué.','Change le temps de la phrase.','Le train arrive. → Le train arrivait.',
+    'Qui est-ce qui arrive ? Change le nombre du sujet.','Le train arrive. → Les trains arrivent.',
+    'Le verbe peut avoir deux mots. Dans « Les trains sont partis », garde « sont partis » ensemble.','Sujet|Les trains;Verbe conjugué|sont partis.');
+  skill('G203','3H–4H','G201','Remplacer le sujet par un pronom',
+    'Je remplace tout le sujet par il, elle, ils ou elles.','Cherche le nom principal du sujet.','Les roues du vélo tournent.',
+    'Ce nom est-il singulier ou pluriel ?','Les roues du vélo tournent. → Elles tournent.',
+    'Cache le sujet avec ton doigt. Essaie le pronom puis vérifie le sens.','Sujet|Les roues du vélo;Pronom|Elles;Suite|tournent.');
+  skill('G301','3H–6H','G201','Repérer le déterminant et le nom',
+    'Je retrouve les deux mots qui forment le noyau du groupe étudié.','Quel mot nomme une chose, un être ou une idée ?','Un petit bateau avance.',
+    'Quel mot accompagne ce nom ?','un petit bateau → un bateau',
+    'Retire l’adjectif, puis change le déterminant. « Un bateau » devient « mon bateau ».','Déterminant|un;Adjectif|petit;Nom|bateau');
+  skill('G302','3H–6H','G202','Trouver le verbe et son infinitif',
+    'Je repère le verbe conjugué et je retrouve son infinitif.','Change le temps et observe ce qui varie.','Léa a couru. → Léa court.',
+    'Essaie « Elle va… » devant le verbe.','Elle va courir. → courir',
+    'Souligne les deux mots du verbe à un temps composé. Écris ensuite son infinitif.','Sujet|Léa;Verbe conjugué|a couru;Infinitif|courir');
+  skill('G312','5H–6H','G301','Distinguer nom commun et nom propre',
+    'Je distingue une catégorie et un nom particulier.','Peut-on désigner plusieurs êtres ou lieux de ce type ?','Une ville, deux villes.',
+    'Quel est le nom de cette ville ?','Cette ville s’appelle Bienne.',
+    'Regarde la majuscule mais vérifie aussi le sens. Le premier mot de toute phrase prend une majuscule.','Nom commun|la ville;Nom propre|Bienne');
+  skill('G313','5H–8H','G301','Classer les déterminants',
+    'Je reconnais les articles et les déterminants possessifs ou démonstratifs.','Un, une, des introduisent souvent un élément nouveau. Le, la, les et l’ sont des articles définis.','Une clé tombe. Je ramasse la clé.',
+    'Est-ce que je montre quelque chose ou est-ce que je marque un lien avec quelqu’un ?','ce sac → mon sac',
+    'Change le déterminant du même nom. Compare ce que les deux groupes veulent dire.','Article indéfini|une clé;Article défini|la clé;Possessif|ma clé;Démonstratif|cette clé');
+  skill('G305','5H–6H','G301','Reconnaître un adjectif',
+    'Je trouve le mot qui décrit le nom.','Quel détail apprend-on sur le nom ?','Une écharpe douce.',
+    'Essaie un autre adjectif à la même place.','une écharpe douce → une écharpe rouge',
+    'Remplace « écharpe » par « bonnet ». Écoute ce qui change dans « un bonnet doux ».','Déterminant|une;Nom|écharpe;Adjectif|douce');
+  skill('G306','5H–8H','G203','Reconnaître un pronom personnel',
+    'Je retrouve un pronom sujet ou complément.','Qui parle ? De qui parle-t-on ?','Léa lit. → Elle lit.',
+    'Quel groupe ce petit mot remplace-t-il ?','Léa lit le message. → Léa le lit.',
+    'Compare « le message » et « le lit » dans ces phrases. Le premier le accompagne un nom. Le second remplace le message.','Sujet|Léa;Pronom|le;Verbe|lit.');
+  skill('G315','7H–8H','G306, G313','Distinguer les familles de pronoms',
+    'Je reconnais les pronoms personnels, possessifs, démonstratifs et indéfinis.','Le pronom remplace un groupe ou désigne quelqu’un.','Mon vélo roule. → Le mien roule.',
+    'Est-ce que je montre, indique une appartenance ou reste vague ?','Celui-ci fonctionne. Quelqu’un arrive.',
+    'Remplace « cette trousse » par « celle-ci », puis « ma trousse » par « la mienne ».','Personnel|elle;Démonstratif|celle-ci;Possessif|la mienne;Indéfini|quelqu’un');
+  skill('G307','5H–8H','G302','Reconnaître un adverbe',
+    'Je repère un mot invariable qui apporte une précision.','Comment, où ou quand ? Vérifie que ce mot reste inchangé.','Elle parle doucement. → Ils parlent doucement.',
+    'Un adverbe peut aussi préciser un adjectif ou un adverbe.','assez grand → très grand',
+    'Essaie de changer seulement l’adverbe. Compare « il lit peu » et « il lit beaucoup ».','Sujet|Il;Verbe|lit;Adverbe|beaucoup.');
+  skill('G308','5H–6H','G301, G305','Délimiter un groupe nominal',
+    'Je garde le nom et les mots qui vont avec lui.','Repère le nom principal.','Je range ma nouvelle veste.',
+    'Quel groupe puis-je remplacer en une fois ?','Je range ma nouvelle veste. → Je la range.',
+    'Enlève un détail puis remets-le. Le déterminant et les précisions font partie du groupe.','Déterminant|ma;Adjectif|nouvelle;Nom noyau|veste');
+  skill('G314','5H–8H','G308','Repérer un groupe nominal avec préposition',
+    'Je garde la préposition et tout le groupe qui la suit.','Cherche un mot comme à, de, avec ou dans.','Je marche avec mon grand frère.',
+    'Repère aussi les formes contractées.','à + le parc → au parc',
+    'Pars de « la boîte ». Ajoute « dans » puis un adjectif. Garde ensemble « dans la petite boîte ».','Préposition|avec;Groupe nominal|mon grand frère');
+  skill('G309','5H–8H','G201, G302','Délimiter le groupe verbal',
+    'Je garde le verbe et ce qui dépend de lui.','Quel est le verbe conjugué ?','Lina donne un conseil à son ami.',
+    'Que donne Lina ? À qui ?','Lina donne un conseil à son ami. → Lina le lui donne.',
+    'Dans ces exemples, retire le sujet. Les mots qui restent forment le groupe verbal.','Verbe|donne;Complément|un conseil;Complément|à son ami.');
+  skill('G310','5H–8H','G305, G307','Reconnaître un groupe adjectival',
+    'Je retrouve l’adjectif et ce qui le précise.','Quel mot décrit le sujet ?','La salle est très calme.',
+    'Retire la précision. Quel adjectif reste ?','très calme → calme',
+    'Remplace « très » par « assez ». Souligne les deux mots ensemble.','Adverbe|très;Adjectif noyau|calme');
+  skill('G311','7H–8H','G307','Reconnaître un groupe adverbial',
+    'Je repère un adverbe et le mot qui le précise.','Quel adverbe précise le verbe ?','Le bus arrive tard.',
+    'Quelle précision peut-on ajouter à cet adverbe ?','tard → trop tard',
+    'Remplace « trop » par « un peu ». Garde tous les mots du groupe.','Précision|trop;Adverbe noyau|tard');
+  skill('G303','5H–8H','G305, G306, G307','Distinguer adjectif, pronom et adverbe',
+    'Je compare trois classes de mots en contexte.','Le mot décrit-il un nom ou remplace-t-il un groupe ?','La chatte noire joue. → Elle joue.',
+    'Précise-t-il le verbe sans changer de forme ?','Elle joue souvent. → Elles jouent souvent.',
+    'Explique ton choix en remplaçant le mot par un autre de la même classe.','Pronom|Elle;Verbe|semble;Adverbe|très;Adjectif|calme.');
+  skill('G304','7H–8H','G308, G309, G310, G311, G314','Classer les groupes de mots',
+    'Je repère le noyau pour nommer le groupe.','Le noyau est-il un nom, un verbe, un adjectif ou un adverbe ?','mon vélo → groupe nominal (GN)',
+    'Le groupe commence-t-il par une préposition devant un GN ?','avec mon vélo → GN avec préposition',
+    'Compare « très rapide » (GAdj) et « très vite » (GAdv). Le groupe verbal (GV) contient un verbe.','GN|Le bus;GV|roule très vite.;GAdv dans le GV|très vite');
+  skill('G401','3H–8H','G102','Reconnaître le type de phrase',
+    'Je distingue les phrases déclaratives, interrogatives, impératives et exclamatives.','Informe-t-on ou pose-t-on une question ?','Tu viens. → Viens-tu ?',
+    'Donne-t-on une consigne ou exprime-t-on une émotion ?','Ferme la porte ! → Quelle chaleur !',
+    'Observe le verbe et le sens. Un ordre peut se terminer par un point ou un point d’exclamation.','Information|Tu viens.;Question|Viens-tu ?;Ordre|Viens !');
+  skill('G402','3H–8H','G302','Reconnaître la forme positive ou négative',
+    'Je repère les mots de la négation.','Cherche ne ou n’ avec pas, plus ou jamais.','Il avance. → Il n’avance plus.',
+    'Retire la négation. Que devient la phrase ?','Elle ne sort jamais. → Elle sort.',
+    'Dis la même phrase avec puis sans négation. La forme positive est aussi appelée affirmative.','Sujet|Il;Négation|n’;Verbe|avance;Négation|plus.');
+  skill('G403','7H–8H','G401, G202','Mettre un élément en relief',
+    'Je fais ressortir une information.','Pour le sujet, essaie « c’est … qui » ou « ce sont … qui ».','Nina appelle. → C’est Nina qui appelle.',
+    'Pour les autres groupes proposés, essaie « c’est … que ».','Je pars ce soir. → C’est ce soir que je pars.',
+    'Dis deux fois la même phrase en insistant sur des groupes différents.','Début|C’est;Élément mis en relief|Nina;Suite|qui appelle.');
+  skill('G501','3H–8H','G201','Trouver le complément de phrase',
+    'Je retrouve le groupe qui précise dans quelles circonstances la scène se déroule.','Essaie de le déplacer en tête de phrase ou à la fin.','Le chat dort ce matin. → Ce matin, le chat dort.',
+    'Efface-le. La phrase de base garde-t-elle son sens ?','Ce matin, le chat dort. → Le chat dort.',
+    'Vérifie les deux manipulations. « Où ? » ne suffit pas. Dans « Léa va à Berne », le lieu est lié au verbe aller.','Complément de phrase|Ce matin,;Sujet|le chat;Groupe verbal|dort.');
+  skill('G511','5H–8H','G501','Préciser le sens d’un complément de phrase',
+    'Je distingue le temps, le lieu et le but.','Quand ? Où ? Le groupe précise un moment ou un endroit.','Le matin, on joue. → Dans la cour, on joue.',
+    'Dans quel but ? Repère ce que la personne veut obtenir.','Pour se réchauffer, on saute.',
+    'Vérifie que le groupe complète la phrase. Remplace ensuite une précision de temps par une précision de lieu.','Temps|Le matin,;Lieu|dans la cour,;Phrase de base|on joue.');
+  skill('G502','5H–6H','G309, G308','Trouver le complément direct du verbe',
+    'Je retrouve le complément de verbe construit sans préposition (CVD).','Que lit-on ? Lis le verbe avec le groupe qui le complète.','Yanis lit le journal.',
+    'Essaie de le remplacer par le, la, l’ ou les.','Yanis lit le journal. → Yanis le lit.',
+    'Garde tout le groupe. Compare « Il dort » et « Il ouvre la fenêtre ». Tous les verbes ne demandent pas de complément.','Sujet|Yanis;Verbe|lit;CVD|le journal.');
+  skill('G507','5H–8H','G309, G314','Trouver le complément indirect du verbe',
+    'Je retrouve le complément de verbe introduit ici par à ou de (CVI).','Quelle construction le verbe demande-t-il ?','parler à quelqu’un → Je parle à Inès.',
+    'Essaie un pronom en respectant le verbe.','Je parle à Inès. → Je lui parle.',
+    'Garde la préposition dans la réponse. Compare « Je pense à Inès » et « Je pense à elle ». Le choix du pronom dépend du verbe.','Sujet|Je;Verbe|parle;CVI|à Inès.');
+  skill('G508','7H–8H','G502, G507','Distinguer deux compléments du verbe',
+    'Je retrouve ce qui est transmis et à qui.','Que donne-t-on ? Le premier groupe ici est direct.','Noé donne un livre à Léa.',
+    'À qui ? Garde la préposition avec la personne.','Noé donne un livre à Léa. → Noé lui donne un livre.',
+    'Recouvre un complément, puis l’autre. Essaie de les remplacer séparément.','Sujet|Noé;Verbe|donne;CVD|un livre;CVI|à Léa.');
+  skill('G509','7H–8H','G308, G310, G202','Trouver l’attribut du sujet',
+    'Je repère ce qui décrit ou identifie le sujet après un verbe attributif.','Que dit-on du sujet après être, sembler, rester ou devenir ?','Le chemin semble très long.',
+    'Est-ce une qualité ou une identité du sujet ?','Mina devient médecin. → Mina est médecin.',
+    'Compare « Mina devient médecin » et « Mina consulte un médecin ». Seule la première phrase dit que Mina est médecin.','Sujet|Le chemin;Verbe|semble;Attribut|très long.');
+  skill('G513','7H–8H','G502, G507, G509','Distinguer complément du verbe et attribut',
+    'Je reconnais le CVD, le CVI ou l’attribut du sujet.','Le groupe décrit-il ou identifie-t-il le sujet ?','Lina est une amie. → attribut du sujet',
+    'Sinon, observe comment le verbe introduit le groupe.','Lina aide une amie. → CVD. Lina parle à une amie. → CVI.',
+    'Change seulement le verbe. Vérifie si le groupe désigne toujours la même personne que le sujet.','Sujet|Lina;Verbe|aide;CVD|une amie.');
+  skill('G504','7H–8H','G306, G502, G507','Remplacer un complément du verbe par un pronom',
+    'Je remplace tout le complément sans changer le sens.','Pour un complément direct, essaie le, la, l’ ou les.','Elle ouvre le colis. → Elle l’ouvre.',
+    'Avec parler ou écrire à quelqu’un, essaie lui ou leur.','Il écrit aux voisins. → Il leur écrit.',
+    'Place le pronom devant le verbe dans ces phrases. Vérifie si le complément désigne une ou plusieurs personnes.','Sujet|Il;Pronom|leur;Verbe|écrit.');
+  skill('G503','5H–8H','G308, G314','Repérer le complément du nom',
+    'Je trouve ce qui précise un nom dans son groupe.','Quel est le nom noyau ? Quel mot le décrit ?','le vélo rouge → le vélo',
+    'Un groupe avec préposition peut aussi compléter le nom.','le vélo de Sara → le vélo',
+    'Enlève la précision. Ajoute une autre couleur ou un autre propriétaire. Le nom noyau ne change pas.','Déterminant|le;Nom noyau|vélo;Complément du nom|de Sara');
+  skill('G510','7H–8H','G503, G302','Délimiter une relative complément du nom',
+    'Je trouve une petite phrase qui précise un nom.','Cherche qui, que ou dont après ce nom.','Le bus qui arrive est plein. → Le bus est plein.',
+    'Où se termine la précision ? Retire-la, puis relis la phrase.','Le jeu que tu aimes est prêt. → Le jeu est prêt.',
+    'Essaie avec « Le livre dont je parle est ici ». On parle de ce livre. La relative contient son propre verbe.','Début|Le livre;Relative|dont je parle;Suite|est ici.');
+  skill('G605','7H–8H','G510','Trouver l’antécédent du pronom relatif',
+    'Je repère le nom repris par qui, que ou dont.','Quelle chose ou quelle personne le pronom reprend-il ?','Le vélo qui grince est ici. → Le vélo grince.',
+    'Rétablis le nom dans une phrase simple.','Le jeu dont tu parles est prêt. → Tu parles du jeu.',
+    'Une flèche peut relier le pronom au nom. Ici on demande seulement le nom noyau du groupe repris.','Nom repris|jeu;Pronom relatif|dont;Suite|tu parles');
+  skill('G505','7H–8H','G501, G307','Distinguer modificateur du verbe et complément de phrase',
+    'Je distingue une précision sur le verbe et un cadre pour la phrase.','Le mot précise-t-il comment ou à quel point on fait l’action ?','Il mange lentement. → lentement modifie mange.',
+    'Le groupe donne-t-il le cadre de la scène ?','Le soir, il mange. → Il mange le soir.',
+    'Ne décide pas avec la seule question « comment ? ». Observe ce que le mot précise et teste le déplacement.','Complément de phrase|Le soir,;Sujet et verbe|il mange;Modificateur|lentement.');
+  skill('G506','7H–8H','G511','Distinguer cause, but et conséquence',
+    'Je distingue la raison, ce que l’on cherche à obtenir et le résultat.','Pourquoi ? La cause explique ce qui arrive.','Je rentre parce qu’il pleut.',
+    'Est-ce voulu ou déjà constaté ?','Je cours pour arriver à temps. → but. Je cours, donc je transpire. → conséquence.',
+    'Raconte deux faits en inversant leur ordre. La pluie explique le sol mouillé. Le sol mouillé est le résultat.','Cause|Il pleut,;Lien|donc;Conséquence|le sol est mouillé.');
+  skill('G512','7H–8H','G501, G307, G314','Reconnaître la construction d’un complément de phrase',
+    'Je reconnais différentes façons de construire un même complément de phrase.','Est-ce un adverbe, un GN ou un GN avec préposition ?','demain → ce soir → après le repas',
+    'Le groupe contient-il un verbe conjugué et un mot comme quand ?','Quand tu arriveras, nous mangerons.',
+    'Remplace « quand tu arriveras » par « demain ». La fonction reste identique, la construction change.','Subordonnée|Quand tu arriveras,;Sujet|nous;Verbe|mangerons.');
+  skill('G607','7H–8H','G202, G302','Trouver un sujet à l’infinitif',
+    'Je repère un infinitif et les mots qui forment avec lui le sujet.','Qu’est-ce qui est utile ?','Lire la consigne est utile.',
+    'Remplace le groupe entier par cela.','Lire la consigne est utile. → Cela est utile.',
+    'Encadre tout ce que tu as remplacé. Le verbe conjugué de cette phrase est « est ».','Sujet à l’infinitif|Lire la consigne;Groupe verbal|est utile.');
+  skill('G601','7H–8H','G308, G501, G513, G503','Distinguer la classe et la fonction',
+    'Je donne deux informations sur le même groupe.','Quelle place occupe-t-il dans cette phrase ? C’est sa fonction.','Le chien suit Inès. → Le chien est sujet.',
+    'Comment est-il construit ? C’est sa classe.','Inès suit le chien. → Le chien est un GN, ici complément direct.',
+    'Déplace les étiquettes « le chien » et « Inès ». Le groupe nominal garde sa classe même si sa fonction change.','Groupe|le chien;Fonction|CVD;Classe|GN');
+  skill('G602','7H–8H','G510, G512','Distinguer deux emplois de la subordonnée',
+    'Je distingue une relative complément du nom et une subordonnée complément de phrase.','La précision se rattache-t-elle à un nom ?','Le bus qui arrive est plein. → complément du nom',
+    'Donne-t-elle un cadre à toute la phrase ?','Quand le bus arrive, je me lève. → complément de phrase',
+    'Retire la subordonnée. Cherche quel nom ou quelle scène elle précise.','Complément de phrase|Quand il neige,;Phrase de base|je marche.');
+  skill('G603','7H–8H','G602','Relier deux phrases',
+    'Je relie deux idées en évitant une répétition.','Que puis-je remplacer par qui ?','Je vois un chat. Il dort. → Je vois un chat qui dort.',
+    'Quand les deux actions ont-elles lieu ?','Je descends. Le bus s’arrête. → Je descends quand le bus s’arrête.',
+    'Relis la nouvelle phrase. Les deux idées de départ doivent rester présentes.','Début|Je descends;Lien|quand;Suite|le bus s’arrête.');
+  skill('G604','5H–8H','G202, G305','Revoir les accords',
+    'Je vérifie les accords dans la phrase.','Repère le nom et ses adjectifs.','une fleur rouge → des fleurs rouges',
+    'Cherche le sujet entier du verbe.','Le chat dort. → Les chats dorment.',
+    'Fais varier le nombre du sujet et compare les terminaisons.','Sujet|Les chats;Verbe|dorment.',true);
+  skill('G606','Extension','G303','Revoir les mots de liaison et les interjections',
+    'Je classe un mot selon son emploi.','Introduit-il un groupe ou relie-t-il deux éléments ?','avec Paul → préposition. Paul et Max → conjonction.',
+    'Le mot exprime-t-il une réaction ?','Ouf, nous sommes rentrés !',
+    'Remplace « et » par « ou ». Observe le changement de sens.','Interjection|Ouf !;Préposition|avec;Conjonction|ou',true);
+  g.GrammarCatalogue={chapters,skills};
+  if(typeof module!=='undefined')module.exports=g.GrammarCatalogue;
+})(globalThis);
