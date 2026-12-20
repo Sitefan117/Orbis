@@ -46,6 +46,7 @@
   const arcadeCategories = ['TOUS', 'MATHS', 'FRANÇAIS', 'ANGLAIS', 'ALLEMAND', 'SCIENCES', 'ÉDUCATION NUMÉRIQUE', 'AUTRES', 'À CLASSER'];
   const categoryLabels: Record<string, string> = { TOUS: 'Toutes', MATHS: 'Maths', FRANÇAIS: 'Français', ANGLAIS: 'Anglais', ALLEMAND: 'Allemand', SCIENCES: 'Sciences', 'ÉDUCATION NUMÉRIQUE': 'Éducation numérique', AUTRES: 'Autres', 'À CLASSER': 'À découvrir' };
   const gamePresentation: Record<WorldId, { notion: string; goal: string }> = {
+    dactylographie: { notion: 'Clavier suisse romand', goal: 'Place tes doigts, trouve ton rythme et suis tes progrès.' },
     maree_x: { notion: 'Algèbre', goal: 'Manipule les cargaisons d’un remorqueur au fil de seize escales.' },
     bureau_algebre: { notion: 'Algèbre', goal: 'Enquête avec Nox, de la balance aux équations et aux fractions.' },
     race: { notion: 'Calcul mental', goal: 'Calcule juste pour avancer.' },
