@@ -3,6 +3,7 @@ import type { CatalogStatus } from './status';
 import type { CatalogDates } from './order';
 
 export type WorldId =
+  | 'dactylographie'
   | 'livrets'
   | 'geometrie'
   | 'calculs'
@@ -52,6 +53,12 @@ export interface World extends CatalogDates {
 
 // Les pages d’accueil s’appuient sur ces fiches pour afficher les tuiles et leurs routes.
 export const worlds: World[] = [
+  {
+    id: 'dactylographie', title: 'Académie de dactylographie',
+    subtitle: 'Apprends à taper sur le clavier suisse romand.',
+    route: '/dactylographie', emoji: '⌨️', color: 'blue',
+    subject: 'ÉDUCATION NUMÉRIQUE', status: 'prototype'
+  },
   {
     id: 'maree_x', releaseDate: '2026-12-14', image: 'maree-x.jpg',
     title: 'Marée X', subtitle: 'Un remorqueur, des cargaisons et seize escales pour apprendre l’algèbre.',
@@ -275,6 +282,7 @@ export const worlds: World[] = [
 ];
 
 export const worldLabels: Record<WorldId, string> = {
+  dactylographie: 'Académie de dactylographie',
   livrets: "L'Atelier des Livrets",
   geometrie: 'Le Défi des Formes',
   calculs: 'Le Calcul Décimal',
