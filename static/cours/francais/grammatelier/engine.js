@@ -95,12 +95,22 @@
   }
   function illustration(skill){
     const code=skill.code;
-    if (!['G101','G201','G202','G501','G502'].includes(code)) return '';
+    if (!['G101','G201','G202','G302','G501','G502','G508','G510','G605'].includes(code)) return '';
     // These examples are demonstrations, separate from the exercises.
-    const picture=code==='G501'
+    const picture=code==='G302'
+      ? '<rect x="8" y="16" width="83" height="46" rx="9" fill="#eaf5f0" stroke="#285f4c" stroke-width="2"/><text x="49" y="36" text-anchor="middle" font-size="11" fill="#20332e">AUJOURD’HUI</text><text x="49" y="53" text-anchor="middle" font-size="15" fill="#285f4c">ferme</text><path d="M95 39h22m-7-7 8 7-8 7" fill="none" stroke="#205f89" stroke-width="3"/><rect x="123" y="16" width="88" height="46" rx="9" fill="#edf5fb" stroke="#205f89" stroke-width="2"/><text x="167" y="36" text-anchor="middle" font-size="11" fill="#20332e">HIER</text><text x="167" y="53" text-anchor="middle" font-size="15" fill="#205f89">fermait</text>'
+      : ['G510','G605'].includes(code)
+      ? '<rect x="6" y="14" width="64" height="35" rx="8" fill="#eaf5f0" stroke="#285f4c" stroke-width="2"/><text x="38" y="37" text-anchor="middle" font-size="14" fill="#20332e">le vélo</text><rect x="79" y="14" width="130" height="35" rx="8" fill="#edf5fb" stroke="#205f89" stroke-width="2"/><text x="144" y="37" text-anchor="middle" font-size="14" fill="#20332e">qui roule</text><path d="M145 57c0 23-85 23-85 0m-5 7 5-7 5 7" fill="none" stroke="#205f89" stroke-width="2"/>'
+      : code==='G508'
+      ? '<circle cx="30" cy="30" r="14" fill="#e7b96f" stroke="#285f4c" stroke-width="2"/><path d="M30 44v31m-17-16 17-12 17 12" fill="none" stroke="#285f4c" stroke-width="3"/><rect x="91" y="37" width="36" height="28" rx="3" fill="#edf5fb" stroke="#205f89" stroke-width="3"/><path d="M109 39v24M57 51h23m-7-6 7 6-7 6M136 51h23m-7-6 7 6-7 6" fill="none" stroke="#205f89" stroke-width="3"/><circle cx="188" cy="30" r="14" fill="#e7b96f" stroke="#285f4c" stroke-width="2"/><path d="M188 44v31m-17-16 17-12 17 12" fill="none" stroke="#285f4c" stroke-width="3"/>'
+      : code==='G501'
       ? '<circle cx="62" cy="40" r="26" fill="#fff" stroke="#205f89" stroke-width="3"/><path d="M62 21v19l13 8" fill="none" stroke="#205f89" stroke-width="3"/><path d="M119 54h45l10-15h-55z" fill="#e7b96f" stroke="#285f4c" stroke-width="2"/><circle cx="130" cy="59" r="6" fill="#285f4c"/><circle cx="163" cy="59" r="6" fill="#285f4c"/>'
       : '<circle cx="52" cy="27" r="13" fill="#e7b96f" stroke="#285f4c" stroke-width="3"/><path d="M52 41v34m-25-21 25-12 25 12M52 75 35 94m17-19 17 19" fill="none" stroke="#285f4c" stroke-width="4" stroke-linecap="round"/><path d="M99 61h32m-9-8 10 8-10 8" fill="none" stroke="#205f89" stroke-width="3"/><path d="M153 48h45l-6 28h-33z" fill="#e7b96f" stroke="#285f4c" stroke-width="3"/><path d="M158 48c1-14 34-14 35 0" fill="#f6e1b6" stroke="#285f4c" stroke-width="3"/>';
-    const caption=code==='G501'?'Le matin, le bus roule. « Le matin » précise le moment.':'Lina prépare un repas. Le dessin aide à repérer qui agit et ce qui est préparé.';
+    const caption=code==='G302'?'Lina ferme la porte aujourd’hui. Hier, elle fermait la porte. Le verbe change avec le temps.'
+      : ['G510','G605'].includes(code)?'Le vélo qui roule est bleu. « Qui roule » précise le vélo. « Qui » reprend le vélo.'
+      : code==='G508'?'Noé donne un livre à Léa. Il donne quoi ? Un livre. Il le donne à qui ? À Léa.'
+      : code==='G501'?'Le matin, le bus roule. « Le matin » précise le moment.'
+      :'Lina prépare un repas. Le dessin aide à repérer qui agit et ce qui est préparé.';
     return '<figure class="grammar-illustration"><svg viewBox="0 0 220 105" role="img" aria-label="'+esc(caption)+'" xmlns="http://www.w3.org/2000/svg">'+picture+'</svg><figcaption>'+esc(caption)+'</figcaption></figure>';
   }
   function summary(questions,records){const skills=[...new Set(questions.map(q=>q.code))].map(code=>{const s=byCode.get(code),rs=records.filter(r=>r.code===code),v=rs.filter(r=>r.phase==='validation');return {code,title:s.title,done:rs.length,planned:questions.filter(q=>q.code===code).length,independent:rs.filter(r=>r.correct&&!r.hints).length,aided:rs.filter(r=>r.correct&&r.hints).length,corrected:rs.filter(r=>!r.correct).length,validationDone:v.length,validationCorrect:v.filter(r=>r.correct).length};});return {done:records.length,planned:questions.length,independent:records.filter(r=>r.correct&&!r.hints).length,aided:records.filter(r=>r.correct&&r.hints).length,corrected:records.filter(r=>!r.correct).length,skills};}

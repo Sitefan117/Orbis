@@ -39,6 +39,15 @@ test('repérage autonome, ponctuation et analyse double',()=>{
   const double=E.generate(['G601'],null,1,'print')[0];
   assert(!E.grade(double,[double.answer.split('|')[0]]).correct);
 });
+test('les schémas illustrés portent une description lisible',()=>{
+  for(const code of ['G101','G201','G202','G302','G501','G502','G508','G510','G605']){
+    const figure=E.illustration(E.byCode.get(code));
+    assert.match(figure,/<svg/);
+    assert.match(figure,/aria-label=/);
+    assert.match(figure,/<figcaption>/);
+    assert(!figure.includes('undefined'));
+  }
+});
 test('banques compatibles avec les contrôles interactifs',()=>{
   for(const [code,b] of Object.entries(context.GrammarBanks)){
     for(const [sentence,answer] of b.items){
