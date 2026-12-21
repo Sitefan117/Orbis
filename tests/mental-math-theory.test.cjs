@@ -20,7 +20,15 @@ const models = new Map();
 for(const skill of E.catalog.skills){
   const {code}=skill, model=T.render(skill);
   models.set(code,model);
-  assert.equal(count(model,/<svg /g),1,code);
+  assert.equal(count(model,/data-example="/g),2,code);
+  assert.equal(count(model,/<svg /g),T.lessons.get(code).second.visual?2:1,code);
+  assert(model.indexOf('Je comprends la méthode') < model.indexOf('Exemple 1'),code);
+  const lesson=T.lessons.get(code);
+  assert(lesson.teaching.explanation.length>100,code);
+  assert.equal(lesson.teaching.instructions.length,3,code);
+  assert(lesson.second.question!==lesson.question,code);
+  assert(lesson.second.method.length>25&&lesson.second.check.length>5,code);
+  assert(!lesson.practice.includes(lesson.second.question),code);
   assert.match(model,/role="img" aria-label="[^"]+"/);
   assert(!/NaN|undefined|Infinity|<script|\[object|−0\b(?!,)/.test(model),code);
   assert(model.includes('Je vérifie')&&model.includes('À toi'),code);
@@ -36,7 +44,7 @@ for(const skill of E.catalog.skills){
   }
 }
 assert.equal(models.size,125);
-const model=code=>models.get(code);
+const model=code=>models.get(code).split('data-example="2"')[0];
 assert.equal(count(model('FR05'),/<rect /g),12);
 assert.equal(count(model('FR05'),/>×<\/text>/g),6);
 assert.equal(count(model('FR06'),/<circle /g),5);

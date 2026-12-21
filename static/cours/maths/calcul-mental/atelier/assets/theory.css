@@ -30,3 +30,31 @@
   .illustrated figcaption { position: static; }
   .illustrated, .illustrated figure { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+.method-explanation h3 { font-size: 1.35em; }
+.method-explanation h4 { font-size: 1.12em; margin: .7em 0 .35em; color: #193932; }
+.method-explanation .method-steps { padding-left: 1.6em; margin: .7em 0 1em; }
+.method-explanation .method-steps li { margin: .35em 0; padding-left: .15em; }
+.method-explanation .method-steps li::marker { color: #175448; font-weight: 700; }
+.worked-examples { display: grid; gap: 1em; }
+.worked-example { border: 1px solid #b2cfc3; border-radius: 11px; padding: 12px; background: #fff; min-width: 0; }
+.worked-example h4 { margin: 0 0 .55em; font-size: 1.13em; color: #205b82; line-height: 1.3; }
+.worked-example figure { background: #f6faf8; }
+.worked-example .worked-calculation { margin-bottom: .45em; }
+.worked-example .worked-check { font-size: .94em; margin-bottom: 0; }
+@media print {
+  .illustrated { font-size: 11pt; line-height: 1.28; break-inside: auto; padding: 2.5mm; }
+  .illustrated .method-explanation h3 { font-size: 14pt; margin: 0 0 1.7mm; }
+  .illustrated .method-explanation h4 { font-size: 12pt; margin: 1.7mm 0 1mm; }
+  .illustrated .method-explanation p { margin: 1.2mm 0; }
+  .illustrated .method-steps { margin: 1.5mm 0 2.2mm; padding-left: 5mm; }
+  .illustrated .method-steps li { margin: .7mm 0; }
+  .worked-examples { display: block; }
+  .worked-example { break-inside: avoid-page; padding: 2mm; margin: 2mm 0; }
+  .worked-example h4 { font-size: 11.5pt; margin: 0 0 1mm; }
+  .worked-example figure { padding: 1mm; }
+  .worked-example figure svg { width: 125mm; max-height: 36mm; }
+  .worked-example figcaption { font-size: 9.5pt; line-height: 1.2; margin: .5mm 0; }
+  .worked-example p { margin: 1.2mm 0; }
+  .illustrated .try-it { margin: 2mm 0 0; font-size: 10.5pt; }
+}

@@ -5,7 +5,7 @@ L’enseignant ou l’élève choisit une ou plusieurs compétences dans [l’at
 ## Du choix à la fiche
 
 - [app.js](assets/app.js) gère la sélection et le travail en ligne. Le [moteur](assets/engine.js) fournit les exercices, les réponses et les aides. Les exemples de théorie restent stables quand les exercices changent.
-- [theory.js](assets/theory.js) associe à chaque code une explication, un exemple illustré, une méthode, une vérification et un essai. [theory.css](assets/theory.css) règle leur présentation. Le dessin illustre l’exemple résolu. L’essai demande de transférer la méthode à un autre calcul.
+- [theory.js](assets/theory.js) associe à chaque code une explication du sens de la méthode, trois étapes pour l’appliquer, deux exemples résolus illustrés lorsque pertinent, deux vérifications et un essai autonome. [theory.css](assets/theory.css) règle leur présentation. Chaque dessin illustre précisément l’exemple auquel il est associé. Les données structurées de teach complètent les exemples existants. L’essai demande de transférer la méthode à un autre calcul.
 - [extension-pages.js](assets/extension-pages.js) complète les 44 fiches fixes actives par 81 fiches générées. Les exercices et leurs corrigés sont distincts du bloc de théorie. La régénération conserve les anciennes pages hors catalogue.
 - Le code de compétence relie la sélection aux résultats et au tableau enseignant. Conserver les codes en cas de changement de titre.
 

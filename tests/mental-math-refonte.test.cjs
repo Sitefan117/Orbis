@@ -72,10 +72,10 @@ for(const code of ['GE14','GE15']){
  const q=E.contextualize(E.makeProblem(code,E.poolFor(code,2)[0],2),0);
  assert(/trajet ouvert/.test(q.statement)&&!/NaN|undefined/.test(q.statement),code);
 }
-assert(E.byCode.get('DC18').example2.includes('63 − 21'));
-assert(E.byCode.get('DC20').example2.includes('680 − 230'));
+assert(E.byCode.get('DC18').example2.includes('86 − 32'));
+assert(E.byCode.get('DC20').example2.includes('790 − 350'));
 assert(E.byCode.get('PC11').manipulation.includes('deux boîtes'));
-assert(E.byCode.get('PA03').example2.includes('− 2'));
+assert(E.byCode.get('PA03').example2.includes('9 − 4'));
 for(const code of ['PC10','PC11'])for(const spec of E.poolFor(code,3))assert.equal(spec.a,code==='PC10'?10:20);
 for(const code of ['DC17','DC18'])for(const spec of E.poolFor(code,3))assert(code==='DC17'?spec.a%10+spec.b%10<10:spec.a%10>=spec.b%10);
 for(const code of ['GE10','GE12','GE14'])assert(E.poolFor(code,3).every(spec=>spec.missing===undefined));
