@@ -4,7 +4,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const root=path.resolve(__dirname,'../static/cours/maths/calcul-mental/atelier');
 const context=vm.createContext({});
-for(const name of ['catalogue','applied','algebra','extensions','problems','refonte','engine','extension-pages'])vm.runInContext(fs.readFileSync(path.join(root,'assets',name+'.js'),'utf8'),context,{filename:name+'.js'});
+for(const name of ['catalogue','applied','algebra','extensions','problems','refonte','engine','theory','extension-pages'])vm.runInContext(fs.readFileSync(path.join(root,'assets',name+'.js'),'utf8'),context,{filename:name+'.js'});
 const E=context.MentalEngine;
 const codes=Array.from({length:13},(_,i)=>`EQ${String(i+8).padStart(2,'0')}`);
 const chapter=E.catalog.skills.filter(s=>s.chapter==='EQ').map(s=>s.code);

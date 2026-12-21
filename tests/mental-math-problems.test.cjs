@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.resolve(__dirname,'../static/cours/maths/calcul-mental/atelier'),ctx=vm.createContext({MentalRefonte:{register(){},filter(_skill,pool){return pool;}},MentalAlgebra:{register(){}}});
-for(const name of ['catalogue','applied','extensions','problems','engine','extension-pages'])vm.runInContext(fs.readFileSync(path.join(root,'assets',name+'.js'),'utf8'),ctx);
+for(const name of ['catalogue','applied','extensions','problems','engine','theory','extension-pages'])vm.runInContext(fs.readFileSync(path.join(root,'assets',name+'.js'),'utf8'),ctx);
 const E=ctx.MentalEngine;
 let checks=0;
 for(const s of E.catalog.skills){

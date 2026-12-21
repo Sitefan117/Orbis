@@ -238,16 +238,10 @@ function strategy(p){
   h3=`Calcule ${at} ${signs[op]} ${bt} = □ dixièmes. Puis écris le nombre décimal.`;
   const total=op==='+'?at+bt:at-bt;steps=[`Je calcule en dixièmes : ${at} ${signs[op]} ${bt} = ${total}.`,`${total} dixièmes = ${R}.`];
  }else if(f==='decimal-times10'||f==='decimal-divide10'||f==='times-power'||f==='divide-power'){
-  const places=Math.round(Math.log10(b)),plural=places>1?'s':'',multiply=op==='*',direction=multiply?'droite':'gauche',zeros='0'.repeat(places);
-  if((f==='times-power'||f==='divide-power')&&p.level===1){
-   h2=multiply?`Multiplier par 10 rend chaque chiffre 10 fois plus grand.`:`Diviser par 10 rend chaque chiffre 10 fois plus petit.`;
-   h3=multiply?`Comme ${A} est entier, ajoute ${places} zéro${plural} à sa droite : ${A}${zeros}.`:`Le partage est exact : retire ${places} zéro${plural} à droite de ${A}.`;
-  }else{
-   h2=`Repère la virgule de ${A}${Number.isInteger(a)?', placée après les unités':''}.`;
-   h3=`Pour ${multiply?'multiplier':'diviser'} par ${B}, déplace la virgule de ${places} place${plural} vers la ${direction}. Complète les places vides avec des zéros.`;
-  }
-  const action=multiply?'vers une valeur plus grande':'vers une valeur plus petite';
-  steps=[`Chaque chiffre se déplace de ${places} rang${plural} ${action}.`,`La virgule se retrouve ${places} place${plural} plus à ${direction}.`,`${A} ${signs[op]} ${B} = ${R}.`];
+  const places=Math.round(Math.log10(b)),plural=places>1?'s':'',direction=op==='*'?'gauche':'droite';
+  h2=`Place ${A} dans un tableau de numération. La virgule reste après les unités.`;
+  h3=`Déplace les chiffres de ${places} rang${plural} vers la ${direction}. Complète les rangs vides nécessaires avec des zéros.`;
+  steps=[h2,h3,`${A} ${signs[op]} ${B} = ${R}.`];
  }else if(f==='tens-add'||f==='tens-sub'){
   h2=`Compte les dizaines : ${a/10} ${signs[op]} ${b/10} = □ dizaines.`;
   h3=`Effectue le petit calcul, puis transforme les dizaines en unités.`;
@@ -274,7 +268,7 @@ function strategy(p){
  }else if(op==='/'){
   h2=`Cherche ${B} × □ = ${A}.`;
   const q=a/b,first=q>=10?10:q>=5?5:Math.max(1,q-1),rest=a-first*b;
-  h3=`${B} × ${first} = ${first*b}. Il reste ${rest} à répartir en groupes de ${B}.`;
+  h3=`${B} × ${first} = ${first*b}. Il reste ${rest}. Cherche combien ajouter à ${first} pour obtenir le bon quotient.`;
   steps=[`${B} × ${R} = ${A}.`,`Donc ${A} : ${B} = ${R}.`];
  }else if(op==='+'){
   const start=Math.max(a,b),jump=Math.min(a,b);
@@ -299,35 +293,40 @@ function diagram(p){
   if(count>max)out+=text(x+width-7,y+heightLimit-5,`… ${fmt(count)} objets`,'end');
   return out;
  };
+ const packets=kind==='remainder'||p.problemVariant===2;
  const divisionPicture=()=>{
-  const groups=Math.max(1,Math.floor(b)),quotient=Math.floor(a/b),remainder=Math.round((a-quotient*b)*1e8)/1e8,shownGroups=Math.min(groups,8),gap=7,areaWidth=500,boxWidth=(areaWidth-gap*(shownGroups-1))/shownGroups;
+  const groups=packets?Math.floor(a/b):b,perGroup=packets?b:Math.floor(a/b),remainder=a-perGroup*groups,shownGroups=Math.min(groups,8),gap=7,areaWidth=500,boxWidth=(areaWidth-gap*(shownGroups-1))/shownGroups;
   height=remainder>0?350:270;
   let out=text(30,22,`1 · Le tas de ${fmt(a)} objets`,'start');
   out+=`<rect x="30" y="32" width="500" height="72" rx="12" fill="#f8f4e8" stroke="#326c58" stroke-width="2"/>${dots(a,35,37,490,62,30)}`;
   out+=`<path d="M280 108 V126" stroke="#326c58" stroke-width="3"/><path d="M272 119 L280 128 L288 119" fill="none" stroke="#326c58" stroke-width="3"/>`;
-  out+=text(30,151,`2 · Je partage en ${fmt(b)} groupes égaux`,'start');
+  out+=text(30,151,`2 · Je partage en ${packets?'paquets de '+fmt(b):fmt(b)+' groupes égaux'}`,'start');
   for(let i=0;i<shownGroups;i++){
    const x=30+i*(boxWidth+gap);out+=`<rect x="${x}" y="162" width="${boxWidth}" height="72" rx="9" fill="${i%2?'#f8ead1':'#e4eee7'}" stroke="#326c58"/>`;
-   out+=dots(quotient,x+4,168,boxWidth-8,54,6,i%2?'#a86420':'#326c58');
-   if(quotient>6)out+=text(x+boxWidth/2,229,'…');
+   out+=perGroup>6?text(x+boxWidth/2,204,fmt(perGroup)):dots(perGroup,x+4,168,boxWidth-8,54,6,i%2?'#a86420':'#326c58');
   }
   if(groups>shownGroups)out+=text(530,254,`Quelques groupes sont dessinés sur ${fmt(groups)}.`,'end');
   if(remainder>0){
    out+=text(30,269,'Objets qui restent à part :','start');out+=dots(remainder,245,248,170,45,12,'#9a4638');
-   out+=`<rect x="80" y="302" width="400" height="38" rx="9" fill="#fff0da" stroke="#9a4638"/>${text(280,328,`${fmt(a)} = ${fmt(b)} × ${fmt(quotient)} + ${fmt(remainder)}`)}`;
+   out+=`<rect x="80" y="302" width="400" height="38" rx="9" fill="#fff0da" stroke="#9a4638"/>${text(280,328,`${fmt(a)} = ${fmt(b)} × ${fmt(Math.floor(a/b))} + ${fmt(remainder)}`)}`;
   }
   return out;
  };
  const powerShiftPicture=()=>{
-  const places=Math.round(Math.log10(b)),multiply=op==='*',direction=multiply?'droite':'gauche',result=fmt(p.answers[0]);height=190;
-  let out=text(280,25,`${multiply?'Je multiplie':'Je divise'} par ${fmt(b)} : ${places} déplacement${places>1?'s':''}`);
-  out+=`<rect x="40" y="48" width="170" height="58" rx="12" fill="#e4eee7" stroke="#326c58" stroke-width="2"/>${text(125,84,fmt(a))}`;
-  out+=`<path d="M225 77 H335" stroke="#9a4638" stroke-width="4" marker-end="url(#power-arrow-${esc(p.code)})"/><defs><marker id="power-arrow-${esc(p.code)}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#9a4638"/></marker></defs>`;
-  out+=text(280,59,`${places} place${places>1?'s':''} vers la ${direction}`);
-  out+=`<rect x="350" y="48" width="170" height="58" rx="12" fill="#f8ead1" stroke="#9a4638" stroke-width="2"/>${text(435,84,result)}`;
-  const zeroRule=Number.isInteger(a)&&Number.isInteger(p.answers[0])?(multiply?`Entier : j’ajoute ${places} zéro${places>1?'s':''}.`:`Partage exact : je retire ${places} zéro${places>1?'s':''}.`):`Je complète avec des zéros si une place est vide.`;
-  out+=text(280,140,`La virgule se déplace vers la ${direction}.`)+text(280,171,zeroRule);
-  label=`Valeur de position : pour ${multiply?'multiplier':'diviser'} par ${fmt(b)}, la virgule se déplace de ${places} place${places>1?'s':''} vers la ${direction}. ${zeroRule}`;
+  const places=Math.round(Math.log10(b)),direction=op==='*'?'gauche':'droite',result=fmt(p.answers[0]);
+  height=178;
+  label=`Valeur de position : les chiffres se déplacent de ${places} rang${places>1?'s':''} vers la ${direction}. La virgule reste après les unités.`;
+  const values=[fmt(a),result].map(v=>v.split(','));
+  const left=Math.max(...values.map(([v])=>v.length)),right=Math.max(1,...values.map(([,v])=>v?.length||0));
+  const w=470/(left+right);
+  let out=text(280,26,`${fmt(a)} ${signs[op]} ${fmt(b)} · chiffres vers la ${direction}`);
+  values.forEach(([u,d=''],j)=>{
+   const y=43+j*60;
+   [...u.padStart(left)+d.padEnd(right)].forEach((v,i)=>{
+    out+=`<rect x="${45+i*w}" y="${y}" width="${w}" height="52" fill="${i===left-1?'#ffe2a7':'#e4eee7'}" stroke="#326c58"/>`+text(45+(i+.5)*w,y+33,v);
+   });
+   out+=text(45+left*w,y+40,',');
+  });
   return out;
  };
  const decompositionPicture=()=>{
@@ -382,7 +381,7 @@ function diagram(p){
  }else if(['times-power','divide-power','decimal-times10','decimal-divide10'].includes(p.family)){
   content=powerShiftPicture();
  }else if(op==='/'){
-  content=divisionPicture();label=`Deux étapes : je vois d’abord ${fmt(a)} objets, puis je les partage en ${fmt(b)} groupes égaux${kind==='remainder'?' en laissant les objets restants à part':''}.`;
+  content=divisionPicture();label=packets?`Je forme des paquets de ${fmt(b)} objets. Je compte les paquets complets puis les objets restants.`:`Deux étapes : je vois d’abord ${fmt(a)} objets, puis je les partage en ${fmt(b)} groupes égaux${kind==='remainder'?' en laissant les objets restants à part':''}.`;
   if(kind==='remainder')label+=` Je vérifie avec ${fmt(a)} = ${fmt(b)} × ${fmt(p.answers[0])} + ${fmt(p.answers[1])}.`;
  }else if(p.family==='mental-multiply'){
   content=decompositionPicture();
@@ -432,6 +431,11 @@ function problemSeries(questions){
 }
 function hints(p){
  const skill=byCode.get(p.code);
+ if(p.kind==='remainder')return ['Quelle quantité doit contenir chaque paquet ?',`Cherche le plus grand multiple de ${fmt(p.b)} qui ne dépasse pas ${fmt(p.a)}.`,'Multiplie le nombre de paquets par leur contenu puis ajoute le reste. Le reste doit être plus petit qu’un paquet.'];
+ if(['times-power','divide-power','decimal-times10','decimal-divide10'].includes(p.family)){
+  const {h2,h3}=strategy(p);
+  return [h2,h3,'Vérifie en faisant l’opération inverse.'];
+ }
  if(p.kind==='geometry')return ['Repère les mesures utiles sur le plan.',p.model,'Écris une opération ou découpe le plan en figures connues, puis vérifie l’unité demandée.'];
  if(p.kind==='conversion')return ['Repère l’unité de départ et celle demandée.','Cherche le lien entre les deux unités.','Décide si tu regroupes ou si tu comptes de plus petites unités. Pour les durées mixtes, traite les heures et les minutes séparément.'];
  if(p.kind==='equation')return ['Quel nombre cherches-tu ?',p.model,'Isole les termes en x, puis vérifie ta valeur en la remplaçant dans l’égalité.'];

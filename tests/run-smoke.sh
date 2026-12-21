@@ -33,6 +33,7 @@ node tests/numeria-progress-smoke.cjs
 bash tests/run-conju-lab-smoke.sh
 
 node tests/mental-math-workshop.test.cjs
+node tests/mental-math-theory.test.cjs
 node tests/mental-math-refonte.test.cjs
 node tests/mental-math-algebra.test.cjs
 node tests/mental-math-problems.test.cjs

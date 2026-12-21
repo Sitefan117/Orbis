@@ -47,8 +47,6 @@
   const generated=dossierQuestions(s);
   const questions=problems?E.includeProblems(generated):generated;
   const practice=questions.filter(p=>p.phase==='practice'), validation=questions.filter(p=>p.phase==='validation');
-  const used=new Set(questions.map(p=>p.key));
-  const example=s.type==='geometry'&&E.poolFor(s.code,1).map(spec=>E.makeProblem(s.code,spec,1)).find(p=>!used.has(p.key));
   const list=items=>`<ul>${items.map(p=>{const visual=exerciseVisual(p),wide=(p.statement||visual||p.options)&&p.code!=='EQ08',classes=[wide?'wide-question':'',p.code==='EQ08'?'equation-box-question':''].filter(Boolean).join(' ');return `<li${classes?` class="${classes}"`:''}><strong>${esc(p.statement||p.prompt)}</strong>${visual}${printChoices(p)}<div class="paper-answers">${p.labels.map(l=>`<span>${esc(l)} : <i class="paper-blank"></i></span>`).join('')}</div><div class="paper-work"></div></li>`;}).join('')}</ul>`;
   const key=items=>`<ul>${items.map(p=>`<li><strong>${esc(p.statement||p.prompt)} → ${esc(E.answerText(p))}</strong>${p.figure||''}<ul>${E.strategy(p).steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ul></li>`).join('')}</ul>`;
   const title=`<span class="code">${s.code}</span> ${esc(s.title)}`;
@@ -57,12 +55,8 @@
    <div class="course-theory">
     <p class="memo-chapter">Repère de travail · ${esc(s.per)}</p>
     <h2>${title}</h2>
-    <section class="learn"><h3>Je comprends</h3><p>${esc(s.objective)}</p>${requirements}
-     <div class="method"><strong>${esc(s.method1)}</strong><p>${esc(s.example1)}</p></div>
-     <div class="method"><strong>${esc(s.method2)}</strong><p>${esc(s.example2)}</p></div>
-    </section>
-    <section class="manipulate"><h3>Je représente le calcul</h3><p>${esc(s.manipulation)}</p></section>
-    ${example?`<section class="memo-example"><h3>J’observe un autre exemple</h3>${example.figure}<p>${esc(example.detail)}</p></section>`:''}
+    ${requirements}
+    ${g.MentalTheory.render(s)}
    </div>
    <section class="course-exercises"><h3>${title} · Je m’entraîne</h3>${list(practice)}</section>
    <section class="course-validation"><h3>${title} · Je montre ce que je sais</h3><p>Calcule sans consulter les aides.</p>${list(validation)}</section>

@@ -59,7 +59,7 @@
   const method=different?'Transformer en parts de même taille':add||sub?'Compter les parts de même taille':op==='×'?'Multiplier numérateurs et dénominateurs':'Multiplier par l’inverse du diviseur';
   lesson(code,verb+' des fractions'+suffix,pre,{type:'fraction',op,different},
    method,example,'Vérifier le résultat',sub?'Ajoute ce que tu as retiré pour retrouver la fraction de départ.':op==='÷'?'Multiplie le quotient par le diviseur pour retrouver la fraction de départ.':'Compare le résultat à une fraction repère comme 1/2 ou 1.',
-   op==='÷'?'Sur une bande, cherche combien de quarts tiennent dans une moitié.':op==='×'?'Sur un rectangle, colorie les deux tiers, puis prends la moitié de la zone coloriée.':'Sur deux bandes de même longueur, marque les parts, puis réunis-les ou retire-les.');
+   op==='÷'?'Compare deux quarts à une portion de trois quarts. Quelle fraction de cette portion as-tu ?':op==='×'?'Partage un rectangle en quatre colonnes et trois rangées. Garde deux rangées sur les trois premières colonnes.':'Sur deux bandes de même longueur, marque les parts, puis réunis-les ou retire-les.');
  }
  lesson('PO01','Calculer un pourcentage d’une quantité',['PC04','DM06'],{type:'percent'},
   'Utiliser une fraction repère','25 % de 80, c’est un quart de 80, donc 20.',

@@ -168,18 +168,10 @@ async function renderInlineCourse(codes){
  }
  $('#workspace').scrollIntoView({block:'start'});
 }
-function lessonExample(code){
- const used=new Set(session.questions.filter(q=>q.code===code).map(q=>q.key));
- for(const spec of E.poolFor(code,1)){
-  const example=E.makeProblem(code,spec,1);
-  if(!used.has(example.key))return example;
- }
- return null;
-}
 function renderLesson(){
- const code=session.codes[session.sequenceIndex],s=E.byCode.get(code),example=lessonExample(code);document.body.dataset.printKind='lesson';
+ const code=session.codes[session.sequenceIndex],s=E.byCode.get(code);document.body.dataset.printKind='lesson';
  const sequenceLabels=session.codes.map((sequenceCode,index)=>{const sequence=E.byCode.get(sequenceCode);return `<span class="lesson-sequence ${index===session.sequenceIndex?'current':''}">${index+1}. ${escape(sequence.title)}</span>`;}).join('');
- $('#workspace').innerHTML=`<div class="workspace-toolbar"><button type="button" class="secondary" id="back-setup">← Modifier ma sélection</button><button type="button" class="secondary" id="print-lesson">Imprimer la théorie</button><span>Séquence ${session.sequenceIndex+1} sur ${session.codes.length}</span></div><div class="lesson-sequences" aria-label="Séquences choisies">${sequenceLabels}</div><article id="lesson-card" class="lesson-card"><header class="lesson-heading"><span class="avatar welcome" role="img" aria-label="Nox présente la stratégie"></span><div><p class="eyebrow">SÉANCE COMPLÈTE · JE COMPRENDS</p><h2><span class="code">${s.code}</span> ${escape(s.title)}</h2><p>${escape(s.objective)}</p>${s.per?`<p>${escape(s.per)}</p>`:''}</div></header><div class="lesson-grid"><section><h3>1 · ${escape(s.method1)}</h3><p>${escape(s.example1)}</p></section><section><h3>2 · ${escape(s.method2)}</h3><p>${escape(s.example2)}</p></section></div><section class="lesson-manipulation"><h3>Je manipule ou je dessine</h3><p>${escape(s.manipulation)}</p></section>${example ? `<section class="lesson-visual"><h3>Je regarde un autre exemple</h3>${example.figure||E.diagram(example)}<p>${escape(example.prompt)} → ${escape(E.answerText(example))}</p><ul>${E.strategy(example).steps.map(step=>`<li>${escape(step)}</li>`).join('')}</ul></section>` : ''}<div class="lesson-plan"><strong>Ensuite :</strong><span>6 calculs qui progressent</span><span>3 validations sans aide</span></div></article><div class="workspace-toolbar"><button type="button" class="primary" id="start-course">${session.sequenceIndex===0?'Commencer la séance':'Commencer cette séquence'} →</button></div>`;
+ $('#workspace').innerHTML=`<div class="workspace-toolbar"><button type="button" class="secondary" id="back-setup">← Modifier ma sélection</button><button type="button" class="secondary" id="print-lesson">Imprimer la théorie</button><span>Séquence ${session.sequenceIndex+1} sur ${session.codes.length}</span></div><div class="lesson-sequences" aria-label="Séquences choisies">${sequenceLabels}</div><article id="lesson-card" class="lesson-card"><header class="lesson-heading"><span class="avatar welcome" role="img" aria-label="Nox présente la stratégie"></span><div><p class="eyebrow">SÉANCE COMPLÈTE · JE COMPRENDS</p><h2><span class="code">${s.code}</span> ${escape(s.title)}</h2><p>${escape(s.objective)}</p>${s.per?`<p>${escape(s.per)}</p>`:''}</div></header>${window.MentalTheory.render(s)}<div class="lesson-plan"><strong>Ensuite :</strong><span>6 calculs qui progressent</span><span>3 validations sans aide</span></div></article><div class="workspace-toolbar"><button type="button" class="primary" id="start-course">${session.sequenceIndex===0?'Commencer la séance':'Commencer cette séquence'} →</button></div>`;
  $('#back-setup').onclick=returnSetup;$('#print-lesson').onclick=()=>print('lesson');$('#start-course').onclick=()=>{document.body.removeAttribute('data-print-kind');renderQuestion();};$('#workspace').scrollIntoView({block:'start'});
 }
 function renderQuestion(){

@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=process.argv[2]?path.resolve(process.argv[2]):path.resolve(__dirname,'../static/cours/maths/calcul-mental/atelier');
-const ctx=vm.createContext({MentalRefonte:{register(){},filter(_skill,pool){return pool;}},MentalAlgebra:{register(){}}});for(const file of ['catalogue','applied','extensions','problems','engine','extension-pages'])vm.runInContext(fs.readFileSync(path.join(root,'assets',file+'.js'),'utf8'),ctx);const E=ctx.MentalEngine;
+const ctx=vm.createContext({MentalRefonte:{register(){},filter(_skill,pool){return pool;}},MentalAlgebra:{register(){}}});for(const file of ['catalogue','applied','extensions','problems','engine','theory','extension-pages'])vm.runInContext(fs.readFileSync(path.join(root,'assets',file+'.js'),'utf8'),ctx);const E=ctx.MentalEngine;
 const legacy=E.catalog.skills.filter(s=>!s.extension), extensions=E.catalog.skills.filter(s=>s.extension);
 let cases=0;assert.equal(legacy.length,52);assert.equal(extensions.length,43);assert.equal(new Set(E.catalog.skills.map(s=>s.code)).size,E.catalog.skills.length);
 for(const s of legacy){assert(s.method1&&s.method2&&s.manipulation);for(const level of [1,2,3]){
@@ -281,7 +281,7 @@ for(const s of legacy){
 }
 
 assert.equal(E.generate(E.catalog.skills.map(s=>s.code),1,E.catalog.skills.length).length,E.catalog.skills.length);
-for(const file of ['catalogue','applied','extensions','problems','engine','extension-pages','tracking','app']){
+for(const file of ['catalogue','applied','extensions','problems','engine','theory','extension-pages','tracking','app']){
  assert.match(index,new RegExp(`<script defer src="assets/${file}\\.js(?:\\?[^"<>]+)?"></script>`));
 }
 assert(index.includes('value="assessment"'));
