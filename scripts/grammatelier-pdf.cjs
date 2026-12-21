@@ -2,7 +2,7 @@
 // Export hors ligne. L'élève et l'enseignant partagent le même tirage.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {jsPDF}=require('jspdf');
-const dir=process.argv[2],codes=process.argv.slice(3);
+const dir=process.argv[2],theoryOnly=process.argv.includes('--theories'),codes=process.argv.slice(3).filter(c=>c!=='--theories');
 if(!dir)throw Error('Indique un dossier de sortie.');
 const ctx={};
 for(const file of ['catalogue','questions','engine']){
@@ -17,7 +17,7 @@ const colors={[green]:'#f0f6ed',[blue]:'#edf5fb',[red]:'#fff1ef',[ink]:'#f5f7f6'
 const clean=t=>String(t).replaceAll('→',' — ').replaceAll('…','...');
 function exportBook(key){
   const doc=new jsPDF({unit:'mm',format:'a4',compress:true});
-  doc.setProperties({title:key?'Gramm’Atelier - Corrigé':'Gramm’Atelier - Dossier'});
+  doc.setProperties({title:key?'Gramm’Atelier - Corrigé':theoryOnly?'Gramm’Atelier - Méthodes expliquées':'Gramm’Atelier - Dossier'});
   let page=0;
   function write(text,x,y,width,size=12,bold=false,color=ink,limit=277){
     doc.setFont('helvetica',bold?'bold':'normal').setFontSize(size).setTextColor(color);
@@ -44,12 +44,12 @@ function exportBook(key){
   }
   const toc=Math.ceil(pages.length/22);
   for(let i=0;i<toc;i++){
-    start(ink,'1H–8H','Sommaire');
-    write(key?'Corrigé enseignant':'Mon dossier de grammaire',20,43,173,22,true,blue);
+    start(ink,skills.some(s=>s.extra)?'1H–8H +':'1H–8H','Sommaire');
+    write(key?'Corrigé enseignant':theoryOnly?'Mes méthodes de grammaire':'Mon dossier de grammaire',20,43,173,22,true,blue);
     write(key?'Les numéros suivent le dossier élève du même tirage.':'Prénom _________________________     Date ________________',20,56,174,12);
-    write(key?'Un point par réponse complète.':'Je comprends      /      Je m’entraîne      /      Je montre ce que je sais',20,68,174,11,true,green);
+    write(key?'Un point par réponse complète.':theoryOnly?skills.length+' méthodes expliquées  /  '+(skills.length*2)+' exemples illustrés':'Je comprends      /      Je m’entraîne      /      Je montre ce que je sais',20,68,174,11,true,green);
     pages.slice(i*22,(i+1)*22).forEach(({s},j)=>{
-      const y=81+j*9, target=toc+1+(i*22+j)*(key?1:3);
+      const y=81+j*9, target=toc+1+(i*22+j)*(key||theoryOnly?1:3);
       write(s.code,20,y,18,10,true,green);
       write(s.title,38,y,140,10.8,false,ink,y);
       write(target,182,y,12,10,true,blue);
@@ -74,25 +74,47 @@ function exportBook(key){
       continue;
     }
     start(green,s.code,'Je comprends');
-    write(s.title,20,43,170,19,true,green,54);
-    write(s.objective,20,65,170,13,false,ink,79);
-    [1,2].forEach((k,i)=>{
-      const y=86+45*i;
-      box(20,y,170,40,green);
-      const end=write(k+'.  '+s['method'+k],25,y+9,160,12.5,true,green,y+19);
-      write(s['example'+k],25,end+10,160,12.5,false,ink,y+37);
-    });
-    const pieces=s.parts.split(';'),w=170/pieces.length;
-    pieces.forEach((piece,i)=>{
-      const [name,value]=piece.split('|'),x=20+w*i;
-      box(x,180,w-1,29,green);
-      write(name,x+4,188,w-7,9,true,green,193);
-      write(value,x+4,201,w-7,11.5,true,ink,207);
-    });
-    for(let i=1;i<pieces.length;i++)doc.setFillColor(white).setDrawColor(green).circle(19.5+i*w,194,2.6,'FD');
-    write('Mon astuce',20,224,170,14,true,green);
-    write(s.manipulation,20,234,170,12.5,false,ink,254);
-    write('Repère    '+s.grades+'      /      Prérequis    '+s.prerequisite,20,270,170,10,true,gray);
+    let y=40;
+    y=write(s.title,20,y,170,17,true,green,56)+7;
+    const l=s.lesson;
+    y=write(l.title,20,y,170,12.5,true,green,68)+5.5;
+    y=write(l.explanation,20,y,170,12,false,ink,110)+6;
+    for(const [i,step] of l.steps.entries()){
+      write((i+1)+'.',20,y,9,11,true,green);
+      y=write(step,27,y,163,12,false,ink,150)+5.5;
+    }
+    for(const [i,e] of l.examples.entries()){
+      y+=3;
+      y=write('Exemple '+(i+1)+' · '+e.question,20,y,170,12,true,blue,242)+4;
+      for(const row of e.visual.split('~')){
+        const cards=row.split(';').map(x=>x.split('|'));
+        const w=170/cards.length;
+        const sizes=cards.map(([label,value])=>{
+          doc.setFont('helvetica','bold').setFontSize(9);
+          const labels=doc.splitTextToSize(clean(label),w-5).length;
+          doc.setFontSize(10.5);
+          const values=doc.splitTextToSize(clean(value),w-5).length;
+          return {labels,values};
+        });
+        const height=Math.max(...sizes.map(({labels,values})=>3+labels*4.1+values*4.8));
+        cards.forEach(([label,value],j)=>{
+          const x=20+j*w;
+          const color=/sujet/i.test(label)?blue:/verbe/i.test(label)?'#9A532D':/CVD|CVI|Attribut|CP/.test(label)?'#765B91':green;
+          const bg=color===blue?'#edf5fb':color==='#9A532D'?'#fff5e9':color==='#765B91'?'#f5f0fa':white;
+          box(x,y,w-.8,height,color,bg);
+          const last=write(label,x+2.5,y+3.8,w-5,9,true,color,y+height-1);
+          write(value,x+2.5,last+4.6,w-5,10.5,true,ink,y+height-1);
+        });
+        y+=height+1.5;
+      }
+      y+=3.8;
+      y=write('J’applique : '+e.analysis,20,y,170,12,false,ink,260)+5.5;
+      y=write('Je vérifie : '+e.check,20,y,170,11.7,false,green,266)+5;
+    }
+    y+=2;
+    y=write('À toi · '+l.practice,20,y,170,12,true,blue,270)+5;
+    write(s.grades+'  /  Prérequis : '+s.prerequisite,20,y,170,9,true,gray,274);
+    if(theoryOnly)continue;
     for(const [i,qs] of [practice,validation].entries()){
       const color=i?red:blue,q=qs[0];
       start(color,s.code,i?'Je montre ce que je sais':'Je m’entraîne');
@@ -121,6 +143,6 @@ function exportBook(key){
   }
   return Buffer.from(doc.output('arraybuffer'));
 }
-const student=exportBook(false),teacher=exportBook(true);
 fs.mkdirSync(dir,{recursive:true});
-for(const [name,pdf] of [['Eleve',student],['Corrige',teacher]])fs.writeFileSync(path.join(dir,'GrammAtelier_'+name+'.pdf'),pdf);
+const files=theoryOnly?[['Methodes_Expliquees',exportBook(false)]]:[['Eleve',exportBook(false)],['Corrige',exportBook(true)]];
+for(const [name,pdf] of files)fs.writeFileSync(path.join(dir,'GrammAtelier_'+name+'.pdf'),pdf);

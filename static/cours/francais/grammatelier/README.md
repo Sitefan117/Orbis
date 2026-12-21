@@ -24,9 +24,9 @@ Application statique HTML/CSS/JavaScript natif, sans compilation JavaScript prop
 | --- | --- |
 | `index.html` | Sélection et interface des quatre modes. |
 | `aide-memoire.html` | Structure de l’aide-mémoire et constructeur de dossier. |
-| `catalogue.js` | `GrammarCatalogue` : chapitres, codes stables, années indicatives, prérequis, objectifs, méthodes, exemples, manipulations et éléments des schémas. |
+| `catalogue.js` | `GrammarCatalogue` : chapitres, codes stables, années indicatives, prérequis, objectifs, méthodes, exemples, manipulations, et les 44 leçons détaillées (teach) avec schémas. |
 | `questions.js` | `GrammarBanks` : énoncés, réponses et paramètres de chaque banque. |
-| `engine.js` | `GrammarEngine` : tirage, découpage par difficulté, correction, synthèse, schémas et illustrations SVG. |
+| `engine.js` | `GrammarEngine` : tirage, découpage par difficulté, correction, synthèse, schémas de mots annotés et théorie commune. |
 | `app.js` | Sélection, séance en ligne, aides, correction, chronométrage, aperçu de fiche et bilan. |
 | `memory.js` | Génération de l’aide-mémoire, sélection du dossier, corrigé et impression. |
 | `results.js` | `GrammarResults` : enregistrement local des bilans et synchronisation distante. |
@@ -41,13 +41,13 @@ L’entrée du catalogue Orbis se trouve dans `src/lib/orbis/catalog/courses.ts`
 
 ## Ajouter ou modifier une compétence
 
-1. Dans `catalogue.js`, ajouter une entrée via `skill(...)` dans un ordre où les prérequis existent déjà. Garder les codes `G...` stables : ils servent aux liens, aux sélections et aux résultats. Définir objectif, méthodes, exemples, manipulation et `parts` (segments `étiquette|contenu` séparés par `;`). Marquer `extra` si la compétence ne fait pas partie de la sélection 1H–8H.
+1. Dans `catalogue.js`, ajouter une entrée via `skill(...)` dans un ordre où les prérequis existent déjà. Garder les codes `G...` stables : ils servent aux liens, aux sélections et aux résultats. Définir objectif, méthodes, exemples, manipulation et `visual` pour les aides. Ajouter aussi un appel `teach(code, titre, explication, étapes, exemple1, exemple2, pratique)` ; les étapes sont séparées par `|` et chaque exemple comprend question, analyse, vérification et schéma (segments `étiquette|contenu` séparés par `;`, rangées séparées par `~`). Marquer `extra` si la compétence ne fait pas partie de la sélection 1H–8H.
 2. Dans `questions.js`, ajouter `banks.G...` avec `task`, éventuellement `kind`, `labels`, `choices`, et `items` sous forme de paires `[énoncé, réponse]`. Prévoir **au moins 20 énoncés distincts**, ordonnés du plus accessible au plus complexe : le moteur découpe le tableau en trois tiers avant de mélanger chaque tiers. Vérifier la qualité grammaticale, le sens des phrases et l’absence d’ambiguïté ; les tests automatiques ne remplacent pas cette relecture.
 3. Les réponses à plusieurs champs sont séparées par `|`. Pour les questions à choix, chaque réponse doit correspondre exactement à une option. Les types `oral`, `locate` et `verb` ont des traitements spécifiques dans l’interface et l’impression : les examiner avant d’en créer ou modifier. La ponctuation de G103 est évaluée avec une règle particulière. `engine.js` normalise certaines variantes et abréviations ; étendre avec prudence pour ne pas accepter une réponse fausse.
 4. Vérifier l’aperçu **et** le corrigé, en ligne et sur papier. Une banque doit convenir au mode imprimé comme au mode interactif. Une consigne de repérage demande une action adaptée au support. Vérifier les illustrations, aides et libellés pour qu’ils ne révèlent pas la réponse avant validation.
 5. Exécuter les tests ci-dessous et contrôler les prérequis, le catalogue, l’accessibilité et les liens. Un ajout ne suffit pas à établir son alignement PER/MER : documenter les sources et faire relire les choix didactiques.
 
-`engine.js` fournit notamment `generate(...)`, `dossier(...)`, `completeSession(...)` et `grade(...)`. Un dossier contient par défaut 12 questions d’entraînement et 6 de validation par compétence, tirées sans chevauchement. La séance complète utilise 6 questions d’entraînement et 6 de validation. Les illustrations SVG sont produites par `illustration()` pour certaines compétences ; les schémas utilisent les données `parts` du catalogue.
+`engine.js` fournit notamment `generate(...)`, `dossier(...)`, `completeSession(...)` et `grade(...)`. Un dossier contient par défaut 12 questions d’entraînement et 6 de validation par compétence, tirées sans chevauchement. La séance complète utilise 6 questions d’entraînement et 6 de validation. Les 44 leçons possèdent une explication conceptuelle, trois étapes, deux exemples distincts résolus et vérifiés, chacun illustré par des groupes annotés, ainsi qu’une application autonome. `theory()` est le rendu commun à la séance et à l’aide-mémoire. `illustration()` produit aussi le schéma d’aide historique. Les 88 schémas des exemples sont créés à partir des rangées `lesson.examples[].visual` ; le PDF hors ligne reprend les mêmes données. Les mots restent sélectionnables et les étiquettes visibles en noir et blanc.
 
 ## Résultats et confidentialité
 
@@ -78,3 +78,14 @@ Avant une mise à disposition, contrôler manuellement : sélection de plusieurs
 Version publiée comme essai. La génération du dossier complet a été observée avec 42 compétences ; le compteur annonce 126 pages élève et 42 pages de corrigé, ce qui reste à vérifier dans le PDF réel, notamment pour les débordements. Un événement de diagnostic envoyé manuellement a été vu dans l’espace enseignant avec réponses et temps : cela ne démontre pas encore qu’une séance de la version publiée remonte automatiquement de bout en bout. Effectuer ce test avant usage en classe et noter son résultat.
 
 Les objectifs PER, l’ordre, les prérequis, les astuces et les exemples exigent une validation pédagogique continue, particulièrement en l’absence des MER complets. La présence d’un schéma ou d’une aide ne garantit pas son efficacité pour tous les élèves. Pour les futures recherches, conserver les références et distinguer résultats scientifiques, choix de conception et hypothèses ; signaler les contradictions. Réviser les données sans supprimer ni réattribuer les codes historiques, sauf migration explicite des liens et bilans.
+
+## Choix didactiques de la refonte des théories
+
+- [PER L1 16, CIIP](https://per.ciip.ch/api/files/271) et [PER L1 26, CIIP](https://bdper.plandetudes.ch/uploads/per_pdf/Langues/Francais/PER_print_L1_26.pdf) : privilégier les unités de sens et les manipulations syntaxiques, distinguer classe et fonction ; les tests sont des indices à croiser, non des règles mécaniques universelles.
+- [Fisher et Nadeau (2014)](https://doi.org/10.3406/airdf.2014.2010) : intérêt des démarches réflexives avec métalangage et manipulations pour l’orthographe grammaticale. Application : justifier les accords plutôt que deviner à l’oreille.
+- [Graham et Perin (2007)](https://doi.org/10.1037/0022-0663.99.3.445), méta-analyse : les stratégies d’écriture et la combinaison de phrases montrent des bénéfices, contrairement à l’enseignement grammatical isolé tel qu’évalué dans les études incluses. Application : manipuler et reconstruire des phrases porteuses de sens, conserver la tâche de transfert écrit.
+- [Myhill, Jones, Lines et Watson (2012)](https://doi.org/10.1080/02671522.2011.637640), essai randomisé en anglais : effet positif de la grammaire contextualisée dans l’écriture, plus marqué chez les scripteurs déjà à l’aise. Application prudente : expliciter et illustrer, sans présumer d’un transfert automatique chez les élèves en difficulté.
+
+Ces sources justifient des orientations, pas l’efficacité démontrée des fiches Orbis. Les exemples sont originaux ; les illustrations sont des schémas textuels, pas des images décoratives. Tester la compréhension sans adulte avec des élèves et la réutilisation en production écrite.
+
+Pour exporter uniquement les théories en PDF, lancer `node scripts/grammatelier-pdf.cjs /chemin/de/sortie --theories` (42 compétences par défaut ; préciser les codes pour inclure G604 et G606). Sans l’option, le script produit le dossier et son corrigé comme auparavant.

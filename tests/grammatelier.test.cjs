@@ -40,11 +40,14 @@ test('repérage autonome, ponctuation et analyse double',()=>{
   assert(!E.grade(double,[double.answer.split('|')[0]]).correct);
 });
 test('les schémas illustrés portent une description lisible',()=>{
-  for(const code of ['G101','G201','G202','G302','G501','G502','G508','G510','G605']){
+  for(const {code} of E.catalog.skills){
     const figure=E.illustration(E.byCode.get(code));
-    assert.match(figure,/<svg/);
-    assert.match(figure,/aria-label=/);
+    assert.match(figure,/<figure/);
+    assert.match(figure,/class="model-card"/);
     assert.match(figure,/<figcaption>/);
+    assert.match(E.theory(E.byCode.get(code)),/À toi/);
+    assert.equal((figure.match(/data-row=/g)||[]).length,code==='G304'?1:E.byCode.get(code).visual.split('~').length);
+    if(code==='G304')assert.equal((figure.match(/class="model-group"/g)||[]).length,2);
     assert(!figure.includes('undefined'));
   }
 });
@@ -83,4 +86,29 @@ test('sélection et impression du dossier complet sans le navigateur',()=>{
   get('none').onclick();
   get('print-course').onclick();
   assert.match(get('course-error').textContent,/Coche/);
+});
+
+test('44 méthodes complètes, 88 exemples commentés et illustrés',()=>{
+  const examples=new Set();
+  for(const s of E.catalog.skills){
+    const l=s.lesson,h=E.theory(s);
+    assert(l.title.length>8&&l.explanation.length>90,s.code);
+    assert.equal(l.steps.length,3,s.code);
+    assert(l.steps.every(step=>step.length>15),s.code);
+    assert.equal(l.examples.length,2,s.code);
+    assert.notEqual(l.examples[0].question,l.examples[1].question,s.code);
+    assert(l.practice.length>12,s.code);
+    assert.equal((h.match(/class="worked-example"/g)||[]).length,2,s.code);
+    assert.equal((h.match(/<figure/g)||[]).length,2,s.code);
+    assert.equal((h.match(/Je vérifie/g)||[]).length,2,s.code);
+    assert.equal((h.match(/<li>/g)||[]).length,3,s.code);
+    assert(!h.includes('undefined'),s.code);
+    for(const ex of l.examples){
+      assert(ex.analysis.length>15&&ex.check.length>15,s.code);
+      assert(ex.visual.split('~').every(row=>row.split(';').every(piece=>piece.split('|').length===2&&piece.split('|').every(Boolean))),s.code);
+      assert(!examples.has(s.code+ex.question),s.code);
+      examples.add(s.code+ex.question);
+    }
+  }
+  assert.equal(examples.size,88);
 });
