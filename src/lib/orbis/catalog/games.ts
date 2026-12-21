@@ -54,7 +54,9 @@ export interface World extends CatalogDates {
 // Les pages d’accueil s’appuient sur ces fiches pour afficher les tuiles et leurs routes.
 export const worlds: World[] = [
   {
-    id: 'dactylographie', title: 'Académie de dactylographie',
+    id: 'dactylographie',
+    image: 'dactylographie.jpg',
+    title: 'Académie de dactylographie',
     subtitle: 'Apprends à taper sur le clavier suisse romand.',
     route: '/dactylographie', emoji: '⌨️', color: 'blue',
     subject: 'ÉDUCATION NUMÉRIQUE', status: 'prototype'
@@ -156,6 +158,7 @@ export const worlds: World[] = [
   },
   {
     id: 'mesurovia',
+    image: 'mesurovia.jpg',
     releaseDate: '2026-07-22',
     updatedDate: '2026-11-23',
     title: 'Mesurovia',
@@ -233,6 +236,7 @@ export const worlds: World[] = [
   },
   {
     id: 'deutsch_werkstatt',
+    image: 'deutsch-werkstatt.jpg',
     title: 'Deutsch Werkstatt',
     subtitle: 'Vokabeln üben, wiederholen und sicher anwenden.',
     route: '/deutsch-werkstatt',
@@ -243,6 +247,7 @@ export const worlds: World[] = [
   },
   {
     id: 'shift',
+    image: 'shift.jpg',
     releaseDate: '2026-09-17',
     updatedDate: '2026-11-23',
     title: 'Shift',

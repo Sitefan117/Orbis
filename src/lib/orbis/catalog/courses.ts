@@ -28,6 +28,7 @@ export interface CourseEntry extends CatalogDates {
 export const courses: CourseEntry[] = [
   {
     id: 'grammatelier',
+    image: 'grammatelier.jpg',
     releaseDate: '2026-12-16',
     grades: { from: 7, to: 9 },
     title: 'Gramm’Atelier',
