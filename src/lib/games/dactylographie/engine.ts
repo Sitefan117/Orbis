@@ -6,8 +6,32 @@ export type Result = {
   lesson: number; mode: Mode; accuracy: number; speed: number; seconds: number;
   attempts: number; errors: number; assisted: boolean;
 };
-export type Progress = { completed: number[]; history: Result[]; stats: Stats; visits: number };
+export type Milestone = { achieved: boolean; practiceDates: string[] };
+export type Progress = { completed: number[]; history: Result[]; stats: Stats; visits: number; milestones?: Record<number, Milestone>; practiced?: number[] };
 export const fresh = (): Progress => ({ completed: [], history: [], stats: {}, visits: 0 });
+
+// Repères de travail provisoires, en caractères corrects par minute.
+export function speedGoal(id: number) {
+  const zone = lessons[id-1]?.zone ?? 1;
+  return [30,40,50,60,70,70,70,70,60,90,100,100][zone-1] ?? 30;
+}
+export function lessonStatus(progress: Progress, id: number) {
+  const milestone = progress.milestones?.[id];
+  if (milestone?.practiceDates.length && milestone.practiceDates.length >= 2) return {level:'solid', label:'Maîtrisé', symbol:'🔥'};
+  if (milestone?.achieved) return {level:'achieved', label:'Objectif atteint', symbol:'✓'};
+  if (progress.completed.includes(id)) return {level:'legacy', label:'Réussi auparavant', symbol:'✓'};
+  if (progress.practiced?.includes(id) || progress.history.some(r => r.lesson === id && r.mode === 'cours')) return {level:'learning', label:'En entraînement', symbol:'◐'};
+  return {level:'new', label:'À découvrir', symbol:'○'};
+}
+export function recordMilestone(progress: Progress, result: Result, date: string) {
+  const precision = result.accuracy >= 90;
+  const speed = result.lesson > 60 || result.speed >= speedGoal(result.lesson);
+  const valid = precision && speed && !result.assisted && (result.lesson > 60 || result.attempts >= 30);
+  if (!valid) return progress;
+  const current = progress.milestones?.[result.lesson] ?? { achieved:false, practiceDates:[] };
+  const dates = current.practiceDates.includes(date) ? current.practiceDates : [...current.practiceDates, date];
+  return {...progress, milestones:{...progress.milestones, [result.lesson]:{achieved:true, practiceDates:dates.slice(-2)}}};
+}
 
 const forms = [
   ['fj jj ff jf jfj ffj fjj jf', 'jf ff jj fj fjf jjf jff fj', 'ff jf jj fj jff fjj jfj ff'],
@@ -51,7 +75,8 @@ export function series(id: number, mode: Mode, progress: Progress) {
 
   const practice = () => {
     let line = pick(lesson.samples, 3);
-    while (line.length < 18 || [...lesson.focus].some(k => line.split(k).length < 3)) {
+    let additions = 0;
+    while ((line.length < 18 || [...lesson.focus].some(k => line.split(k).length < 3)) && additions++ < 12) {
       const needed = [...lesson.focus].find(k => line.split(k).length < 3);
       const options = lesson.samples.filter(s => !needed || s.includes(needed));
       if (!options.length) break;
@@ -59,7 +84,8 @@ export function series(id: number, mode: Mode, progress: Progress) {
     }
     return line;
   };
-  return [pick(review.length ? review : lesson.samples,2), lesson.samples[0], practice(), practice()];
+  return [pick(review.length ? review : lesson.samples,2), lesson.samples[0],
+    ...Array.from({length:8}, practice)];
 }
 
 export function target(progress: Progress, id: number, mode: Mode) {

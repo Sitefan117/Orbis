@@ -18,7 +18,9 @@
 
 La progression principale utilise les identifiants stables des leçons. `Progress` conserve `completed`, l’historique récent, les statistiques par touche et le nombre de visites. `series()` prépare les lignes selon la leçon et le mode ; `priority()` peut reproposer une touche fragile après plusieurs séances ; `target()` calcule une cible de vitesse à partir des meilleurs résultats récents.
 
-La réussite d’une leçon de cours requiert au moins 30 frappes, une précision d’au moins 90 % et aucune aide durant les séries évaluées. Les défis chronométrés et les bilans ont des résultats distincts. Éviter de changer ces seuils ou de réutiliser un identifiant sans vérifier l’effet sur les sauvegardes.
+Une leçon principale comporte dix séries : deux de découverte ou réactivation, quatre guidées et quatre autonomes évaluées. Les statistiques des six premières sont remises à zéro avant le bilan. Un objectif atteint exige au moins 30 frappes, 90 % de précision, aucune indication durant les séries autonomes et la vitesse définie par `speedGoal()` selon la zone (30 à 100 caractères corrects/minute). Ces seuils sont des repères provisoires à ajuster en classe. Deux réussites à des dates locales distinctes donnent le statut « Maîtrisé ». Les ateliers 61 à 72 répètent leurs gestes trois fois, visent 90 % de justesse et ne comportent pas de seuil de vitesse. La zone de texte libre après les ateliers de navigation est une pratique non évaluée. Les défis et bilans ont leurs résultats distincts.
+
+Les champs facultatifs `milestones` et `practiced` complètent le format de progression existant : les anciennes sauvegardes restent lisibles. Les anciennes réussites sont signalées « Réussi auparavant » sans attribuer les nouveaux critères. Les nouvelles dates sont enregistrées dans la progression ; elles sont synchronisées avec celle-ci lorsque la synchronisation est disponible.
 
 ## Sauvegardes Supabase et tableau enseignant
 

@@ -8,7 +8,7 @@
   import { recordCourseActivity } from '$lib/orbis/tracking/client';
   import { lessons } from '$lib/games/dactylographie/lessons';
   import PratiqueClavier from '$lib/games/dactylographie/PratiqueClavier.svelte';
-  import { finger, fresh, series, target, priority, type Mode, type Stats,
+  import { finger, fresh, series, target, priority, speedGoal, lessonStatus, recordMilestone, type Mode, type Stats,
     type Progress, type Result } from '$lib/games/dactylographie/engine';
 
   let progress = fresh(), student = '', account = '', status = '';
@@ -31,7 +31,7 @@
   let begin: HTMLButtonElement;
   const paths = ['fj','f j','ff jj','jff fjj','df jk','ds kl','as lé','fg jh','ded kik','frf juj','ftf jzj','lol','épé','aqa sws','éèé éàé','éèà','jnj jmj','fvf fbf','dcd','sxs','aya','aya jzj','cvbn','le train'];
   $: example = lines[1] ?? '';
-  $: gesture = paths[id-1] ?? lesson.focus;
+  $: gesture = paths[id-1] ?? lesson?.focus ?? '';
   $: sequence = gesture + example;
   $: active = intro ? sequence[demo] : next;
   function moveDemo() {
@@ -53,41 +53,44 @@
   let input: HTMLInputElement;
   let recommended = 1, prior: Result | undefined;
   const zones = ['Les repères', 'La rangée centrale', 'Vers le haut', 'Vers le bas', 'Les enchaînements', 'Les accents', 'Les majuscules', 'La ponctuation', 'Les chiffres et symboles', 'La vitesse', 'L’endurance', 'Les situations réelles'];
-  let carouselZone = 0, carouselIndex = 0, carouselDirection = 1, carouselHover = false, hoverSide = 0, lastCarouselMove = 0;
-  $: carouselLessons = lessons.filter((l) => l.zone === carouselZone + 1);
-  $: carouselLesson = carouselLessons[carouselIndex % Math.max(1, carouselLessons.length)];
-  function rotateCarousel(direction:number) {
-    carouselDirection = direction;
-    carouselIndex = (carouselIndex + direction + carouselLessons.length) % carouselLessons.length;
+  const specialCards = [
+    ['Découvrir le pavé numérique','Repérer 4, 5 et 6','456','4 5 6 5'],
+    ['La rangée supérieure du pavé','Monter vers 7, 8 et 9','789','7 8 9 5'],
+    ['La rangée inférieure du pavé','Descendre vers 1, 2, 3 et 0','123','1 2 3 0'],
+    ['Calculer avec le pavé','Utiliser les touches des opérations','+−','4 + 5'],
+    ['Se déplacer dans un texte','Déplacer le curseur avec les flèches','←→','← → ↑ ↓'],
+    ['Début et fin de ligne','Rejoindre le début ou la fin','↤↦','Début  Fin'],
+    ['Effacer et corriger','Utiliser Retour arrière et Suppr','⌫⌦','Retour  Suppr'],
+    ['Sélectionner au clavier','Associer Maj et les flèches','⇧←','Maj + ←'],
+    ['Tout sélectionner','Sélectionner le contenu avec Ctrl + A','A','Ctrl + A'],
+    ['Copier et coller','Copier puis coller une sélection','CV','Ctrl + C  Ctrl + V'],
+    ['Couper et coller','Déplacer une sélection','XV','Ctrl + X  Ctrl + V'],
+    ['Annuler et enregistrer','Utiliser Ctrl + Z et Ctrl + S','ZS','Ctrl + Z  Ctrl + S']
+  ].map(([title,hint,focus,sample], index) => ({id:61+index,zone:13+Math.floor(index/4),title,hint,focus,samples:[sample]}));
+  const allLessons = [...lessons, ...specialCards];
+  const allZones = [...zones, 'Le pavé numérique', 'Navigation et correction', 'Raccourcis Windows'];
+  function openLesson(number:number) {
+    if (number > 60) { id = number; screen = 'special'; }
+    else launch(number);
   }
-  function carouselPointer(event:MouseEvent) {
-    if (!carouselHover) return;
-    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    const direction = event.clientX < rect.left + rect.width / 2 ? -1 : 1;
-    const now = performance.now();
-    if (direction !== hoverSide && now - lastCarouselMove > 500) {
-      hoverSide = direction;
-      lastCarouselMove = now;
-      rotateCarousel(direction);
-    }
+  const stages = ['Réactivation','Découverte','Entraînement guidé 1 / 4','Entraînement guidé 2 / 4','Entraînement guidé 3 / 4','Entraînement guidé 4 / 4','Entraînement autonome 1 / 4','Entraînement autonome 2 / 4','Entraînement autonome 3 / 4','Entraînement autonome 4 / 4'];
+  function today() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   }
-  const stages = ['Réactivation','Démonstration','Première série','Deuxième série'];
   $: lesson = lessons[id-1];
   $: line = lines[step] ?? '';
   $: next = line[typed.length] ?? '';
   $: correct = [...typed].filter((ch,i) => ch === line[i]).length;
   $: speed = elapsed > 0 ? Math.round((retained+correct)*60000/elapsed) : 0;
-  $: accuracy = attempts ? (attempts-errors)*100/attempts : 100;
+  $: accuracy = attempts ? Math.max(0,(attempts-errors)*100/attempts) : 100;
   $: weak = priority(progress.stats, lessons.slice(0,id).flatMap(l => l.samples));
-  $: open = lessons.slice(0,60).find(l => !progress.completed.includes(l.id))?.id ?? 60;
+  $: open = allLessons.find(l => !progress.completed.includes(l.id))?.id ?? 72;
 
   onMount(() => {
     student = getStudentName('');
     account = getRemoteSession()?.userId ?? '';
     const timer = window.setInterval(updateTime,100);
-    const carouselTimer = window.setInterval(() => {
-      if (screen === 'map' && !carouselHover && carouselLessons.length > 1) rotateCarousel(1);
-    }, 5200);
     async function restore() {
       if (student) {
         const loaded = await createGameProgressService<Progress>(student,'dactylographie').loadProgress();
@@ -100,7 +103,7 @@
     }
     void restore();
     reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    return () => { window.clearInterval(timer); window.clearInterval(carouselTimer); };
+    return () => { window.clearInterval(timer); };
   });
   let animation: ReturnType<typeof setTimeout>;
   $: {
@@ -165,8 +168,8 @@
     stopClock();
     step++;
     if (step === lines.length) { finish(); return; }
-    if (mode === 'cours' && step === 2) {
-      // Seules les deux séries autonomes servent au bilan.
+    if (mode === 'cours' && step === 6) {
+      // Seules les quatre séries autonomes servent au bilan.
       attempts = errors = retained = elapsed = previous = 0;
       stats = {};
       aid = false;
@@ -208,13 +211,12 @@
     if (next !== ch) {
       errors++; counter.errors++;
       wrongLetters = {...wrongLetters, [typed.length]: ch};
-      if (mode === 'cours') {
-        message = 'Réessaie avec ' + (next === ' ' ? 'la barre d’espace' : 'la touche ' + next.toUpperCase()) + '.';
-        return;
-      }
+      message = 'Erreur : tu as tapé ' + (ch === ' ' ? 'Espace' : ch.toUpperCase()) + ' · la suite continue.';
+    } else {
+      delete wrongLetters[typed.length];
+      wrongLetters = {...wrongLetters};
+      message = '';
     }
-    message = '';
-    if (next === ch) { delete wrongLetters[typed.length]; wrongLetters = {...wrongLetters}; }
     typed += ch;
     if (typed.length === line.length && (mode === 'cours' || mode === 'défi')) {
       correct = [...typed].filter((c,i) => c === line[i]).length;
@@ -225,11 +227,11 @@
     if (screen !== 'play') return;
     screen = 'done';
     start = 0;
-    const score = attempts ? (attempts-errors)*100/attempts : 0;
+    const score = attempts ? Math.max(0,(attempts-errors)*100/attempts) : 0;
     const seconds = Math.max(1,elapsed/1000);
     result = { mode,lesson:id,attempts,errors,accuracy:score,assisted,
       seconds:Math.round(seconds), speed:Math.round((retained+([...typed].filter((ch,i)=>ch===line[i]).length))*60/seconds) };
-    const pass = mode === 'cours' && score >= 90 && attempts >= 30 && !assisted;
+    const pass = mode === 'cours' && score >= 90 && attempts >= 30 && !assisted && result.speed >= speedGoal(id);
     if (pass && !progress.completed.includes(id)) progress.completed.push(id);
     if (mode === 'cours') {
       for (const [key,s] of Object.entries(stats)) {
@@ -239,16 +241,22 @@
     }
     recommended = (stats.f?.errors || stats.j?.errors || score < 85) ? 1 : score >= 95 ? 9 : 5;
     progress = {...progress,visits:progress.visits+1,history:[...progress.history,result].slice(-100)};
+    if (mode === 'cours') {
+      progress = {...progress, practiced:[...new Set([...(progress.practiced ?? []),id])]};
+      progress = recordMilestone(progress,result,today());
+    }
     if (canSave) void persist(result);
   }
   let finalText = '', finalMessage = '';
   function finishSpecial(event: CustomEvent<{number:number; errors:number; attempts:number}>) {
     const {number, errors, attempts} = event.detail;
-    if (!progress.completed.includes(number)) progress.completed.push(number);
+    if (attempts && (attempts-errors)/attempts >= .9 && !progress.completed.includes(number)) progress.completed.push(number);
     progress = {...progress, completed:[...progress.completed]};
     const outcome:Result = {lesson:number,mode:'cours',accuracy:attempts ? (attempts-errors)*100/attempts : 0,
       speed:0,seconds:0,attempts,errors,assisted:false};
     progress.history = [...progress.history,outcome].slice(-100);
+    progress.practiced = [...new Set([...(progress.practiced ?? []),number])];
+    progress = recordMilestone(progress,outcome,today());
     if (canSave) void persist(outcome);
   }
   function saveFinal() {
@@ -297,48 +305,37 @@
       <h1>Académie de dactylographie</h1>
       <p>Pose tes index sur les reliefs de F et J. Garde les épaules détendues.</p>
       <div class="actions">
-        <button class="primary" on:click={() => launch(open)}>Leçon {open} · {lessons[open-1].title} →</button>
+        <button class="primary" on:click={() => openLesson(open)}>Leçon {open} · {allLessons[open-1].title} →</button>
         <button on:click={() => launch(1,'repères')}>Me situer</button>
       </div>
     </section>
     <section class="course-browser">
-      <div class="course-heading"><div><small>TON PARCOURS · 12 ÉTAPES</small><h2>{String(carouselZone+1).padStart(2,'0')} / 12 · {zones[carouselZone]}</h2></div>
-        <div class="course-controls"><button aria-label="Étape précédente" on:click={() => {carouselZone=(carouselZone+zones.length-1)%zones.length;carouselIndex=0;}}>←</button><button aria-label="Étape suivante" on:click={() => {carouselZone=(carouselZone+1)%zones.length;carouselIndex=0;}}>→</button></div>
+      <div class="course-heading"><div><small>TON PARCOURS · 72 LEÇONS</small><h2>Choisis une étape</h2><p>Ouvre une étape pour découvrir ses leçons. Tu peux les commencer dans l’ordre que tu veux.</p></div></div>
+      <div class="course-groups">
+        {#each allZones as zone, zoneIndex}
+          {@const group = allLessons.filter(l => l.zone === zoneIndex + 1)}
+          <details class="course-group" open={zoneIndex === 0}>
+            <summary><span class="group-number">{String(zoneIndex+1).padStart(2,'0')}</span><span class="group-title"><strong>{zone}</strong><small>{group.length} leçons · {group.filter(l => progress.completed.includes(l.id)).length} réussies</small></span><span class="group-toggle" aria-hidden="true">+</span></summary>
+            <div class="lesson-grid">
+              {#each group as card}
+                <article class="lesson-feature">
+                  <div class="lesson-art" aria-hidden="true"><div class="art-grid"></div><div class="art-label">CLAVIER<br/><b>QWERTZ CH</b></div>
+                    <div class="art-keys">{#each [...card.focus.replace('\n','↵')].slice(0,5) as key,i}<span style={'--i:'+i}>{key.toUpperCase()}</span>{/each}</div>
+                    <div class="art-sample"><span class="sample-label">APERÇU</span><span class="sample-window"><span class="sample-text" style={'--chars:'+Math.max(1,[...card.samples[0]].slice(0,24).length)}>{[...card.samples[0].replaceAll('\n',' ')].slice(0,24).join('')}</span></span></div>
+                    <div class="art-caption">LEÇON {card.id}</div>
+                  </div>
+                  <div class="lesson-copy"><div class="lesson-meta"><span>LEÇON {String(card.id).padStart(2,'0')}</span><span class={'status status-'+lessonStatus(progress,card.id).level}>{lessonStatus(progress,card.id).symbol} {lessonStatus(progress,card.id).label}</span></div>
+                    <h3>{card.title}</h3><p>{card.hint}</p>
+                    <p class="card-goal">Objectif : 90 % de précision{card.id <= 60 ? ' · '+speedGoal(card.id)+' car./min' : ' · gestes justes'}</p>
+                    <button class="primary" on:click={() => openLesson(card.id)}>{progress.completed.includes(card.id) ? 'Recommencer' : 'Commencer'} <span aria-hidden="true">→</span></button>
+                    {#if card.id <= 60 && card.id % 4 === 0}<div class="card-extras"><button on:click={() => launch(card.id,'défi')}>Défi chrono</button>{#if lessons[card.id]?.zone !== card.zone}<button on:click={() => launch(card.id,'bilan')}>Bilan</button>{/if}</div>{/if}
+                  </div>
+                </article>
+              {/each}
+            </div>
+          </details>
+        {/each}
       </div>
-      <div class="lesson-carousel" class:turn-left={carouselDirection<0} class:turn-right={carouselDirection>0}
-        role="group" aria-label="Carrousel des leçons" on:mouseenter={() => {carouselHover=true;hoverSide=0;}} on:mouseleave={() => {carouselHover=false;hoverSide=0;}} on:mousemove={carouselPointer}>
-        <button class="peek prev" aria-label="Leçon précédente" on:click={() => rotateCarousel(-1)}><span>{carouselLessons[(carouselIndex+carouselLessons.length-1)%carouselLessons.length]?.title}</span></button>
-        {#key carouselZone+':'+carouselLesson?.id}<article class="lesson-feature" aria-live="polite">
-          <div class="lesson-art" aria-hidden="true"><div class="art-grid"></div><div class="art-label">QWERTZ<br/><b>CH</b></div>
-            <div class="art-keys">{#each [...(carouselLesson?.focus ?? 'fj')] as key,i}<span style={'--i:'+i}>{key.toUpperCase()}</span>{/each}</div>
-            <div class="art-caption">LEÇON {carouselLesson?.id}</div>
-          </div>
-          <div class="lesson-copy"><div class="lesson-meta"><span>ÉTAPE {carouselZone+1}</span><span>{carouselIndex+1} / {carouselLessons.length}</span></div>
-            <h3>{carouselLesson?.title}</h3><p>{carouselLesson?.hint}</p>
-            <button class="primary" on:click={() => launch(carouselLesson.id)}>{progress.completed.includes(carouselLesson.id) ? '✓ Réussi · Refaire' : 'Commencer la leçon'} →</button>
-          </div>
-        </article>{/key}
-        <button class="peek next" aria-label="Leçon suivante" on:click={() => rotateCarousel(1)}><span>{carouselLessons[(carouselIndex+1)%carouselLessons.length]?.title}</span></button>
-      </div>
-      <div class="carousel-footer"><button on:click={() => rotateCarousel(-1)}>← Précédente</button><div class="dots">{#each carouselLessons as l,i}<button class:chosen={i===carouselIndex} aria-label={'Leçon '+l.id} on:click={() => carouselIndex=i}></button>{/each}</div><button on:click={() => rotateCarousel(1)}>Suivante →</button></div>
-      <div class="zone-strip">{#each zones as zone,index}<button class:current={index===carouselZone} on:click={() => {carouselZone=index;carouselIndex=0;}} aria-label={'Étape '+(index+1)+': '+zone}>{index+1}</button>{/each}</div>
-      {#if carouselLesson?.id % 4 === 0}<div class="actions"><button on:click={() => launch(carouselLesson.id,'défi')}>Défi chrono · 30 s</button>{#if lessons[carouselLesson.id]?.zone !== carouselLesson.zone}<button on:click={() => launch(carouselLesson.id,'bilan')}>Bilan de zone</button>{/if}</div>{/if}
-    </section>
-    <section class="extension">
-      <small>LA SUITE DU PARCOURS</small>
-      <h2>Utiliser tout son clavier</h2>
-      <p>Explore le pavé numérique, navigue dans un texte et découvre les raccourcis utiles.</p>
-      {#each [[61,'Pavé numérique'],[65,'Navigation et correction'],[69,'Raccourcis Windows']] as group}
-        <h3>{group[1]}</h3>
-        <div class="list">
-          {#each Array.from({length:4},(_,i)=>Number(group[0])+i) as n}
-            <button class="row" on:click={() => {id=n;screen='special';}}>
-              <b>{n}</b><span>{['Découvrir le pavé','Rangée supérieure','Rangée inférieure','Opérations','Se déplacer','Début et fin','Effacer et corriger','Sélectionner','Tout sélectionner','Copier et coller','Couper et coller','Annuler et enregistrer'][n-61]}</span>
-              <strong>{progress.completed.includes(n) ? '✓ Réussi' : 'Commencer →'}</strong>
-            </button>
-          {/each}
-        </div>
-      {/each}
     </section>
     <section class="final-card">
       <small>MISSION FINALE</small>
@@ -372,11 +369,12 @@
       <span>Temps <b>{Math.floor(elapsed/1000)} s{mode==='défi' ? ' / 30' : ''}</b></span>
       <span>Vitesse <b>{elapsed<1500 ? '…' : speed} car./min</b></span>
       <span>Précision <b>{accuracy.toFixed(0)} %</b></span>
-      <span>Objectif <b>{goal ? goal+' car./min' : '90 %'}</b></span>
+      <span>Repère personnel <b>{goal ? goal+' car./min' : '—'}</b></span>
     </div>{/if}
     <section>
       {#if intro}<small>LEÇON {id} · AVANT DE TAPER</small>{:else}<small>{mode.toUpperCase()} · {step+1} / {lines.length} {mode === 'cours' ? '· '+stages[step] : ''}</small>{/if}
       <h1>{mode==='cours' ? lesson.title : mode==='repères' ? 'Prends tes repères' : mode==='défi' ? 'Garde le rythme' : 'Bilan de la zone '+lesson.zone}</h1>
+      {#if mode === 'cours'}<p class="lesson-goal">Objectif des séries autonomes : 90 % de précision et {speedGoal(id)} caractères corrects/minute. Deux réussites à des dates différentes permettent de maîtriser cette leçon.</p>{/if}
       {#if paused}
         <p>Pause. Replace tes mains sur le clavier.</p>
         <button class="primary" on:click={() => { paused=false; void focus(); }}>Reprendre</button>
@@ -475,7 +473,7 @@
           <button on:click={pause}>Pause</button>
           {#if mode==='cours'}
             <button on:click={() => {showBoard=!showBoard;void focus();}}>{showBoard?'Masquer le clavier':'Voir le clavier'}</button>
-            <button on:click={() => {aid=!aid;if(aid&&step>=2)assisted=true;void focus();}}>{aid?'Masquer les indications':'Afficher les indications'}</button>
+            <button on:click={() => {aid=!aid;if(aid&&step>=6)assisted=true;void focus();}}>{aid?'Masquer les indications':'Afficher les indications'}</button>
           {/if}
           {#if !next}<button class="primary" on:click={advance}>Valider la ligne</button>{/if}
           {/if}
@@ -494,7 +492,8 @@
       {#if mode==='repères'}
         <p>Point de départ conseillé · leçon {recommended}. Tu peux choisir librement ta leçon.</p>
       {:else if mode==='cours'}
-        <p>{assisted ? 'Reprends les deux dernières séries sans aide.' : result.accuracy < 90 ? 'Reprends la leçon en visant 90 % de précision.' : 'Leçon réussie. Tu peux continuer.'}</p>
+        <p>{lessonStatus(progress,id).symbol} {lessonStatus(progress,id).label} · Objectif : 90 % de précision et {speedGoal(id)} car./min, sans indications pendant les quatre séries autonomes.</p>
+        <p>{assisted ? 'Reprends les séries autonomes sans indications quand tu te sens prêt·e.' : result.accuracy < 90 ? 'Continue à ton rythme en visant 90 % de précision.' : result.speed < speedGoal(id) ? 'La précision est au rendez-vous. Continue à ton rythme pour gagner en vitesse.' : 'Objectif atteint pour cette séance. Reviens un autre jour pour consolider.'}</p>
         {#if weak}<p>À revoir · {weak===' ' ? 'espace' : weak.toUpperCase()} avec le {finger(weak)}.</p>{/if}
       {/if}
       <div class="actions">
@@ -516,35 +515,37 @@
   :global(body){background:#f3f6f7}
   main{--ink:#192b3b;--muted:#657888;--line:#dce4e9;--accent:#146b65;--soft:#eaf3f1;color:var(--ink);font-family:Ubuntu,system-ui,sans-serif;max-width:1240px}
   header{padding:.55rem .85rem;border:1px solid var(--line);border-radius:14px;background:#fff}
-  .course-browser{overflow:hidden;background:linear-gradient(145deg,#fff 55%,#f2f6f7)!important;border-color:#d5e0e5!important}
-  .course-heading{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:1rem}
-  .course-heading h2{margin:.25rem 0 0;font-size:clamp(1.2rem,2vw,1.65rem)}
-  .course-controls{display:flex;gap:.5rem}.course-controls button{width:46px;padding:.4rem;font-size:1.25rem;border-radius:50%}
-  .lesson-carousel{position:relative;display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,720px) minmax(90px,1fr);align-items:center;gap:clamp(.4rem,2vw,1.5rem);min-height:355px;perspective:1000px;touch-action:pan-y;cursor:ew-resize}
-  .lesson-feature{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;min-height:300px;border:1px solid #d7e2e8;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 18px 45px #263b4b12;animation:card-arrive .48s cubic-bezier(.2,.72,.24,1) both}
-  @keyframes card-arrive{from{opacity:.72;transform:translateX(calc(var(--dir,1)*34px)) rotateY(calc(var(--dir,1)*-5deg)) scale(.98)}to{opacity:1;transform:translateX(0) rotateY(0) scale(1)}}
-  .turn-left .lesson-feature{--dir:-1}.turn-right .lesson-feature{--dir:1}
-  .lesson-art{position:relative;min-height:300px;overflow:hidden;background:radial-gradient(circle at 58% 42%,#d6e5e5 0 18%,transparent 18.3%),linear-gradient(138deg,#eaf1f2,#dce8ea 55%,#eef3f4)}
-  .art-grid{position:absolute;inset:0;background-image:linear-gradient(#fff9 1px,transparent 1px),linear-gradient(90deg,#fff9 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(135deg,#0009,transparent 78%)}
-  .art-label{position:absolute;top:22px;left:24px;color:#506575;font-size:.78rem;line-height:1.15;letter-spacing:.12em}.art-label b{font-size:1.2rem;color:#183e50}
-  .art-keys{position:absolute;left:50%;top:48%;display:flex;gap:.55rem;transform:translate(-50%,-50%) rotate(-8deg)}
-  .art-keys span{display:grid;place-items:center;width:clamp(39px,4vw,54px);aspect-ratio:1;border:1px solid #c7d6dd;border-radius:11px;background:#fff;color:#203a4b;font-weight:750;font-size:1.35rem;box-shadow:0 6px 0 #bdcdd4,0 13px 24px #1c34441a;animation:key-float 3.6s ease-in-out infinite;animation-delay:calc(var(--i)*90ms)}
+  .course-browser{background:#fff!important;border-color:#cbdedc!important}
+  .course-heading h2{margin:.25rem 0;font-size:clamp(1.4rem,2vw,1.8rem)}
+  .course-heading p{margin:.25rem 0 1.5rem;color:var(--muted)}
+  .course-groups{display:grid;gap:.7rem}
+  .course-group{border:1px solid #cce1df;border-radius:14px;background:#fff;overflow:hidden}
+  .course-group summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:1rem;padding:1rem 1.2rem;color:#123f43}
+  .course-group summary::-webkit-details-marker{display:none}
+  .course-group summary:hover{background:#edf8f7}
+  .group-number{display:grid;place-items:center;min-width:42px;height:42px;background:#def1ef;border-radius:10px;color:#076b69;font-weight:750}
+  .group-title{display:grid;gap:.1rem;flex:1}.group-title strong{font-size:1.05rem}.group-title small{font-size:.78rem;color:#526f70;font-weight:500}
+  .group-toggle{font-size:1.5rem;color:#16716d}.course-group[open] .group-toggle{transform:rotate(45deg)}
+  .lesson-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;padding:0 1rem 1rem}
+  .lesson-feature{display:grid;grid-template-columns:43% 57%;min-height:225px;border:1px solid #d4e4e2;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 4px 14px #123b3a0a}
+  .lesson-art{position:relative;min-height:225px;overflow:hidden;background:#e2f2f0}
+  .art-grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff80 1px,transparent 1px),linear-gradient(90deg,#ffffff80 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(135deg,#0009,transparent 78%)}
+  .art-label{position:absolute;top:16px;left:16px;color:#507376;font-size:.62rem;line-height:1.2;letter-spacing:.1em}.art-label b{font-size:.76rem;color:#164d4e}
+  .art-keys{position:absolute;left:50%;top:42%;display:flex;gap:.35rem;transform:translate(-50%,-50%) rotate(-8deg)}
+  .art-keys span{display:grid;place-items:center;width:clamp(27px,3vw,40px);aspect-ratio:1;border:1px solid #c5dfdc;border-radius:8px;background:#fff;color:#174d50;font-weight:750;font-size:1rem;box-shadow:0 4px 0 #b5d6d2;animation:key-float 3.6s ease-in-out infinite;animation-delay:calc(var(--i)*90ms)}
   @keyframes key-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-  .art-caption{position:absolute;bottom:18px;left:24px;font-size:.7rem;font-weight:750;letter-spacing:.16em;color:#557080}
-  .lesson-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(20px,3.2vw,38px)}
-  .lesson-meta{display:flex;justify-content:space-between;gap:1rem;width:100%;font-size:.68rem;letter-spacing:.1em;color:#607584;font-weight:750}
-  .lesson-copy h3{font-size:clamp(1.35rem,2.5vw,2rem);line-height:1.18;margin:1.3rem 0 .7rem;letter-spacing:-.035em}
-  .lesson-copy p{color:var(--muted);line-height:1.5;margin:0 0 1.6rem}.lesson-copy button{margin-top:auto}
-  .peek{height:190px;overflow:hidden;padding:.8rem;border:1px solid #d8e2e7;border-radius:17px;background:#f7fafb;color:#667b88;opacity:.72;box-shadow:0 9px 20px #253b4a0b;transition:transform .22s ease,opacity .22s ease}
-  .peek:hover{opacity:1;transform:scale(1.035)}.peek span{display:-webkit-box;-webkit-box-orient:vertical;line-clamp:3;-webkit-line-clamp:3;overflow:hidden;font-size:.85rem}
-  .carousel-footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:1.2rem auto .6rem;max-width:760px}
-  .carousel-footer>button{border:0;background:transparent;color:#335c69;font-size:.86rem}.dots{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;max-width:250px}
-  .dots button{min-height:0;width:8px;height:8px;padding:0;border:0;border-radius:20px;background:#c6d3d9;transition:width .2s,background .2s}.dots button.chosen{width:22px;background:#176d67}
-  .zone-strip{display:flex;justify-content:center;gap:.48rem;flex-wrap:wrap;margin:1rem 0 .4rem}.zone-strip button{min-height:34px;width:34px;padding:0;border-radius:50%;font-size:.76rem;color:#5a7180;border-color:#d4dfe5}.zone-strip button.current{background:#183e50;color:white;border-color:#183e50}
-  button{transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease,box-shadow .16s ease}
-  button:hover:enabled{transform:translateY(-1px)}
-  .primary{box-shadow:0 3px 0 #07554f}
-  .extension,.final-card{margin-top:2rem;background:#f2faf8}
+  .art-sample{position:absolute;left:16px;right:12px;bottom:42px;min-width:0}.sample-label{display:block;color:#527676;font-size:.55rem;font-weight:750;letter-spacing:.1em}.sample-window{display:block;overflow:hidden;white-space:nowrap;color:#186762;font:600 .76rem/1.6 ui-monospace,monospace}.sample-text{display:inline-block;overflow:hidden;vertical-align:bottom;white-space:nowrap;border-right:2px solid #18847c;max-width:100%;animation:sample-type 6s steps(var(--chars),end) infinite}
+  @keyframes sample-type{0%,8%{width:0}65%,85%{width:calc(var(--chars) * 1ch)}100%{width:0}}
+  .art-caption{position:absolute;bottom:12px;left:16px;font-size:.6rem;font-weight:750;letter-spacing:.1em;color:#527676}
+  .lesson-copy{display:flex;flex-direction:column;align-items:flex-start;padding:1.1rem}
+  .lesson-meta{display:flex;justify-content:space-between;gap:.5rem;width:100%;font-size:.62rem;letter-spacing:.05em;color:#527676;font-weight:750}
+  .status{border-radius:999px;padding:.18rem .45rem;white-space:nowrap;letter-spacing:0;font-size:.7rem}
+  .status-new{background:#edf1f2;color:#3f575b}.status-learning{background:#fff2d7;color:#79500a}.status-achieved{background:#dff3eb;color:#155b43}.status-solid{background:#dbf0f3;color:#145468}.status-legacy{background:#e8edf9;color:#344e82}
+  .lesson-copy p.card-goal{color:#285e5c;font-size:.76rem;margin:.1rem 0 .75rem;font-weight:650}.lesson-goal{padding:.7rem 1rem;border-left:3px solid #188079;background:#edf8f6;border-radius:4px;font-size:.9em}
+  .lesson-copy h3{font-size:1.1rem;line-height:1.25;margin:.8rem 0 .45rem;color:#143d40}
+  .lesson-copy p{color:var(--muted);line-height:1.4;font-size:.87rem;margin:0 0 1rem}.lesson-copy>.primary{margin-top:auto;min-height:40px;font-size:.86rem}
+  .card-extras{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem}.card-extras button{font-size:.72rem;min-height:34px;padding:.3rem .5rem}
+  .final-card{margin-top:2rem;background:#e9f7f5}
   .final-card textarea{display:block;width:100%;box-sizing:border-box;padding:1rem;border:2px solid #8ba8b5;border-radius:12px;font:inherit;line-height:1.6}
   .final-card label{display:block;font-weight:700}
 
@@ -553,36 +554,31 @@
   .sample{font:600 1.3em/1.7 monospace;letter-spacing:.06em;overflow-wrap:anywhere;white-space:pre-wrap}
   .demo span{padding:.08em}
 
-  main{max-width:1190px;margin:auto;padding:1rem clamp(12px,3vw,36px) 4rem;color:#18324c;font:1.05rem/1.6 system-ui,sans-serif}
+  main{max-width:1190px;margin:auto;padding:1rem clamp(12px,3vw,36px) 4rem;color:#18324c;font:1.05rem/1.6 Ubuntu,system-ui,sans-serif}
   main.large{font-size:1.3rem;letter-spacing:.035em}
-  header,.actions,.metrics,.row{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+  header,.actions,.metrics{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
   header,.metrics{justify-content:space-between;margin-bottom:1.25rem}
   header span,footer{color:#45607a;font-size:.9em}
-  section,.list,.metrics{border:1px solid var(--line);background:white;border-radius:20px;overflow:hidden}
+  section,.metrics{border:1px solid var(--line);background:white;border-radius:20px;overflow:hidden}
   section{padding:clamp(16px,3vw,32px);margin-bottom:1rem}
   .intro{background:#e9f6f4;border-color:#bfdfda}
-  small,.row b,.row strong,a{font-weight:750;color:#086663}
+  small,a{font-weight:750;color:#086663}
   h1,h2{line-height:1.25;margin:.55em 0;font-weight:750;letter-spacing:-.025em}
   h1{font-size:clamp(1.45em,3vw,2em)}
   h2{font-size:1.25em;margin-top:1.6em}
   button,a{font:inherit;font-weight:650;cursor:pointer}
   button{padding:.6em 1em;background:white;border:1px solid #a8bfce;color:inherit;border-radius:12px;min-height:46px}
   button:disabled{cursor:default;background:#f3f6f8;color:#5c6d7e}
-  button:disabled strong,button:disabled b{color:inherit}
   .primary{background:#096862;color:white;border-color:#096862}
   button:hover:enabled{background:#17456b;color:white}
-  button:hover:enabled :is(b,strong){color:white}
   :focus-visible,.copy:focus{outline:3px solid #2466c7;outline-offset:3px}
-  .row{width:100%;text-align:left;border:0;border-bottom:1px solid #dde6ed;border-radius:0;gap:1em}
-  .row span{flex:1}
-  .row strong{font-size:.85em}
   .actions,footer{margin-top:1rem}
   .metrics{padding:.8em 1.3em;font-variant-numeric:tabular-nums}
   .metrics b{display:block;font-size:1.15em}
   .typing-input{position:absolute;width:1px;height:1px;padding:0;margin:0;border:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap}.copy:focus-within{outline:3px solid #2466c7;outline-offset:3px}
   .copy{font:600 1.8em/1.8 ui-monospace,monospace;letter-spacing:.09em;overflow-wrap:anywhere;white-space:pre-wrap;background:#f3f7fa;border-radius:12px;padding:.55em;margin-top:.6em}
   .letter{display:inline-block;position:relative;min-width:.7em;text-align:center}
-  .wrong{position:absolute;bottom:75%;left:0;width:100%;font-size:.48em;color:#9b2930;line-height:1.1}
+  .wrong{position:absolute;bottom:100%;left:50%;width:max-content;max-width:1.5em;transform:translateX(-50%);font-size:.82em;font-weight:800;color:#b4232d;line-height:1.05;white-space:nowrap}
   .hit{color:#137062;background:#dbf3ed}
   .miss{color:#972b25;text-decoration:underline wavy}
   .cursor{background:#1e4780;color:white;border-bottom:4px solid #e2a63e}
@@ -600,7 +596,8 @@
   .active-key{stroke:#173d55;stroke-width:3;animation:key-down .2s ease-out both}
   @keyframes key-down{0%{filter:brightness(1);transform:translateY(0)}45%{filter:brightness(1.1);transform:translateY(2px)}100%{filter:brightness(1);transform:translateY(0)}}
   @keyframes tap{0%{scale:.88;opacity:.5}45%{scale:1.13}100%{scale:1;opacity:.95}}
-  @media(prefers-reduced-motion:reduce){.press,.active-key,.lesson-feature,.art-keys span{animation:none}.peek,button{transition:none}}
-  @media(max-width:760px){.lesson-carousel{grid-template-columns:1fr;min-height:0}.peek{display:none}.lesson-feature{grid-template-columns:1fr}.lesson-art{min-height:190px}.lesson-copy{min-height:225px}.art-keys{top:54%}.course-heading{align-items:center}}
-  @media(max-width:600px){header span{display:none}.row strong{flex-basis:100%;padding-left:2.7em}.metrics span{width:45%}}
+  @media(prefers-reduced-motion:reduce){.press,.active-key,.art-keys span,.sample-text{animation:none}.sample-text{width:auto}button{transition:none}}
+  @media(max-width:760px){.lesson-grid{grid-template-columns:1fr}.lesson-feature{grid-template-columns:40% 60%}}
+  @media(max-width:420px){.lesson-feature{grid-template-columns:1fr}.lesson-art{min-height:190px}}
+  @media(max-width:600px){header span{display:none}.metrics span{width:45%}}
 </style>

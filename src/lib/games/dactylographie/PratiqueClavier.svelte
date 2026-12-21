@@ -31,9 +31,11 @@
   };
   let step = 0, errors = 0, started = false, feedback = '';
   $: lesson = lessons[number];
+  $: total = lesson.steps.length * 3;
   function handle(event: KeyboardEvent) {
-    if (!started || step >= lesson.steps.length) return;
-    const target = lesson.steps[step];
+    if (!started || step >= total) return;
+    if (event.target instanceof HTMLTextAreaElement) return;
+    const target = lesson.steps[step % lesson.steps.length];
     if (['Control','Shift','Alt','AltGraph'].includes(event.key)) return;
     event.preventDefault();
     const ok = event.key.toLowerCase() === target.key.toLowerCase() &&
@@ -42,7 +44,7 @@
     if (!ok) { errors++; feedback = target.keypad && event.location !== 3 ? 'Utilise la touche du pavé numérique. Vérifie Verr Num.' : 'Essaie encore, en suivant la consigne.'; return; }
     feedback = 'Bien joué !';
     step++;
-    if (step === lesson.steps.length) dispatch('complete', {number,errors,attempts:errors+step});
+    if (step === total) dispatch('complete', {number,errors,attempts:errors+step});
   }
 </script>
 
@@ -51,15 +53,21 @@
   <small>ATELIER CLAVIER · LEÇON {number}</small>
   <h1>{lesson.title}</h1>
   <p>{lesson.theory}</p>
+  <p>Objectif : au moins 90 % de réponses justes. Réussis à deux dates différentes pour maîtriser ce geste. La vitesse est sans objectif pour cet atelier.</p>
   {#if !started}
     <button class="primary" on:click={() => started=true}>Commencer l’exercice</button>
-  {:else if step < lesson.steps.length}
-    <p class="step">Étape {step+1} / {lesson.steps.length}</p>
-    <p class="instruction">{lesson.steps[step].instruction}</p>
+  {:else if step < total}
+    <p class="step">Geste {step+1} / {total} · passage {Math.floor(step / lesson.steps.length)+1} / 3</p>
+    <p class="instruction">{lesson.steps[step % lesson.steps.length].instruction}</p>
     <p aria-live="polite">{feedback}</p>
   {:else}
     <p class="instruction">✓ Exercice terminé</p>
-    <p>{errors} erreur(s). Tu peux recommencer pour t’entraîner.</p>
+    <p>{errors} erreur(s) · {Math.round(total/(total+errors)*100)} % de réponses justes. Tu peux recommencer pour t’entraîner.</p>
+    {#if number >= 65}
+      <label for="scratch">Essaie maintenant dans ce texte : déplace le curseur, corrige ou sélectionne des mots.</label>
+      <textarea id="scratch" rows="3">Bonjour, je prépare mon matériel pour demain.</textarea>
+      <p>Ce texte sert à t’exercer librement et n’est pas évalué.</p>
+    {/if}
     <button on:click={() => {step=0;errors=0;started=false;feedback='';}}>Recommencer</button>
   {/if}
   <button on:click={() => dispatch('back')}>Retour au parcours</button>
@@ -69,6 +77,7 @@
   .practice{padding:2rem;border:1px solid #c9d9df;border-radius:18px;background:white}
   small{color:#116c67;font-weight:700} h1{color:#173c55} p{line-height:1.6}
   .instruction{font-size:1.4rem;font-weight:700;color:#174c69}.step{color:#536a7a}
+  label{display:block;font-weight:700} textarea{display:block;box-sizing:border-box;width:100%;max-width:42rem;padding:.75rem;border:1px solid #8da9b8;border-radius:10px;font:inherit}
   button{padding:.8rem 1rem;border-radius:10px;border:1px solid #8da9b8;background:white;font:inherit;margin:.4rem;cursor:pointer}
   .primary{background:#086b65;color:white} button:focus-visible{outline:3px solid #2867b2}
 </style>

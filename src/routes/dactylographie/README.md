@@ -10,7 +10,7 @@
 
 ## Fonctionnement
 
-Au chargement, la route récupère le nom d’affichage élève et tente de charger la progression `dactylographie`. Le carrousel donne accès aux 60 leçons du parcours principal ; les leçons 61 à 72 couvrent le pavé numérique, la navigation et les raccourcis.
+Au chargement, la route récupère le nom d’affichage élève et tente de charger la progression `dactylographie`. Les 72 leçons sont présentées dans des cartes regroupées en 15 étapes dépliables. Les leçons 61 à 72 couvrent le pavé numérique, la navigation et les raccourcis ; elles utilisent le composant de pratique spécialisé.
 
 À la fin d’une leçon, la page met à jour la progression et enregistre un résumé de résultat. Les modes bilan et défi utilisent le même service de sauvegarde. La mission finale de rédaction ne transmet pas le texte libre.
 
@@ -26,6 +26,6 @@ Au chargement, la route récupère le nom d’affichage élève et tente de char
 
 La page est une route SvelteKit statique dans Orbis. Elle utilise les services client de persistance et de suivi ; elle ne dépend pas de la route serveur SQLite `src/routes/api/activity-results/` pour transmettre ses résultats.
 
-Depuis la racine du dépôt, exécuter `npm run check`, `npm test` et `npm run build`. Vérifier la navigation du carrousel, le lancement automatique de la démonstration, les exercices avec clavier visible, les caractères suisses, les résultats et les états sans compte ou hors ligne.
+Depuis la racine du dépôt, exécuter `npm run check`, `npm test` et `npm run build`. Vérifier les étapes et les cartes de leçons, le lancement automatique de la démonstration, les exercices avec clavier visible, les caractères suisses, les résultats et les états sans compte ou hors ligne.
 
 Ne pas modifier les identifiants de leçons ou le `gameId` `dactylographie` sans préserver les sauvegardes existantes. Ne pas confondre sauvegarde locale, envoi en attente et synchronisation confirmée.
