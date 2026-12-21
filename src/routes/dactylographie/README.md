@@ -4,7 +4,7 @@
 
 ## Fichiers
 
-- **[`+page.svelte`](./+page.svelte)** — Parcours, carrousel des leçons, démonstration des doigts, exercices, clavier virtuel, bilans et sauvegarde.  
+- **[`+page.svelte`](./+page.svelte)** — Parcours par étapes dépliables, cartes des leçons, démonstration des doigts, exercices, clavier virtuel, bilans et sauvegarde.  
   Dépend de : `src/lib/games/dactylographie/` — autre dossier, `src/lib/orbis/identity/local-student.ts` — autre dossier, `src/lib/orbis/persistence/game-services.ts` — autre dossier, `src/lib/orbis/tracking/client.ts` — autre dossier, `svelte` et `@sveltejs/kit` (dépendances npm).
 - **[`README du moteur`](../../lib/games/dactylographie/README.md)** — Contenu des leçons, clavier, attribution des doigts et logique de progression.
 
@@ -14,13 +14,18 @@ Au chargement, la route récupère le nom d’affichage élève et tente de char
 
 À la fin d’une leçon, la page met à jour la progression et enregistre un résumé de résultat. Les modes bilan et défi utilisent le même service de sauvegarde. La mission finale de rédaction ne transmet pas le texte libre.
 
+Les leçons 1 à 60 proposent dix lignes : deux de découverte ou de réactivation, quatre guidées et quatre autonomes servant au bilan. Les leçons 61 à 72 proposent trois passages sur leurs gestes. Toutes les leçons sont accessibles librement.
+
+Les cartes affichent ○ **À découvrir**, ◐ **En entraînement**, ✓ **Objectif atteint** ou 🔥 **Maîtrisé**. Ce dernier état requiert deux réussites à des dates locales différentes. Une réussite antérieure à ces critères reste signalée **Réussi auparavant**. Les seuils et leur calcul sont documentés dans le README du moteur.
+
 ## Sauvegardes et résultats
 
 - La progression contient les leçons réussies, les statistiques par touche et l’historique récent. `createGameProgressService` l’écrit d’abord dans le stockage local du navigateur et, avec une session Supabase élève active, la synchronisation l’envoie dans `game_saves`.
 - Un bilan de fin d’activité est ajouté localement puis synchronisé dans `activity_events`. Le tableau enseignant Orbis lit ces événements et les sauvegardes Supabase ; les règles d’accès limitent la vue d’un enseignant aux élèves de ses classes.
-- Sans session Supabase, la sauvegarde reste locale à l’appareil. Un nom affiché ou un paramètre d’URL ne remplace pas une authentification.
+- Avec un nom d’élève mais sans session Supabase, la sauvegarde peut rester locale à l’appareil. Sans nom d’élève, la page indique un essai sans sauvegarde : la progression de la session ne sera pas conservée. Un nom affiché ou un paramètre d’URL ne remplace pas une authentification.
 - **La reprise concerne la progression enregistrée en fin d’activité.** La saisie en cours n’est pas sauvegardée frappe par frappe ; fermer la page au milieu d’une série fait perdre cette série inachevée.
 - Le bilan envoyé contient les compteurs et mesures de séance (essais, erreurs, précision, vitesse, durée et aide utilisée). Le texte recopié par l’élève n’est pas transmis comme détail de réponse.
+- Les ateliers 61 à 72 enregistrent actuellement une vitesse et une durée à zéro : ces valeurs ne correspondent pas à des mesures chronométrées.
 
 ## Dépendances, vérification et précautions
 
