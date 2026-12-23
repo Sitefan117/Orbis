@@ -15,8 +15,11 @@ migrations ne sont pas exécutées par le build GitHub Pages.
 | `202611150002_orbis_student_tasks.sql` | Consignes enseignant. |
 | `202611150003_orbis_task_recipients.sql` | Destinataires des consignes. |
 | `202611200001_orbis_private_rls_helpers.sql` | Aides RLS dans `orbis_private`, fonctions privilégiées durcies. |
+| `202612230001_orbis_manual_competencies.sql` | Suivi manuel des compétences, isolé par enseignant ; migration additive. |
 
-La dernière migration conserve les identités des fonctions utilisées par les
+La migration du 20 novembre conserve les identités des fonctions utilisées par les
 politiques RLS ; les RPC administratives restent dans `public` car l’Edge
 Function les appelle par l’API. Elle doit être validée sur une copie de test
 avant application à un projet contenant des données.
+
+Le test [manual-competencies-rls.sql](../tests/manual-competencies-rls.sql) vérifie la séparation des comptes et l'import non destructif sur un projet fictif, avec annulation des écritures.

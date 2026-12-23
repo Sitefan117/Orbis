@@ -1,13 +1,14 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import { csvCell } from './csv';
   import { espaceSkills } from './espace-skills';
 
-  import { loadManualCells, saveManualCells, type ManualScope, type ManualStudent as Student, type ManualMark as Mark, type ManualCell as Cell } from './manual-competency-storage';
+  import { type ManualScope, type ManualStudent as Student, type ManualMark as Mark, type ManualCell as Cell } from './manual-competency-storage';
 
-  let { scope = 'calcul', students, onStudentsChange }: {
+  let { scope = 'calcul', students, cells, onStudentsChange, onCellChange }: {
     scope?: ManualScope;
     students: Student[];
+    cells: Record<string, Cell>;
+    onCellChange: (key: string, field: keyof Cell, value: string) => void;
     onStudentsChange: (students: Student[]) => void;
   } = $props();
 
@@ -103,17 +104,14 @@
   const exportName = $derived(scope === 'espace' ? 'suivi-competences-espace' : 'suivi-competences');
   const skills: Skill[] = $derived(scope === 'espace' ? espaceSkills : calculationSkills);
   let selectedBranch = $state('Toutes');
-  let cells = $state<Record<string, Cell>>({});
   let newStudent = $state('');
   let message = $state('');
   const visibleSkills = $derived(skills.filter(skill => selectedBranch === 'Toutes' ? skill.branch !== 'Historique' : skill.branch === selectedBranch));
 
-  onMount(() => { cells = loadManualCells(localStorage, scope); });
-  function persist() { saveManualCells(localStorage, scope, cells); }
   function key(student: Student, skill: Skill) { return `${student.id}:${skill.code}`; }
   function markLabel(mark: Mark) { return mark === 'yellow' ? '(✓)' : mark === 'green' ? '✓' : mark === 'red' ? '×' : '·'; }
-  function cycle(student: Student, skill: Skill) { const k = key(student, skill); const next: Mark = ({'':'yellow', yellow:'green', green:'red', red:''} as Record<Mark, Mark>)[cells[k]?.mark ?? '']; cells[k] = { mark: next, note: cells[k]?.note ?? '' }; cells = { ...cells }; persist(); }
-  function noteChanged(student: Student, skill: Skill, note: string) { const k = key(student, skill); cells[k] = { mark: cells[k]?.mark ?? '', note }; cells = { ...cells }; persist(); }
+  function cycle(student: Student, skill: Skill) { const k = key(student, skill); const next: Mark = ({'':'yellow', yellow:'green', green:'red', red:''} as Record<Mark, Mark>)[cells[k]?.mark ?? '']; onCellChange(k, 'mark', next); }
+  function noteChanged(student: Student, skill: Skill, note: string) { const k = key(student, skill); onCellChange(k, 'note', note); }
   function addStudent() { const name = newStudent.trim(); if (!name || students.some(s => s.name.toLowerCase() === name.toLowerCase())) return; onStudentsChange([...students, { id: crypto.randomUUID(), name }]); newStudent = ''; }
   function removeStudent(student: Student) { if (!confirm(`Retirer ${student.name} des deux tableaux de suivi ?`)) return; onStudentsChange(students.filter(s => s.id !== student.id)); }
 
@@ -169,10 +167,10 @@
 </script>
 
 <section class="tracker" id={scope === 'espace' ? 'competences-espace' : 'competences'}>
-  <div class="tracker-head"><div><p class="eyebrow">Suivi manuel</p><h2>{title}</h2><p>Clique une case pour faire défiler : vide → à revoir → réussi → non réussi. Le commentaire est propre à chaque exercice.</p></div><div class="tools"><label>Branche<select bind:value={selectedBranch}><option>Toutes</option>{#each [...new Set(skills.map(s => s.branch))] as branch}<option>{branch}</option>{/each}</select></label><label>Ajouter un élève<div class="add"><input bind:value={newStudent} placeholder="Initiales" onkeydown={(e) => e.key === 'Enter' && addStudent()} /><button onclick={addStudent}>+</button></div></label><div class="export-actions"><button class="export-csv" onclick={exportCsv}>📊 Export CSV</button><button class="export-pdf" onclick={() => void exportPdf()}>📄 Export PDF</button></div></div></div>
+  <div class="tracker-head"><div><p class="eyebrow">Suivi manuel</p><h2>{title}</h2><p>Clique une case pour faire défiler : vide → à revoir → réussi → non réussi. Le commentaire est propre à chaque exercice.</p></div><div class="tools"><label>Branche<select bind:value={selectedBranch}><option>Toutes</option>{#each [...new Set(skills.map(s => s.branch))] as branch}<option>{branch}</option>{/each}</select></label><label>Ajouter un élève<div class="add"><input bind:value={newStudent} placeholder="Initiales" maxlength="100" onkeydown={(e) => e.key === 'Enter' && addStudent()} /><button onclick={addStudent}>+</button></div></label><div class="export-actions"><button class="export-csv" onclick={exportCsv}>📊 Export CSV</button><button class="export-pdf" onclick={() => void exportPdf()}>📄 Export PDF</button></div></div></div>
   {#if message}<p class="message">{message}</p>{/if}
   <div class="legend"><span class="yellow">(✓) À revoir</span><span class="green">✓ Réussi</span><span class="red">× Non réussi</span><span>· Vide</span></div>
-  <div class="table-wrap"><table><thead><tr><th class="student-col">Élève</th>{#each visibleSkills as skill}<th title={skill.label}><strong>{skill.code}</strong><small>{skill.label}</small></th>{/each}</tr></thead><tbody>{#each students as student}<tr><th class="student-col"><span>{student.name}</span><button class="remove" title="Supprimer l’élève" onclick={() => removeStudent(student)}>×</button></th>{#each visibleSkills as skill}{@const cell = cells[key(student, skill)] ?? { mark: '', note: '' }}<td><button class:yellow={cell.mark === 'yellow'} class:green={cell.mark === 'green'} class:red={cell.mark === 'red'} class="mark" onclick={() => cycle(student, skill)} aria-label={`${student.name} ${skill.code}`}>{markLabel(cell.mark)}</button><textarea value={cell.note} placeholder="note…" rows="1" oninput={(e) => noteChanged(student, skill, e.currentTarget.value)}></textarea></td>{/each}</tr>{/each}</tbody></table></div>
+  <div class="table-wrap"><table><thead><tr><th class="student-col">Élève</th>{#each visibleSkills as skill}<th title={skill.label}><strong>{skill.code}</strong><small>{skill.label}</small></th>{/each}</tr></thead><tbody>{#each students as student}<tr><th class="student-col"><span>{student.name}</span><button class="remove" title="Supprimer l’élève" onclick={() => removeStudent(student)}>×</button></th>{#each visibleSkills as skill}{@const cell = cells[key(student, skill)] ?? { mark: '', note: '' }}<td><button class:yellow={cell.mark === 'yellow'} class:green={cell.mark === 'green'} class:red={cell.mark === 'red'} class="mark" onclick={() => cycle(student, skill)} aria-label={`${student.name} ${skill.code}`}>{markLabel(cell.mark)}</button><textarea value={cell.note} placeholder="note…" maxlength="16000" rows="1" oninput={(e) => noteChanged(student, skill, e.currentTarget.value)}></textarea></td>{/each}</tr>{/each}</tbody></table></div>
 </section>
 
 <style>
