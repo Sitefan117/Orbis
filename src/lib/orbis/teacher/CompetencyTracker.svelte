@@ -1,14 +1,20 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { csvCell } from './csv';
+  import { espaceSkills } from './espace-skills';
 
-  type Mark = '' | 'yellow' | 'green' | 'red';
+  import { loadManualCells, saveManualCells, type ManualScope, type ManualStudent as Student, type ManualMark as Mark, type ManualCell as Cell } from './manual-competency-storage';
+
+  let { scope = 'calcul', students, onStudentsChange }: {
+    scope?: ManualScope;
+    students: Student[];
+    onStudentsChange: (students: Student[]) => void;
+  } = $props();
+
   type Skill = { code: string; label: string; branch: string };
-  type Student = { id: string; name: string };
-  type Cell = { mark: Mark; note: string };
 
   const archivedCodes = new Set('PC05 DC04 DC05 DC08 DC09 DC10 CD01 CD02 FR03 FR04 PO01 NE01 NE02 PA01 CV01 CV02 CV03 CV04 CV05 EQ01 EQ02 EQ03 GE01 GE02 GE05 GE06 GE07'.split(' '));
-  const skills: Skill[] = [
+  const calculationSkills: Skill[] = [
     ['PC01','Ajouter dans les petits nombres','Maths'],['PC02','Enlever dans les petits nombres','Maths'],['PC03','Doubles jusqu’à 20','Maths'],['PC04','Moitiés jusqu’à 20','Maths'],['PC05','Compléments à 10 et à 20','Maths'],['PC06','Additionner en passant par 10','Maths'],['PC07','Soustraire en passant par 10','Maths'],['PC08','Ajouter ou retirer zéro','Maths'],['PC09','Multiplier par 0 ou par 1','Maths'],
     ['DC01','Ajouter des dizaines','Maths'],['DC02','Soustraire des dizaines','Maths'],['DC03','Compléments à 100','Maths'],['DC04','Additionner mentalement jusqu’à 100','Maths'],['DC05','Soustraire mentalement jusqu’à 100','Maths'],['DC06','Doubler des nombres plus grands','Maths'],['DC07','Moitiés de nombres plus grands','Maths'],['DC08','Additionner des centaines et dizaines','Maths'],['DC09','Soustraire des centaines et dizaines','Maths'],['DC10','Estimer et contrôler','Maths'],
     ['LM01','Construire les livrets','Maths'],['LM02','Utiliser les livrets connus','Maths'],['LM03','Multiplier par 5','Maths'],['LM04','Multiplier par 9','Maths'],['LM05','Multiplier par 25','Maths'],['LM06','Multiplier mentalement par un petit nombre','Maths'],['LM07','Multiplier un entier par 10, 100 ou 1 000','Maths'],
@@ -93,24 +99,23 @@
     ['GE16','Calculer le périmètre d’une figure en L','Maths'],['GE17','Calculer le périmètre d’une figure composée','Maths'],
     ['GE18','Calculer l’aire d’une figure en L','Maths'],['GE19','Calculer l’aire d’une figure composée','Maths']
   ].map(([code, label, branch]) => ({ code, label, branch: archivedCodes.has(code) ? 'Historique' : branch }));
-  const defaultStudents: Student[] = ['KB','DM','TD','DR','ND','TJ'].map(name => ({ id: name, name }));
-  let students = $state<Student[]>(defaultStudents);
+  const title = $derived(scope === 'espace' ? 'Réussites par compétence — Espace' : 'Réussites par compétence');
+  const exportName = $derived(scope === 'espace' ? 'suivi-competences-espace' : 'suivi-competences');
+  const skills: Skill[] = $derived(scope === 'espace' ? espaceSkills : calculationSkills);
   let selectedBranch = $state('Toutes');
   let cells = $state<Record<string, Cell>>({});
   let newStudent = $state('');
   let message = $state('');
   const visibleSkills = $derived(skills.filter(skill => selectedBranch === 'Toutes' ? skill.branch !== 'Historique' : skill.branch === selectedBranch));
 
-  onMount(() => {
-    try { const saved = JSON.parse(localStorage.getItem('orbis-competency-tracker') ?? '{}'); students = saved.students?.length ? saved.students : defaultStudents; cells = saved.cells ?? {}; } catch { /* empty state */ }
-  });
-  function persist() { localStorage.setItem('orbis-competency-tracker', JSON.stringify({ students, cells })); }
+  onMount(() => { cells = loadManualCells(localStorage, scope); });
+  function persist() { saveManualCells(localStorage, scope, cells); }
   function key(student: Student, skill: Skill) { return `${student.id}:${skill.code}`; }
   function markLabel(mark: Mark) { return mark === 'yellow' ? '(✓)' : mark === 'green' ? '✓' : mark === 'red' ? '×' : '·'; }
   function cycle(student: Student, skill: Skill) { const k = key(student, skill); const next: Mark = ({'':'yellow', yellow:'green', green:'red', red:''} as Record<Mark, Mark>)[cells[k]?.mark ?? '']; cells[k] = { mark: next, note: cells[k]?.note ?? '' }; cells = { ...cells }; persist(); }
   function noteChanged(student: Student, skill: Skill, note: string) { const k = key(student, skill); cells[k] = { mark: cells[k]?.mark ?? '', note }; cells = { ...cells }; persist(); }
-  function addStudent() { const name = newStudent.trim(); if (!name || students.some(s => s.name.toLowerCase() === name.toLowerCase())) return; students = [...students, { id: crypto.randomUUID(), name }]; newStudent = ''; persist(); }
-  function removeStudent(student: Student) { if (!confirm(`Supprimer ${student.name} du suivi ?`)) return; students = students.filter(s => s.id !== student.id); persist(); }
+  function addStudent() { const name = newStudent.trim(); if (!name || students.some(s => s.name.toLowerCase() === name.toLowerCase())) return; onStudentsChange([...students, { id: crypto.randomUUID(), name }]); newStudent = ''; }
+  function removeStudent(student: Student) { if (!confirm(`Retirer ${student.name} des deux tableaux de suivi ?`)) return; onStudentsChange(students.filter(s => s.id !== student.id)); }
 
   function markName(mark: Mark) { return mark === 'yellow' ? 'À revoir' : mark === 'green' ? 'Réussi' : mark === 'red' ? 'Non réussi' : 'Vide'; }
   function exportRows() {
@@ -125,7 +130,7 @@
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = `suivi-competences-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `${exportName}-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 0);
   }
@@ -141,7 +146,7 @@
     ];
     const drawHeader = () => {
       pdf.setFont('helvetica', 'bold'); pdf.setFontSize(15); pdf.setTextColor(35, 48, 68);
-      pdf.text('Orbis — Réussites par compétence', margin, 12);
+      pdf.text(`Orbis — ${title}`, margin, 12);
       pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(90, 105, 125);
       pdf.text(`Branche : ${selectedBranch} · Généré le ${new Date().toLocaleString('fr-CH')}`, margin, 18);
       pdf.setFillColor(245, 248, 252); pdf.rect(margin, 23, pageWidth - 2 * margin, 8, 'F');
@@ -159,12 +164,12 @@
       wrapped.forEach((lines, index) => { pdf.text(lines, x, y + 4.2); x += columns[index].width; });
       pdf.setDrawColor(220, 227, 235); pdf.line(margin, y + rowHeight, pageWidth - margin, y + rowHeight); y += rowHeight;
     }
-    pdf.save(`suivi-competences-${new Date().toISOString().slice(0, 10)}.pdf`);
+    pdf.save(`${exportName}-${new Date().toISOString().slice(0, 10)}.pdf`);
   }
 </script>
 
-<section class="tracker" id="competences">
-  <div class="tracker-head"><div><p class="eyebrow">Suivi manuel</p><h2>Réussites par compétence</h2><p>Clique une case pour faire défiler : vide → à revoir → réussi → non réussi. Le commentaire est propre à chaque exercice.</p></div><div class="tools"><label>Branche<select bind:value={selectedBranch}><option>Toutes</option>{#each [...new Set(skills.map(s => s.branch))] as branch}<option>{branch}</option>{/each}</select></label><label>Ajouter un élève<div class="add"><input bind:value={newStudent} placeholder="Initiales" onkeydown={(e) => e.key === 'Enter' && addStudent()} /><button onclick={addStudent}>+</button></div></label><div class="export-actions"><button class="export-csv" onclick={exportCsv}>📊 Export CSV</button><button class="export-pdf" onclick={() => void exportPdf()}>📄 Export PDF</button></div></div></div>
+<section class="tracker" id={scope === 'espace' ? 'competences-espace' : 'competences'}>
+  <div class="tracker-head"><div><p class="eyebrow">Suivi manuel</p><h2>{title}</h2><p>Clique une case pour faire défiler : vide → à revoir → réussi → non réussi. Le commentaire est propre à chaque exercice.</p></div><div class="tools"><label>Branche<select bind:value={selectedBranch}><option>Toutes</option>{#each [...new Set(skills.map(s => s.branch))] as branch}<option>{branch}</option>{/each}</select></label><label>Ajouter un élève<div class="add"><input bind:value={newStudent} placeholder="Initiales" onkeydown={(e) => e.key === 'Enter' && addStudent()} /><button onclick={addStudent}>+</button></div></label><div class="export-actions"><button class="export-csv" onclick={exportCsv}>📊 Export CSV</button><button class="export-pdf" onclick={() => void exportPdf()}>📄 Export PDF</button></div></div></div>
   {#if message}<p class="message">{message}</p>{/if}
   <div class="legend"><span class="yellow">(✓) À revoir</span><span class="green">✓ Réussi</span><span class="red">× Non réussi</span><span>· Vide</span></div>
   <div class="table-wrap"><table><thead><tr><th class="student-col">Élève</th>{#each visibleSkills as skill}<th title={skill.label}><strong>{skill.code}</strong><small>{skill.label}</small></th>{/each}</tr></thead><tbody>{#each students as student}<tr><th class="student-col"><span>{student.name}</span><button class="remove" title="Supprimer l’élève" onclick={() => removeStudent(student)}>×</button></th>{#each visibleSkills as skill}{@const cell = cells[key(student, skill)] ?? { mark: '', note: '' }}<td><button class:yellow={cell.mark === 'yellow'} class:green={cell.mark === 'green'} class:red={cell.mark === 'red'} class="mark" onclick={() => cycle(student, skill)} aria-label={`${student.name} ${skill.code}`}>{markLabel(cell.mark)}</button><textarea value={cell.note} placeholder="note…" rows="1" oninput={(e) => noteChanged(student, skill, e.currentTarget.value)}></textarea></td>{/each}</tr>{/each}</tbody></table></div>
