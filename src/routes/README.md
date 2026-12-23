@@ -18,7 +18,19 @@
 | [`pcp/`](./pcp/README.md) | Page du parcours professionnel PCP. |
 | [`race/`](./race/README.md) | Page de Racer. |
 | [`shift/`](./shift/README.md) | Page de Shift. |
-| [`teacher/`](./teacher/README.md) | Ancien tableau local enseignant pour Fraction Tower. |
+| [`teacher/`](./teacher/README.md) | Espace enseignant et suivi pédagogique. |
+| [`bazar/`](./bazar/README.md) | Défis de français. |
+| [`confidentialite/`](./confidentialite/README.md) | Notice de confidentialité. |
+| [`dactylographie/`](./dactylographie/README.md) | Apprentissage du clavier. |
+| [`english_lab/`](./english_lab/README.md) | Atelier de lexique anglais. |
+| [`grammaire_lab/`](./grammaire_lab/README.md) | Entraînement grammatical. |
+| [`musee_vocabulaire/`](./musee_vocabulaire/README.md) | Musée du vocabulaire. |
+| [`musee_vocabulaire/atelier/`](./musee_vocabulaire/atelier/README.md) | Sous-parcours de vocabulaire. |
+| [`student/`](./student/README.md) | Espace élève. |
+| [`student/sync/`](./student/sync/README.md) | Synchronisation élève. |
+| [`teacher/admin/`](./teacher/admin/README.md) | Administration enseignant. |
+
+Autres routes présentes : `/atelier-suivi`, `/deutsch-werkstatt`, `/maree-x`. Consulter le code et les catalogues pour leur fonctionnement actuel.
 
 ## Fichiers
 
@@ -28,3 +40,8 @@
   Dépend de : aucun import direct détecté.
 - **[`+page.svelte](./+page.svelte)** — Accueil Orbis, arcade et accès aux cours.  
   Dépend de : `src/lib/orbis/identity/local-student.ts` — autre dossier, `src/lib/orbis/catalog/games.ts` — autre dossier, `src/lib/orbis/catalog/courses.ts` — autre dossier, `svelte` (dépendance npm).
+
+
+## Avant de modifier une route
+
+Conserver l’URL publique et les redirections nécessaires. Vérifier les imports, états de chargement/erreur, navigation clavier et mobile. Un écran peut appeler un service local ou distant : documenter le comportement effectivement implémenté.

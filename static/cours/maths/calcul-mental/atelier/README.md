@@ -22,3 +22,7 @@ node --import tsx tests/mental-math-tracking.test.ts
 ```
 
 Toute modification manuelle d’un bloc de théorie fixe sera écrasée. Avant publication, comparer l’aide en ligne et la fiche, vérifier les sauts de page A4 et la lisibilité en niveaux de gris. Les tests automatiques ne garantissent ni le rendu d’impression ni la compréhension des consignes.
+
+## Contrôle de l’intégration
+
+Ouvrir l’atelier et l’aide-mémoire depuis le portail et directement, contrôler le retour au catalogue, le préfixe de production, la navigation clavier et les résultats réellement enregistrés. Lancer aussi `npm test` et `npm run build` pour détecter une régression transversale. Les résultats de l’entraînement ne remplacent pas une évaluation complète du calcul mental.

@@ -4,6 +4,13 @@ La carte commentée des fichiers de code se trouve dans [l’arborescence Orbis]
 
 Orbis est un portail pédagogique construit avec SvelteKit, Svelte et TypeScript. Il regroupe des jeux indépendants et des ressources de cours. Les jeux gardent leurs propres règles et moteurs.
 
+## Commencer ici
+
+- [Plan des routes](src/routes/README.md) et [modules de jeux](src/lib/games/README.md).
+- [Guide développeur](docs/ORBiS_GUIDE_DEVELOPPEUR.md) et [architecture](docs/ORBiS_ARCHITECTURE.md).
+- [Consignes et guides de développement par tâche](AGENTS.md) : jeu, cours, générateur, progression, design, accessibilité, validation, banques, maintenance et documentation.
+- [Inventaire de nettoyage](docs/INVENTAIRE_NETTOYAGE_ORBIS.md) : diagnostic, pas une autorisation de suppression.
+
 ## Où le site est hébergé
 
 Le dépôt publie un site statique sur GitHub Pages. Le workflow `.github/workflows/main.yml` installe les dépendances, exécute les contrôles et tests, construit le site, puis publie le dossier `build/`. Aucun serveur ne tourne sur le Mac de l’enseignant.
@@ -117,3 +124,9 @@ Les deux derniers scripts appartiennent au code serveur local ; ils ne créent p
 ## Tests
 
 Les commandes `npm run check`, `npm test` et `npm run build` sont décrites dans `tests/README-TESTS.md`. Le workflow GitHub les exécute avant la publication. Voir `docs/ORBiS_ARCHITECTURE.md` pour les limites encore connues.
+
+## Convention de documentation et précautions
+
+Chaque README local présente, selon le type de dossier : but et public, fonctionnement, architecture et fichiers importants, dépendances, persistance et résultats, vérifications, limites pédagogiques et précautions. Une rubrique non applicable doit le dire clairement. Les README de jeux décrivent les règles propres à l’activité ; ceux des routes expliquent l’assemblage et l’URL ; ceux des modules techniques documentent leurs contrats.
+
+Avant de modifier l’application, vérifier le code actuel et ses tests plutôt que se fier à un inventaire ancien. Préserver les URL publiques, les identifiants, les formats d’export et les clés de stockage. Ne lancer un générateur de contenu que si la tâche le demande : il peut réécrire des données. Les résultats constituent des traces d’activité et ne certifient pas à eux seuls la maîtrise d’un objectif PER.

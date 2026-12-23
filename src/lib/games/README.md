@@ -17,4 +17,11 @@
 | [`pcp/`](./pcp/README.md) | Types des données PCP (CV, lettre, conversation). |
 | [`race/`](./race/README.md) | Questions et progression de Racer. |
 | [`shift/`](./shift/README.md) | Calculs de numération de Shift. |
+| [`bazar/`](./bazar/README.md) | Défis de français. |
+| [`dactylographie/`](./dactylographie/README.md) | Apprentissage du clavier suisse. |
+| [`grammaire-lab/`](./grammaire-lab/README.md) | Entraînement grammatical. |
+| [`musee-vocabulaire/`](./musee-vocabulaire/README.md) | Lexiques et activités contextualisées. |
 
+## Contrats et précautions
+
+Les pages peuvent déposer un bilan local-first via les services Orbis, mais chaque activité a son propre contrat de sauvegarde. Vérifier l’appel réel et le schéma du jeu. Préserver clés, formats, identifiants et variantes de réponse. Utiliser `npm run check`, `npm test` et les essais ciblés de la page. Les tests existants ne couvrent pas nécessairement toutes les interfaces et interactions tactiles.

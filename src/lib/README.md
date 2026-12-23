@@ -13,3 +13,7 @@
 
 ## Fichiers
 
+
+## Précautions
+
+Les modules de navigateur et serveur n’ont pas le même environnement. Ne pas importer un module serveur dans une page publiée statiquement. Avant de changer une API partagée, chercher tous ses appelants, préserver les formats de données existants et adapter les tests. Une règle propre à une activité reste dans `games/<jeu>/`.
