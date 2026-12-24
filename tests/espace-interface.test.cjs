@@ -94,3 +94,26 @@ nodes['#teacher-level'].value='9';nodes['#teacher-level'].listeners.change();
 assert(nodes['#teacher-themes'].children.every(r=>r.children[4].children[0].href.includes('level=9&mode=enseignant')));
 nodes['#download-all'].listeners.click();assert.equal(downloaded,1);
 console.log('Atlas : page enseignant, 505 activités, préparation 9H et téléchargement contrôlés.');
+// All seven HTML geometry supports use Atlas comfort and a shared visual layer.
+const path=require('node:path');
+const geometry='static/cours/maths/geometrie';
+function htmlPages(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?htmlPages(path.join(dir,e.name)):e.name.endsWith('.html')?[path.join(dir,e.name)]:[]);}
+const pages=htmlPages(geometry);
+assert.equal(pages.length,7);
+for(const page of pages){
+ const html=fs.readFileSync(page,'utf8');
+ assert.match(html,/data-atlas-comfort/,page);
+ assert.match(html,/href="[^"]*atlas\.css"/,page);
+ assert.match(html,/src="[^"]*atlas-comfort\.js"/,page);
+}
+const home=fs.readFileSync(geometry+'/atelier-espace/index.html','utf8');
+const memo=fs.readFileSync(geometry+'/atelier-espace/aide-memoire.html','utf8');
+for(const theme of window.EspaceThemes){
+ assert(home.includes('?theme='+theme.id+'#atlas-demonstration'),theme.id);
+ assert(memo.includes('?theme='+theme.id+'#atlas-demonstration'),theme.id);
+}
+assert.equal((memo.match(/class="atlas-plate"/g)||[]).length,8);
+location.hash='#atlas-demonstration';events.hashchange();
+assert.equal(nodes['#tab-theory'].attrs['aria-selected'],'true');
+assert.equal(scrolled,'atlas-demonstration');
+console.log('Atlas : 7 pages harmonisées, 8 liens de démonstration depuis l’accueil et l’aide-mémoire.');

@@ -101,3 +101,7 @@ Avant tout déploiement ou changement Atlas, contrôler manuellement : un parcou
 ## Sources et limites pédagogiques
 
 Voir [SOURCES-ESPACE.md](SOURCES-ESPACE.md) pour l'usage ciblé des cahiers 5H–9H et des grandes idées pour l'enseignement des mathématiques ; [PER MSN 21](https://per.ciip.ch/api/files/275#page=16) et [MSN 31](https://per.ciip.ch/api/files/276#page=18) pour le programme. Les documents originaux ne sont pas inclus dans le dépôt. Vérifier les attentes auprès de l'enseignant et diversifier les situations, sans transformer une reconnaissance numérique en preuve de maîtrise des gestes instrumentés.
+
+## Harmonisation de toutes les pages Espace
+
+Le sommaire illustré de l’aide-mémoire réutilise les mêmes huit planches que l’accueil. Les pages enseignant et bilan, le carnet historique, le croquis et l’aide-mémoire 6H–8H partagent le bandeau et le confort de lecture. [atlas-pages.css](atlas-pages.css) complète les styles écran sans modifier les PDF historiques. Les démonstrations sont accessibles depuis le sommaire « Voir les huit démonstrations pédagogiques », ou via `index.html?theme=constructions#atlas-demonstration` (exemple), ou l’aide-mémoire du thème. Les rappels demeurent des rappels, sans ajout d’exercices. Les contrôles d’impression et les essais physiques sur iPad, clavier et souris sont reportés à la demande de Stefan.
