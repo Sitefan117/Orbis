@@ -1,0 +1,56 @@
+(function () {
+  'use strict';
+  const themes = window.EspaceThemes;
+  const byId = new Map(themes.map(theme => [theme.id, theme]));
+  const $ = selector => document.querySelector(selector);
+  function element(tag, text, className) { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; }
+  function appendText(parent, tag, text, cls) { const node = element(tag,text,cls); parent.append(node); return node; }
+  function choicesFor(question, index) {
+    const options = question.choices.slice();
+    const offset = index % options.length;
+    return options.slice(offset).concat(options.slice(0,offset));
+  }
+  function sketchPanel(id) {
+    const panel = element('div',undefined,'sketch');
+    const note = appendText(panel,'p','Croquis facultatif : dessine ici avec la souris ou le doigt, ou utilise une feuille.');
+    note.id = `${id}-note`;
+    const canvas = element('canvas'); canvas.width=640; canvas.height=220; canvas.setAttribute('aria-label','Zone de croquis facultative'); canvas.setAttribute('aria-describedby',note.id);
+    panel.append(canvas);
+    const context = canvas.getContext('2d'); let drawing = false;
+    function position(event) { const r = canvas.getBoundingClientRect(); return { x:(event.clientX-r.left)*canvas.width/r.width, y:(event.clientY-r.top)*canvas.height/r.height }; }
+    canvas.addEventListener('pointerdown', event => { drawing=true; canvas.setPointerCapture(event.pointerId); const p=position(event); context.beginPath(); context.moveTo(p.x,p.y); });
+    canvas.addEventListener('pointermove', event => { if (!drawing) return; const p=position(event); context.lineWidth=2; context.lineCap='round'; context.strokeStyle='#18352f'; context.lineTo(p.x,p.y); context.stroke(); });
+    canvas.addEventListener('pointerup', () => {drawing=false;}); canvas.addEventListener('pointercancel', () => {drawing=false;});
+    const clear=appendText(panel,'button','Effacer le croquis','sketch-clear'); clear.type='button'; clear.addEventListener('click',()=>context.clearRect(0,0,canvas.width,canvas.height));
+    return panel;
+  }
+  function openTheme(id, focus=true) {
+    const theme=byId.get(id); if(!theme){showHome(focus);return;}
+    $('#home').hidden=true; $('#lesson').hidden=false; $('#lesson-title').textContent=theme.title; $('#intro').textContent=theme.intro;
+    $('.answer-title').textContent=theme.title; const containers=['#theory','#examples','#questions','#tasks','#answer-list','#task-answers']; containers.forEach(selector=>$(selector).replaceChildren());
+    const diagram=window.EspaceDiagrams[id]; $('#diagram').replaceChildren();
+    if(diagram){const figure=element('figure',undefined,'diagram');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 420 155');svg.setAttribute('role','img');svg.setAttribute('aria-label',diagram.label);svg.innerHTML=diagram.svg;figure.append(svg);appendText(figure,'figcaption',diagram.label);$('#diagram').append(figure);}
+    theme.theory.forEach(([title,text])=>{const card=element('article',undefined,'info');appendText(card,'h3',title);appendText(card,'p',text);$('#theory').append(card);});
+    theme.examples.forEach(([title,text])=>{const card=element('article',undefined,'example');appendText(card,'h4',title);appendText(card,'p',text);$('#examples').append(card);});
+    theme.questions.forEach((question,index)=>{
+      const card=element('article',undefined,'exercise'); const heading=appendText(card,'h3',question.prompt); heading.id=`q-${id}-${index}`;
+      const form=element('form'); const group=element('fieldset'); group.setAttribute('aria-labelledby',heading.id);
+      const multiple=question.kind==='multiple'; if(multiple)appendText(group,'p','Plusieurs réponses sont possibles.');
+      const options=choicesFor(question,index); options.forEach((value,optionIndex)=>{const label=element('label',undefined,'choice');const input=element('input');input.type=multiple?'checkbox':'radio';input.name=`q-${id}-${index}`;input.value=value;input.id=`q-${id}-${index}-${optionIndex}`;label.append(input,element('span',value));group.append(label);});
+      form.append(group);const button=appendText(form,'button','Vérifier','choice-check');button.type='submit';const feedback=element('p',undefined,'feedback');feedback.hidden=true;feedback.setAttribute('role','status');
+      form.addEventListener('submit',event=>{event.preventDefault();const selected=[...form.querySelectorAll('input:checked')].map(input=>input.value);feedback.hidden=false;if(!selected.length){feedback.textContent='Choisis une proposition avant de vérifier.';feedback.classList.remove('success');return;}const expected=multiple?question.answers:[question.answer];const correct=selected.length===expected.length&&selected.every(value=>expected.includes(value)); feedback.classList.toggle('success',correct);feedback.textContent=correct?`Bien joué. ${question.explanation}`:'Ce n’est pas encore ça. Relis la consigne et essaie une autre réponse.';});
+      const answerText=multiple?question.answers.join(' ; '):question.answer;
+      const solution=element('details');appendText(solution,'summary','Voir l’explication');appendText(solution,'p',`${answerText}. ${question.explanation}`);form.append(feedback,solution);card.append(form);$('#questions').append(card);
+      appendText($('#answer-list'),'p',`${question.prompt} — ${answerText}. ${question.explanation}`);
+    });
+    theme.tasks.forEach((task,index)=>{const card=element('article',undefined,'task');appendText(card,'h3',task.prompt);const label=appendText(card,'label','Ma réponse ou mes observations :');label.htmlFor=`task-${id}-${index}`;const answer=element('textarea',undefined,'practice-response');answer.id=label.htmlFor;answer.rows=3;card.append(answer,element('div',undefined,'print-response'));if(task.sketch)card.append(sketchPanel(`sketch-${id}-${index}`));const detail=element('details');appendText(detail,'summary','Voir une piste de vérification');appendText(detail,'p',task.guidance);card.append(detail);$('#tasks').append(card);appendText($('#task-answers'),'p',`${task.prompt} — ${task.guidance}`);});
+    if(focus){const url=new URL(location.href);url.searchParams.set('theme',id);history.replaceState(null,'',url);$('#lesson-title').focus();}
+  }
+  function showHome(focus=true) {$('#lesson').hidden=true;$('#home').hidden=false;if(focus){const url=new URL(location.href);url.searchParams.delete('theme');history.replaceState(null,'',url);$('#home h1').setAttribute('tabindex','-1');$('#home h1').focus();}}
+  themes.forEach(theme=>{const button=element('button',undefined,'theme-card');button.type='button';appendText(button,'strong',theme.title);appendText(button,'span',theme.intro);appendText(button,'span','Ouvrir le thème','card-action');button.addEventListener('click',()=>openTheme(theme.id));$('#theme-list').append(button);});
+  $('#back').addEventListener('click',()=>showHome());
+  $('#print-student').addEventListener('click',()=>{document.body.dataset.print='student';window.print();});
+  $('#print-teacher').addEventListener('click',()=>{document.body.dataset.print='teacher';window.print();});
+  window.addEventListener('afterprint',()=>{delete document.body.dataset.print;});
+  const initial=new URLSearchParams(location.search).get('theme');if(initial&&byId.has(initial))openTheme(initial,false);
+})();

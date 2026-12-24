@@ -59,7 +59,16 @@ function buildClues(target: GeometryFigure): Clue[] {
         'adjacent-pairs': 'Je possède deux couples de côtés voisins égaux.',
         all: 'Tous mes côtés ont la même longueur.'
       } as const;
-      clues.push({ text: texts[p.equalSidePattern], matches: (figure) => figure.kind === 'plane' && figure.properties.equalSidePattern === p.equalSidePattern });
+      const pattern = p.equalSidePattern;
+      clues.push({ text: texts[pattern], matches: (figure) => {
+        if (figure.kind !== 'plane') return false;
+        const candidate = figure.properties.equalSidePattern;
+        if (pattern === 'none') return candidate === 'none' || candidate === 'all-different';
+        if (pattern === 'all-different') return figure.properties.straightSides === 3 && candidate === 'all-different';
+        if (pattern === 'opposite-pairs') return candidate === 'opposite-pairs' || candidate === 'all';
+        if (pattern === 'adjacent-pairs') return candidate === 'adjacent-pairs' || candidate === 'all';
+        return candidate === pattern;
+      } });
     }
     if (p.parallelPairs !== undefined) clues.push({ text: p.parallelPairs === 0 ? 'Je ne possède aucune paire de côtés parallèles.' : `Je possède ${p.parallelPairs} paire${p.parallelPairs > 1 ? 's' : ''} de côtés parallèles.`, matches: (figure) => figure.kind === 'plane' && figure.properties.parallelPairs === p.parallelPairs });
     if (p.symmetryAxes !== undefined) clues.push({ text: p.symmetryAxes === Infinity ? 'Je possède une infinité d’axes de symétrie.' : p.symmetryAxes === 0 ? 'Je ne possède aucun axe de symétrie.' : `Je possède ${p.symmetryAxes} axe${p.symmetryAxes > 1 ? 's' : ''} de symétrie.`, matches: (figure) => figure.kind === 'plane' && figure.properties.symmetryAxes === p.symmetryAxes });
@@ -114,8 +123,8 @@ function buildModeA(pool: GeometryFigure[], random: () => number): Question {
         correctIds: [target.id],
         explanation: `${target.name} : ${target.definition}`,
         progressiveHints: allHints,
-        // Au moins le premier indice est montré. Les autres sont facultatifs.
-        initialHintCount: 1
+        // Tous les indices nécessaires à une réponse unique sont visibles dès le départ.
+        initialHintCount: allHints.length
       };
     }
   }
@@ -252,9 +261,18 @@ export function generateQuestion(level: Level, requestedMode: Mode, random: () =
 }
 
 /** Deux enquêtes ciblées, indépendantes des quatre modes historiques. */
-export function generateFocusedQuestion(level: Level, focus: 'triangles' | 'solides', random: () => number = Math.random): Question {
-  const pool = getFiguresForLevel(level).filter((figure) => focus === 'triangles' ? figure.isTriangle : figure.kind === 'solid');
+export function generateFocusedQuestion(level: Level, focus: 'triangles' | 'solides' | 'angles' | 'symetries', random: () => number = Math.random): Question {
+  const pool = getFiguresForLevel(level).filter((figure) => focus === 'triangles' ? figure.isTriangle : focus === 'solides' ? figure.kind === 'solid' : figure.kind === 'plane' && (focus !== 'angles' || (figure.properties.straightSides ?? 0) > 0));
   const target = choose(pool, random);
+  if (focus === 'angles' || focus === 'symetries') {
+    const yes = focus === 'angles' ? (target.properties.rightAngles ?? 0) > 0 : (target.properties.symmetryAxes ?? 0) > 0;
+    return {
+      mode: 'A', text: focus === 'angles' ? 'Cette figure possède-t-elle au moins un angle droit ?' : 'Cette figure possède-t-elle au moins un axe de symétrie ?', type: 'single',
+      options: [{ id: 'yes', label: 'Oui' }, { id: 'no', label: 'Non' }], correctIds: [yes ? 'yes' : 'no'], focusFigure: target,
+      explanation: `${target.name} : ${target.definition}`,
+      progressiveHints: [focus === 'angles' ? 'Imagine le coin d’une équerre sur la figure.' : 'Imagine un pliage qui superpose exactement les deux parties.'], initialHintCount: 1
+    };
+  }
   if (focus === 'triangles') {
     const right = (target.properties.rightAngles ?? 0) > 0;
     return {

@@ -57,7 +57,7 @@ export const GEOMETRY_FIGURES: GeometryFigure[] = [
     id: 'pave_droit', name: 'Pavé droit', kind: 'solid', isTriangle: false,
     levels: sharedLevels,
     definition: 'Solide qui possède six faces rectangulaires, douze arêtes et huit sommets. Les faces ne sont pas nécessairement toutes carrées.',
-    properties: { vertices: 8, faces: 6, edges: 12, faceShapes: ['rectangle'], allFacesSameShape: false, quadrilateralFaces: 6, triangularFaces: 0, baseShape: 'rectangulaire' },
+    properties: { vertices: 8, faces: 6, edges: 12, faceShapes: ['rectangle'], allFacesSameShape: true, quadrilateralFaces: 6, triangularFaces: 0, baseShape: 'rectangulaire' },
     svg: '<polygon points="12,35 59,20 88,34 41,50" fill="currentColor" fill-opacity=".12"/><polygon points="12,35 41,50 41,80 12,65" fill="currentColor" fill-opacity=".05"/><polygon points="41,50 88,34 88,64 41,80" fill="currentColor" fill-opacity=".09"/><path d="M12 35 L59 20 L88 34 L88 64 L41 80 L12 65 Z M12 35 L41 50 L88 34 M41 50 L41 80" fill="none"/>'
   },
   {

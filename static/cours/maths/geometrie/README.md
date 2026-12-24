@@ -8,5 +8,6 @@
 | `croquis.html` | Module autonome pour construire un croquis ; le catalogue l’associe à `coursePaths.geometry.sketch`. |
 | `aide-memoire.html` | Fiche imprimable 6H–8H avec vocabulaire, figures, solides et méthode de justification ; `coursePaths.geometry.aideMemoire`. |
 | `aide-memoire-6H.pdf`, `aide-memoire-7H-8H.pdf` | Versions A4 prêtes à distribuer, générées avec `scripts/build-nexus-memory-pdf.py`. |
+| `atelier-espace/` | Prototype de huit dossiers thématiques avec théorie, exercices en ligne, croquis et impressions élève / corrigé ; voir son [README](atelier-espace/README.md). |
 
 Les deux chemins de catalogue sont définis dans `src/lib/orbis/catalog/course-paths.ts` et les fiches visibles dans `src/lib/orbis/catalog/courses.ts`.

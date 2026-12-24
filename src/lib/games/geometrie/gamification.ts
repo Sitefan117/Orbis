@@ -1,6 +1,6 @@
 import type { Level, Mode, PlayMode } from './types';
 
-export type GeometryMissionId = 'proprietes' | 'triangles' | 'solides' | 'classification';
+export type GeometryMissionId = 'proprietes' | 'triangles' | 'solides' | 'classification' | 'angles' | 'symetries';
 
 export type GeometryMission = {
   id: GeometryMissionId;
@@ -33,7 +33,9 @@ export const GEOMETRY_MISSIONS: GeometryMission[] = [
   { id: 'proprietes', title: 'Scanner les propriétés', description: 'Repérer côtés, angles, sommets et symétries.', mode: 'A', skillId: 'geometrie.proprietes_figures', accent: 'teal' },
   { id: 'triangles', title: 'Défi des triangles', description: 'Comparer les familles de triangles et leurs propriétés.', mode: 'B', skillId: 'geometrie.triangles', accent: 'violet' },
   { id: 'solides', title: 'Expédition des solides', description: 'Lire faces, arêtes, sommets et formes des faces.', mode: 'C', skillId: 'geometrie.solides', accent: 'amber' },
-  { id: 'classification', title: 'Centre de tri', description: 'Classer plusieurs figures selon un critère précis.', mode: 'D', skillId: 'geometrie.classification', accent: 'rose' }
+  { id: 'classification', title: 'Centre de tri', description: 'Classer plusieurs figures selon un critère précis.', mode: 'D', skillId: 'geometrie.classification', accent: 'rose' },
+  { id: 'angles', title: 'Observer les angles droits', description: 'Chercher un angle droit sur une figure plane.', mode: 'A', skillId: 'geometrie.angles_droits', accent: 'teal' },
+  { id: 'symetries', title: 'Chercher les axes', description: 'Observer si une figure possède un axe de symétrie.', mode: 'A', skillId: 'geometrie.axes_symetrie', accent: 'violet' }
 ];
 
 export function missionFor(id: GeometryMissionId): GeometryMission {
@@ -67,7 +69,9 @@ export function challengeUnlocked(value?: GeometryMastery): boolean {
 export function dailyMission(date = new Date()): { key: string; level: Level; mission: GeometryMission } {
   const key = dailyMissionKey(date);
   const seed = [...key].reduce((sum, character) => sum + character.charCodeAt(0), 0);
-  const mission = GEOMETRY_MISSIONS[seed % GEOMETRY_MISSIONS.length];
+  // Préserve les défis journaliers déjà définis avant l’ajout des missions.
+  const dailyMissions = GEOMETRY_MISSIONS.slice(0, 4);
+  const mission = dailyMissions[seed % dailyMissions.length];
   const level: Level = (['6H', '7H', '8H'] as Level[])[seed % 3];
   return { key, level, mission };
 }
@@ -81,13 +85,14 @@ export function updateMastery(
   now = new Date()
 ): GeometryMasteryMap {
   const previous = mastery[missionId];
+  const replaceBest = !previous || previous.totalQuestions <= 0 || (total > 0 && score / total > previous.bestScore / previous.totalQuestions);
   return {
     ...mastery,
     [missionId]: {
       attempts: (previous?.attempts ?? 0) + 1,
-      bestScore: Math.max(previous?.bestScore ?? 0, score),
-      totalQuestions: Math.max(previous?.totalQuestions ?? 0, total),
-      firstTryCorrect: Math.max(previous?.firstTryCorrect ?? 0, firstTryCorrect),
+      bestScore: replaceBest ? score : previous!.bestScore,
+      totalQuestions: replaceBest ? total : previous!.totalQuestions,
+      firstTryCorrect: replaceBest ? firstTryCorrect : previous!.firstTryCorrect,
       lastPlayedAt: now.toISOString()
     }
   };

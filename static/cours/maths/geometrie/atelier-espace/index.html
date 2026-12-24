@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atelier Espace — géométrie par thèmes</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="../../../../orbis/catalog-return.js" data-orbis-navigation-only defer></script>
+  <script src="themes.js" defer></script>
+  <script src="diagrams.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="site-header"><a href="../../../../?vue=cours" data-orbis-catalog-return>← Retour aux cours</a><span>ORBIS · MATHÉMATIQUES</span></header>
+<main id="contenu">
+  <section id="home" class="home">
+    <p class="eyebrow">GÉOMÉTRIE · PLAN ET ESPACE</p>
+    <h1>À la découverte<br>des formes et de l’espace</h1>
+    <p>Choisis un thème pour comprendre, t’entraîner à l’écran ou imprimer un dossier.</p>
+    <p class="note">Certaines activités demandent du matériel, une feuille et des instruments. Choisis les étapes qui te conviennent avec ton enseignant·e.</p>
+    <h2>Choisis ton thème</h2>
+    <div id="theme-list" class="theme-list"></div>
+    <p><a href="../../../../geometrie/">Jouer à Nexus — Le Défi des Formes</a> · <a href="../carnet.html">Ouvrir le carnet de construction existant</a></p>
+  </section>
+  <section id="lesson" hidden aria-labelledby="lesson-title">
+    <nav class="toolbar" aria-label="Actions du dossier"><button type="button" id="back">← Tous les thèmes</button><button type="button" id="print-student">Imprimer le dossier élève</button><button type="button" id="print-teacher">Imprimer le corrigé</button></nav>
+    <p class="eyebrow">ATELIER ESPACE · THÈME</p><h1 id="lesson-title" tabindex="-1"></h1><p id="intro" class="lead"></p>
+    <nav class="lesson-nav" aria-label="Dans ce thème"><a href="#comprendre">Comprendre</a><a href="#entrainer">S’entraîner</a><a href="#pratiquer">Manipuler et construire</a><a href="#aller-plus-loin">Pour continuer</a></nav>
+    <div class="print-name">Prénom : ____________________________________ &nbsp; Date : __________________</div>
+    <section id="comprendre"><h2>Je comprends</h2><div id="diagram"></div><div id="theory"></div><h3>Exemples expliqués</h3><div id="examples"></div></section>
+    <section id="entrainer"><h2>Je m’entraîne</h2><p>Choisis la réponse ou les réponses puis vérifie. Sur papier, coche les propositions qui conviennent.</p><div id="questions"></div></section>
+    <section id="pratiquer"><h2>Je manipule et je construis</h2><p>Lis chaque consigne. Utilise une feuille, des instruments ou du matériel quand c’est demandé. Tu peux faire un croquis pour préparer ton travail.</p><p class="note">Les réponses et les croquis restent sur cette page : ils sont effacés si tu changes de thème ou si tu recharges la page. Imprime avant de quitter si tu souhaites conserver ton travail.</p><div id="tasks"></div></section>
+    <section id="aller-plus-loin"><h2>Pour continuer</h2><p><a href="../../../../geometrie/">Explorer Nexus — Le Défi des Formes</a></p><p><a href="../carnet.html">M’entraîner aux instruments dans le carnet de construction</a></p><p class="note">Nexus et les activités de ce dossier sont complémentaires. Les activités aux instruments sont à réaliser avec du matériel réel.</p></section>
+    <section id="teacher-answers" aria-label="Corrigé enseignant"><h1>Corrigé enseignant</h1><p class="answer-title"></p><div id="answer-list"></div><h2>Activités de manipulation et de construction</h2><div id="task-answers"></div></section>
+  </section>
+</main>
+<footer>Orbis · Parcours de géométrie · Entraîne-toi à ton rythme</footer>
+</body></html>

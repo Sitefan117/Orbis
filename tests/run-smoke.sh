@@ -27,6 +27,8 @@ node tests/orbis-student-profile-simulation.test.cjs
 node --import tsx tests/grammaire-lab-engine.test.ts
 node tests/geometry-engine-smoke.cjs
 node --import tsx tests/nexus-visual-consistency.test.ts
+node tests/espace-themes.test.cjs
+node tests/espace-interface.test.cjs
 node --import tsx tests/geometrie-gamification.test.ts
 node --import tsx tests/geometrie-construction.test.ts
 node --import tsx tests/nexus-construction-summary.test.ts

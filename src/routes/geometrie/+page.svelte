@@ -155,7 +155,7 @@
     try {
       // La fonction génère et valide chaque question avant de la renvoyer.
       const random = dailyChallengeKey ? dailyQuestionRandom(dailyChallengeKey, questionIndex) : Math.random;
-      question = missionId === 'triangles' || missionId === 'solides'
+      question = missionId === 'triangles' || missionId === 'solides' || missionId === 'angles' || missionId === 'symetries'
         ? generateFocusedQuestion(level, missionId, random)
         : generateQuestion(level, masteryChallenge ? 'Mixte' : mode, random);
       attemptClock.reset();
@@ -456,6 +456,7 @@
         <button class="button button-quiet" type="button" on:click={backToSelection}>Quitter le dossier</button>
       {/if}
       <a class="button button-quiet" href={catalogHref(base, 'jeux')} use:restoreCatalogReturn={base}>Retour aux jeux</a>
+      <a class="button button-quiet" href={`${base}${coursePaths.geometry.workshop}`}>Dossiers Espace</a>
     </div>
   </header>
 

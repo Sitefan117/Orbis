@@ -27,6 +27,18 @@ export interface CourseEntry extends CatalogDates {
 // Chaque entrée donne le titre, la matière, le chemin publié et, si utile, le jeu associé.
 export const courses: CourseEntry[] = [
   {
+    id: 'atelier-espace',
+    releaseDate: '2026-12-24',
+    grades: { from: 6, to: 9 },
+    title: 'Atelier Espace — géométrie par thèmes',
+    subject: 'Mathématiques', domain: 'Géométrie', status: 'prototype',
+    image: 'geometrie.jpg',
+    description: 'Huit dossiers : théorie, questions, constructions et corrigés à consulter en ligne ou imprimer.',
+    level: 'Par thèmes · cycle 2 et prolongements', startingGrade: 7,
+    duration: 'À ton rythme', isInteractive: true, href: coursePaths.geometry.workshop,
+    gameLink: { title: 'Jouer à Nexus', route: '/geometrie' }
+  },
+  {
     id: 'grammatelier',
     image: 'grammatelier.jpg',
     releaseDate: '2026-12-16',
