@@ -59,7 +59,7 @@ function cube(t,spin=0,highlight=false){
  const faces=fold(t*Math.PI/2);
  const project=([x,y,z])=>{x-=1-.5*t;y-=.5;z-=.5*t;const X=Math.cos(yaw)*x-Math.sin(yaw)*y,Y=Math.sin(yaw)*x+Math.cos(yaw)*y,k=51+13*t;return [155+k*X,95+k*(Math.cos(pitch)*Y-Math.sin(pitch)*z),Math.sin(pitch)*Y+Math.cos(pitch)*z];};
  const colors=['#d6e9f7','#acd2bd','#e9ce9a','#b6d3eb','#82bba8','#f0dfbf'];
- const sorted=faces.map((f,i)=>({i,p:f.map(project)})).sort((a,b)=>b.p.reduce((sum,p,i)=>sum+p[2]-a.p[i][2],0));
+ const sorted=faces.map((f,i)=>({i,p:f.map(project)})).sort((a,b)=>a.p.reduce((sum,p,i)=>sum+p[2]-b.p[i][2],0));
  let svg=sorted.map(({i,p})=>poly(p.map(([x,y])=>x+','+y).join(' '),colors[i])).join('');
  if(highlight){const p=sorted[5].p;svg+=line(...p[0].slice(0,2),...p[1].slice(0,2),'#207451','style="stroke-width:5"')+dot(...p[0].slice(0,2));}
  return svg;
@@ -68,7 +68,7 @@ function frame(id,t){
  t=Math.max(0,Math.min(2,t));const a=Math.min(1,t),b=Math.max(0,t-1),d=demos[id];
  if(id==='representations')return cube(t/2);
  if(id==='solides')return cube(1,2*Math.PI*a,t>=1);
- if(t===0||t===2)return d.steps[t][1];
+ if(t===2||(t===0&&id!=='figures'))return d.steps[t][1];
  if(id==='figures')return '<g transform="rotate('+(-35*(1-a))+' 140 95)">'+d.steps[t<1?0:1][1]+'</g>';
  if(id==='droites-angles')return d.steps[0][1]+poly((65+70*a)+',135 '+(65+70*a)+',45 '+(155+70*a)+',135','#e8e1b9','#776b33')+line(135,135,135,135-115*b,'#207451');
  if(id==='constructions'){const angle=2*Math.PI*b,r=70*a,x=145+r*Math.cos(angle),y=95+r*Math.sin(angle),hx=(145+x)/2,hy=(95+y)/2-34;return d.steps[0][1]+'<circle cx="145" cy="95" r="70" fill="none" stroke="#207451" stroke-width="3" stroke-dasharray="'+(140*Math.PI*b)+' 500"/>'+line(145,95,hx,hy,'#776b33')+line(hx,hy,x,y,'#776b33')+dot(x,y);}
