@@ -1,6 +1,6 @@
 import type { Level, Mode, PlayMode } from './types';
 
-export type GeometryMissionId = 'proprietes' | 'triangles' | 'solides' | 'classification' | 'angles' | 'symetries';
+export type GeometryMissionId = 'proprietes' | 'triangles' | 'solides' | 'classification' | 'angles' | 'symetries' | 'transformations' | 'reperage' | 'developpements' | 'constructions';
 
 export type GeometryMission = {
   id: GeometryMissionId;
@@ -35,7 +35,11 @@ export const GEOMETRY_MISSIONS: GeometryMission[] = [
   { id: 'solides', title: 'Expédition des solides', description: 'Lire faces, arêtes, sommets et formes des faces.', mode: 'C', skillId: 'geometrie.solides', accent: 'amber' },
   { id: 'classification', title: 'Centre de tri', description: 'Classer plusieurs figures selon un critère précis.', mode: 'D', skillId: 'geometrie.classification', accent: 'rose' },
   { id: 'angles', title: 'Observer les angles droits', description: 'Chercher un angle droit sur une figure plane.', mode: 'A', skillId: 'geometrie.angles_droits', accent: 'teal' },
-  { id: 'symetries', title: 'Chercher les axes', description: 'Observer si une figure possède un axe de symétrie.', mode: 'A', skillId: 'geometrie.axes_symetrie', accent: 'violet' }
+  { id: 'symetries', title: 'Chercher les axes', description: 'Observer si une figure possède un axe de symétrie.', mode: 'A', skillId: 'geometrie.axes_symetrie', accent: 'violet' },
+  { id: 'transformations', title: 'Trajectoires des figures', description: 'Identifier translations, rotations, symétries et changements d’échelle.', mode: 'A', skillId: 'geometrie.transformations', accent: 'violet' },
+  { id: 'reperage', title: 'Coordonnées et trajets', description: 'Lire les coordonnées et prévoir une arrivée.', mode: 'A', skillId: 'geometrie.reperage', accent: 'teal' },
+  { id: 'developpements', title: 'Ouvrir les solides', description: 'Associer les faces et reconnaître des dispositions possibles.', mode: 'C', skillId: 'geometrie.developpements', accent: 'amber' },
+  { id: 'constructions', title: 'Préparer les constructions', description: 'Choisir les outils et contrôler les contraintes d’un tracé.', mode: 'A', skillId: 'geometrie.constructions', accent: 'rose' }
 ];
 
 export function missionFor(id: GeometryMissionId): GeometryMission {

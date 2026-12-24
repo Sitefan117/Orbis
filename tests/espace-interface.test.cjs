@@ -13,7 +13,7 @@ class Node {
   getBoundingClientRect(){return {left:0,top:0,width:640,height:220}}
   querySelectorAll(selector){const out=[];function walk(n){for(const c of n.children){if(c instanceof Node){if(selector==='input:checked'&&c.tag==='input'&&c.checked)out.push(c);walk(c)}}}walk(this);return out}
 }
-const selectors=['#home','#lesson','#lesson-title','#intro','.answer-title','#theory','#examples','#questions','#tasks','#answer-list','#task-answers','#diagram','#theme-list','#back','#print-student','#print-teacher','#home h1'];
+const selectors=['#home','#lesson','#lesson-title','#intro','.answer-title','#theory','#examples','#questions','#tasks','#answer-list','#task-answers','#diagram','#theme-list','#back','#print-student','#print-teacher','#home h1','#continuation-links','#select-all','#select-none','#include-theory'];
 const nodes=Object.fromEntries(selectors.map(s=>[s,new Node()]));
 const document={querySelector:s=>{assert(nodes[s],`Sélecteur manquant ${s}`);return nodes[s]},createElement:t=>new Node(t),createElementNS:(_,t)=>new Node(t),body:new Node('body')};
 const location={href:'https://orbis.example/cours/maths/geometrie/atelier-espace/index.html'};
@@ -30,9 +30,9 @@ for(const [index,card] of nodes['#theme-list'].children.entries()){
   card.listeners.click();
   const theme=window.EspaceThemes[index];
   assert.equal(nodes['#lesson-title'].textContent,theme.title);
-  assert.equal(nodes['#questions'].children.length,10);
-  assert.equal(nodes['#tasks'].children.length,12);
-  assert.equal(nodes['#answer-list'].children.length,10);
+  assert.equal(nodes['#questions'].children.length,25);
+  assert.equal(nodes['#tasks'].children.length,25);
+  assert.equal(nodes['#answer-list'].children.length,25);
   for(const [qi,q] of theme.questions.entries()){
     const form=nodes['#questions'].children[qi].children.find(child=>child.tag==='form');
     const group=form.children[0]; const inputs=group.children.filter(c=>c.tag==='label').map(label=>label.children[0]);
@@ -48,7 +48,7 @@ for(const [index,card] of nodes['#theme-list'].children.entries()){
     assert.match(feedback.textContent,/pas encore/,`${theme.id} ${qi} : mauvaise réponse acceptée`);
   }
 }
-nodes['#print-student'].listeners.click();assert.equal(document.body.dataset.print,'student');
+nodes['#select-none'].listeners.click();assert(nodes['#questions'].children.every(c=>c.dataset.include==='no'));assert(nodes['#task-answers'].children.every(c=>c.dataset.include==='no'));nodes['#select-all'].listeners.click();assert(nodes['#questions'].children.every(c=>c.dataset.include==='yes'));nodes['#print-student'].listeners.click();assert.equal(document.body.dataset.print,'student');
 nodes['#print-teacher'].listeners.click();assert.equal(document.body.dataset.print,'teacher');
 assert.equal(window.printed,2);
-console.log('Atelier Espace : 8 thèmes, 80 bonnes réponses, 80 réponses erronées et deux commandes d’impression testées sans navigateur.');
+console.log('Atelier Espace : 8 thèmes, 200 bonnes réponses, 200 réponses erronées et deux commandes d’impression testées sans navigateur.');

@@ -16,3 +16,7 @@
   Dépend de : `src/lib/games/geometrie/figures.ts`, `src/lib/games/geometrie/types.ts`.
 - **[`types.ts](./types.ts)** — Types des figures et questions.  
   Dépend de : aucun import direct détecté.
+
+## Prolongements Espace
+
+Dix missions : les six précédentes sont conservées, les quatre compléments de raisonnement sont définis par generateExtensionQuestion dans question-engine.ts. Les liens ?mission=... présélectionnent la mission si aucune partie sauvegardée ne doit être reprise. Le retour ciblé conduit aux dossiers Espace. Les gestes instrumentés et le pliage physique ne sont pas évalués par ces questions. Tests : node --import tsx tests/nexus-extension.test.ts.

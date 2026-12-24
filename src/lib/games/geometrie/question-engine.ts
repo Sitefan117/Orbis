@@ -302,3 +302,45 @@ export function generateFocusedQuestion(level: Level, focus: 'triangles' | 'soli
     progressiveHints: ['Compte aussi les éléments cachés.', 'Imagine le solide tourné dans tes mains.'], initialHintCount: 1
   };
 }
+
+/** Missions complémentaires : raisonnement sans prétendre évaluer le geste instrumenté. */
+export type ExtensionMission = 'transformations' | 'reperage' | 'developpements' | 'constructions';
+export function generateExtensionQuestion(level: Level, mission: ExtensionMission, random: () => number = Math.random): Question {
+  const pick = <T>(items: T[]) => choose(items, random);
+  const q = (text: string, answer: string, distractors: string[], explanation: string, hint: string): Question => ({
+    mode: mission === 'developpements' ? 'C' : 'A', type: 'single', text,
+    options: shuffle([answer,...distractors],random).map(label=>({id:label,label})),
+    correctIds:[answer], explanation, progressiveHints:[hint], initialHintCount:1
+  });
+  const n = pick(level === '6H' ? [1,2,3] : [2,3,4,5]);
+  if (mission === 'reperage') {
+    const x=pick(level==='8H'?[-3,-2,1,2,3]:[1,2,3]),y=pick([1,2,3,4]);
+    const a=x+n,b=y+1, point=(u:number,v:number)=>`(${u} ; ${v})`;
+    return pick([
+      q(`Départ ${point(x,y)}. Avance de ${n} unités vers la droite, puis d’une unité vers le haut. Où arrives-tu ?`,point(a,b),[point(x-n,b),point(a,y-1),point(x,b)],`On ajoute ${n} à l’abscisse et 1 à l’ordonnée : ${point(a,b)}.`,'Le premier nombre est horizontal.'),
+      q(`Dans le repère usuel, quelle est l’ordonnée de ${point(x,y)} ?`,String(y),[String(y+1),String(y+2)],`L’ordonnée est le deuxième nombre : ${y}.`,'Lis le deuxième nombre.'),
+      q(`Tu avances de ${n} cases à droite et 2 vers le haut. Quel trajet inverse ramène au départ ?`,`2 en bas puis ${n} à gauche`,[`2 en haut puis ${n} à gauche`,`2 en bas puis ${n} à droite`],'On inverse le sens de chaque déplacement.','Inverse chaque direction.')
+    ]);
+  }
+  if (mission === 'transformations') return pick([
+    q(`Un point est à ${n} cases à gauche d’un axe vertical. Où est son image miroir ?`,`${n} cases à droite, même hauteur`,[`${n+1} cases à droite, même hauteur`,`${n} cases à gauche, même hauteur`],'Les points correspondants sont à égale distance de l’axe sur une perpendiculaire.','Imagine un pliage.'),
+    q('Une figure glisse sans tourner ni changer de taille. Quelle transformation ?', 'Translation',['Rotation','Agrandissement'],'Tous les points subissent le même déplacement.','Observe si la figure tourne.'),
+    q(`Un point est à ${n} cases à droite de O. On le tourne de 90° dans le sens inverse des aiguilles d’une montre. Où arrive-t-il ?`,`${n} cases au-dessus de O`,[`${n} cases au-dessous de O`,`${n} cases à gauche de O`],'Un quart de tour antihoraire fait passer la direction droite vers le haut.','Imagine les aiguilles d’une horloge.'),
+    q(`Un segment de ${n} cm est agrandi avec un facteur 2. Quelle longueur ?`,`${2*n} cm`,[`${n} cm`,`${2*n+1} cm`],'Toutes les longueurs sont multipliées par 2.','Multiplie la longueur par le facteur.'),
+    q(`A se trouve à ${n} cases au-dessus de O. Où est son image par symétrie centrale de centre O ?`,`${n} cases au-dessous de O`,[`${n} cases à droite de O`,`${n} cases au-dessus de O`],'La symétrie centrale est un demi-tour.','O est le milieu entre le point et son image.')
+  ]);
+  if (mission === 'developpements') return pick([
+    q('Quelles faces faut-il pour fabriquer un cube ?', '6 carrés identiques',['4 carrés identiques','6 triangles'],'Le cube possède six faces carrées.','Compte toutes les faces.'),
+    q('Six carrés identiques alignés en une seule rangée peuvent-ils fermer un cube ?', 'Non',['Oui'],'La rangée se superpose au pliage ; elle ne ferme pas toutes les faces.','Imagine replier la bande autour du cube.'),
+    q('Quels polygones forment le développement d’un prisme droit à base triangulaire ?', '2 triangles et 3 rectangles',['3 triangles et 2 rectangles','6 carrés'],'Deux bases triangulaires et trois faces latérales rectangulaires.','Compte les côtés de la base.'),
+    q('Un pavé droit de dimensions 2, 3 et 4 cm comporte combien de faces de dimensions 2 × 3 cm ?', '2',['1','4'],'Les faces opposées ont les mêmes dimensions.','Cherche les faces opposées.'),
+    q('Un cube est observé perpendiculairement à l’une de ses faces. Quelle est sa silhouette ?', 'Carré',['Triangle','Cercle'],'La silhouette est celle d’une face carrée.','Imagine te placer exactement en face.')
+  ]);
+  return pick([
+    q(`Pour tracer un cercle de diamètre ${2*n} cm, à quelle ouverture régler le compas ?`,`${n} cm`,[`${2*n} cm`,`${2*n+1} cm`],'Le rayon est la moitié du diamètre.','Le compas trace à distance du centre.'),
+    q('Quel instrument permet de contrôler un angle droit ?', 'Équerre',['Compas seul','Règle graduée seule'],'L’équerre possède un angle droit de référence.','Cherche un outil avec un angle de 90°.'),
+    q('Peut-on construire un triangle de côtés 2 cm, 3 cm et 6 cm ?', 'Non',['Oui'],'2 + 3 est inférieur à 6 : les deux arcs ne peuvent pas se rencontrer.','Compare la somme des deux plus petits côtés au plus grand.'),
+    q('Quel point faut-il marquer pour tracer la médiatrice d’un segment ?', 'Son milieu',['Une extrémité seulement','Un point quelconque'],'La médiatrice est perpendiculaire au segment en son milieu.','Elle partage le segment en deux parties égales.'),
+    q('Un triangle possède deux angles de 40° et 60°. Quel est le troisième ?', '80°',['100°','90°'],'180° − 40° − 60° = 80°.','La somme des angles d’un triangle est 180°.')
+  ]);
+}

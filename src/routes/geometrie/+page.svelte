@@ -11,7 +11,7 @@
   import { coursePaths } from '$lib/orbis/catalog/course-paths';
   import FigureDrawing from '$lib/games/geometrie/FigureDrawing.svelte';
   import ConstructionLab from '$lib/games/geometrie/ConstructionLab.svelte';
-  import { generateQuestion, generateFocusedQuestion } from '$lib/games/geometrie/question-engine';
+  import { generateQuestion, generateFocusedQuestion, generateExtensionQuestion } from '$lib/games/geometrie/question-engine';
   import { GEOMETRY_MISSIONS, badgesForMission, challengeUnlocked, dailyMission, dailyQuestionRandom, masteryPercent, masteryRank, missionFor, updateMastery, type GeometryBadge, type GeometryMasteryMap, type GeometryMissionId } from '$lib/games/geometrie/gamification';
   import type { ErrorFamily, GeometryFigure, Level, Mode, PlayMode, Question } from '$lib/games/geometrie/types';
   import { createAttemptClock } from '$lib/orbis/tracking/attempt-clock';
@@ -91,7 +91,10 @@
     const savedName = getStudentName();
     studentName = typeof savedName === 'string' && savedName.trim() ? savedName.trim() : 'Explorateur';
     // Préserve le contexte de l'élève transmis par ORBIS (?eleve=...).
-    const studentId = new URLSearchParams(window.location.search).get('eleve');
+    const params = new URLSearchParams(window.location.search);
+    const studentId = params.get('eleve');
+    const requestedMission = GEOMETRY_MISSIONS.find(m => m.id === params.get('mission'));
+    if (requestedMission) chooseMission(requestedMission.id);
     homeHref = studentId ? `${ORBIS_HOME}?eleve=${encodeURIComponent(studentId)}` : ORBIS_HOME;
     void (async () => {
       const loaded = await createGameProgressService<GeometryProgress>(studentName, 'geometrie').loadProgress();
@@ -105,7 +108,7 @@
       if (state.phase === 'play' || state.phase === 'done') {
         ({ phase, level, mode, questionIndex, question, selectedOptionIds, visibleHintCount, pointsForQuestion, xp, correctCount, firstTryCorrectCount, attemptsForQuestion, locked, feedbackKind, feedbackTitle, feedbackDetails, errorFamilies, responseDetails = [], startedAt, elapsedSeconds = 0 } = state);
       }
-      missionId = savedMissionId;
+      if (!requestedMission || state.phase === 'play' || state.phase === 'done') missionId = savedMissionId;
       mastery = savedMastery;
       badges = savedBadges;
       streak = savedStreak;
@@ -155,7 +158,9 @@
     try {
       // La fonction génère et valide chaque question avant de la renvoyer.
       const random = dailyChallengeKey ? dailyQuestionRandom(dailyChallengeKey, questionIndex) : Math.random;
-      question = missionId === 'triangles' || missionId === 'solides' || missionId === 'angles' || missionId === 'symetries'
+      question = missionId === 'transformations' || missionId === 'reperage' || missionId === 'developpements' || missionId === 'constructions'
+        ? generateExtensionQuestion(level, missionId, random)
+        : missionId === 'triangles' || missionId === 'solides' || missionId === 'angles' || missionId === 'symetries'
         ? generateFocusedQuestion(level, missionId, random)
         : generateQuestion(level, masteryChallenge ? 'Mixte' : mode, random);
       attemptClock.reset();
@@ -268,7 +273,7 @@
       selectedOptionIds = [];
       feedbackKind = 'retry';
       feedbackTitle = 'Pas encore. Tu peux faire une deuxième tentative.';
-      feedbackDetails = 'Relis les indices, puis compare les figures une par une. La solution ne sera affichée qu’après la deuxième tentative.';
+      feedbackDetails = 'Relis les indices, puis compare les propositions une par une. La solution ne sera affichée qu’après la deuxième tentative.';
       saveMission();
       void scrollFeedbackIntoView();
       return;
@@ -503,7 +508,7 @@
           {#each GEOMETRY_MISSIONS as mission}
             <div class="mission-card" class:selected={missionId === mission.id}>
               <span class={`mission-icon mission-${mission.accent}`} aria-hidden="true">⬡</span>
-              <span class="mission-copy"><strong>{mission.title}</strong><small>{mission.description}</small><button class="mission-action" type="button" on:click={() => chooseMission(mission.id)}>Choisir cette mission</button></span>
+              <span class="mission-copy"><strong>{mission.title}</strong><small>{mission.description}</small><button class="mission-action" type="button" on:click={() => chooseMission(mission.id)}>Choisir cette mission</button><a class="mission-action" href={`${base}${coursePaths.geometry.workshop}?theme=${({proprietes:"figures",triangles:"figures",solides:"solides",classification:"figures",angles:"droites-angles",symetries:"transformations",transformations:"transformations",reperage:"reperage",developpements:"representations",constructions:"constructions"})[mission.id]}`}>Dossier papier / en ligne</a></span>
               <span class="mission-mastery">{masteryPercent(mastery[mission.id])}% · {masteryRank(mastery[mission.id])}</span>
               <div class="mission-unlock">
                 {#if challengeUnlocked(mastery[mission.id])}

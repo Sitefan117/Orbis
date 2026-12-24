@@ -30,6 +30,7 @@ node --import tsx tests/nexus-visual-consistency.test.ts
 node tests/espace-themes.test.cjs
 node tests/espace-interface.test.cjs
 node --import tsx tests/geometrie-gamification.test.ts
+node --import tsx tests/nexus-extension.test.ts
 node --import tsx tests/geometrie-construction.test.ts
 node --import tsx tests/nexus-construction-summary.test.ts
 node tests/numeria-engine-smoke.cjs

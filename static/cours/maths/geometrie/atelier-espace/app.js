@@ -24,16 +24,41 @@
     const clear=appendText(panel,'button','Effacer le croquis','sketch-clear'); clear.type='button'; clear.addEventListener('click',()=>context.clearRect(0,0,canvas.width,canvas.height));
     return panel;
   }
+  const nextSteps={
+    figures:['classification','Centre de tri','1 et 4','Vérifie les propriétés de figures tournées et classe-les.'],
+    'droites-angles':['angles','Observer les angles droits','2','Entraîne-toi à reconnaître un angle droit puis trace-le avec l’équerre.'],
+    constructions:['constructions','Préparer les constructions','1, 3 et 4','Choisis les outils puis réalise la construction aux instruments.'],
+    solides:['solides','Expédition des solides',null,'Identifie les faces, arêtes et sommets ; vérifie sur un objet réel.'],
+    representations:['developpements','Ouvrir les solides',null,'Identifie les faces puis vérifie ton développement par pliage.'],
+    transformations:['transformations','Trajectoires des figures',null,'Prévois une image puis reproduis-la sur quadrillage.'],
+    reperage:['reperage','Coordonnées et trajets',null,'Anticipe l’arrivée puis vérifie sur un quadrillage.'],
+    defis:['constructions','Préparer les constructions','5','Réinvestis les contraintes dans un programme de construction.']
+  };
+  function renderContinuation(id){
+    const [mission,title,modules,description]=nextSteps[id];const links=$('#continuation-links');links.replaceChildren();
+    const add=(label,href,description)=>{const p=element('p');const a=element('a',label);a.href=href;p.append(a,element('span',' — '+description));links.append(p);};
+    add('Aide-mémoire', 'aide-memoire.html#'+id,'Retrouve les règles et les méthodes de ce thème.');
+    add('Nexus : '+title,'../../../../geometrie/?mission='+mission,description);
+    if(modules)add('Carnet : module(s) '+modules,'../carnet.html#module-'+modules.charAt(0),'Construis avec les instruments.');
+    appendText(links,'p','Sur Orbis : Cours → Atelier Espace → '+byId.get(id).title+'. Jeu : Nexus → '+title+'.','print-route');
+  }
+  let printSelections=[];
+  function addPrintSelection(card, answer, labelText){
+    const label=element('label',undefined,'print-selection');const input=element('input');input.type='checkbox';input.checked=true;
+    label.append(input,element('span',labelText));card.append(label);
+    const update=()=>{card.dataset.include=input.checked?'yes':'no';answer.dataset.include=card.dataset.include;};
+    input.addEventListener('change',update);printSelections.push({input,update});update();
+  }
   function openTheme(id, focus=true) {
     const theme=byId.get(id); if(!theme){showHome(focus);return;}
-    $('#home').hidden=true; $('#lesson').hidden=false; $('#lesson-title').textContent=theme.title; $('#intro').textContent=theme.intro;
+    printSelections=[]; $('#include-theory').checked=true; document.body.dataset.includeTheory="yes"; renderContinuation(id); $('#home').hidden=true; $('#lesson').hidden=false; $('#lesson-title').textContent=theme.title; $('#intro').textContent=theme.intro;
     $('.answer-title').textContent=theme.title; const containers=['#theory','#examples','#questions','#tasks','#answer-list','#task-answers']; containers.forEach(selector=>$(selector).replaceChildren());
     const diagram=window.EspaceDiagrams[id]; $('#diagram').replaceChildren();
     if(diagram){const figure=element('figure',undefined,'diagram');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 420 155');svg.setAttribute('role','img');svg.setAttribute('aria-label',diagram.label);svg.innerHTML=diagram.svg;figure.append(svg);appendText(figure,'figcaption',diagram.label);$('#diagram').append(figure);}
     theme.theory.forEach(([title,text])=>{const card=element('article',undefined,'info');appendText(card,'h3',title);appendText(card,'p',text);$('#theory').append(card);});
     theme.examples.forEach(([title,text])=>{const card=element('article',undefined,'example');appendText(card,'h4',title);appendText(card,'p',text);$('#examples').append(card);});
     theme.questions.forEach((question,index)=>{
-      const card=element('article',undefined,'exercise'); const heading=appendText(card,'h3',question.prompt); heading.id=`q-${id}-${index}`;
+      const card=element('article',undefined,'exercise'); card.id=`question-${id}-${index+1}`; const heading=appendText(card,'h3',`${index+1}. ${question.prompt}`); heading.id=`q-${id}-${index}`;
       const form=element('form'); const group=element('fieldset'); group.setAttribute('aria-labelledby',heading.id);
       const multiple=question.kind==='multiple'; if(multiple)appendText(group,'p','Plusieurs réponses sont possibles.');
       const options=choicesFor(question,index); options.forEach((value,optionIndex)=>{const label=element('label',undefined,'choice');const input=element('input');input.type=multiple?'checkbox':'radio';input.name=`q-${id}-${index}`;input.value=value;input.id=`q-${id}-${index}-${optionIndex}`;label.append(input,element('span',value));group.append(label);});
@@ -41,16 +66,19 @@
       form.addEventListener('submit',event=>{event.preventDefault();const selected=[...form.querySelectorAll('input:checked')].map(input=>input.value);feedback.hidden=false;if(!selected.length){feedback.textContent='Choisis une proposition avant de vérifier.';feedback.classList.remove('success');return;}const expected=multiple?question.answers:[question.answer];const correct=selected.length===expected.length&&selected.every(value=>expected.includes(value)); feedback.classList.toggle('success',correct);feedback.textContent=correct?`Bien joué. ${question.explanation}`:'Ce n’est pas encore ça. Relis la consigne et essaie une autre réponse.';});
       const answerText=multiple?question.answers.join(' ; '):question.answer;
       const solution=element('details');appendText(solution,'summary','Voir l’explication');appendText(solution,'p',`${answerText}. ${question.explanation}`);form.append(feedback,solution);card.append(form);$('#questions').append(card);
-      appendText($('#answer-list'),'p',`${question.prompt} — ${answerText}. ${question.explanation}`);
+      const answer=appendText($('#answer-list'),'p',`${index+1}. ${question.prompt} — ${answerText}. ${question.explanation}`); addPrintSelection(card,answer,'Inclure cette question à l’impression');
     });
-    theme.tasks.forEach((task,index)=>{const card=element('article',undefined,'task');appendText(card,'h3',task.prompt);const label=appendText(card,'label','Ma réponse ou mes observations :');label.htmlFor=`task-${id}-${index}`;const answer=element('textarea',undefined,'practice-response');answer.id=label.htmlFor;answer.rows=3;card.append(answer,element('div',undefined,'print-response'));if(task.sketch)card.append(sketchPanel(`sketch-${id}-${index}`));const detail=element('details');appendText(detail,'summary','Voir une piste de vérification');appendText(detail,'p',task.guidance);card.append(detail);$('#tasks').append(card);appendText($('#task-answers'),'p',`${task.prompt} — ${task.guidance}`);});
+    theme.tasks.forEach((task,index)=>{const card=element('article',undefined,'task');card.id=`activity-${id}-${index+1}`; appendText(card,'h3',`${index+1}. ${task.prompt}`);const label=appendText(card,'label','Ma réponse ou mes observations :');label.htmlFor=`task-${id}-${index}`;const answer=element('textarea',undefined,'practice-response');answer.id=label.htmlFor;answer.rows=3;card.append(answer,element('div',undefined,'print-response'));if(task.sketch)card.append(sketchPanel(`sketch-${id}-${index}`));const detail=element('details');appendText(detail,'summary','Voir une piste de vérification');appendText(detail,'p',task.guidance);card.append(detail);$('#tasks').append(card);const correction=appendText($('#task-answers'),'p',`${index+1}. ${task.prompt} — ${task.guidance}`); addPrintSelection(card,correction,'Inclure cette activité à l’impression');});
     if(focus){const url=new URL(location.href);url.searchParams.set('theme',id);history.replaceState(null,'',url);$('#lesson-title').focus();}
   }
   function showHome(focus=true) {$('#lesson').hidden=true;$('#home').hidden=false;if(focus){const url=new URL(location.href);url.searchParams.delete('theme');history.replaceState(null,'',url);$('#home h1').setAttribute('tabindex','-1');$('#home h1').focus();}}
   themes.forEach(theme=>{const button=element('button',undefined,'theme-card');button.type='button';appendText(button,'strong',theme.title);appendText(button,'span',theme.intro);appendText(button,'span','Ouvrir le thème','card-action');button.addEventListener('click',()=>openTheme(theme.id));$('#theme-list').append(button);});
+  $('#select-all').addEventListener('click',()=>printSelections.forEach(({input,update})=>{input.checked=true;update();}));
+  $('#select-none').addEventListener('click',()=>printSelections.forEach(({input,update})=>{input.checked=false;update();}));
+  $('#include-theory').addEventListener('change',()=>{document.body.dataset.includeTheory=$('#include-theory').checked?'yes':'no';});
   $('#back').addEventListener('click',()=>showHome());
   $('#print-student').addEventListener('click',()=>{document.body.dataset.print='student';window.print();});
   $('#print-teacher').addEventListener('click',()=>{document.body.dataset.print='teacher';window.print();});
   window.addEventListener('afterprint',()=>{delete document.body.dataset.print;});
-  const initial=new URLSearchParams(location.search).get('theme');if(initial&&byId.has(initial))openTheme(initial,false);
+  const initial=new URLSearchParams(location.search).get('theme');if(initial&&byId.has(initial)){openTheme(initial,false);if(location.hash && /^#activity-[a-z-]+-\d+$/.test(location.hash)){document.getElementById(location.hash.slice(1))?.scrollIntoView();}}
 })();

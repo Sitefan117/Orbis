@@ -428,7 +428,7 @@
             }
         }
     </style>
-<script src="../../../orbis/catalog-return.js" defer></script></head>
+<script src="../../../orbis/catalog-return.js" defer></script><style>.espace-extension{padding:8px 12px;margin:8px 0;border:1px solid #697e8c;font-size:.9em;break-inside:avoid}@media print{.espace-extension{color:#222;font-size:10pt}}</style></head>
 <body>
 <nav aria-label="Navigation Orbis"><a href="../../../?vue=cours" data-orbis-catalog-return>← Retour aux cours</a></nav>
 
@@ -438,7 +438,7 @@
 
     <!-- MODULE 1 -->
     <div class="module-card">
-        <div class="module-header">MODULE 1 : Précision du tracé & Maîtrise du compas</div>
+        <div class="module-header" id="module-1">MODULE 1 : Précision du tracé & Maîtrise du compas</div>
 
         <div class="part-section">
             <div class="part-title">📘 PARTIE 1 : THÉORIE & MÉTHODE</div>
@@ -449,7 +449,7 @@
             <h3>1. Comment tracer un segment ultra-précis ?</h3>
             <p>Pour réussir un tracé précis au millimètre près (mm), suis toujours ces 3 règles :</p>
             <ul>
-                <li><span class="action-verb">Tailler</span> la mine : Un trait épais fait perdre 1 mm d'erreur. La mine doit être fine.</li>
+                <li><span class="action-verb">Tailler</span> la mine : Un trait épais rend la mesure moins précise. La mine doit être fine.</li>
                 <li><span class="action-verb">Placer</span> le <span class="keyword">zéro (0)</span> : Le premier repère d'un segment commence exactement sur le trait du zéro (0) de la règle, jamais au bord plastique de la règle.</li>
                 <li><span class="action-verb">Piquer</span> le point : <span class="action-verb">Marque</span> le début et la fin du segment par une petite croix fine (+) ou un léger trait perpendiculaire (|).</li>
             </ul>
@@ -678,11 +678,12 @@
             </table>
             <div class="score-box">Note globale Module 1 : ______ / 6 pts</div>
         </div>
-    </div>
+    <p class="espace-extension"><strong>Pour aller plus loin :</strong> <a href="atelier-espace/index.html?theme=constructions">dossier Espace</a> · <a href="atelier-espace/aide-memoire.html#constructions">aide-mémoire</a> · Nexus : <a href="../../../geometrie/?mission=constructions">Préparer les constructions</a>. Sur papier, retrouve ces titres dans Orbis.</p>
+</div>
 
     <!-- MODULE 2 -->
     <div class="module-card">
-        <div class="module-header">MODULE 2 : Perpendiculaires & Parallèles</div>
+        <div class="module-header" id="module-2">MODULE 2 : Perpendiculaires & Parallèles</div>
 
         <div class="part-section">
             <div class="part-title">📘 PARTIE 1 : THÉORIE & MÉTHODE</div>
@@ -864,11 +865,12 @@
             </table>
             <div class="score-box">Note globale Module 2 : ______ / 6 pts</div>
         </div>
-    </div>
+    <p class="espace-extension"><strong>Pour aller plus loin :</strong> <a href="atelier-espace/index.html?theme=droites-angles">dossier Espace</a> · <a href="atelier-espace/aide-memoire.html#droites-angles">aide-mémoire</a> · Nexus : <a href="../../../geometrie/?mission=angles">Observer les angles droits</a>. Sur papier, retrouve ces titres dans Orbis.</p>
+</div>
 
     <!-- MODULE 3 -->
     <div class="module-card">
-        <div class="module-header">MODULE 3 : Recherche de points & Intersections</div>
+        <div class="module-header" id="module-3">MODULE 3 : Recherche de points & Intersections</div>
 
         <div class="part-section">
             <div class="part-title">📘 PARTIE 1 : THÉORIE & MÉTHODE</div>
@@ -876,7 +878,7 @@
                 <strong>🧰 MATÉRIEL REQUIS :</strong> ✏️ Crayon à papier bien taillé | 📏 Règle graduée | 🧭 Compas avec mine fine | 📄 Feuilles blanches unies
             </div>
 
-            <h3>1. Le cercle : la zone des points à égale distance</h3>
+            <h3>1. Le cercle : la ligne des points à égale distance</h3>
             <p>Pour trouver un point précis sans mesurer à tâtons avec la règle, on utilise la propriété fondamentale du cercle :</p>
             <div class="warning-box">
                 <strong>Propriété :</strong> Tous les points situés sur un cercle se trouvent à la même distance de son centre.<br>
@@ -895,7 +897,7 @@
                 <li><span class="action-verb">Pique</span> la pointe sur le point A et <span class="action-verb">trace</span> un arc de cercle (pas besoin de tracer tout le cercle !).</li>
                 <li><span class="action-verb">Change</span> l'écartement du compas pour le régler à la distance D<sub>2</sub>.</li>
                 <li><span class="action-verb">Pique</span> la pointe sur le point B et <span class="action-verb">trace</span> un second arc de cercle qui croise le premier.</li>
-                <li>Le croisement (<span class="keyword">l'intersection</span>) des deux arcs est l'emplacement exact du point recherché !</li>
+                <li>Le croisement (<span class="keyword">l'intersection</span>) des deux arcs est un emplacement possible du point recherché. Deux intersections peuvent convenir ; parfois il n’y en a aucune ou une seule.</li>
             </ol>
             <div class="warning-box">
                 ⚠️ <strong>Attention :</strong> Deux arcs de cercle peuvent se croiser à deux endroits différents (un en haut et un en bas). L'énoncé te précisera parfois de quel côté placer le point.
@@ -950,13 +952,13 @@
                                 <text x="235" y="145" font-size="12" font-weight="bold" fill="#2c3e50">B</text>
                                 <text x="135" y="155" font-size="10" fill="#2980b9">7 cm</text>
                                 <!-- Arcs -->
-                                <path d="M 110 50 A 100 100 0 0 1 150 90" stroke="#e67e22" stroke-width="1.5" fill="none"/>
-                                <path d="M 140 50 A 80 80 0 0 0 110 90" stroke="#e67e22" stroke-width="1.5" fill="none"/>
-                                <circle cx="128" cy="68" r="3" fill="#e74c3c"/>
-                                <text x="125" y="52" font-size="12" font-weight="bold" fill="#e74c3c">C</text>
-                                <line x1="50" y1="140" x2="128" y2="68" stroke="#bdc3c7" stroke-dasharray="3,3"/>
+                                <circle cx="50" cy="140" r="128.571" stroke="#e67e22" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/>
+                                <circle cx="230" cy="140" r="102.857" stroke="#e67e22" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/>
+                                <circle cx="156.531" cy="68.015" r="3" fill="#e74c3c"/>
+                                <text x="153.531" y="58.015" font-size="12" font-weight="bold" fill="#e74c3c">C</text>
+                                <line x1="50" y1="140" x2="156.531" y2="68.015" stroke="#bdc3c7" stroke-dasharray="3,3"/>
                                 <text x="75" y="95" font-size="9" fill="#7f8c8d">5 cm</text>
-                                <line x1="230" y1="140" x2="128" y2="68" stroke="#bdc3c7" stroke-dasharray="3,3"/>
+                                <line x1="230" y1="140" x2="156.531" y2="68.015" stroke="#bdc3c7" stroke-dasharray="3,3"/>
                                 <text x="180" y="95" font-size="9" fill="#7f8c8d">4 cm</text>
                             </svg>
                         </div>
@@ -984,7 +986,7 @@
             <ol>
                 <li><span class="action-verb">Place</span> un point R (Rocher du Éléphant) et un point A (Arbre Solitaire) distants de 8 cm.</li>
                 <li>Le trésor T est caché à 5,5 cm du Rocher R et à 4,2 cm de l'Arbre A.</li>
-                <li><span class="action-verb">Retrouve</span> l'emplacement du trésor T en traçant uniquement les arcs de cercle nécessaires.</li>
+                <li><span class="action-verb">Retrouve</span> l'emplacement du trésor T en traçant les arcs de cercle nécessaires. Deux intersections sont possibles ; choisis-en une.</li>
                 <li><span class="action-verb">Repère</span> le point T avec une croix rouge.</li>
             </ol>
         </div>
@@ -1036,11 +1038,12 @@
             </table>
             <div class="score-box">Note globale Module 3 : ______ / 6 pts</div>
         </div>
-    </div>
+    <p class="espace-extension"><strong>Pour aller plus loin :</strong> <a href="atelier-espace/index.html?theme=constructions">dossier Espace</a> · <a href="atelier-espace/aide-memoire.html#constructions">aide-mémoire</a> · Nexus : <a href="../../../geometrie/?mission=constructions">Préparer les constructions</a>. Sur papier, retrouve ces titres dans Orbis.</p>
+</div>
 
     <!-- MODULE 4 -->
     <div class="module-card">
-        <div class="module-header">MODULE 4 : Construction de figures usuelles (Triangles & Quadrilatères)</div>
+        <div class="module-header" id="module-4">MODULE 4 : Construction de figures usuelles (Triangles & Quadrilatères)</div>
 
         <div class="part-section">
             <div class="part-title">📘 PARTIE 1 : THÉORIE & MÉTHODE</div>
@@ -1057,7 +1060,7 @@
                 <li>L'intersection des deux arcs donne le point C. <span class="action-verb">Relie</span> [AC] et [BC].</li>
             </ol>
 
-            <p><strong>B. Triangle Isocèle (2 côtés de même longueur)</strong></p>
+            <p><strong>B. Triangle Isocèle (au moins 2 côtés de même longueur)</strong></p>
             <ol>
                 <li><span class="action-verb">Trace</span> le côté de base différent à la règle (ex. [AB] = 4 cm).</li>
                 <li><span class="action-verb">Écarte</span> le compas à la longueur des 2 côtés égaux (ex. 6 cm).</li>
@@ -1086,7 +1089,7 @@
             <ol>
                 <li><span class="action-verb">Trace</span> un côté [AB] à la règle de la longueur voulue (ex. 5 cm).</li>
                 <li><span class="action-verb">Trace</span> les perpendiculaires en A et en B avec l'équerre.</li>
-                <li>Sur ces perpendiculaires, <span class="action-verb">reporte</span> 5 cm à la règle (ou au compas) pour placer D et C.</li>
+                <li>Sur ces perpendiculaires, du même côté de [AB], <span class="action-verb">reporte</span> 5 cm à la règle (ou au compas) pour placer D et C.</li>
                 <li><span class="action-verb">Relie</span> le segment [DC]. <span class="action-verb">Code</span> : 4 angles droits et 4 traits de longueur égale (||).</li>
             </ol>
 
@@ -1094,7 +1097,7 @@
             <ol>
                 <li><span class="action-verb">Trace</span> la longueur [AB] à la règle (ex. 7 cm).</li>
                 <li><span class="action-verb">Trace</span> la perpendiculaire en A et <span class="action-verb">mesure</span> la largeur (ex. 4 cm) pour placer D.</li>
-                <li><span class="action-verb">Trace</span> la perpendiculaire en B et <span class="action-verb">mesure</span> 4 cm pour placer C.</li>
+                <li><span class="action-verb">Trace</span> la perpendiculaire en B, du même côté de [AB], et <span class="action-verb">mesure</span> 4 cm pour placer C.</li>
                 <li><span class="action-verb">Relie</span> [DC]. <span class="action-verb">Code</span> : 4 angles droits + codage des longueurs (|| pour la longueur, | pour la largeur).</li>
             </ol>
         </div>
@@ -1237,11 +1240,12 @@
             </table>
             <div class="score-box">Note globale Module 4 : ______ / 6 pts</div>
         </div>
-    </div>
+    <p class="espace-extension"><strong>Pour aller plus loin :</strong> <a href="atelier-espace/index.html?theme=figures">dossier Espace</a> · <a href="atelier-espace/aide-memoire.html#figures">aide-mémoire</a> · Nexus : <a href="../../../geometrie/?mission=classification">Centre de tri</a>. Sur papier, retrouve ces titres dans Orbis.</p>
+</div>
 
     <!-- MODULE 5 -->
     <div class="module-card">
-        <div class="module-header">MODULE 5 : Synthèse & Résolution de problèmes complexes</div>
+        <div class="module-header" id="module-5">MODULE 5 : Synthèse & Résolution de problèmes complexes</div>
 
         <div class="part-section">
             <div class="part-title">📘 PARTIE 1 : THÉORIE & MÉTHODE</div>
@@ -1288,7 +1292,7 @@
                 <li><span class="action-verb">Trace</span> un carré XYZW de côté 6 cm.</li>
                 <li><span class="action-verb">Trace</span> le cercle de centre X et de rayon R = 3 cm.</li>
                 <li><span class="action-verb">Trace</span> le cercle de centre Z et de rayon R = 3 cm.</li>
-                <li><span class="action-verb">Trace</span> la droite (d<sub>1</sub>) parallèle au côté [XY] située à 3 cm au-dessus de celui-ci (à l'extérieur du carré).</li>
+                <li><span class="action-verb">Trace</span> la droite (d<sub>1</sub>) parallèle au côté [XY] située à 3 cm de cette droite, du côté extérieur au carré.</li>
                 <li><span class="action-verb">Trace</span> la droite (d<sub>2</sub>) perpendiculaire à [XY] passant par le point Y.</li>
             </ol>
 
@@ -1370,7 +1374,7 @@
                 <li><span class="action-verb">Trace</span> un segment [AB] de longueur 6 cm.</li>
                 <li><span class="action-verb">Construis</span> le carré ABCD de côté 6 cm. <span class="action-verb">Code</span> tous les angles droits.</li>
                 <li>À l'extérieur du carré, <span class="action-verb">construis</span> le triangle équilatéral ABE sur le côté [AB].</li>
-                <li><span class="action-verb">Construis</span> le triangle isocèle BCF en F sur le côté [BC] tel que BF = 5 cm et CF = 5 cm.</li>
+                <li><span class="action-verb">Construis</span> le triangle isocèle BCF en F à l’extérieur du carré sur le côté [BC] tel que BF = 5 cm et CF = 5 cm.</li>
                 <li><span class="action-verb">Trace</span> le cercle de centre D et de rayon R = 3 cm.</li>
                 <li><span class="action-verb">Trace</span> la droite (p) parallèle au segment [AD] passant par le point F.</li>
             </ol>
@@ -1407,6 +1411,7 @@
             </table>
             <div class="score-box">Note globale Module 5 : ______ / 6 pts</div>
         </div>
+<p class="espace-extension"><strong>Pour aller plus loin :</strong> <a href="atelier-espace/index.html?theme=defis">dossier Espace</a> · <a href="atelier-espace/aide-memoire.html#defis">aide-mémoire</a> · Nexus : <a href="../../../geometrie/?mission=constructions">Préparer les constructions</a>. Sur papier, retrouve ces titres dans Orbis.</p>
     </div>
 </div>
 

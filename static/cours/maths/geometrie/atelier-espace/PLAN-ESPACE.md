@@ -1,46 +1,62 @@
-# Plan Espace : état du prototype
+# Espace — bilan de construction
 
-Référence du travail : version Orbis `7b4b6eb` et branche d'intégration isolée. Sept nouveaux fichiers OCR sont disponibles : le texte est extractible sur les extraits contrôlés. Certains noms ne correspondent pas au contenu du début du fichier ; leur lecture complète et leur classement restent à faire. Leurs apports ne sont pas encore intégrés.
+## Consultation
 
-## Structure commune
+- [Dossiers thématiques](index.html) : huit thèmes, 25 questions à correction automatique et 25 activités ouvertes chacun (400 activités originales, fixes). L’élève choisit les réponses ; les activités de construction, de manipulation et de justification sont à vérifier avec les pistes.
+- [Aide-mémoire](aide-memoire.html) : définitions, propriétés, codages et procédures regroupés par thème ; aucun exercice à faire dans ce support.
+- [Couverture des compétences](bilan.html) : les 56 codes manuels Orbis figurent dans au moins un rappel et une activité ouverte.
+- [Carnet de construction](../carnet.html) : cinq modules existants conservés et corrigés ; les exercices sur feuille blanche nécessitent le matériel.
+- [Nexus](../../../../geometrie/) : dix missions de compétence (quatre historiques, deux précédemment ajoutées, quatre nouvelles). Les missions supplémentaires évaluent surtout le raisonnement et le vocabulaire ; les gestes instrumentés restent sur papier.
 
-Thème → explications et exemples → questions à réponses simples et multiples → activités ouvertes et croquis facultatifs → corrigé. Les huit thèmes et leur banque sont définis dans `themes.js`. Chaque thème comprend dix questions et douze activités. Ce sont des exercices fixes ; ce n'est pas un générateur infini. Les exemples, consignes, réponses et schémas sont originaux ; ne pas y copier des pages issues de ressources protégées sans vérifier les droits.
+## Documents enseignants — sept fichiers OCR (32 pages)
 
-## Correspondances proposées
+Les premiers textes ne correspondent pas toujours aux titres des fichiers. Les constats ci-dessous sont tirés du contenu OCR, sans reproduction des activités des ouvrages. La réponse antérieure distincte sur les chapitres n'est pas disponible ; la comparaison porte sur les décisions effectivement formulées dans le projet.
 
-| Thème | Codes principaux du suivi manuel | Support numérique | Papier / matériel |
+| Fichier | Apports utiles pour Orbis | Décision |
+|---|---|---|
+| 11 – Le plan, la droite et l'angle (1 p.) | Régularité définie par angles et côtés, plan comme support géométrique | Ajouter régularité et vocabulaire précis. Ne pas reprendre l'affirmation que l'augmentation d'angle est constante d'un polygone régulier au suivant : elle ne l'est pas. |
+| 12 – La symétrie (5 p.) | Distinction segment/droite/demi-droite, pliage, miroir, symétries et rotation | Rappels, axes multiples, transformations matérialisées ; ne pas confondre symétrie d’une figure et transformation. |
+| 13 – Représenter des figures planes et des solides (3 p.) | Modèles concrets, charpentes, développements différents d'un même solide | Construire avec pailles et cubes, passer de l'objet au dessin, anticiper et vérifier le pliage. |
+| 14 – Dessiner des solides (1 p.) | Isométrie et vues orthogonales | Croquis et dessin isométrique, comparaison de vues. |
+| 15 – Combiner et décomposer (2 p.) | Vues multiples, assemblage, découpage, décomposition des angles | Familles de figures, assemblages, diagonales, problèmes sur les angles. |
+| 16 – Congruence et similitude (7 p.) | Superposition, invariants, proportionnalité, angles, constructions ; Pythagore | Ajouter figures superposables, agrandissement/réduction et vérification. Pythagore relève aussi de MSN 34 et reste en dehors du périmètre de ces dossiers. |
+| 17 – Position et déplacement (13 p.) | Cartes, repères cartésiens, transformations, axes obliques, orientation, homothétie et pavages | Repères et déplacements, axes obliques, centre et sens d'une rotation, frises et pavages. Homothétie formelle à approfondir. |
+
+La priorité aux thèmes est confirmée : les activités concrètes mobilisent souvent plusieurs compétences à la fois. Les outils physiques et les manipulations sont indispensables pour travailler les gestes ; les activités numériques complètent la reconnaissance et le raisonnement. Un croquis libre ne remplace pas une construction instrumentée.
+
+## Supports et prolongements
+
+| Thème | Dossier / aide-mémoire | Mission Nexus | Papier et matériel |
 |---|---|---|---|
-| Figures planes | FP01, FP02, FP05–FP08, FP18–FP19 | Questions et deux missions Nexus existantes | Tri, description et justification |
-| Droites et angles | FP02, FP05, FP09, FP13–FP16 | Questions ; mission Nexus d'observation de l'angle droit | Tracés instrumentés, mesure et codages |
-| Constructions | FP03, FP04, FP09–FP12, FP17 | Questions et reproduction de modèles Nexus | Croquis, règle, équerre, compas et assemblages |
-| Solides | SO01–SO03, SO09 | Questions et mission Nexus existante | Manipuler, décrire et construire des solides |
-| Vues et développements | SO04–SO08, SO10, FP17 | Questions et modèles Nexus | Observer, dessiner, découper et plier |
-| Transformations | TR01–TR13 | Questions et mission Nexus de reconnaissance d'un axe | Miroir, calque, pliages et tracés |
-| Repérage | RP01–RP07 | Questions et grille de construction Nexus | Plans, quadrillages et déplacements réels |
-| Défis | PG01–PG07 | Questions et enquêtes Nexus | Démarches, constructions et justification |
+| Figures | Familles, angles du triangle | Centre de tri / triangles | Classer, coder, vérifier |
+| Droites et angles | Vocabulaire, angles, lignes remarquables | Angles droits | Tracer, mesurer, vérifier |
+| Constructions | Instruments, assemblages | Préparer les constructions | Règle, compas, équerre |
+| Solides | Propriétés, charpentes | Expédition des solides | Manipuler et construire |
+| Représentations | Vues, perspectives, développements | Ouvrir les solides | Dessin, découpage, pliage |
+| Transformations | Isométries, proportions, frises | Trajectoires des figures | Calque, miroir, quadrillage |
+| Repérage | Plans, coordonnées | Coordonnées et trajets | Plans, déplacements réels |
+| Défis | Démarches et justification | Préparer les constructions et autres missions | Réinvestissement, résolution |
 
-Ces correspondances indiquent les domaines abordés et pistes d'extension, pas une couverture complète ni une validation de toutes les compétences listées. Certaines compétences avancées n'ont qu'une définition, une question ou aucune activité dédiée. Un résultat Nexus ne remplit pas automatiquement le suivi manuel.
+Les dossiers ont un bloc de prolongements imprimable à leur fin. Chaque mission comporte un retour ciblé vers un dossier. Un lien vers Nexus présélectionne une mission sur l'écran d'accueil sans abandonner automatiquement une partie sauvegardée. Le pied de dossier imprimé donne les noms des activités à rechercher dans Orbis ; il ne dépend pas de la possibilité de cliquer sur papier.
 
-## Chaînage actuel et limites
+## Audit du carnet de construction (15 exercices et cinq validations)
 
-Le catalogue ouvre l'atelier, Nexus possède un lien vers les dossiers et les dossiers contiennent un lien global vers Nexus et le carnet. Les liens ne sélectionnent pas encore automatiquement une mission de Nexus et ne conservent pas encore la position précise dans une séquence. `?theme=<id>` ouvre directement le thème dans l'atelier. Des croquis facultatifs sont disponibles pour les activités qui s'y prêtent. Les réponses et croquis sont temporaires et ne sont pas synchronisés.
+| Module | Points forts | Modifications / limites |
+|---|---|---|
+| 1 – Règle et compas | Mesures décimales, rayon/diamètre, combinaison | Supprimer affirmation arbitraire sur l'erreur de 1 mm ; lien constructions. |
+| 2 – Parallèles, perpendiculaires | Points sur/hors de la droite, quadrillage | Reporter les distances du même côté ; distinguer droite et longueur de son trait ; lien angles. |
+| 3 – Intersections | Conditions de distance, recherche de points, losange | Cercle = contour, pas zone ; annoncer les solutions multiples ; guide M3 E1 corrigé aux proportions des distances. |
+| 4 – Figures usuelles | Triangles, carrés, rectangles, figure composée | Isocèle défini par au moins deux côtés égaux ; préciser le côté des perpendiculaires ; enrichir par les dossiers. |
+| 5 – Programmes complexes | Croquis, synthèse, validation | Construction de la carte mystère réalisable avec 6,5 cm ; côté extérieur précisé ; liens vers défis. |
 
-## Douze missions : état
+Les constructions instrumentées du carnet sont faites sur feuille séparée ; l'atelier propose des zones d'écriture et de croquis imprimées. Les schémas du carnet restent des guides dont le rendu et la correspondance graphique exhaustive doivent être contrôlés à l'écran ; plusieurs étaient volontairement schématiques.
 
-1. Comparaison de la réponse sur les chapitres : texte non disponible.
-2. Documents enseignants : sept fichiers OCR reçus ; extraits lisibles, lecture intégrale et contrôle des correspondances à faire. Certains noms ne correspondent pas au texte initial.
-3. Corrections urgentes : figures et carte mystère corrigées dans la branche, à vérifier visuellement avant publication.
-4. Nexus : tests de génération et de cohérence, deux nouvelles missions ; contrôle exhaustif à l'écran non réalisé.
-5. Carte thématique : huit thèmes et codes associés dans `themes.js`, classification à compléter après lecture des chapitres.
-6. Aide-mémoire : première version intégrée aux thèmes, consultable et imprimable ; impression réelle à contrôler.
-7. Structure commune : implémentée dans l'atelier, encore à compléter et enrichir par sous-thème.
-8. Carnet : carte mystère corrigée, pas de relecture exhaustive ni de découpage complet.
-9. Croquis transversal : intégré aux activités marquées, alternative papier ; pas de sauvegarde.
-10. Nexus : nouvelles missions angles droits et axes ; transformations interactives, repérage et développements restent à créer.
-11. Liens : catalogue ↔ atelier ↔ Nexus / carnet ; navigation ciblée et reprise de contexte à poursuivre.
-12. Tests : structure, réponses, simulation DOM, moteur et build ; navigateur, impression réelle, tablette et comptes fictifs restent à tester.
+## Couverture et limites
 
-## Sources et méthode
+Le tableau [bilan](bilan.html) compte les associations des activités ouvertes, non les résultats d'élèves. Toutes les 56 compétences Orbis possèdent une association et un rappel. Les points les moins abondants sont notamment médiatrice (FP15), bissectrice (FP16) et développement du prisme (SO10). Les 200 questions fermées ne sont pas encore toutes indexées individuellement ; elles ne sont donc pas comptées dans ce bilan. Les compétences de cycle 3 au-delà du référentiel manuel (p. ex. cercles inscrits/circonscrits, tangentes, homothétie formelle ou similitude, développement du cylindre) ne sont pas déclarées couvertes. Le cône et la sphère nécessitent davantage de pratique.
 
-- CIIP, [MSN 21](https://portail.ciip.ch/per/learning-objectives/40/) et [MSN 31](https://portail.ciip.ch/per/learning-objectives/45/) : objectifs, progressions et attentes à vérifier au niveau individuel.
-- Education Endowment Foundation, [Improving Mathematics in Key Stages 2 and 3](https://d2tic4wvo1iusb.cloudfront.net/production/eef-guidance-reports/maths-ks-2-3/EEF-Improving-Mathematics-in-Key-Stages-2-and-3-2022-Update.pdf) : choix intentionnel des représentations, exemples travaillés et problèmes. Recommandations générales, pas une validation spécifique de ce prototype.
+Sources institutionnelles : [PER MSN 21](https://per.ciip.ch/api/files/275#page=16), [PER MSN 31](https://portail.ciip.ch/per/learning-objectives/45). Les codes FP/SO/TR/RP/PG sont propres à Orbis, sans équivalence individuelle officielle. La répartition 9H par niveau doit être validée par l'enseignant.
+
+## Contrôles et suites
+
+Tests automatisés : banque, options et réponses, simulation du DOM, choix d'impression, moteurs Nexus et régressions. Aucune validation réelle au navigateur, à l'imprimante, sur tablette ou avec des élèves n'est prétendue. Les nouvelles missions de Nexus sont pour l'instant des questions écrites de raisonnement, avec différentes variantes ; il reste à créer des manipulations interactives graphiques avancées (rotation point par point, déplacement de figures, pliage animé, etc.), et à contrôler les corrections visuelles du jeu entier. Les archives PDF 6H et 7H–8H restent disponibles sans modification ; le nouvel aide-mémoire HTML est imprimable séparément.
