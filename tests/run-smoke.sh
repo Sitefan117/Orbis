@@ -26,7 +26,11 @@ node tests/orbis-multi-student-persistence.test.cjs
 node tests/orbis-student-profile-simulation.test.cjs
 node --import tsx tests/grammaire-lab-engine.test.ts
 node tests/geometry-engine-smoke.cjs
+node --import tsx tests/nexus-visual-consistency.test.ts
+node tests/espace-themes.test.cjs
+node tests/espace-interface.test.cjs
 node --import tsx tests/geometrie-gamification.test.ts
+node --import tsx tests/nexus-extension.test.ts
 node --import tsx tests/geometrie-construction.test.ts
 node --import tsx tests/nexus-construction-summary.test.ts
 node tests/numeria-engine-smoke.cjs
@@ -43,3 +47,6 @@ node --import tsx tests/shift-task-generator.test.ts
 node --import tsx tests/musee-vocabulaire-progress.test.ts
 node --import tsx tests/musee-vocabulaire.test.ts
 node --import tsx tests/bazar-curriculum.test.ts
+
+node tests/espace-export-levels.test.cjs
+./node_modules/.bin/tsx tests/nexus-manipulation.test.ts

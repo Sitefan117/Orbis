@@ -69,6 +69,8 @@ export type Question = {
   initialHintCount?: number;
   /** Figure à observer pour le mode de classement 2D/3D, sans son nom. */
   focusFigure?: GeometryFigure;
+  /** Schéma interne original, sans données saisies ni solution. */
+  diagram?: { label: string; svg: string };
   /** Critère de classification, utile au retour pédagogique et à l'analyse. */
   criterionId?: string;
   criterionLabel?: string;

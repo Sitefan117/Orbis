@@ -10,8 +10,9 @@
   import { GEOMETRY_FIGURES, getFiguresForLevel } from '$lib/games/geometrie/figures';
   import { coursePaths } from '$lib/orbis/catalog/course-paths';
   import FigureDrawing from '$lib/games/geometrie/FigureDrawing.svelte';
+  import ManipulationLab from '$lib/games/geometrie/ManipulationLab.svelte';
   import ConstructionLab from '$lib/games/geometrie/ConstructionLab.svelte';
-  import { generateQuestion, generateFocusedQuestion } from '$lib/games/geometrie/question-engine';
+  import { generateQuestion, generateFocusedQuestion, generateExtensionQuestion } from '$lib/games/geometrie/question-engine';
   import { GEOMETRY_MISSIONS, badgesForMission, challengeUnlocked, dailyMission, dailyQuestionRandom, masteryPercent, masteryRank, missionFor, updateMastery, type GeometryBadge, type GeometryMasteryMap, type GeometryMissionId } from '$lib/games/geometrie/gamification';
   import type { ErrorFamily, GeometryFigure, Level, Mode, PlayMode, Question } from '$lib/games/geometrie/types';
   import { createAttemptClock } from '$lib/orbis/tracking/attempt-clock';
@@ -91,7 +92,10 @@
     const savedName = getStudentName();
     studentName = typeof savedName === 'string' && savedName.trim() ? savedName.trim() : 'Explorateur';
     // Préserve le contexte de l'élève transmis par ORBIS (?eleve=...).
-    const studentId = new URLSearchParams(window.location.search).get('eleve');
+    const params = new URLSearchParams(window.location.search);
+    const studentId = params.get('eleve');
+    const requestedMission = GEOMETRY_MISSIONS.find(m => m.id === params.get('mission'));
+    if (requestedMission) chooseMission(requestedMission.id);
     homeHref = studentId ? `${ORBIS_HOME}?eleve=${encodeURIComponent(studentId)}` : ORBIS_HOME;
     void (async () => {
       const loaded = await createGameProgressService<GeometryProgress>(studentName, 'geometrie').loadProgress();
@@ -105,7 +109,7 @@
       if (state.phase === 'play' || state.phase === 'done') {
         ({ phase, level, mode, questionIndex, question, selectedOptionIds, visibleHintCount, pointsForQuestion, xp, correctCount, firstTryCorrectCount, attemptsForQuestion, locked, feedbackKind, feedbackTitle, feedbackDetails, errorFamilies, responseDetails = [], startedAt, elapsedSeconds = 0 } = state);
       }
-      missionId = savedMissionId;
+      if (!requestedMission || state.phase === 'play' || state.phase === 'done') missionId = savedMissionId;
       mastery = savedMastery;
       badges = savedBadges;
       streak = savedStreak;
@@ -155,7 +159,9 @@
     try {
       // La fonction génère et valide chaque question avant de la renvoyer.
       const random = dailyChallengeKey ? dailyQuestionRandom(dailyChallengeKey, questionIndex) : Math.random;
-      question = missionId === 'triangles' || missionId === 'solides'
+      question = missionId === 'transformations' || missionId === 'reperage' || missionId === 'developpements' || missionId === 'constructions'
+        ? generateExtensionQuestion(level, missionId, random)
+        : missionId === 'triangles' || missionId === 'solides' || missionId === 'angles' || missionId === 'symetries'
         ? generateFocusedQuestion(level, missionId, random)
         : generateQuestion(level, masteryChallenge ? 'Mixte' : mode, random);
       attemptClock.reset();
@@ -268,7 +274,7 @@
       selectedOptionIds = [];
       feedbackKind = 'retry';
       feedbackTitle = 'Pas encore. Tu peux faire une deuxième tentative.';
-      feedbackDetails = 'Relis les indices, puis compare les figures une par une. La solution ne sera affichée qu’après la deuxième tentative.';
+      feedbackDetails = 'Relis les indices, puis compare les propositions une par une. La solution ne sera affichée qu’après la deuxième tentative.';
       saveMission();
       void scrollFeedbackIntoView();
       return;
@@ -389,7 +395,7 @@
   function readInstructions(): void {
     if (!question || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(question.text);
+    const utterance = new SpeechSynthesisUtterance(question.text + (question.diagram ? " " + question.diagram.label : ""));
     utterance.lang = 'fr-CH';
     const visibleHints = question.progressiveHints.slice(0, visibleHintCount);
     if (visibleHints.length) utterance.text += ` Indice. ${visibleHints.join(' ')}`;
@@ -456,6 +462,7 @@
         <button class="button button-quiet" type="button" on:click={backToSelection}>Quitter le dossier</button>
       {/if}
       <a class="button button-quiet" href={catalogHref(base, 'jeux')} use:restoreCatalogReturn={base}>Retour aux jeux</a>
+      <a class="button button-quiet" href={`${base}${coursePaths.geometry.workshop}`}>Dossiers Espace</a>
     </div>
   </header>
 
@@ -502,7 +509,7 @@
           {#each GEOMETRY_MISSIONS as mission}
             <div class="mission-card" class:selected={missionId === mission.id}>
               <span class={`mission-icon mission-${mission.accent}`} aria-hidden="true">⬡</span>
-              <span class="mission-copy"><strong>{mission.title}</strong><small>{mission.description}</small><button class="mission-action" type="button" on:click={() => chooseMission(mission.id)}>Choisir cette mission</button></span>
+              <span class="mission-copy"><strong>{mission.title}</strong><small>{mission.description}</small><button class="mission-action" type="button" on:click={() => chooseMission(mission.id)}>Choisir cette mission</button><a class="mission-action" href={`${base}${coursePaths.geometry.workshop}?theme=${({proprietes:"figures",triangles:"figures",solides:"solides",classification:"figures",angles:"droites-angles",symetries:"transformations",transformations:"transformations",reperage:"reperage",developpements:"representations",constructions:"constructions"})[mission.id]}`}>Dossier papier / en ligne</a></span>
               <span class="mission-mastery">{masteryPercent(mastery[mission.id])}% · {masteryRank(mastery[mission.id])}</span>
               <div class="mission-unlock">
                 {#if challengeUnlocked(mastery[mission.id])}
@@ -519,6 +526,8 @@
           <div><span class="eyebrow">DÉFI DU JOUR · {today.key}</span><strong>{today.mission.title}</strong><span>{today.level} · 5 questions identiques pour tous · badge personnel</span></div>
           <button class="button button-secondary" type="button" on:click={launchDailyChallenge}>Lancer le défi</button>
         </div>
+
+        <details class="manipulation-disclosure"><summary>Laboratoire de transformations · 6H à 9H</summary><ManipulationLab /></details>
 
         {#if level}
           <ConstructionLab {studentName} {level} />
@@ -581,6 +590,14 @@
             <div class="focus-figure-card" aria-label="Figure à classer, sans nom affiché">
               <FigureDrawing figure={question.focusFigure} large={true} showName={false} />
               <span class="figure-caption">FIGURE À CLASSER</span>
+            </div>
+          {/if}
+
+          {#if question.diagram}
+            <div class="focus-figure-card extension-visual">
+              <svg viewBox="0 0 360 155" role="img" aria-label={question.diagram.label}>
+                {@html question.diagram.svg}
+              </svg>
             </div>
           {/if}
 
@@ -807,6 +824,11 @@
   .question-copy { max-width: 800px; }
   .question-copy h1 { font-size: clamp(1.6rem, 4vw, 2.5rem); line-height: 1.18; letter-spacing: -.03em; }
   .question-note { margin: .8rem 0 0; color: #b8c5d4; font-size: 1rem; line-height: 1.55; }
+  .manipulation-disclosure{margin:1rem 0;color:#e5eef5}.manipulation-disclosure summary{cursor:pointer;padding:.8rem;border:1px solid #425870;border-radius:7px;font-weight:bold}
+  .extension-visual svg { display:block; width:min(100%,560px); height:auto; fill:none; stroke:#79d5d7; stroke-width:2; stroke-linejoin:round; }
+  .extension-visual svg :global(.grid) { stroke:#38586b; stroke-width:1; }
+  .extension-visual svg :global(.point) { fill:#d8f5fa; stroke:none; }
+  .extension-visual svg :global(text) { font:14px Arial,sans-serif; fill:#d8f5fa; stroke:none; text-anchor:middle; }
   .focus-figure-card { display: flex; flex-direction: column; align-items: center; gap: .75rem; margin: 1.3rem 0; padding: 1rem; border: 1px solid #314155; border-radius: .9rem; background: #0c1420; }
   .figure-caption { color: #9fafc0; font-size: .72rem; font-weight: 800; letter-spacing: .13em; }
   .clue-panel { margin-top: 1.4rem; padding: 1rem 1.1rem; border: 1px solid #31515a; border-radius: .85rem; background: rgba(18, 53, 60, .35); }

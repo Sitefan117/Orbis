@@ -19,9 +19,10 @@ export const coursePaths = {
     }
   },
   geometry: {
+    workshop: '/cours/maths/geometrie/atelier-espace/index.html',
     notebook: '/cours/maths/geometrie/carnet.html',
     sketch: '/cours/maths/geometrie/croquis.html',
-    aideMemoire: '/cours/maths/geometrie/aide-memoire.html'
+    aideMemoire: '/cours/maths/geometrie/atelier-espace/aide-memoire.html'
   },
   french: {
     grammarWorkshop: '/cours/francais/grammatelier/index.html',

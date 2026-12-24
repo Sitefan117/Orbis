@@ -16,3 +16,11 @@
   Dépend de : `src/lib/games/geometrie/figures.ts`, `src/lib/games/geometrie/types.ts`.
 - **[`types.ts](./types.ts)** — Types des figures et questions.  
   Dépend de : aucun import direct détecté.
+
+## Prolongements Espace
+
+Dix missions : les six précédentes sont conservées, les quatre compléments de raisonnement sont définis par generateExtensionQuestion dans question-engine.ts. Les liens ?mission=... présélectionnent la mission si aucune partie sauvegardée ne doit être reprise. Le retour ciblé conduit aux dossiers Espace. Cinq types de questions supplémentaires proposent maintenant un schéma original (coordonnées, symétrie, développement, diamètre et angle). Les schémas ont une description textuelle et ne remplacent pas les questions existantes. Les gestes instrumentés et le pliage physique ne sont pas évalués par ces questions. Tests : node --import tsx tests/nexus-extension.test.ts.
+
+## Laboratoire de transformations
+
+ManipulationLab.svelte et manipulation.ts proposent douze situations fixes (6H, 7–8H, 9H). Sélection souris/tactile ou coordonnées au clavier ; contrôle exact des trois sommets correspondants ; aucune XP, aucun résultat envoyé ni changement de sauvegarde. Les missions historiques et leur choix 6H–8H restent inchangés. Test : node --import tsx tests/nexus-manipulation.test.ts.

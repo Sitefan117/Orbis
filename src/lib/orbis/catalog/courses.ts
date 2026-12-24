@@ -27,6 +27,18 @@ export interface CourseEntry extends CatalogDates {
 // Chaque entrée donne le titre, la matière, le chemin publié et, si utile, le jeu associé.
 export const courses: CourseEntry[] = [
   {
+    id: 'atelier-espace',
+    releaseDate: '2026-12-24',
+    grades: { from: 6, to: 9 },
+    title: 'Atelier Espace — géométrie par thèmes',
+    subject: 'Mathématiques', domain: 'Géométrie', status: 'prototype',
+    image: 'geometrie.jpg',
+    description: 'Huit dossiers : théorie, questions, constructions et corrigés à consulter en ligne ou imprimer.',
+    level: 'Par thèmes · cycle 2 et prolongements', startingGrade: 7,
+    duration: 'À ton rythme', isInteractive: true, href: coursePaths.geometry.workshop,
+    gameLink: { title: 'Jouer à Nexus', route: '/geometrie' }
+  },
+  {
     id: 'grammatelier',
     image: 'grammatelier.jpg',
     releaseDate: '2026-12-16',
@@ -306,12 +318,12 @@ export const courses: CourseEntry[] = [
     releaseDate: '2026-11-16',
     updatedDate: '2026-11-16',
     grades: { from: 6, to: 8 },
-    title: "Géométrie — aide-mémoire 6H à 8H",
+    title: "Géométrie — aide-mémoire par thèmes",
     subject: "Mathématiques",
     domain: "Géométrie",
     status: "prototype",
     image: "geometrie.jpg",
-    description: "Vocabulaire, propriétés, figures planes, solides et méthode pour justifier une réponse.",
+    description: "Huit fiches de référence : figures, droites, angles, constructions, solides, transformations, repérage et problèmes.",
     level: "6H-8H",
     startingGrade: 7,
     duration: "10 min",

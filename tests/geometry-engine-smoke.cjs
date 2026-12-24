@@ -76,10 +76,10 @@ function clueMatches(text, figure) {
   if (text === 'Je ne possède aucun angle droit.') return figure.kind === 'plane' && p.rightAngles === 0;
   if ((match = text.match(/^Je possède (\d+) angles? droits?\.$/))) return figure.kind === 'plane' && p.rightAngles === Number(match[1]);
   if (text === 'Mes trois côtés ont des longueurs différentes.') return figure.kind === 'plane' && p.equalSidePattern === 'all-different';
-  if (text === 'Aucun de mes côtés n’a la même longueur qu’un autre.') return figure.kind === 'plane' && p.equalSidePattern === 'none';
+  if (text === 'Aucun de mes côtés n’a la même longueur qu’un autre.') return figure.kind === 'plane' && ['none', 'all-different'].includes(p.equalSidePattern);
   if (text === 'Je possède exactement un couple de côtés égaux dans cette catégorie.') return figure.kind === 'plane' && p.equalSidePattern === 'one-pair';
-  if (text === 'Mes côtés opposés sont égaux deux à deux.') return figure.kind === 'plane' && p.equalSidePattern === 'opposite-pairs';
-  if (text === 'Je possède deux couples de côtés voisins égaux.') return figure.kind === 'plane' && p.equalSidePattern === 'adjacent-pairs';
+  if (text === 'Mes côtés opposés sont égaux deux à deux.') return figure.kind === 'plane' && ['opposite-pairs', 'all'].includes(p.equalSidePattern);
+  if (text === 'Je possède deux couples de côtés voisins égaux.') return figure.kind === 'plane' && ['adjacent-pairs', 'all'].includes(p.equalSidePattern);
   if (text === 'Tous mes côtés ont la même longueur.') return figure.kind === 'plane' && p.equalSidePattern === 'all';
   if (text === 'Je ne possède aucune paire de côtés parallèles.') return figure.kind === 'plane' && p.parallelPairs === 0;
   if ((match = text.match(/^Je possède (\d+) paires? de côtés parallèles\.$/))) return figure.kind === 'plane' && p.parallelPairs === Number(match[1]);
