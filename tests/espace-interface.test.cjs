@@ -31,7 +31,7 @@ for(const [index,card] of nodes['#theme-list'].children.entries()){
   const theme=window.EspaceThemes[index];
   assert.equal(nodes['#lesson-title'].textContent,theme.title);
   assert.equal(nodes['#questions'].children.length,10);
-  assert.equal(nodes['#tasks'].children.length,4);
+  assert.equal(nodes['#tasks'].children.length,12);
   assert.equal(nodes['#answer-list'].children.length,10);
   for(const [qi,q] of theme.questions.entries()){
     const form=nodes['#questions'].children[qi].children.find(child=>child.tag==='form');

@@ -4,7 +4,7 @@
   const t = (prompt, guidance, skills, sketch=false) => ({kind:'practice',prompt,guidance,skills,sketch});
   const themes = [
     {
-      id:'figures', title:'Figures planes et propriétés', codes:['FP01','FP02','FP05','FP06','FP07','FP08','FP19'],
+      id:'figures', title:'Figures planes et propriétés', codes:['FP01','FP02','FP05','FP06','FP07','FP08','FP18','FP19'],
       intro:'Observe la figure, puis vérifie ses propriétés. Une figure tournée reste la même figure.',
       theory:[['Côtés, sommets et angles','Un côté est un segment du contour. Un sommet est le point où deux côtés se rencontrent. Un angle est formé par deux demi-droites de même origine.'],['Triangles','Un triangle possède trois côtés. Un triangle rectangle possède un angle droit ; un triangle isocèle possède au moins deux côtés égaux ; un triangle équilatéral en possède trois. Une figure peut appartenir à plusieurs familles.'],['Quadrilatères','Un quadrilatère a quatre côtés. Un rectangle a quatre angles droits ; un losange a quatre côtés égaux. Un carré est à la fois un rectangle et un losange.'],['Cercle et disque','Le cercle est la ligne des points à une même distance du centre. Le disque comprend aussi les points situés à l’intérieur.']],
       examples:[['Comparer','Un carré a quatre angles droits et quatre côtés égaux. Il est donc à la fois rectangle et losange.'],['Reconnaître','Un triangle avec un angle droit et deux côtés égaux est à la fois rectangle et isocèle.']],
@@ -107,7 +107,89 @@
       multiple('Quelles figures possèdent toujours au moins une paire de côtés parallèles ?', ['Carré','Rectangle','Parallélogramme'], ['Triangle','Cercle'], 'Ces trois quadrilatères ont deux paires de côtés opposés parallèles.')
     ]
   };
-  for (const theme of themes) theme.questions.push(...additional[theme.id]);
+  const extraTasks = {
+    figures: [
+      t('Classe ces figures par nombre de côtés : triangle, pentagone, quadrilatère.','Triangle : 3 ; quadrilatère : 4 ; pentagone : 5.',['FP01','FP08']),
+      t('Dessine un quadrilatère qui ne soit pas un rectangle. Justifie ton choix.','Par exemple un losange sans angle droit ; vérifie les quatre côtés et l’absence de quatre angles droits.',['FP08','FP19','PG06'],true),
+      t('Un élève dit : « Tous les losanges sont des carrés. » Donne un contre-exemple.','Un losange dont les angles ne sont pas droits est un contre-exemple.',['FP19','PG06'],true),
+      t('Dessine un triangle possédant à la fois un angle droit et deux côtés égaux. Nomme ses deux propriétés.','Un triangle rectangle isocèle respecte ces deux conditions.',['FP06','FP08'],true),
+      t('Observe un cercle et un disque. Explique ce qui appartient au disque mais pas au cercle.','Les points à l’intérieur appartiennent au disque mais pas au cercle.',['FP01','PG06']),
+      t('Un triangle a deux angles de 40° et 60°. Trouve son troisième angle et explique.','La somme vaut 180° : le troisième angle mesure 80°.',['FP18','PG06']),
+      t('Trace deux triangles de formes différentes puis mesure ou vérifie leurs angles. Compare leurs propriétés.','Plusieurs réponses conviennent ; on peut comparer les angles et les côtés sans se fier à l’orientation.',['FP06','FP08','PG05'],true),
+      t('Écris deux indices pour faire deviner un carré sans utiliser son nom. Vérifie que les deux sont nécessaires.','Par exemple : quatre côtés de même longueur et quatre angles droits.',['FP08','FP19','PG06'])
+    ],
+    'droites-angles': [
+      t('Trace un segment [CD] de 6 cm et indique ses deux extrémités.','Les extrémités sont C et D ; la distance entre elles est 6 cm.',['FP02','PG03'],true),
+      t('Explique une différence entre une droite et un segment.','Le segment a deux extrémités ; la droite se prolonge indéfiniment dans les deux sens.',['FP02','PG06']),
+      t('Construis un angle de 45° puis un angle de 120° au rapporteur. Classe-les.','45° est aigu et 120° est obtus ; contrôle au rapporteur.',['FP13','PG03','PG05'],true),
+      t('Sur un segment de 6 cm, marque son milieu puis trace sa médiatrice.','Le milieu est à 3 cm de chaque extrémité ; la médiatrice est perpendiculaire au segment en son milieu.',['FP15','PG03'],true),
+      t('Trace un angle de 60° et sa bissectrice. Quelle est la mesure de chaque partie ?','La bissectrice partage l’angle en deux angles de 30°.',['FP16','PG03'],true),
+      t('Dessine un triangle et trace une hauteur depuis un sommet. Vérifie l’angle formé avec le côté opposé ou son prolongement.','La hauteur passe par le sommet et est perpendiculaire à la droite du côté opposé.',['FP14','PG05'],true),
+      t('Deux droites qui se coupent sont-elles toujours perpendiculaires ? Explique avec un exemple.','Non : elles peuvent se couper sans former un angle droit.',['FP09','PG06'],true),
+      t('Sur une feuille, repère deux objets ou traits parallèles et explique comment tu peux les contrôler.','Utilise une règle et une équerre ; deux droites parallèles distinctes ne se coupent pas.',['FP09','PG05'])
+    ],
+    constructions: [
+      t('Fais un croquis puis construis un rectangle de 7 cm sur 2 cm. Code les angles droits.','Vérifie les quatre angles et les côtés opposés de 7 cm et 2 cm.',['FP10','FP17','PG05'],true),
+      t('Trace un cercle de diamètre 6 cm et indique son centre ainsi qu’un rayon.','Le compas est ouvert à 3 cm ; chaque rayon mesure 3 cm.',['FP12','PG03'],true),
+      t('Construis un triangle équilatéral de côté 4 cm au compas. Vérifie ses côtés.','Les trois côtés mesurent 4 cm ; deux arcs de rayon 4 cm depuis les extrémités du premier côté donnent le troisième sommet.',['FP11','PG05'],true),
+      t('Découpe deux triangles rectangles identiques puis assemble-les pour former un rectangle. Dessine le résultat.','Les deux triangles forment un rectangle si leurs hypoténuses coïncident et que les autres côtés délimitent le rectangle.',['FP03','PG03'],true),
+      t('Dessine un carré et partage-le en deux triangles par une diagonale. Compare-les.','Les deux triangles obtenus sont superposables ; chacun est rectangle isocèle.',['FP03','FP06'],true),
+      t('Écris les étapes pour construire un carré de côté 3 cm. Fais ensuite vérifier ta construction.','Tracer un côté, élever des perpendiculaires, reporter 3 cm puis relier et contrôler.',['FP10','PG03','PG06']),
+      t('Sur quadrillage, construis une figure composée de deux rectangles accolés. Trace son contour extérieur.','Le côté ou la partie de côté partagé appartient à l’intérieur et non au contour extérieur.',['FP03','PG03'],true),
+      t('Peut-on construire un triangle dont les côtés mesurent 2 cm, 3 cm et 6 cm ? Explique.','Non : 2 + 3 est inférieur à 6 ; les deux petits côtés ne peuvent pas rejoindre leurs extrémités.',['FP11','PG07'])
+    ],
+    solides: [
+      t('Cherche dans la classe un objet proche d’un pavé droit et décris deux de ses faces.','Plusieurs objets conviennent ; les faces planes du modèle sont rectangulaires.',['SO01','PG06']),
+      t('Compare un cube et un pavé droit non cubique : cite un point commun et une différence.','Tous deux ont 6 faces, 12 arêtes et 8 sommets ; les faces du cube sont toutes des carrés.',['SO01','SO02']),
+      t('Compte les faces d’une pyramide à base carrée et indique leur forme.','Une base carrée et quatre faces triangulaires : cinq faces en tout.',['SO02','PG05']),
+      t('Construis un squelette de pyramide à base carrée avec des bâtonnets. Combien en faut-il pour les arêtes ?','Huit : quatre pour la base et quatre reliant la base au sommet.',['SO03','SO02']),
+      t('Observe un cylindre de révolution. Quelles sont les formes de ses deux bases planes ?','Ses deux bases planes sont des disques de même taille ; sa surface latérale est courbe.',['SO09','PG06']),
+      t('Un cube a-t-il plus de sommets que de faces ? Vérifie par un comptage.','Oui : 8 sommets et 6 faces.',['SO02','PG05']),
+      t('Décris un solide à un camarade sans le nommer pour qu’il le reconnaisse. Vérifie avec un objet.','Par exemple : six faces carrées identiques, douze arêtes et huit sommets pour un cube.',['SO01','PG06']),
+      t('Un prisme droit à base triangulaire possède combien de faces triangulaires et rectangulaires ?','Deux faces triangulaires et trois faces rectangulaires, soit cinq faces.',['SO02','SO01'])
+    ],
+    representations: [
+      t('Place une boîte devant toi. Dessine sa vue de face puis sa vue de dessus et nomme chaque vue.','Les vues dépendent de l’orientation choisie ; compare chaque dessin avec la boîte.',['SO05','SO08'],true),
+      t('Avec six carrés de papier, cherche un développement de cube puis plie-le.','Six carrés sont nécessaires ; ils doivent se refermer sans chevauchement. Plusieurs développements conviennent.',['SO04','SO06']),
+      t('Dessine six carrés alignés par leurs côtés. Est-ce un développement de cube ? Vérifie par pliage.','Non : après quatre faces latérales, les deux autres se superposent au lieu de fermer les deux faces restantes.',['SO04','PG07'],true),
+      t('Dessine un cube à main levée et indique en pointillés les arêtes cachées selon ton point de vue.','La convention distingue les arêtes cachées des arêtes visibles ; vérifie avec un cube réel.',['SO05','SO08'],true),
+      t('Empile deux cubes identiques l’un sur l’autre. Dessine la silhouette vue de face puis celle vue du dessus.','Vue de face : deux carrés superposés ; vue de dessus : un carré, si les cubes sont exactement alignés.',['SO05','PG03'],true),
+      t('Réalise un développement de prisme droit à base triangulaire, puis découpe et plie-le.','Deux triangles identiques pour les bases et trois rectangles pour les faces latérales ; le pliage permet de vérifier.',['SO10','SO03']),
+      t('Dessine deux assemblages différents de trois cubes puis compare leurs vues de dessus.','Plusieurs réponses possibles ; précise le placement des cubes avant de comparer les vues.',['SO05','SO08'],true),
+      t('Réalise un développement de pavé droit puis découpe et plie-le.','Il comporte six rectangles ; les faces opposées ont les mêmes dimensions et le pliage ferme le solide.',['SO07','SO03'],true)
+    ],
+    transformations: [
+      t('Sur quadrillage, place A puis son image A′ deux cases à droite et une case vers le haut.','La translation déplace chaque point de deux cases à droite et une vers le haut.',['TR03','TR08'],true),
+      t('Trace un axe vertical. Place A deux cases à gauche puis construis son symétrique.','A′ est deux cases à droite de l’axe sur la même horizontale.',['TR04','TR09'],true),
+      t('Place un point sur un axe de symétrie. Où se trouve son image ?','Elle se trouve au même point : un point de l’axe est invariant.',['TR04','PG06'],true),
+      t('Sur quadrillage, place A deux cases à droite de O. Construis son image par un demi-tour autour de O.','L’image est deux cases à gauche de O, sur la même ligne.',['TR12','PG03'],true),
+      t('Sur quadrillage, place A deux cases à droite de O. Tourne-le d’un quart de tour autour de O dans le sens inverse des aiguilles d’une montre.','L’image est deux cases au-dessus de O.',['TR13','PG03'],true),
+      t('Un rectangle mesure 2 cm sur 5 cm. Donne les dimensions de son agrandissement de facteur 3.','Chaque longueur est multipliée par 3 : 6 cm sur 15 cm.',['TR10','PG05']),
+      t('Découpe un motif asymétrique. Réalise une translation puis une symétrie avec un pliage ou un calque. Compare.','La translation fait glisser ; le pliage autour de l’axe donne l’image symétrique. Les longueurs restent identiques.',['TR01','TR06']),
+      t('Crée une frise par translations et décris exactement le déplacement du motif.','Plusieurs frises conviennent ; direction, sens et distance du déplacement doivent être précisés.',['TR05','TR11','PG06'],true)
+    ],
+    reperage: [
+      t('Sur un quadrillage, pars d’une case et avance de deux cases à droite puis trois en haut. Décris le trajet inverse.','Trois cases en bas puis deux à gauche ramènent au point de départ.',['RP02','RP07'],true),
+      t('Dessine un tableau de 4 lignes et 4 colonnes. Numérote-les puis place une croix ligne 2, colonne 3.','La croix est à l’intersection de la deuxième ligne et de la troisième colonne.',['RP03','RP07'],true),
+      t('Dans un repère usuel, place A(2 ; 1), B(2 ; 4) et C(5 ; 1). Quels points sont sur une même verticale ?','A et B ont la même abscisse 2 ; A et C ont la même ordonnée 1.',['RP05','RP06'],true),
+      t('Dans un repère usuel, place P(−2 ; 1) et Q(1 ; −2). Explique le placement de P.','P est deux unités à gauche et une unité au-dessus de l’origine.',['RP05','RP06','PG06'],true),
+      t('Dessine le plan simplifié d’une pièce et crée une légende pour trois objets.','La légende permet de reconnaître chaque symbole et leur position reste cohérente.',['RP01','RP04'],true),
+      t('Un camarade décrit « à gauche de la table ». Pourquoi faut-il parfois préciser son point de vue ?','La gauche peut changer selon l’orientation de la personne ; un repère partagé évite l’ambiguïté.',['RP01','PG06']),
+      t('Sur un repère usuel, pars de (1 ; 2), avance de 3 unités à droite puis de 2 vers le haut. Où arrives-tu ?','On arrive au point (4 ; 4).',['RP02','RP05','RP06'],true),
+      t('Trace un petit parcours avec départ et arrivée. Écris les instructions puis demande à quelqu’un de les suivre.','La suite des instructions doit conduire à l’arrivée ; plusieurs parcours conviennent.',['RP02','RP04','RP07'],true)
+    ],
+    defis: [
+      t('Une figure a quatre côtés égaux mais aucun angle droit. Peut-elle être un carré ? Explique.','Non : un carré doit aussi posséder quatre angles droits ; un losange non carré convient à la description.',['FP19','PG06','PG07']),
+      t('Construis un rectangle de 6 cm sur 2 cm puis partage-le en deux carrés identiques. Est-ce possible ? Explique.','Non : deux carrés identiques juxtaposés formeraient un rectangle dont un côté est le double de l’autre, pas le triple.',['FP03','PG03','PG07'],true),
+      t('Construis un rectangle de 6 cm sur 3 cm puis partage-le en deux carrés identiques.','Chaque carré mesure 3 cm de côté ; une ligne à 3 cm partage le côté de 6 cm.',['FP03','FP10','PG05'],true),
+      t('Sur un quadrillage, pars de (0 ; 0). Va de 3 unités à droite puis de 2 vers le haut. Donne l’arrivée et le trajet retour.','Arrivée (3 ; 2) ; retour possible : 2 unités en bas puis 3 à gauche.',['RP02','RP05','PG05'],true),
+      t('Imagine une boîte cubique. Combien de carrés faut-il pour couvrir exactement ses faces ? Justifie.','Six carrés de même taille : le cube a six faces carrées.',['SO02','SO04','PG06']),
+      t('Un point est à 3 cases à gauche d’un axe vertical. Où est son image par symétrie ? Explique.','À 3 cases à droite, sur la même perpendiculaire à l’axe.',['TR09','PG06'],true),
+      t('Une figure a trois côtés de 4 cm. Un élève affirme qu’elle peut avoir un angle droit. Analyse son affirmation.','Non : elle est équilatérale et ses trois angles mesurent 60°.',['FP06','FP18','PG07']),
+      t('Invente un défi qui impose deux propriétés géométriques. Échange-le puis vérifie une solution.','Plusieurs défis et réponses conviennent : contrôle séparément chacune des deux propriétés.',['PG01','PG02','PG04','PG06'])
+    ]
+  };
+  for (const theme of themes) { theme.questions.push(...additional[theme.id]); theme.tasks.push(...extraTasks[theme.id]); }
   if (typeof module !== 'undefined' && module.exports) module.exports = themes;
   else root.EspaceThemes = themes;
 })(typeof globalThis === 'undefined' ? this : globalThis);

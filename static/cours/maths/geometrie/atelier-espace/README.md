@@ -2,7 +2,7 @@
 
 ## But et public
 
-Prototype de huit dossiers thématiques pour le cycle 2 et quelques approfondissements du cycle 3. Chaque dossier associe une théorie courte, deux exemples, dix questions à choix (dont deux à réponses multiples) et quatre activités de manipulation, construction ou justification. Les thèmes sont des portes d'entrée ; une activité peut mobiliser plusieurs codes du suivi manuel Espace. Les années ne sont pas des prérequis bloquants. La couverture du PER et la pertinence pour chaque élève restent à vérifier par l'enseignant.
+Prototype de huit dossiers thématiques pour le cycle 2 et quelques approfondissements du cycle 3. Chaque dossier associe une théorie courte, deux exemples, dix questions à choix (dont deux à réponses multiples) et douze activités de manipulation, construction ou justification. Les thèmes sont des portes d'entrée ; une activité peut mobiliser plusieurs codes du suivi manuel Espace. Les années ne sont pas des prérequis bloquants. La couverture du PER et la pertinence pour chaque élève restent à vérifier par l'enseignant.
 
 ## Accès et fonctionnement
 
@@ -23,7 +23,7 @@ Les questions à choix donnent un retour simple et un nouvel essai. Les activit�
 
 Les choix, réponses ouvertes et croquis ne sont pas conservés après changement de thème ou rechargement et ne sont pas envoyés à Supabase. Aucune réussite n'est inscrite dans le tableau enseignant. Le prénom transmis par l'URL n'est pas utilisé pour authentifier un élève. Ne pas saisir de données personnelles dans les champs de travail.
 
-La théorie et les exemples sont une première base et ne remplacent pas les manipulations, les constructions aux instruments ni la lecture de l'ensemble des documents enseignants. Les six scans fournis n'ont pas encore pu être lus : leurs apports restent à intégrer. L'accessibilité au clavier concerne les questions ; le croquis numérique à la souris ou au doigt possède une alternative sur papier. Vérifier les attentes et les aménagements de chaque élève.
+La théorie et les exemples sont une première base et ne remplacent pas les manipulations, les constructions aux instruments ni la lecture de l'ensemble des documents enseignants. Sept fichiers OCR enseignants ont été reçus ; des extraits sont lisibles mais leur lecture complète et leur intégration restent à faire. Certains noms de fichiers ne correspondent pas au début de leur contenu. L'accessibilité au clavier concerne les questions ; le croquis numérique à la souris ou au doigt possède une alternative sur papier. Vérifier les attentes et les aménagements de chaque élève.
 
 ## Vérifier avant modification
 

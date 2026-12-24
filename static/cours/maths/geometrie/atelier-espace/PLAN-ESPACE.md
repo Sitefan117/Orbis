@@ -1,16 +1,16 @@
 # Plan Espace : état du prototype
 
-Référence du travail : version Orbis `7b4b6eb` et branche d'intégration isolée. Les chapitres enseignants numérisés fournis n'ont pas pu être lus. Leurs apports ne sont pas intégrés et leur couverture n'est pas vérifiée.
+Référence du travail : version Orbis `7b4b6eb` et branche d'intégration isolée. Sept nouveaux fichiers OCR sont disponibles : le texte est extractible sur les extraits contrôlés. Certains noms ne correspondent pas au contenu du début du fichier ; leur lecture complète et leur classement restent à faire. Leurs apports ne sont pas encore intégrés.
 
 ## Structure commune
 
-Thème → explications et exemples → questions à réponses simples et multiples → activités ouvertes et croquis facultatifs → corrigé. Les huit thèmes et leur banque sont définis dans `themes.js`. Chaque thème comprend dix questions et quatre activités. Ce sont des exercices fixes ; ce n'est pas un générateur infini. Les exemples, consignes, réponses et schémas sont originaux ; ne pas y copier des pages issues de ressources protégées sans vérifier les droits.
+Thème → explications et exemples → questions à réponses simples et multiples → activités ouvertes et croquis facultatifs → corrigé. Les huit thèmes et leur banque sont définis dans `themes.js`. Chaque thème comprend dix questions et douze activités. Ce sont des exercices fixes ; ce n'est pas un générateur infini. Les exemples, consignes, réponses et schémas sont originaux ; ne pas y copier des pages issues de ressources protégées sans vérifier les droits.
 
 ## Correspondances proposées
 
 | Thème | Codes principaux du suivi manuel | Support numérique | Papier / matériel |
 |---|---|---|---|
-| Figures planes | FP01, FP02, FP05–FP08, FP19 | Questions et deux missions Nexus existantes | Tri, description et justification |
+| Figures planes | FP01, FP02, FP05–FP08, FP18–FP19 | Questions et deux missions Nexus existantes | Tri, description et justification |
 | Droites et angles | FP02, FP05, FP09, FP13–FP16 | Questions ; mission Nexus d'observation de l'angle droit | Tracés instrumentés, mesure et codages |
 | Constructions | FP03, FP04, FP09–FP12, FP17 | Questions et reproduction de modèles Nexus | Croquis, règle, équerre, compas et assemblages |
 | Solides | SO01–SO03, SO09 | Questions et mission Nexus existante | Manipuler, décrire et construire des solides |
@@ -28,10 +28,10 @@ Le catalogue ouvre l'atelier, Nexus possède un lien vers les dossiers et les do
 ## Douze missions : état
 
 1. Comparaison de la réponse sur les chapitres : texte non disponible.
-2. Lecture des six documents : bloquée par les scans et leur transfert ; pas de contenu inventé.
+2. Documents enseignants : sept fichiers OCR reçus ; extraits lisibles, lecture intégrale et contrôle des correspondances à faire. Certains noms ne correspondent pas au texte initial.
 3. Corrections urgentes : figures et carte mystère corrigées dans la branche, à vérifier visuellement avant publication.
 4. Nexus : tests de génération et de cohérence, deux nouvelles missions ; contrôle exhaustif à l'écran non réalisé.
-5. Carte thématique : huit thèmes et codes associés dans `themes.js`, classification à compléter avec les chapitres.
+5. Carte thématique : huit thèmes et codes associés dans `themes.js`, classification à compléter après lecture des chapitres.
 6. Aide-mémoire : première version intégrée aux thèmes, consultable et imprimable ; impression réelle à contrôler.
 7. Structure commune : implémentée dans l'atelier, encore à compléter et enrichir par sous-thème.
 8. Carnet : carte mystère corrigée, pas de relecture exhaustive ni de découpage complet.

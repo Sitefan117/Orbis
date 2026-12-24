@@ -13,7 +13,7 @@ for (const theme of themes) {
   assert(theme.theory.length>=3,`${theme.id} : théorie insuffisante`);
   assert(theme.examples.length>=2,`${theme.id} : exemples insuffisants`);
   assert.equal(theme.questions.length,10,`${theme.id} : nombre de questions`);
-  assert.equal(theme.tasks.length,4,`${theme.id} : nombre d'activités`);
+  assert.equal(theme.tasks.length,12,`${theme.id} : nombre d'activités`);
   for(const code of theme.codes) assert(known.has(code),`${theme.id} : code inconnu ${code}`);
   for(const [i,q] of theme.questions.entries()){
     assert(['choice','multiple'].includes(q.kind)); assert(q.prompt && q.explanation);
