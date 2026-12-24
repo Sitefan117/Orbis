@@ -74,8 +74,8 @@ nodes['#select-none'].listeners.click();assert(nodes['#questions'].children.ever
 nodes['#print-teacher'].listeners.click();assert.equal(document.body.dataset.print,'teacher');
 assert.equal(window.printed,2);
 const allExtra=Object.values(window.EspaceEnrichment);
-assert.equal(allExtra.reduce((s,e)=>s+e.practice.length,0),59);
-assert.equal(allExtra.reduce((s,e)=>s+e.validation.length,0),46);
+assert.equal(allExtra.reduce((s,e)=>s+e.practice.length,0),91);
+assert.equal(allExtra.reduce((s,e)=>s+e.validation.length,0),56);
 assert.equal(allExtra.reduce((s,e)=>s+e.worked.length,0),24);
 nodes['#lesson-level'].value='6';nodes['#lesson-level'].listeners.change();
 assert(nodes['#questions'].children.some(c=>c.dataset.levelHidden==='yes'));
@@ -89,11 +89,11 @@ nodes['#teacher-level'].value='all';
 let downloaded=0;window.EspaceExport={download(){downloaded++}};
 vm.runInContext(fs.readFileSync('static/cours/maths/geometrie/atelier-espace/enseignant.js','utf8'),sandbox);
 assert.equal(nodes['#teacher-themes'].children.length,8);
-assert.equal(nodes['#teacher-themes'].children.reduce((total,row)=>total+row.children.slice(1,4).reduce((s,c)=>s+Number(c.textContent),0),0),505);
+assert.equal(nodes['#teacher-themes'].children.reduce((total,row)=>total+row.children.slice(1,4).reduce((s,c)=>s+Number(c.textContent),0),0),547);
 nodes['#teacher-level'].value='9';nodes['#teacher-level'].listeners.change();
 assert(nodes['#teacher-themes'].children.every(r=>r.children[4].children[0].href.includes('level=9&mode=enseignant')));
 nodes['#download-all'].listeners.click();assert.equal(downloaded,1);
-console.log('Atlas : page enseignant, 505 activités, préparation 9H et téléchargement contrôlés.');
+console.log('Atlas : page enseignant, 547 activités, préparation 9H et téléchargement contrôlés.');
 // All seven HTML geometry supports use Atlas comfort and a shared visual layer.
 const path=require('node:path');
 const geometry='static/cours/maths/geometrie';

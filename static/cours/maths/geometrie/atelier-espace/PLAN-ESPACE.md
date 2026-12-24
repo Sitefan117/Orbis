@@ -2,7 +2,7 @@
 
 ## Consultation
 
-- [Dossiers thématiques](index.html) : huit thèmes, 25 questions à correction automatique, 29 à 35 activités ouvertes et 5 à 7 validations chacun (505 activités originales, fixes). L’élève choisit les réponses ; les activités de construction, de manipulation et de justification sont à vérifier avec les pistes.
+- [Dossiers thématiques](index.html) : huit thèmes, 25 questions à correction automatique, des activités ouvertes et des validations par thème (547 activités originales, fixes). L’élève choisit les réponses ; les activités de construction, de manipulation et de justification sont à vérifier avec les pistes.
 - [Aide-mémoire](aide-memoire.html) : définitions, propriétés, codages et procédures regroupés par thème ; aucun exercice à faire dans ce support.
 - [Couverture des compétences](bilan.html) : les 56 codes manuels Orbis figurent dans au moins un rappel et une activité ouverte.
 - [Carnet de construction](../carnet.html) : cinq modules existants conservés et corrigés ; les exercices sur feuille blanche nécessitent le matériel.
@@ -67,4 +67,4 @@ Tests automatisés : banque, options et réponses, simulation du DOM, choix d'im
 
 ## Export temporaire et repères de niveau
 
-505 activités : 222 bases 6H, 205 consolidation 7–8H, 78 approfondissement 9H. Chaque thème comporte au moins une validation par tranche. Le bouton ZIP en page d’accueil construit huit HTML autonomes avec espaces de réponse, un index et un dossier groupé ; imprimer ou enregistrer en PDF via le navigateur. Aucun corrigé élève dans l’archive. Les niveaux sont proposés selon difficulté de la tâche et programmes, et ne constituent pas une certification officielle. Le navigateur et l’imprimante restent à tester sur les équipements réels.
+547 activités : 236 bases 6H, 222 consolidation 7–8H, 89 approfondissement 9H. Chaque thème comporte au moins une validation par tranche. Le bouton ZIP en page d’accueil construit huit HTML autonomes avec espaces de réponse, un index et un dossier groupé ; imprimer ou enregistrer en PDF via le navigateur. Aucun corrigé élève dans l’archive. Les niveaux sont proposés selon difficulté de la tâche et programmes, et ne constituent pas une certification officielle. Le navigateur et l’imprimante restent à tester sur les équipements réels.

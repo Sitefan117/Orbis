@@ -54,3 +54,5 @@
 [data-contrast="high"] .atlas-bilan :is(th,td){background:#fff;color:#08111a;border-color:#263542}
 @media(max-width:650px){.memo-index ul{grid-template-columns:1fr}.atlas-legacy :is(main,.container,.course-container){padding:1rem}.atlas-legacy .module-card{padding:12px}.atlas-legacy .module-header{margin:-12px -12px 12px}.atlas-legacy .site-header{padding:1rem}.carnet-legacy .student-info{flex-wrap:wrap;gap:.5rem}}
 }
+
+#progression{scroll-margin-top:1rem}#parcours details{margin:1rem 0;padding:1rem;border:1px solid var(--line,#b9c8cd);border-radius:8px}#parcours summary{font-weight:bold;cursor:pointer}#parcours p{line-height:1.7;overflow-wrap:anywhere}#parcours a{display:inline-block;margin:.15rem 0}#plan-theme,#plan-search{font:inherit;max-width:100%;padding:.5rem;margin:.4rem}
