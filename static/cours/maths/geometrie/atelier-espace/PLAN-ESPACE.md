@@ -43,7 +43,7 @@ La priorité aux thèmes est confirmée : les activités concrètes mobilisent s
 
 Les dossiers ont un bloc de prolongements imprimable à leur fin. Chaque mission comporte un retour ciblé vers un dossier. Un lien vers Nexus présélectionne une mission sur l'écran d'accueil sans abandonner automatiquement une partie sauvegardée. Le pied de dossier imprimé donne les noms des activités à rechercher dans Orbis ; il ne dépend pas de la possibilité de cliquer sur papier.
 
-## Audit du carnet de construction (15 exercices et cinq validations)
+## Audit du carnet de construction (25 exercices et cinq validations)
 
 | Module | Points forts | Modifications / limites |
 |---|---|---|
@@ -63,7 +63,7 @@ Sources institutionnelles : [PER MSN 21](https://per.ciip.ch/api/files/275#page=
 
 ## Contrôles et suites
 
-Tests automatisés : banque, options et réponses, simulation du DOM, choix d'impression, moteurs Nexus et régressions. Aucune validation réelle au navigateur, à l'imprimante, sur tablette ou avec des élèves n'est prétendue. Les nouvelles missions de Nexus associent des questions écrites à cinq nouveaux types de schémas originaux, avec différentes variantes ; un laboratoire de douze transformations interactives fixes a été ajouté hors score et hors sauvegarde ; il reste à étendre la manipulation 3D et le pliage animé, et à contrôler les corrections visuelles du jeu entier. Les archives PDF 6H et 7H–8H restent disponibles sans modification ; le nouvel aide-mémoire HTML est imprimable séparément.
+Tests automatisés : banque, options et réponses, simulation du DOM, choix d'impression, moteurs Nexus et régressions. Aucune validation réelle au navigateur, à l'imprimante, sur tablette ou avec des élèves n'est prétendue. Les nouvelles missions de Nexus associent des questions écrites à cinq nouveaux types de schémas originaux, avec différentes variantes ; un laboratoire de douze transformations interactives fixes a été ajouté hors score et hors sauvegarde ; un laboratoire de patrons de cube et un pliage animé continu complètent ces manipulations ; il reste à étendre la manipulation 3D, et à contrôler les corrections visuelles du jeu entier. Les archives PDF 6H et 7H–8H restent disponibles sans modification ; le nouvel aide-mémoire HTML est imprimable séparément.
 
 ## Export temporaire et repères de niveau
 

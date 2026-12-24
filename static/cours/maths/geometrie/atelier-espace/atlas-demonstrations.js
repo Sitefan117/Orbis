@@ -40,7 +40,7 @@ const demos={
  ]},
  reperage:{title:'Lire les coordonnées d’un point',steps:[
  ['Repère l’origine O, en bas à gauche.',grid()+line(55,170,240,170)+line(55,170,55,10)+txt(36,184,'O')],
- ['Avance de 3 unités vers la droite, sur l’axe horizontal.',grid()+line(55,170,240,170)+line(55,170,55,10)+line(55,170,130,170,'#207451')+txt(90,185,'3')],
+ ['Avance de 3 unités vers la droite, sur l’axe horizontal.',grid()+line(55,170,240,170)+line(55,170,55,10)+line(55,170,130,170,'#207451')+txt(130,185,'3')],
  ['Monte de 2 unités. Le point atteint a pour coordonnées (3 ; 2).',grid()+line(55,170,240,170)+line(55,170,55,10)+line(55,170,130,170,'#207451')+line(130,170,130,120,'#207451')+dot(130,120)+txt(142,112,'(3 ; 2)')]
  ]},
  defis:{title:'Composer un carré avec deux triangles',steps:[
@@ -49,24 +49,54 @@ const demos={
  ['Vérifie : les quatre côtés extérieurs ont la même longueur et les quatre angles sont droits.',poly('95,45 175,45 95,125')+poly('175,45 175,125 95,125','#e8f2e8')+rect(95,45,80,80,'none')]
  ]}
 };
+// Rigid faces rotate around shared edges; at 90 degrees they close a cube.
+function fold(angle){
+ const c=Math.cos(angle),s=Math.sin(angle),u=1+c,v=1+c+Math.cos(2*angle),h=s+Math.sin(2*angle);
+ return [[[0,0,0],[1,0,0],[1,1,0],[0,1,0]],[[0,0,0],[0,1,0],[-c,1,s],[-c,0,s]],[[0,0,0],[1,0,0],[1,-c,s],[0,-c,s]],[[0,1,0],[1,1,0],[1,u,s],[0,u,s]],[[1,0,0],[1,1,0],[u,1,s],[u,0,s]],[[u,0,s],[u,1,s],[v,1,h],[v,0,h]]];
+}
+function cube(t,spin=0,highlight=false){
+ const yaw=-.5*t+spin,pitch=.62*t;
+ const faces=fold(t*Math.PI/2);
+ const project=([x,y,z])=>{x-=1-.5*t;y-=.5;z-=.5*t;const X=Math.cos(yaw)*x-Math.sin(yaw)*y,Y=Math.sin(yaw)*x+Math.cos(yaw)*y,k=51+13*t;return [155+k*X,95+k*(Math.cos(pitch)*Y-Math.sin(pitch)*z),Math.sin(pitch)*Y+Math.cos(pitch)*z];};
+ const colors=['#d6e9f7','#acd2bd','#e9ce9a','#b6d3eb','#82bba8','#f0dfbf'];
+ const sorted=faces.map((f,i)=>({i,p:f.map(project)})).sort((a,b)=>b.p.reduce((sum,p,i)=>sum+p[2]-a.p[i][2],0));
+ let svg=sorted.map(({i,p})=>poly(p.map(([x,y])=>x+','+y).join(' '),colors[i])).join('');
+ if(highlight){const p=sorted[5].p;svg+=line(...p[0].slice(0,2),...p[1].slice(0,2),'#207451','style="stroke-width:5"')+dot(...p[0].slice(0,2));}
+ return svg;
+}
+function frame(id,t){
+ t=Math.max(0,Math.min(2,t));const a=Math.min(1,t),b=Math.max(0,t-1),d=demos[id];
+ if(id==='representations')return cube(t/2);
+ if(id==='solides')return cube(1,2*Math.PI*a,t>=1);
+ if(t===0||t===2)return d.steps[t][1];
+ if(id==='figures')return '<g transform="rotate('+(-35*(1-a))+' 140 95)">'+d.steps[t<1?0:1][1]+'</g>';
+ if(id==='droites-angles')return d.steps[0][1]+poly((65+70*a)+',135 '+(65+70*a)+',45 '+(155+70*a)+',135','#e8e1b9','#776b33')+line(135,135,135,135-115*b,'#207451');
+ if(id==='constructions'){const angle=2*Math.PI*b,r=70*a,x=145+r*Math.cos(angle),y=95+r*Math.sin(angle),hx=(145+x)/2,hy=(95+y)/2-34;return d.steps[0][1]+'<circle cx="145" cy="95" r="70" fill="none" stroke="#207451" stroke-width="3" stroke-dasharray="'+(140*Math.PI*b)+' 500"/>'+line(145,95,hx,hy,'#776b33')+line(hx,hy,x,y,'#776b33')+dot(x,y);}
+ if(id==='transformations')return d.steps[0][1]+[[80,45],[45,130],[110,130]].map(([x,y])=>line(x,y,x+(310-2*x)*a,y,'#597c83','stroke-dasharray="4 4"')+dot(x+(310-2*x)*a,y)).join('')+'<path d="M230 45 L265 130 L200 130 Z" pathLength="1" fill="none" stroke="#207451" stroke-width="3" stroke-dasharray="'+b+' 2"/>';
+ if(id==='reperage')return d.steps[0][1]+line(55,170,55+75*a,170,'#207451')+line(130,170,130,170-50*b,'#207451','opacity="'+(t>=1?1:0)+'"')+dot(55+75*a,170-50*b);
+ if(id==='defis')return '<g transform="translate('+45*a+' 0)">'+poly('50,45 130,45 50,125')+'</g><g transform="translate('+(-90*a)+' 0) rotate('+90*a+' 225 85)">'+poly('185,45 265,45 265,125','#e8f2e8')+'</g>';
+ return d.steps[Math.ceil(t)][1];
+}
+
 let timer=null, refresh=null;
-function stop(){if(timer!==null){clearInterval(timer);timer=null;}if(refresh)refresh();}
+function stop(){if(timer!==null){cancelAnimationFrame(timer);timer=null;}if(refresh)refresh();}
 function mount(host,id){
  stop();refresh=null;host.replaceChildren();const d=demos[id];if(!d)return;
  const wrap=document.createElement('section');wrap.className='atlas-demo';
  const title=document.createElement('h3');title.textContent=d.title;wrap.append(title);
- const screen=document.createElement('div');screen.className='demo-screen';screen.innerHTML='<svg viewBox="0 0 310 190" role="img"></svg><p class="demo-caption" role="status"></p><div class="demo-controls"><button type="button" data-action="prev">Précédent</button><button type="button" data-action="next">Suivant</button><button type="button" data-action="play">Animer</button><button type="button" data-action="replay">Rejouer</button></div>';wrap.append(screen);
+ const screen=document.createElement('div');screen.className='demo-screen';screen.innerHTML='<svg viewBox="0 0 310 190" role="img"></svg><p class="demo-caption" role="status"></p><label>Décomposer le mouvement <input type="range" min="0" max="200" value="0" style="width:100%"></label><div class="demo-controls"><button type="button" data-action="prev">Précédent</button><button type="button" data-action="next">Suivant</button><button type="button" data-action="play">Animer</button><button type="button" data-action="replay">Rejouer</button></div>';wrap.append(screen);
  const svg=screen.querySelector('svg'),caption=screen.querySelector('.demo-caption'),prev=screen.querySelector('[data-action="prev"]'),next=screen.querySelector('[data-action="next"]'),play=screen.querySelector('[data-action="play"]'),replay=screen.querySelector('[data-action="replay"]');
- let i=0;
+ const slider=screen.querySelector("input");let i=0;
  const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
  if(reduced()){play.hidden=true;replay.textContent='Recommencer';}
- function draw(){const [description,shape]=d.steps[i];svg.innerHTML=shape;svg.setAttribute('aria-label',description);caption.textContent='Étape '+(i+1)+' / '+d.steps.length+' — '+description;prev.disabled=i===0;next.disabled=i===d.steps.length-1;play.textContent=timer!==null?'Pause':'Animer';}
+ function draw(){const [description]=d.steps[Math.ceil(i)];svg.innerHTML=frame(id,i);svg.setAttribute('aria-label',description);caption.textContent='Étape '+(Math.ceil(i)+1)+' / '+d.steps.length+' — '+description;prev.disabled=i===0;next.disabled=i===2;slider.value=String(Math.round(i*100));play.textContent=timer!==null?'Pause':'Animer';}
  function pause(){stop();draw();}
- function start(){if(reduced()){i=(i+1)%d.steps.length;draw();return;}if(i===d.steps.length-1)i=0;timer=setInterval(()=>{i++;if(i>=d.steps.length-1){i=d.steps.length-1;stop();}draw();},2300);draw();}
- prev.addEventListener('click',()=>{stop();i=Math.max(0,i-1);draw();});next.addEventListener('click',()=>{stop();i=Math.min(d.steps.length-1,i+1);draw();});play.addEventListener('click',()=>timer!==null?pause():start());replay.addEventListener('click',()=>{stop();i=0;if(reduced())draw();else start();});
+ function start(){if(reduced()){i=Math.min(2,Math.floor(i)+1);draw();return;}if(i===2)i=0;const origin=performance.now()-i*3900;function tick(now){i=Math.min(2,(now-origin)/3900);timer=i<2?requestAnimationFrame(tick):null;draw();}timer=requestAnimationFrame(tick);draw();}
+ function go(value){stop();i=Math.min(2,Math.max(0,value));draw();}
+ prev.addEventListener('click',()=>go(Math.ceil(i)-1));next.addEventListener('click',()=>go(Math.floor(i)+1));slider.addEventListener('input',()=>go(Number(slider.value)/100));play.addEventListener('click',()=>timer!==null?pause():start());replay.addEventListener('click',()=>{go(0);if(!reduced())start();});
  const print=document.createElement('div');print.className='demo-print';const list=document.createElement('ol');
  for(const [description,shape] of d.steps){const li=document.createElement('li'),staticSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');staticSvg.setAttribute('viewBox','0 0 310 190');staticSvg.setAttribute('aria-hidden','true');staticSvg.innerHTML=shape;li.append(staticSvg,document.createTextNode(description));list.append(li);}
  print.append(list);wrap.append(print);host.append(wrap);refresh=draw;draw();
 }
-window.AtlasDemonstrations={mount,stop,demos};
+window.AtlasDemonstrations={mount,stop,demos,frame,fold};
 })();

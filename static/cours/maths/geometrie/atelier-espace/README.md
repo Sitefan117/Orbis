@@ -35,7 +35,7 @@ Application statique HTML/CSS/JavaScript natif, sans compilation propre. Le site
 | [export.js](export.js) | `EspaceExport` : génération des HTML autonomes élève et de l'archive ZIP côté client, sans dépendance ni envoi distant. |
 | [atlas.css](atlas.css), [atlas-illustrations.jpg](atlas-illustrations.jpg) | Identité Atlas, planche originale semi-réaliste (repères visuels, pas des schémas de mesure). |
 | [atlas-comfort.js](atlas-comfort.js) | Taille et contraste, mémorisés localement sans données scolaires. |
-| [atlas-demonstrations.js](atlas-demonstrations.js) | Huit démonstrations SVG à trois étapes, déclenchement manuel, pause, précédent/suivant et rejeu ; mode mouvement réduit et texte imprimable. |
+| [atlas-demonstrations.js](atlas-demonstrations.js) | Huit démonstrations SVG continues à trois étapes, avec curseur et pliage rigide du cube, déclenchement manuel, pause, précédent/suivant et rejeu ; mode mouvement réduit et texte imprimable. |
 | [enseignant.html](enseignant.html), [enseignant.js](enseignant.js) | Préparation séparée, effectifs par niveau, liens vers sélections et ZIP. |
 | [style.css](style.css) | Présentation et mise en page écran, impression A4, code pédagogique, filtre de niveau. |
 | [aide-memoire.html](aide-memoire.html), [memo.js](memo.js) | Rappels par thème, schémas et impression autonome ; ni leçons complètes ni exercices. |
