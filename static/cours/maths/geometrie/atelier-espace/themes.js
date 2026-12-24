@@ -185,7 +185,7 @@
       t('Sur un quadrillage, pars de (0 ; 0). Va de 3 unités à droite puis de 2 vers le haut. Donne l’arrivée et le trajet retour.','Arrivée (3 ; 2) ; retour possible : 2 unités en bas puis 3 à gauche.',['RP02','RP05','PG05'],true),
       t('Imagine une boîte cubique. Combien de carrés faut-il pour couvrir exactement ses faces ? Justifie.','Six carrés de même taille : le cube a six faces carrées.',['SO02','SO04','PG06']),
       t('Un point est à 3 cases à gauche d’un axe vertical. Où est son image par symétrie ? Explique.','À 3 cases à droite, sur la même perpendiculaire à l’axe.',['TR09','PG06'],true),
-      t('Une figure a trois côtés de 4 cm. Un élève affirme qu’elle peut avoir un angle droit. Analyse son affirmation.','Non : elle est équilatérale et ses trois angles mesurent 60°.',['FP06','FP18','PG07']),
+      t('Un triangle a trois côtés de 4 cm. Un élève affirme qu’elle peut avoir un angle droit. Analyse son affirmation.','Non : elle est équilatérale et ses trois angles mesurent 60°.',['FP06','FP18','PG07']),
       t('Invente un défi qui impose deux propriétés géométriques. Échange-le puis vérifie une solution.','Plusieurs défis et réponses conviennent : contrôle séparément chacune des deux propriétés.',['PG01','PG02','PG04','PG06'])
     ]
   };

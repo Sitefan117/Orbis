@@ -10,7 +10,7 @@ Documents de travail privés : seules les sections relatives à Espace sont expl
 | Je progresse 6H | 110–118, 121–123 | Trajets codés, figures, vocabulaire, cube, tracer, symétrie, translation, compas. Alterner lecture de figure et réalisation. |
 | Je progresse 7H | 67–74, 79–98 | Repère signé, compléter un modèle, classement convexes/concaves, propriétés, constructions à contraintes, échelles, axes obliques, translation et rotation. |
 | Je progresse 8H | 54–73, 89–107 | Quatre quadrants, repérage dans l'espace, angles, diagonales, familles de quadrilatères, construction de triangles, lignes remarquables, cercles et transformations. |
-| Je progresse 9H | 65–95 (et contrôle 96–97, 112–117) | Droites et distance minimale, angles adjacents/complémentaires/supplémentaires, croquis de triangles, faisabilité, quatre lignes remarquables et points de concours, familles emboîtées de quadrilatères, constructions, symétries centrales et rotations signées. Nouveaux exercices d’approfondissement originaux dans quatre thèmes. Les autres thèmes de 9H restent fondés sur le PER. |
+| Je progresse 9H | 65–95 (et contrôle 96–97, 112–117) | Droites et distance minimale, angles adjacents/complémentaires/supplémentaires, croquis de triangles, faisabilité, quatre lignes remarquables et points de concours, familles emboîtées de quadrilatères, constructions, symétries centrales et rotations signées. Nouveaux exercices d’approfondissement originaux dans quatre thèmes. Les autres thèmes de 9H restent fondés sur le PER ; compléments de solides, vues et repérage spatial ajoutés. |
 
 Pages 7H 71 et 8H 60/93 : pas de texte OCR exploitable dans l'extraction ; le contenu visuel n'est pas attesté. Les illustrations des pages restantes ne sont pas toutes contrôlées visuellement. Le cahier 9H propose aussi les angles rentrants et pleins, mais ils ne deviennent pas une exigence générale de cette bibliothèque ; les contenus de mesure (aires, périmètres, volume) restent hors périmètre. Les cahiers couvrent toutes les mathématiques : nombres, opérations et grandeurs non liés aux objectifs d'Espace sont écartés.
 
@@ -20,8 +20,8 @@ Chapitre 10 (formes et propriétés, 7 pages) : distinguer l'apparence et les pr
 
 ## Conséquences pour la bibliothèque
 - Vert : théorie et méthode avec exemples, diagrammes originaux, étapes quand elles apportent une aide.
-- Bleu : exercices de reconnaissance, comparaison, lecture, construction, manipulation, justification, programmes, contre-exemples et création. Les 400 activités existantes restent disponibles ; 50 compléments ouverts.
-- Rouge : 28 validations dédiées indépendantes, corrigés pour enseignant à imprimer séparément. Aucune maîtrise instrumentale déduite d'un QCM.
+- Bleu : exercices de reconnaissance, comparaison, lecture, construction, manipulation, justification, programmes, contre-exemples et création. Les 400 activités existantes restent disponibles ; 59 compléments ouverts.
+- Rouge : 46 validations dédiées indépendantes, corrigés pour enseignant à imprimer séparément. Aucune maîtrise instrumentale déduite d'un QCM.
 - Pas de leçon dans l’aide-mémoire : rappels courts, propriétés et schémas uniquement.
 - Papier : instruments, précision, pliage, squelette, croquis ; en ligne : lecture de schémas, anticipation, raisonnement, réponse écrite, correction automatique des questions fermées. Les mêmes dossiers sont imprimables.
 

@@ -10,6 +10,7 @@
   import { GEOMETRY_FIGURES, getFiguresForLevel } from '$lib/games/geometrie/figures';
   import { coursePaths } from '$lib/orbis/catalog/course-paths';
   import FigureDrawing from '$lib/games/geometrie/FigureDrawing.svelte';
+  import ManipulationLab from '$lib/games/geometrie/ManipulationLab.svelte';
   import ConstructionLab from '$lib/games/geometrie/ConstructionLab.svelte';
   import { generateQuestion, generateFocusedQuestion, generateExtensionQuestion } from '$lib/games/geometrie/question-engine';
   import { GEOMETRY_MISSIONS, badgesForMission, challengeUnlocked, dailyMission, dailyQuestionRandom, masteryPercent, masteryRank, missionFor, updateMastery, type GeometryBadge, type GeometryMasteryMap, type GeometryMissionId } from '$lib/games/geometrie/gamification';
@@ -526,6 +527,8 @@
           <button class="button button-secondary" type="button" on:click={launchDailyChallenge}>Lancer le défi</button>
         </div>
 
+        <details class="manipulation-disclosure"><summary>Laboratoire de transformations · 6H à 9H</summary><ManipulationLab /></details>
+
         {#if level}
           <ConstructionLab {studentName} {level} />
         {/if}
@@ -821,6 +824,7 @@
   .question-copy { max-width: 800px; }
   .question-copy h1 { font-size: clamp(1.6rem, 4vw, 2.5rem); line-height: 1.18; letter-spacing: -.03em; }
   .question-note { margin: .8rem 0 0; color: #b8c5d4; font-size: 1rem; line-height: 1.55; }
+  .manipulation-disclosure{margin:1rem 0;color:#e5eef5}.manipulation-disclosure summary{cursor:pointer;padding:.8rem;border:1px solid #425870;border-radius:7px;font-weight:bold}
   .extension-visual svg { display:block; width:min(100%,560px); height:auto; fill:none; stroke:#79d5d7; stroke-width:2; stroke-linejoin:round; }
   .extension-visual svg :global(.grid) { stroke:#38586b; stroke-width:1; }
   .extension-visual svg :global(.point) { fill:#d8f5fa; stroke:none; }

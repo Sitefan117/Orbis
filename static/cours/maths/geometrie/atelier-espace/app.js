@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   const themes = window.EspaceThemes;
+  const levels=window.EspaceLevels; levels.install(themes,window.EspaceEnrichment);
   const byId = new Map(themes.map(theme => [theme.id, theme]));
   const $ = selector => document.querySelector(selector);
   function element(tag, text, className) { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; }
@@ -42,12 +43,28 @@
     if(modules)add('Carnet : module(s) '+modules,'../carnet.html#module-'+modules.charAt(0),'Construis avec les instruments.');
     appendText(links,'p','Sur Orbis : Cours → Atelier Espace → '+byId.get(id).title+'. Jeu : Nexus → '+title+'.','print-route');
   }
-  let printSelections=[];
-  function addPrintSelection(card, answer, labelText){
+  let printSelections=[], activeLevel='all', activeTheme=null;
+  const cardSummaries=[];
+  function setLevel(band){
+    activeLevel=Object.hasOwn(levels.labels,band)?band:'all';
+    $('#home-level').value=activeLevel;$('#lesson-level').value=activeLevel;
+    for(const {theme,summary} of cardSummaries){
+      const rows=levels.rows(theme,window.EspaceEnrichment[theme.id]);
+      summary.textContent=activeLevel==='all'?['6','78','9'].map(k=>levels.labels[k]+' : '+rows.filter(r=>r.band===k).length).join(' · '):rows.filter(r=>r.band===activeLevel).length+' activités · '+levels.labels[activeLevel];
+    }
+    let visible=0;
+    for(const row of printSelections){const show=activeLevel==='all'||row.band===activeLevel;row.card.dataset.levelHidden=show?'no':'yes';row.answer.dataset.levelHidden=row.card.dataset.levelHidden;if(show)visible++;}
+    if(activeTheme)$('#level-count').textContent=visible+' activités affichées dans ce niveau.';
+  }
+  function levelMark(card,id,kind,index,item){
+    const band=levels.get(id,kind,index,item);appendText(card,'p','Niveau conseillé : '+levels.labels[band],'level-mark');return band;
+  }
+
+  function addPrintSelection(card, answer, labelText,band){
     const label=element('label',undefined,'print-selection');const input=element('input');input.type='checkbox';input.checked=true;
     label.append(input,element('span',labelText));card.append(label);
     const update=()=>{card.dataset.include=input.checked?'yes':'no';answer.dataset.include=card.dataset.include;};
-    input.addEventListener('change',update);printSelections.push({input,update});update();
+    input.addEventListener('change',update);printSelections.push({input,update,band,card,answer});update();
   }
   function renderVisual(parent,diagram){
     if(!diagram)return;
@@ -58,7 +75,7 @@
   }
   function openTheme(id, focus=true) {
     const theme=byId.get(id); if(!theme){showHome(focus);return;}
-    printSelections=[]; $('#include-theory').checked=true; document.body.dataset.includeTheory="yes"; renderContinuation(id); $('#home').hidden=true; $('#lesson').hidden=false; $('#lesson-title').textContent=theme.title; $('#intro').textContent=theme.intro;
+    activeTheme=id;printSelections=[]; $('#include-theory').checked=true; document.body.dataset.includeTheory="yes"; renderContinuation(id); $('#home').hidden=true; $('#lesson').hidden=false; $('#lesson-title').textContent=theme.title; $('#intro').textContent=theme.intro;
     $('.answer-title').textContent=theme.title; const containers=['#theory','#examples','#questions','#tasks','#answer-list','#task-answers','#worked','#validation-tasks','#validation-answers']; containers.forEach(selector=>$(selector).replaceChildren());
     const diagram=window.EspaceDiagrams[id]; $('#diagram').replaceChildren();
     if(diagram){const figure=element('figure',undefined,'diagram');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 420 155');svg.setAttribute('role','img');svg.setAttribute('aria-label',diagram.label);svg.innerHTML=diagram.svg;figure.append(svg);appendText(figure,'figcaption',diagram.label);$('#diagram').append(figure);}
@@ -67,7 +84,7 @@
     const extra=window.EspaceEnrichment[id];
     extra.worked.forEach(item=>{const card=element('article',undefined,'info worked');appendText(card,'h3',item.title);renderVisual(card,item.diagram);appendText(card,'p',item.text);$('#worked').append(card);});
     theme.questions.forEach((question,index)=>{
-      const card=element('article',undefined,'exercise'); card.id=`question-${id}-${index+1}`; const heading=appendText(card,'h3',`Q${String(index+1).padStart(2,"0")} · ${question.prompt}`); heading.id=`q-${id}-${index}`;
+      const card=element('article',undefined,'exercise'); card.id=`question-${id}-${index+1}`; const band=levelMark(card,id,'Q',index,question); const heading=appendText(card,'h3',`Q${String(index+1).padStart(2,"0")} · ${question.prompt}`); heading.id=`q-${id}-${index}`;
       const form=element('form'); const group=element('fieldset'); group.setAttribute('aria-labelledby',heading.id);
       const multiple=question.kind==='multiple'; if(multiple)appendText(group,'p','Plusieurs réponses sont possibles.');
       const options=choicesFor(question,index); options.forEach((value,optionIndex)=>{const label=element('label',undefined,'choice');const input=element('input');input.type=multiple?'checkbox':'radio';input.name=`q-${id}-${index}`;input.value=value;input.id=`q-${id}-${index}-${optionIndex}`;label.append(input,element('span',value));group.append(label);});
@@ -75,34 +92,39 @@
       form.addEventListener('submit',event=>{event.preventDefault();const selected=[...form.querySelectorAll('input:checked')].map(input=>input.value);feedback.hidden=false;if(!selected.length){feedback.textContent='Choisis une proposition avant de vérifier.';feedback.classList.remove('success');return;}const expected=multiple?question.answers:[question.answer];const correct=selected.length===expected.length&&selected.every(value=>expected.includes(value)); feedback.classList.toggle('success',correct);feedback.textContent=correct?`Bien joué. ${question.explanation}`:'Ce n’est pas encore ça. Relis la consigne et essaie une autre réponse.';});
       const answerText=multiple?question.answers.join(' ; '):question.answer;
       const solution=element('details');appendText(solution,'summary','Voir l’explication');appendText(solution,'p',`${answerText}. ${question.explanation}`);form.append(feedback,solution);card.append(form);$('#questions').append(card);
-      const answer=appendText($('#answer-list'),'p',`Q${String(index+1).padStart(2,"0")} · ${question.prompt} — ${answerText}. ${question.explanation}`); addPrintSelection(card,answer,'Inclure cette question à l’impression');
+      const answer=appendText($('#answer-list'),'p',`Q${String(index+1).padStart(2,"0")} · ${levels.labels[band]} · ${question.prompt} — ${answerText}. ${question.explanation}`); addPrintSelection(card,answer,'Inclure cette question à l’impression',band);
     });
     function renderTask(task,index,validation=false){
       const code=(validation?'V':'A')+String(index+1).padStart(2,'0');
       const card=element('article',undefined,validation?'task validation-task':'task');
       card.id=`${validation?'validation':'activity'}-${id}-${index+1}`;
-      if(task.extension)appendText(card,'p','Approfondissement','extension-label');
+      const band=levelMark(card,id,validation?'V':'A',index,task);
       appendText(card,'h3',`${code} · ${task.prompt}`);renderVisual(card,task.diagram);
       const label=appendText(card,'label','Ma réponse ou mes observations :');label.htmlFor=`task-${code}-${id}`;
       const answer=element('textarea',undefined,'practice-response');answer.id=label.htmlFor;answer.rows=3;const printed=element('div',undefined,'print-response');answer.addEventListener('input',()=>{printed.textContent=answer.value;});card.append(answer,printed);
       if(task.sketch)card.append(sketchPanel(`sketch-${id}-${code}`));
       if(!validation){const detail=element('details');appendText(detail,'summary','Voir une piste de vérification');appendText(detail,'p',task.guidance);card.append(detail);}
       $(validation?'#validation-tasks':'#tasks').append(card);
-      const correction=appendText($(validation?'#validation-answers':'#task-answers'),'p',`${code} · ${task.prompt} — ${task.guidance}`);
-      addPrintSelection(card,correction,'Inclure cette activité à l’impression');
+      const correction=appendText($(validation?'#validation-answers':'#task-answers'),'p',`${code} · ${levels.labels[band]} · ${task.prompt} — ${task.guidance}`);
+      addPrintSelection(card,correction,'Inclure cette activité à l’impression',band);
     }
     theme.tasks.concat(extra.practice).forEach((task,index)=>renderTask(task,index));
     extra.validation.forEach((task,index)=>renderTask(task,index,true));
+    setLevel(activeLevel);
     if(focus){const url=new URL(location.href);url.searchParams.set('theme',id);history.replaceState(null,'',url);$('#lesson-title').focus();}
   }
-  function showHome(focus=true) {$('#lesson').hidden=true;$('#home').hidden=false;if(focus){const url=new URL(location.href);url.searchParams.delete('theme');history.replaceState(null,'',url);$('#home h1').setAttribute('tabindex','-1');$('#home h1').focus();}}
-  themes.forEach(theme=>{const button=element('button',undefined,'theme-card');button.type='button';appendText(button,'strong',theme.title);appendText(button,'span',theme.intro);appendText(button,'span','Ouvrir le thème','card-action');button.addEventListener('click',()=>openTheme(theme.id));$('#theme-list').append(button);});
-  $('#select-all').addEventListener('click',()=>printSelections.forEach(({input,update})=>{input.checked=true;update();}));
-  $('#select-none').addEventListener('click',()=>printSelections.forEach(({input,update})=>{input.checked=false;update();}));
+  function showHome(focus=true) {activeTheme=null;$('#lesson').hidden=true;$('#home').hidden=false;if(focus){const url=new URL(location.href);url.searchParams.delete('theme');history.replaceState(null,'',url);$('#home h1').setAttribute('tabindex','-1');$('#home h1').focus();}}
+  themes.forEach(theme=>{const button=element('button',undefined,'theme-card');button.type='button';appendText(button,'strong',theme.title);appendText(button,'span',theme.intro);const summary=appendText(button,'span','','level-summary');cardSummaries.push({theme,summary});appendText(button,'span','Ouvrir le thème','card-action');button.addEventListener('click',()=>openTheme(theme.id));$('#theme-list').append(button);});
+  $('#home-level').addEventListener('change',()=>setLevel($('#home-level').value));
+  $('#lesson-level').addEventListener('change',()=>setLevel($('#lesson-level').value));
+  $('#download-all').addEventListener('click',()=>{try{window.EspaceExport.download(themes,window.EspaceEnrichment,window.EspaceDiagrams,levels);$('#download-status').textContent='Archive des huit dossiers préparée.';}catch(e){$('#download-status').textContent='Téléchargement impossible. Réessaie.';console.error(e);}});
+  setLevel(new URLSearchParams(location.search).get('level')||'all');
+  $('#select-all').addEventListener('click',()=>printSelections.filter(r=>activeLevel==='all'||r.band===activeLevel).forEach(({input,update})=>{input.checked=true;update();}));
+  $('#select-none').addEventListener('click',()=>printSelections.filter(r=>activeLevel==='all'||r.band===activeLevel).forEach(({input,update})=>{input.checked=false;update();}));
   $('#include-theory').addEventListener('change',()=>{document.body.dataset.includeTheory=$('#include-theory').checked?'yes':'no';});
   $('#back').addEventListener('click',()=>showHome());
   $('#print-student').addEventListener('click',()=>{document.body.dataset.print='student';window.print();});
   $('#print-teacher').addEventListener('click',()=>{document.body.dataset.print='teacher';window.print();});
   window.addEventListener('afterprint',()=>{delete document.body.dataset.print;});
-  const initial=new URLSearchParams(location.search).get('theme');if(initial&&byId.has(initial)){openTheme(initial,false);if(location.hash && /^#activity-[a-z-]+-\d+$/.test(location.hash)){document.getElementById(location.hash.slice(1))?.scrollIntoView();}}
+  const initial=new URLSearchParams(location.search).get('theme');if(initial&&byId.has(initial)){openTheme(initial,false);if(location.hash && /^#(?:activity|question|validation)-[a-z-]+-\d+$/.test(location.hash)){document.getElementById(location.hash.slice(1))?.scrollIntoView();}}
 })();

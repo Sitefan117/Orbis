@@ -47,3 +47,6 @@ node --import tsx tests/shift-task-generator.test.ts
 node --import tsx tests/musee-vocabulaire-progress.test.ts
 node --import tsx tests/musee-vocabulaire.test.ts
 node --import tsx tests/bazar-curriculum.test.ts
+
+node tests/espace-export-levels.test.cjs
+./node_modules/.bin/tsx tests/nexus-manipulation.test.ts

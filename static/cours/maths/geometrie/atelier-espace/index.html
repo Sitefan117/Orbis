@@ -9,6 +9,9 @@
   <script src="themes.js" defer></script>
   <script src="diagrams.js" defer></script>
   <script src="enrichment.js" defer></script>
+  <script src="levels.js" defer></script>
+  <script src="skill-index.js" defer></script>
+  <script src="export.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -20,7 +23,7 @@
     <h1>À la découverte<br>des formes et de l’espace</h1>
     <p>Choisis un thème pour comprendre, t’entraîner à l’écran ou imprimer un dossier.</p>
     <p class="note">Certaines activités demandent du matériel, une feuille et des instruments. Choisis les étapes qui te conviennent avec ton enseignant·e.</p>
-    <p><a href="aide-memoire.html">Consulter ou imprimer l’aide-mémoire complet</a> · <a href="bilan.html">Voir la couverture des compétences</a></p><h2>Choisis ton thème</h2>
+    <p><a href="aide-memoire.html">Consulter ou imprimer l’aide-mémoire complet</a> · <a href="bilan.html">Voir la couverture des compétences</a></p><div class="teacher-tools"><h2>Préparer mes dossiers</h2><button id="download-all" type="button">Télécharger tous les dossiers élèves (.zip)</button><p>Les huit dossiers complets, prêts à ouvrir et à imprimer, sans corrigés. <a href="bilan.html#niveaux">Tableau des niveaux et des compétences</a>.</p><p id="download-status" role="status"></p></div><label for="home-level">Repère de niveau :</label> <select id="home-level"><option value="all">Tous les niveaux</option><option value="6">6H · bases</option><option value="78">7–8H · consolidation</option><option value="9">9H · approfondissement</option></select><h2>Choisis ton thème</h2>
     <div id="theme-list" class="theme-list"></div>
     <p><a href="../../../../geometrie/">Jouer à Nexus — Le Défi des Formes</a> · <a href="../carnet.html">Ouvrir le carnet de construction existant</a></p>
   </section>
@@ -28,7 +31,7 @@
     <nav class="toolbar" aria-label="Actions du dossier"><button type="button" id="back">← Tous les thèmes</button><button type="button" id="print-student">Imprimer le dossier élève</button><button type="button" id="print-teacher">Imprimer le corrigé</button></nav>
     <p class="eyebrow">ATELIER ESPACE · THÈME</p><h1 id="lesson-title" tabindex="-1"></h1><p id="intro" class="lead"></p>
     <nav class="lesson-nav" aria-label="Dans ce thème"><a href="#comprendre">Comprendre</a><a href="#entrainer">S’entraîner</a><a href="#pratiquer">Manipuler et construire</a><a href="#validation">Valider</a><a href="#aller-plus-loin">Pour continuer</a></nav>
-    <div class="print-pick"><strong>Composer la fiche à imprimer</strong><p>Décoche les exercices à exclure du dossier et du corrigé. Tu peux aussi désélectionner tout avant de choisir tes exercices.</p><button id="select-all" type="button">Tout sélectionner</button> <button id="select-none" type="button">Tout désélectionner</button><label><input type="checkbox" id="include-theory" checked> Inclure théorie et exemples</label></div><div class="print-name">Prénom : ____________________________________ &nbsp; Date : __________________</div>
+    <div class="level-control"><label for="lesson-level">Filtrer les activités :</label> <select id="lesson-level"><option value="all">Tous les niveaux</option><option value="6">6H · bases</option><option value="78">7–8H · consolidation</option><option value="9">9H · approfondissement</option></select><p id="level-count" role="status"></p><p class="level-note">Repère d’entrée conseillé, à adapter aux acquis. La théorie reste accessible dans tous les niveaux.</p></div><div class="print-pick"><strong>Composer la fiche à imprimer</strong><p>Décoche les exercices à exclure du dossier et du corrigé. Tu peux aussi désélectionner tout avant de choisir tes exercices.</p><button id="select-all" type="button">Tout sélectionner</button> <button id="select-none" type="button">Tout désélectionner</button><label><input type="checkbox" id="include-theory" checked> Inclure théorie et exemples</label></div><div class="print-name">Prénom : ____________________________________ &nbsp; Date : __________________</div>
     <section id="comprendre" class="stage-theory"><h2>Théorie · Je comprends</h2><div id="diagram"></div><div id="theory"></div><h3>Exemples expliqués</h3><div id="examples"></div><div id="worked"></div></section>
     <section id="entrainer" class="stage-practice"><h2>Exercices · Je m’entraîne</h2><p>Choisis la réponse ou les réponses puis vérifie. Sur papier, coche les propositions qui conviennent.</p><div id="questions"></div></section>
     <section id="pratiquer" class="stage-practice"><h2>Exercices · Je manipule et je construis</h2><p>Lis chaque consigne. Utilise une feuille, des instruments ou du matériel quand c’est demandé. Tu peux faire un croquis pour préparer ton travail.</p><p class="note">Les réponses et les croquis restent sur cette page : ils sont effacés si tu changes de thème ou si tu recharges la page. Imprime avant de quitter si tu souhaites conserver ton travail.</p><div id="tasks"></div></section>

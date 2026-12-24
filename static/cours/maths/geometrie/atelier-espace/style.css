@@ -27,3 +27,14 @@ body[data-print="teacher"] #validation{display:none!important}
 @media print{.print-response{min-height:30mm;height:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:2mm;line-height:8mm}.task:has(.print-response:not(:empty)){break-inside:auto}}
 
 .extension-label{font-size:.85rem;font-weight:bold;color:#354f59;margin:0 0 .45rem}
+
+/* Temporary teacher controls; grade labels deliberately neutral, not the learning-stage colors. */
+.teacher-tools,.level-control{border:1px solid #aabdb7;background:#fff;padding:1rem;margin:1rem 0;border-radius:6px}
+.teacher-tools h2{margin:0 0 .6rem;font-size:1.25rem}
+.teacher-tools button{padding:.7rem 1rem;background:#174c44;color:white;border:1px solid #174c44;border-radius:5px;font-weight:bold}
+.level-mark{display:inline-block;font-size:.83rem;font-weight:700;color:#26343b;border:1px solid #85959d;border-radius:3px;padding:.15rem .45rem;margin:0 0 .5rem}
+.level-summary{color:#26343b}
+.level-control select,#home-level{font:inherit;max-width:100%;padding:.4rem}
+.level-note{font-size:.9rem}
+[data-level-hidden="yes"]{display:none!important}
+@media print{.teacher-tools,.level-control{display:none!important}.level-mark{font-size:9pt;color:#111}.stage-validation>h2{break-before:page}}
