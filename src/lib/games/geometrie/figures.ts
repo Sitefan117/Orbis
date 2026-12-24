@@ -72,7 +72,7 @@ export const GEOMETRY_FIGURES: GeometryFigure[] = [
     levels: advancedLevels,
     definition: 'Triangle dont les trois côtés sont de même longueur. Il possède trois axes de symétrie.',
     properties: { straightSides: 3, vertices: 3, rightAngles: 0, equalSidePattern: 'all', parallelPairs: 0, symmetryAxes: 3, isConvex: true },
-    svg: '<polygon points="50,14 12,84 88,84" />'
+    svg: '<polygon points="50,14 12,79.81793 88,79.81793" />'
   },
   {
     id: 'tri_isocele_rectangle', name: 'Triangle isocèle rectangle', kind: 'plane', isTriangle: true,
@@ -100,7 +100,7 @@ export const GEOMETRY_FIGURES: GeometryFigure[] = [
     levels: extendedLevels,
     definition: 'Quadrilatère qui possède une paire de côtés opposés parallèles et qui n’est pas isocèle ni rectangle dans cet exemple. La définition du trapèze peut varier selon la convention scolaire.',
     properties: { straightSides: 4, vertices: 4, rightAngles: 0, equalSidePattern: 'none', parallelPairs: 1, symmetryAxes: 0, isConvex: true },
-    svg: '<polygon points="28,25 72,25 90,82 10,82" />'
+    svg: '<polygon points="20,25 72,25 90,82 10,82" />'
   },
   {
     id: 'cerf_volant', name: 'Cerf-volant', kind: 'plane', isTriangle: false,
@@ -113,7 +113,7 @@ export const GEOMETRY_FIGURES: GeometryFigure[] = [
     id: 'fer_de_lance', name: 'Fer de lance (concave)', kind: 'plane', isTriangle: false,
     levels: extendedLevels,
     definition: 'Quadrilatère non convexe : un de ses angles est rentrant. Cette forme est présentée comme exemple de figure concave.',
-    properties: { straightSides: 4, vertices: 4, rightAngles: 0, equalSidePattern: 'none', parallelPairs: 0, symmetryAxes: 1, isConvex: false },
+    properties: { straightSides: 4, vertices: 4, rightAngles: 0, equalSidePattern: 'adjacent-pairs', parallelPairs: 0, symmetryAxes: 1, isConvex: false },
     svg: '<polygon points="50,10 90,88 50,64 10,88" />'
   },
   {
