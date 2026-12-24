@@ -1,0 +1,56 @@
+/* Shared screen identity for the Atlas reference and historic geometry supports.
+   Legacy print CSS is intentionally left unchanged. */
+@media screen{
+.atlas-legacy{--ink:#192d40;--muted:#41586b;--paper:#fff;--line:#aab6bf;--green:#207451;--green-bg:#e9f5ec;--blue:#245d9a;--blue-bg:#eaf1fa;--red:#a12e38;--red-bg:#faedef;--primary-color:#192d40;--secondary-color:#245d9a;--accent-color:#a12e38;--bg-light:#faf8f2;--text-dark:#192d40;--border-color:#aab6bf;--dys-highlight:#207451;--eval-bg:#faedef;--active-tool:#245d9a;--action-color:#192d40;--bg:#faf8f2;--card-bg:#fff;--accent:#244a6c;--text:#192d40;--text-muted:#41586b;font:1rem/1.65 Verdana,Arial,sans-serif;background:var(--atlas-paper);color:var(--atlas-ink);padding:0;user-select:text;-webkit-user-select:text}
+.atlas-legacy .site-header{border-bottom:1px solid var(--atlas-line);margin:0 auto;padding:1rem 1.5rem;box-shadow:none;background:transparent}
+.atlas-legacy :is(main,.container,.course-container){width:100%;max-width:950px;margin:0 auto;padding:1.7rem 1.5rem 3rem;background:transparent;box-shadow:none;border-radius:0}
+.atlas-legacy h1{font:700 clamp(1.65rem,3.2vw,2rem)/1.35 Verdana,Arial,sans-serif;letter-spacing:0;text-align:left;color:var(--atlas-ink);text-transform:none;margin:.4rem 0 1rem}
+.atlas-legacy h2{font-size:1.35rem;line-height:1.4}
+.atlas-legacy h3{font-size:1.12rem;line-height:1.5}
+.atlas-legacy a{color:var(--atlas-link)}
+.atlas-legacy :is(button,.btn,.level-choice a){font:700 .9rem/1.4 Verdana,Arial,sans-serif;min-height:44px;border-radius:4px;cursor:pointer}
+.atlas-legacy button:focus-visible{outline:3px solid #ad5d00;outline-offset:3px}
+.memo-legacy main>header{border-bottom:2px solid #263d52;color:var(--atlas-ink)}
+.memo-legacy .card{border-radius:4px;background:#fff;border-left-width:5px;border-top:1px solid var(--atlas-line);border-right:1px solid var(--atlas-line);border-bottom:1px solid var(--atlas-line)}
+.memo-legacy .theory{border-left-color:#207451}.memo-legacy .practice{border-left-color:#245d9a}.memo-legacy .assessment{border-left-color:#a12e38}
+.memo-legacy .level-choice a[aria-current="page"]{border-color:#244a6c;background:#eaf1fa}
+.memo-legacy .level-choice button{background:#244a6c;color:white;border:1px solid #244a6c;padding:.55rem .8rem}
+.carnet-legacy .module-card{border:1px solid var(--atlas-line);border-radius:4px;overflow-wrap:anywhere}
+.carnet-legacy .module-header{background:#244a6c;border-radius:3px 3px 0 0;line-height:1.45}
+.carnet-legacy .part-section{border-radius:3px;padding:1rem}
+.carnet-legacy .part-title{text-transform:none;font-size:1.05rem}
+.carnet-legacy .interactive-workspace{border-color:#245d9a;border-radius:4px}
+.carnet-legacy .workspace-header{background:#245d9a;border-radius:3px 3px 0 0}
+.carnet-legacy .tool-btn{padding:.5rem .6rem;font-size:.8rem;min-height:44px}
+.carnet-legacy .validation-zone{border:1px solid #a12e38;border-left:5px solid #a12e38;background:#faedef}
+.carnet-legacy .atlas-module-index{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0 1.5rem}
+.carnet-legacy .atlas-module-index a{background:#fff;border:1px solid var(--atlas-line);border-radius:4px;padding:.6rem .8rem}
+.carnet-legacy .reveal-btn{background:#244a6c}.carnet-legacy .action-step-btn{background:#245d9a}
+.croquis-legacy .course-container{gap:1rem}
+.croquis-legacy .course-header{border-bottom:2px solid #263d52;padding-bottom:1rem}
+.croquis-legacy .course-tag{color:#41586b}
+.croquis-legacy section{border:1px solid var(--atlas-line);border-radius:4px;background:#fff;padding:1.2rem}
+.croquis-legacy .stage-theory>h2{color:#207451;background:#e9f5ec}
+.croquis-legacy .stage-practice>h2{color:#245d9a;background:#eaf1fa}
+.croquis-legacy .box-info{background:#e9f5ec;border-color:#207451}
+.croquis-legacy .canvas-container{background:#f6f7f4;border:1px solid var(--atlas-line);border-radius:4px}
+.croquis-legacy canvas{display:block;width:100%;max-width:600px;height:auto;aspect-ratio:2;background:#fff;border:1px solid #8497a7}
+.croquis-legacy .btn-secondary{color:#192d40;background:#fff;border:1px solid #5c748b}
+.croquis-legacy .correction-box{background:#e9f5ec;border-color:#207451}
+.atlas-memo .memo-overview .print-control{margin:.6rem .3rem .3rem 0}
+.atlas-memo button.print-control{background:#244a6c;color:#fff;border:1px solid #244a6c;border-radius:4px;min-height:44px;padding:.6rem .8rem;font-weight:bold}
+.memo-index h2{margin:1.5rem 0 .5rem}.memo-index ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.5rem;border-top:1px solid var(--atlas-line)}
+.memo-index li{border-bottom:1px solid var(--atlas-line)}
+.memo-index a{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:.8rem;padding:.65rem .2rem;text-decoration:none;line-height:1.45}
+.memo-index a:hover{background:#edf2f3;text-decoration:underline}
+.atlas-memo .memo-sheet{padding:1.2rem 0 1.7rem;scroll-margin-top:1rem;border-color:var(--atlas-line)}
+.atlas-memo .memo-sheet>h2{margin:0 0 .7rem}
+.atlas-memo .memo-grid{gap:.8rem}.atlas-memo .memo-grid .info{padding:1rem;border-left:4px solid #207451}
+.atlas-memo .memo-visual{background:#fff;border-radius:4px}
+.atlas-memo .memo-theme-links{display:flex;gap:.6rem 1.2rem;flex-wrap:wrap;margin:.6rem 0;font-size:.9rem}
+.atlas-bilan table{background:#fff;border-collapse:collapse}.atlas-bilan th{background:#e8edf0;color:#192d40}.atlas-bilan td,.atlas-bilan th{border-color:var(--atlas-line);padding:.7rem}
+.atlas-bilan tr:nth-child(even) td{background:#f5f6f3}
+[data-contrast="high"] .atlas-legacy :is(.card,.part-section,.module-card,.materiel-box,.warning-box,.validation-zone,.interactive-workspace,.sketch-area,.solution-area,.canvas-container,.box-info,.correction-box,.mini){background:#fff;border-color:#263542;color:#08111a}
+[data-contrast="high"] .atlas-bilan :is(th,td){background:#fff;color:#08111a;border-color:#263542}
+@media(max-width:650px){.memo-index ul{grid-template-columns:1fr}.atlas-legacy :is(main,.container,.course-container){padding:1rem}.atlas-legacy .module-card{padding:12px}.atlas-legacy .module-header{margin:-12px -12px 12px}.atlas-legacy .site-header{padding:1rem}.carnet-legacy .student-info{flex-wrap:wrap;gap:.5rem}}
+}
