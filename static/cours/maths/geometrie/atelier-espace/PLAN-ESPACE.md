@@ -2,11 +2,15 @@
 
 ## Consultation
 
-- [Dossiers thématiques](index.html) : huit thèmes, 25 questions à correction automatique et 25 activités ouvertes chacun (400 activités originales, fixes). L’élève choisit les réponses ; les activités de construction, de manipulation et de justification sont à vérifier avec les pistes.
+- [Dossiers thématiques](index.html) : huit thèmes, 25 questions à correction automatique, 29 à 35 activités ouvertes et 3 à 4 validations chacun (478 activités originales, fixes). L’élève choisit les réponses ; les activités de construction, de manipulation et de justification sont à vérifier avec les pistes.
 - [Aide-mémoire](aide-memoire.html) : définitions, propriétés, codages et procédures regroupés par thème ; aucun exercice à faire dans ce support.
 - [Couverture des compétences](bilan.html) : les 56 codes manuels Orbis figurent dans au moins un rappel et une activité ouverte.
 - [Carnet de construction](../carnet.html) : cinq modules existants conservés et corrigés ; les exercices sur feuille blanche nécessitent le matériel.
 - [Nexus](../../../../geometrie/) : dix missions de compétence (quatre historiques, deux précédemment ajoutées, quatre nouvelles). Les missions supplémentaires évaluent surtout le raisonnement et le vocabulaire ; les gestes instrumentés restent sur papier.
+
+## Mise à jour OCR et code pédagogique
+
+Voir [SOURCES-ESPACE.md](SOURCES-ESPACE.md) pour les cinq cahiers et le chapitre 10 désormais intégrés, les objectifs de 9H et les formats diversifiés. Vert : théorie, bleu : exercices, rouge : validation. Les 56 codes existants et leurs liens sont conservés ; les compléments sont décrits séparément dans le bilan.
 
 ## Documents enseignants — sept fichiers OCR (32 pages)
 
@@ -53,10 +57,10 @@ Les constructions instrumentées du carnet sont faites sur feuille séparée ; l
 
 ## Couverture et limites
 
-Le tableau [bilan](bilan.html) compte les associations des activités ouvertes, non les résultats d'élèves. Toutes les 56 compétences Orbis possèdent une association et un rappel. Les points les moins abondants sont notamment médiatrice (FP15), bissectrice (FP16) et développement du prisme (SO10). Les 200 questions fermées ne sont pas encore toutes indexées individuellement ; elles ne sont donc pas comptées dans ce bilan. Les compétences de cycle 3 au-delà du référentiel manuel (p. ex. cercles inscrits/circonscrits, tangentes, homothétie formelle ou similitude, développement du cylindre) ne sont pas déclarées couvertes. Le cône et la sphère nécessitent davantage de pratique.
+Le tableau [bilan](bilan.html) compte les associations des activités ouvertes, non les résultats d'élèves. Toutes les 56 compétences Orbis possèdent une association et un rappel. Les points les moins abondants sont notamment médiatrice (FP15), bissectrice (FP16) et développement du prisme (SO10). Les 200 questions fermées ne sont pas encore toutes indexées individuellement ; elles ne sont donc pas comptées dans ce bilan. Les cercles inscrits/circonscrits et médianes sont introduits selon les niveaux de 9–10H ; les tangentes, homothétie formelle ou similitude, développement du cylindre ne sont pas de nouvelles exigences de 9H. Le cône et la sphère nécessitent davantage de pratique.
 
 Sources institutionnelles : [PER MSN 21](https://per.ciip.ch/api/files/275#page=16), [PER MSN 31](https://portail.ciip.ch/per/learning-objectives/45). Les codes FP/SO/TR/RP/PG sont propres à Orbis, sans équivalence individuelle officielle. La répartition 9H par niveau doit être validée par l'enseignant.
 
 ## Contrôles et suites
 
-Tests automatisés : banque, options et réponses, simulation du DOM, choix d'impression, moteurs Nexus et régressions. Aucune validation réelle au navigateur, à l'imprimante, sur tablette ou avec des élèves n'est prétendue. Les nouvelles missions de Nexus sont pour l'instant des questions écrites de raisonnement, avec différentes variantes ; il reste à créer des manipulations interactives graphiques avancées (rotation point par point, déplacement de figures, pliage animé, etc.), et à contrôler les corrections visuelles du jeu entier. Les archives PDF 6H et 7H–8H restent disponibles sans modification ; le nouvel aide-mémoire HTML est imprimable séparément.
+Tests automatisés : banque, options et réponses, simulation du DOM, choix d'impression, moteurs Nexus et régressions. Aucune validation réelle au navigateur, à l'imprimante, sur tablette ou avec des élèves n'est prétendue. Les nouvelles missions de Nexus associent des questions écrites à cinq nouveaux types de schémas originaux, avec différentes variantes ; il reste à créer des manipulations interactives graphiques avancées (rotation point par point, déplacement de figures, pliage animé, etc.), et à contrôler les corrections visuelles du jeu entier. Les archives PDF 6H et 7H–8H restent disponibles sans modification ; le nouvel aide-mémoire HTML est imprimable séparément.

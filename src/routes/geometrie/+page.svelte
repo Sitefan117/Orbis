@@ -394,7 +394,7 @@
   function readInstructions(): void {
     if (!question || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(question.text);
+    const utterance = new SpeechSynthesisUtterance(question.text + (question.diagram ? " " + question.diagram.label : ""));
     utterance.lang = 'fr-CH';
     const visibleHints = question.progressiveHints.slice(0, visibleHintCount);
     if (visibleHints.length) utterance.text += ` Indice. ${visibleHints.join(' ')}`;
@@ -587,6 +587,14 @@
             <div class="focus-figure-card" aria-label="Figure à classer, sans nom affiché">
               <FigureDrawing figure={question.focusFigure} large={true} showName={false} />
               <span class="figure-caption">FIGURE À CLASSER</span>
+            </div>
+          {/if}
+
+          {#if question.diagram}
+            <div class="focus-figure-card extension-visual">
+              <svg viewBox="0 0 360 155" role="img" aria-label={question.diagram.label}>
+                {@html question.diagram.svg}
+              </svg>
             </div>
           {/if}
 
@@ -813,6 +821,10 @@
   .question-copy { max-width: 800px; }
   .question-copy h1 { font-size: clamp(1.6rem, 4vw, 2.5rem); line-height: 1.18; letter-spacing: -.03em; }
   .question-note { margin: .8rem 0 0; color: #b8c5d4; font-size: 1rem; line-height: 1.55; }
+  .extension-visual svg { display:block; width:min(100%,560px); height:auto; fill:none; stroke:#79d5d7; stroke-width:2; stroke-linejoin:round; }
+  .extension-visual svg :global(.grid) { stroke:#38586b; stroke-width:1; }
+  .extension-visual svg :global(.point) { fill:#d8f5fa; stroke:none; }
+  .extension-visual svg :global(text) { font:14px Arial,sans-serif; fill:#d8f5fa; stroke:none; text-anchor:middle; }
   .focus-figure-card { display: flex; flex-direction: column; align-items: center; gap: .75rem; margin: 1.3rem 0; padding: 1rem; border: 1px solid #314155; border-radius: .9rem; background: #0c1420; }
   .figure-caption { color: #9fafc0; font-size: .72rem; font-weight: 800; letter-spacing: .13em; }
   .clue-panel { margin-top: 1.4rem; padding: 1rem 1.1rem; border: 1px solid #31515a; border-radius: .85rem; background: rgba(18, 53, 60, .35); }

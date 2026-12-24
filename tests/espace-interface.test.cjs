@@ -13,7 +13,7 @@ class Node {
   getBoundingClientRect(){return {left:0,top:0,width:640,height:220}}
   querySelectorAll(selector){const out=[];function walk(n){for(const c of n.children){if(c instanceof Node){if(selector==='input:checked'&&c.tag==='input'&&c.checked)out.push(c);walk(c)}}}walk(this);return out}
 }
-const selectors=['#home','#lesson','#lesson-title','#intro','.answer-title','#theory','#examples','#questions','#tasks','#answer-list','#task-answers','#diagram','#theme-list','#back','#print-student','#print-teacher','#home h1','#continuation-links','#select-all','#select-none','#include-theory'];
+const selectors=['#home','#lesson','#lesson-title','#intro','.answer-title','#theory','#examples','#questions','#tasks','#answer-list','#task-answers','#diagram','#theme-list','#back','#print-student','#print-teacher','#home h1','#continuation-links','#select-all','#select-none','#include-theory','#worked','#validation-tasks','#validation-answers'];
 const nodes=Object.fromEntries(selectors.map(s=>[s,new Node()]));
 const document={querySelector:s=>{assert(nodes[s],`Sélecteur manquant ${s}`);return nodes[s]},createElement:t=>new Node(t),createElementNS:(_,t)=>new Node(t),body:new Node('body')};
 const location={href:'https://orbis.example/cours/maths/geometrie/atelier-espace/index.html'};
@@ -24,6 +24,7 @@ vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync('static/cours/maths/geometrie/atelier-espace/themes.js','utf8'),sandbox);
 window.EspaceThemes=sandbox.EspaceThemes;
 vm.runInContext(fs.readFileSync('static/cours/maths/geometrie/atelier-espace/diagrams.js','utf8'),sandbox);
+vm.runInContext(fs.readFileSync('static/cours/maths/geometrie/atelier-espace/enrichment.js','utf8'),sandbox);
 vm.runInContext(fs.readFileSync('static/cours/maths/geometrie/atelier-espace/app.js','utf8'),sandbox);
 assert.equal(nodes['#theme-list'].children.length,8);
 for(const [index,card] of nodes['#theme-list'].children.entries()){
@@ -31,7 +32,12 @@ for(const [index,card] of nodes['#theme-list'].children.entries()){
   const theme=window.EspaceThemes[index];
   assert.equal(nodes['#lesson-title'].textContent,theme.title);
   assert.equal(nodes['#questions'].children.length,25);
-  assert.equal(nodes['#tasks'].children.length,25);
+  const extra=window.EspaceEnrichment[theme.id];
+  assert.equal(nodes['#tasks'].children.length,25+extra.practice.length);
+  assert.equal(nodes['#validation-tasks'].children.length,extra.validation.length);
+  assert.equal(nodes['#validation-answers'].children.length,extra.validation.length);
+  assert(nodes['#validation-tasks'].children.every(c=>!c.children.some(n=>n.tag==='details')));
+  assert(nodes['#worked'].children.length>=2);
   assert.equal(nodes['#answer-list'].children.length,25);
   for(const [qi,q] of theme.questions.entries()){
     const form=nodes['#questions'].children[qi].children.find(child=>child.tag==='form');
@@ -51,4 +57,8 @@ for(const [index,card] of nodes['#theme-list'].children.entries()){
 nodes['#select-none'].listeners.click();assert(nodes['#questions'].children.every(c=>c.dataset.include==='no'));assert(nodes['#task-answers'].children.every(c=>c.dataset.include==='no'));nodes['#select-all'].listeners.click();assert(nodes['#questions'].children.every(c=>c.dataset.include==='yes'));nodes['#print-student'].listeners.click();assert.equal(document.body.dataset.print,'student');
 nodes['#print-teacher'].listeners.click();assert.equal(document.body.dataset.print,'teacher');
 assert.equal(window.printed,2);
+const allExtra=Object.values(window.EspaceEnrichment);
+assert.equal(allExtra.reduce((s,e)=>s+e.practice.length,0),50);
+assert.equal(allExtra.reduce((s,e)=>s+e.validation.length,0),28);
+assert.equal(allExtra.reduce((s,e)=>s+e.worked.length,0),22);
 console.log('Atelier Espace : 8 thèmes, 200 bonnes réponses, 200 réponses erronées et deux commandes d’impression testées sans navigateur.');

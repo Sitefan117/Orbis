@@ -8,6 +8,7 @@
   <script src="../../../../orbis/catalog-return.js" data-orbis-navigation-only defer></script>
   <script src="themes.js" defer></script>
   <script src="diagrams.js" defer></script>
+  <script src="enrichment.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -26,13 +27,14 @@
   <section id="lesson" hidden aria-labelledby="lesson-title">
     <nav class="toolbar" aria-label="Actions du dossier"><button type="button" id="back">← Tous les thèmes</button><button type="button" id="print-student">Imprimer le dossier élève</button><button type="button" id="print-teacher">Imprimer le corrigé</button></nav>
     <p class="eyebrow">ATELIER ESPACE · THÈME</p><h1 id="lesson-title" tabindex="-1"></h1><p id="intro" class="lead"></p>
-    <nav class="lesson-nav" aria-label="Dans ce thème"><a href="#comprendre">Comprendre</a><a href="#entrainer">S’entraîner</a><a href="#pratiquer">Manipuler et construire</a><a href="#aller-plus-loin">Pour continuer</a></nav>
+    <nav class="lesson-nav" aria-label="Dans ce thème"><a href="#comprendre">Comprendre</a><a href="#entrainer">S’entraîner</a><a href="#pratiquer">Manipuler et construire</a><a href="#validation">Valider</a><a href="#aller-plus-loin">Pour continuer</a></nav>
     <div class="print-pick"><strong>Composer la fiche à imprimer</strong><p>Décoche les exercices à exclure du dossier et du corrigé. Tu peux aussi désélectionner tout avant de choisir tes exercices.</p><button id="select-all" type="button">Tout sélectionner</button> <button id="select-none" type="button">Tout désélectionner</button><label><input type="checkbox" id="include-theory" checked> Inclure théorie et exemples</label></div><div class="print-name">Prénom : ____________________________________ &nbsp; Date : __________________</div>
-    <section id="comprendre"><h2>Je comprends</h2><div id="diagram"></div><div id="theory"></div><h3>Exemples expliqués</h3><div id="examples"></div></section>
-    <section id="entrainer"><h2>Je m’entraîne</h2><p>Choisis la réponse ou les réponses puis vérifie. Sur papier, coche les propositions qui conviennent.</p><div id="questions"></div></section>
-    <section id="pratiquer"><h2>Je manipule et je construis</h2><p>Lis chaque consigne. Utilise une feuille, des instruments ou du matériel quand c’est demandé. Tu peux faire un croquis pour préparer ton travail.</p><p class="note">Les réponses et les croquis restent sur cette page : ils sont effacés si tu changes de thème ou si tu recharges la page. Imprime avant de quitter si tu souhaites conserver ton travail.</p><div id="tasks"></div></section>
+    <section id="comprendre" class="stage-theory"><h2>Théorie · Je comprends</h2><div id="diagram"></div><div id="theory"></div><h3>Exemples expliqués</h3><div id="examples"></div><div id="worked"></div></section>
+    <section id="entrainer" class="stage-practice"><h2>Exercices · Je m’entraîne</h2><p>Choisis la réponse ou les réponses puis vérifie. Sur papier, coche les propositions qui conviennent.</p><div id="questions"></div></section>
+    <section id="pratiquer" class="stage-practice"><h2>Exercices · Je manipule et je construis</h2><p>Lis chaque consigne. Utilise une feuille, des instruments ou du matériel quand c’est demandé. Tu peux faire un croquis pour préparer ton travail.</p><p class="note">Les réponses et les croquis restent sur cette page : ils sont effacés si tu changes de thème ou si tu recharges la page. Imprime avant de quitter si tu souhaites conserver ton travail.</p><div id="tasks"></div></section>
+    <section id="validation" class="stage-validation"><h2>Validation · Je vérifie mes acquis</h2><p>Travaille sans aide-mémoire. Fais les constructions aux instruments. Les réponses ouvertes sont à vérifier avec ton enseignant·e.</p><div id="validation-tasks"></div></section>
     <section id="aller-plus-loin" class="continuation"><h2>Pour aller plus loin</h2><div id="continuation-links"></div></section>
-    <section id="teacher-answers" aria-label="Corrigé enseignant"><h1>Corrigé enseignant</h1><p class="answer-title"></p><div id="answer-list"></div><h2>Activités de manipulation et de construction</h2><div id="task-answers"></div></section>
+    <section id="teacher-answers" aria-label="Corrigé enseignant"><h1>Corrigé enseignant</h1><p class="answer-title"></p><div id="answer-list"></div><h2>Activités de manipulation et de construction</h2><div id="task-answers"></div><h2>Validation · critères de réussite</h2><div id="validation-answers"></div></section>
   </section>
 </main>
 <footer>Orbis · Parcours de géométrie · Entraîne-toi à ton rythme</footer>

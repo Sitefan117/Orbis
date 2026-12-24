@@ -49,16 +49,25 @@
     const update=()=>{card.dataset.include=input.checked?'yes':'no';answer.dataset.include=card.dataset.include;};
     input.addEventListener('change',update);printSelections.push({input,update});update();
   }
+  function renderVisual(parent,diagram){
+    if(!diagram)return;
+    const figure=element('figure',undefined,'diagram enrichment-visual');
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 420 155');svg.setAttribute('role','img');svg.setAttribute('aria-label',diagram.label);svg.innerHTML=diagram.svg;
+    figure.append(svg);appendText(figure,'figcaption',diagram.label);parent.append(figure);
+  }
   function openTheme(id, focus=true) {
     const theme=byId.get(id); if(!theme){showHome(focus);return;}
     printSelections=[]; $('#include-theory').checked=true; document.body.dataset.includeTheory="yes"; renderContinuation(id); $('#home').hidden=true; $('#lesson').hidden=false; $('#lesson-title').textContent=theme.title; $('#intro').textContent=theme.intro;
-    $('.answer-title').textContent=theme.title; const containers=['#theory','#examples','#questions','#tasks','#answer-list','#task-answers']; containers.forEach(selector=>$(selector).replaceChildren());
+    $('.answer-title').textContent=theme.title; const containers=['#theory','#examples','#questions','#tasks','#answer-list','#task-answers','#worked','#validation-tasks','#validation-answers']; containers.forEach(selector=>$(selector).replaceChildren());
     const diagram=window.EspaceDiagrams[id]; $('#diagram').replaceChildren();
     if(diagram){const figure=element('figure',undefined,'diagram');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 420 155');svg.setAttribute('role','img');svg.setAttribute('aria-label',diagram.label);svg.innerHTML=diagram.svg;figure.append(svg);appendText(figure,'figcaption',diagram.label);$('#diagram').append(figure);}
     theme.theory.forEach(([title,text])=>{const card=element('article',undefined,'info');appendText(card,'h3',title);appendText(card,'p',text);$('#theory').append(card);});
     theme.examples.forEach(([title,text])=>{const card=element('article',undefined,'example');appendText(card,'h4',title);appendText(card,'p',text);$('#examples').append(card);});
+    const extra=window.EspaceEnrichment[id];
+    extra.worked.forEach(item=>{const card=element('article',undefined,'info worked');appendText(card,'h3',item.title);renderVisual(card,item.diagram);appendText(card,'p',item.text);$('#worked').append(card);});
     theme.questions.forEach((question,index)=>{
-      const card=element('article',undefined,'exercise'); card.id=`question-${id}-${index+1}`; const heading=appendText(card,'h3',`${index+1}. ${question.prompt}`); heading.id=`q-${id}-${index}`;
+      const card=element('article',undefined,'exercise'); card.id=`question-${id}-${index+1}`; const heading=appendText(card,'h3',`Q${String(index+1).padStart(2,"0")} · ${question.prompt}`); heading.id=`q-${id}-${index}`;
       const form=element('form'); const group=element('fieldset'); group.setAttribute('aria-labelledby',heading.id);
       const multiple=question.kind==='multiple'; if(multiple)appendText(group,'p','Plusieurs réponses sont possibles.');
       const options=choicesFor(question,index); options.forEach((value,optionIndex)=>{const label=element('label',undefined,'choice');const input=element('input');input.type=multiple?'checkbox':'radio';input.name=`q-${id}-${index}`;input.value=value;input.id=`q-${id}-${index}-${optionIndex}`;label.append(input,element('span',value));group.append(label);});
@@ -66,9 +75,24 @@
       form.addEventListener('submit',event=>{event.preventDefault();const selected=[...form.querySelectorAll('input:checked')].map(input=>input.value);feedback.hidden=false;if(!selected.length){feedback.textContent='Choisis une proposition avant de vérifier.';feedback.classList.remove('success');return;}const expected=multiple?question.answers:[question.answer];const correct=selected.length===expected.length&&selected.every(value=>expected.includes(value)); feedback.classList.toggle('success',correct);feedback.textContent=correct?`Bien joué. ${question.explanation}`:'Ce n’est pas encore ça. Relis la consigne et essaie une autre réponse.';});
       const answerText=multiple?question.answers.join(' ; '):question.answer;
       const solution=element('details');appendText(solution,'summary','Voir l’explication');appendText(solution,'p',`${answerText}. ${question.explanation}`);form.append(feedback,solution);card.append(form);$('#questions').append(card);
-      const answer=appendText($('#answer-list'),'p',`${index+1}. ${question.prompt} — ${answerText}. ${question.explanation}`); addPrintSelection(card,answer,'Inclure cette question à l’impression');
+      const answer=appendText($('#answer-list'),'p',`Q${String(index+1).padStart(2,"0")} · ${question.prompt} — ${answerText}. ${question.explanation}`); addPrintSelection(card,answer,'Inclure cette question à l’impression');
     });
-    theme.tasks.forEach((task,index)=>{const card=element('article',undefined,'task');card.id=`activity-${id}-${index+1}`; appendText(card,'h3',`${index+1}. ${task.prompt}`);const label=appendText(card,'label','Ma réponse ou mes observations :');label.htmlFor=`task-${id}-${index}`;const answer=element('textarea',undefined,'practice-response');answer.id=label.htmlFor;answer.rows=3;card.append(answer,element('div',undefined,'print-response'));if(task.sketch)card.append(sketchPanel(`sketch-${id}-${index}`));const detail=element('details');appendText(detail,'summary','Voir une piste de vérification');appendText(detail,'p',task.guidance);card.append(detail);$('#tasks').append(card);const correction=appendText($('#task-answers'),'p',`${index+1}. ${task.prompt} — ${task.guidance}`); addPrintSelection(card,correction,'Inclure cette activité à l’impression');});
+    function renderTask(task,index,validation=false){
+      const code=(validation?'V':'A')+String(index+1).padStart(2,'0');
+      const card=element('article',undefined,validation?'task validation-task':'task');
+      card.id=`${validation?'validation':'activity'}-${id}-${index+1}`;
+      if(task.extension)appendText(card,'p','Approfondissement','extension-label');
+      appendText(card,'h3',`${code} · ${task.prompt}`);renderVisual(card,task.diagram);
+      const label=appendText(card,'label','Ma réponse ou mes observations :');label.htmlFor=`task-${code}-${id}`;
+      const answer=element('textarea',undefined,'practice-response');answer.id=label.htmlFor;answer.rows=3;const printed=element('div',undefined,'print-response');answer.addEventListener('input',()=>{printed.textContent=answer.value;});card.append(answer,printed);
+      if(task.sketch)card.append(sketchPanel(`sketch-${id}-${code}`));
+      if(!validation){const detail=element('details');appendText(detail,'summary','Voir une piste de vérification');appendText(detail,'p',task.guidance);card.append(detail);}
+      $(validation?'#validation-tasks':'#tasks').append(card);
+      const correction=appendText($(validation?'#validation-answers':'#task-answers'),'p',`${code} · ${task.prompt} — ${task.guidance}`);
+      addPrintSelection(card,correction,'Inclure cette activité à l’impression');
+    }
+    theme.tasks.concat(extra.practice).forEach((task,index)=>renderTask(task,index));
+    extra.validation.forEach((task,index)=>renderTask(task,index,true));
     if(focus){const url=new URL(location.href);url.searchParams.set('theme',id);history.replaceState(null,'',url);$('#lesson-title').focus();}
   }
   function showHome(focus=true) {$('#lesson').hidden=true;$('#home').hidden=false;if(focus){const url=new URL(location.href);url.searchParams.delete('theme');history.replaceState(null,'',url);$('#home h1').setAttribute('tabindex','-1');$('#home h1').focus();}}

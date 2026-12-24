@@ -6,3 +6,24 @@
 
 .print-pick{padding:1rem;border:1px solid #8ca89e;background:white;border-radius:8px;margin:1rem 0}.print-pick button{font:inherit;padding:.4rem .65rem;margin:.25rem}.print-pick label{display:block;margin:.5rem 0}.print-selection{display:flex;align-items:center;gap:.5rem;font-size:.85rem;color:#486258;margin-top:1rem}.print-selection input{width:18px;height:18px}
 @media print{.print-pick,.print-selection,[data-include="no"]{display:none!important}body[data-print="student"][data-include-theory="no"] #comprendre{display:none!important}}
+
+/* Shared learning stages: label + color + line, also legible in grayscale. */
+.stage-theory{--stage:#207451;--stage-bg:#e9f5ec}
+.stage-practice{--stage:#245d9a;--stage-bg:#eaf1fa}
+.stage-validation{--stage:#a12e38;--stage-bg:#faedef}
+.stage-theory>h2,.stage-practice>h2,.stage-validation>h2{border-left:6px solid var(--stage);background:var(--stage-bg);color:var(--stage);padding:.65rem .8rem;border-radius:4px}
+.stage-theory .info,.stage-theory .example{border-left-color:#207451}
+.stage-practice .exercise,.stage-practice .task{border-left-color:#245d9a}
+.stage-validation .task{border-left-color:#a12e38}
+.enrichment-visual svg{max-width:650px}
+.worked p{max-width:78ch}
+@media print{
+.stage-theory>h2,.stage-practice>h2,.stage-validation>h2{print-color-adjust:exact;-webkit-print-color-adjust:exact;break-after:avoid}
+.stage-theory .info,.stage-theory .example,.stage-practice .exercise,.stage-practice .task,.stage-validation .task{border-left-width:3px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body[data-print="teacher"] #validation{display:none!important}
+.enrichment-visual svg{max-height:45mm}
+}
+
+@media print{.print-response{min-height:30mm;height:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:2mm;line-height:8mm}.task:has(.print-response:not(:empty)){break-inside:auto}}
+
+.extension-label{font-size:.85rem;font-weight:bold;color:#354f59;margin:0 0 .45rem}
