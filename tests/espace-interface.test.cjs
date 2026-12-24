@@ -13,12 +13,14 @@ class Node {
   getBoundingClientRect(){return {left:0,top:0,width:640,height:220}}
   querySelectorAll(selector){const out=[];function walk(n){for(const c of n.children){if(c instanceof Node){if(selector==='input:checked'&&c.tag==='input'&&c.checked)out.push(c);walk(c)}}}walk(this);return out}
 }
-const selectors=['#home','#lesson','#lesson-title','#intro','.answer-title','#theory','#examples','#questions','#tasks','#answer-list','#task-answers','#diagram','#theme-list','#back','#print-student','#print-teacher','#home h1','#continuation-links','#select-all','#select-none','#include-theory','#worked','#validation-tasks','#validation-answers','#home-level','#lesson-level','#level-count','#download-all','#download-status'];
+const selectors=['#home','#lesson','#lesson-title','#intro','.answer-title','#theory','#examples','#questions','#tasks','#answer-list','#task-answers','#diagram','#theme-list','#back','#print-student','#print-teacher','#home h1','#continuation-links','#select-all','#select-none','#include-theory','#worked','#validation-tasks','#validation-answers','#home-level','#lesson-level','#level-count','#tab-theory','#tab-exercises','#tab-validation','#comprendre','#panel-exercices','#validation','#atlas-demonstration'];
 const nodes=Object.fromEntries(selectors.map(s=>[s,new Node()]));
-const document={querySelector:s=>{assert(nodes[s],`Sélecteur manquant ${s}`);return nodes[s]},createElement:t=>new Node(t),createElementNS:(_,t)=>new Node(t),body:new Node('body')};
-const location={href:'https://orbis.example/cours/maths/geometrie/atelier-espace/index.html'};
+let scrolled=null;
+const document={getElementById(id){return {scrollIntoView(){scrolled=id;}}},querySelector:s=>{assert(nodes[s],`Sélecteur manquant ${s}`);return nodes[s]},createElement:t=>new Node(t),createElementNS:(_,t)=>new Node(t),body:new Node('body')};
+const location={href:'https://orbis.example/cours/maths/geometrie/atelier-espace/index.html',hash:''};
 const history={replaceState:(_a,_b,url)=>location.href=String(url)};
-const window={addEventListener(){},print(){window.printed=(window.printed||0)+1}};
+const events={};
+const window={addEventListener(k,fn){events[k]=fn},print(){window.printed=(window.printed||0)+1}};
 const sandbox={document,window,location,history,URL,URLSearchParams,console};
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync('static/cours/maths/geometrie/atelier-espace/themes.js','utf8'),sandbox);
@@ -32,6 +34,15 @@ for(const [index,card] of nodes['#theme-list'].children.entries()){
   card.listeners.click();
   const theme=window.EspaceThemes[index];
   assert.equal(nodes['#lesson-title'].textContent,theme.title);
+  assert.equal(nodes['#tab-theory'].attrs['aria-selected'],'true');
+  nodes['#tab-exercises'].listeners.click();
+  assert.equal(nodes['#panel-exercices'].dataset.tabHidden,'false');
+  assert.equal(nodes['#comprendre'].dataset.tabHidden,'true');
+  nodes['#tab-exercises'].listeners.keydown({key:'ArrowRight',preventDefault(){}});
+  assert.equal(nodes['#validation'].dataset.tabHidden,'false');
+  assert.equal(nodes['#tab-validation'].attrs['aria-selected'],'true');
+  nodes['#tab-theory'].listeners.click();
+  assert.equal(nodes['#validation'].dataset.tabHidden,'true');
   assert.equal(nodes['#questions'].children.length,25);
   const extra=window.EspaceEnrichment[theme.id];
   assert.equal(nodes['#tasks'].children.length,25+extra.practice.length);
@@ -48,6 +59,8 @@ for(const [index,card] of nodes['#theme-list'].children.entries()){
     for(const input of answerInputs) input.checked=true;
     form.listeners.submit({preventDefault(){}});
     const feedback=form.children.find(child=>child.attrs.role==='status');
+    nodes['#tab-validation'].listeners.click();nodes['#tab-exercises'].listeners.click();
+    assert(answerInputs.every(input=>input.checked));
     assert.match(feedback.textContent,/Bien joué/,`${theme.id} ${qi} : bonne réponse refusée`);
     for(const input of inputs)input.checked=false;
     inputs.find(input=>!correct.includes(input.value)).checked=true;
@@ -55,6 +68,8 @@ for(const [index,card] of nodes['#theme-list'].children.entries()){
     assert.match(feedback.textContent,/pas encore/,`${theme.id} ${qi} : mauvaise réponse acceptée`);
   }
 }
+location.hash='#validation-defis-1';events.hashchange();assert.equal(nodes['#tab-validation'].attrs['aria-selected'],'true');assert.equal(scrolled,'validation-defis-1');
+location.hash='#activity-defis-1';events.hashchange();assert.equal(nodes['#tab-exercises'].attrs['aria-selected'],'true');assert.equal(scrolled,'activity-defis-1');
 nodes['#select-none'].listeners.click();assert(nodes['#questions'].children.every(c=>c.dataset.include==='no'));assert(nodes['#task-answers'].children.every(c=>c.dataset.include==='no'));nodes['#select-all'].listeners.click();assert(nodes['#questions'].children.every(c=>c.dataset.include==='yes'));nodes['#print-student'].listeners.click();assert.equal(document.body.dataset.print,'student');
 nodes['#print-teacher'].listeners.click();assert.equal(document.body.dataset.print,'teacher');
 assert.equal(window.printed,2);
@@ -67,4 +82,15 @@ assert(nodes['#questions'].children.some(c=>c.dataset.levelHidden==='yes'));
 assert(nodes['#validation-tasks'].children.some(c=>c.dataset.levelHidden==='no'));
 nodes['#lesson-level'].value='all';nodes['#lesson-level'].listeners.change();
 assert(nodes['#questions'].children.every(c=>c.dataset.levelHidden==='no'));
-console.log('Atelier Espace : 8 thèmes, 200 bonnes réponses, 200 réponses erronées et deux commandes d’impression testées sans navigateur.');
+console.log('Atlas : 8 thèmes, 200 bonnes réponses, 200 réponses erronées, onglets, conservation des réponses, ancres, niveaux et deux commandes d’impression testés sans navigateur.');
+// Separate teacher controller uses the same counts and makes explicit preparation links.
+for(const selector of ['#teacher-level','#teacher-themes','#download-all','#download-status'])nodes[selector]=new Node();
+nodes['#teacher-level'].value='all';
+let downloaded=0;window.EspaceExport={download(){downloaded++}};
+vm.runInContext(fs.readFileSync('static/cours/maths/geometrie/atelier-espace/enseignant.js','utf8'),sandbox);
+assert.equal(nodes['#teacher-themes'].children.length,8);
+assert.equal(nodes['#teacher-themes'].children.reduce((total,row)=>total+row.children.slice(1,4).reduce((s,c)=>s+Number(c.textContent),0),0),505);
+nodes['#teacher-level'].value='9';nodes['#teacher-level'].listeners.change();
+assert(nodes['#teacher-themes'].children.every(r=>r.children[4].children[0].href.includes('level=9&mode=enseignant')));
+nodes['#download-all'].listeners.click();assert.equal(downloaded,1);
+console.log('Atlas : page enseignant, 505 activités, préparation 9H et téléchargement contrôlés.');

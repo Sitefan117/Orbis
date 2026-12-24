@@ -6,7 +6,7 @@ Atelier Espace est la bibliothèque de géométrie d'Orbis. Elle s'adresse aux �
 - Adresse après publication : https://sitefan117.github.io/Orbis/cours/maths/geometrie/atelier-espace/index.html
 - [Aide-mémoire](aide-memoire.html), [tableau des niveaux et compétences](bilan.html), [carnet de géométrie](../carnet.html) et [outil de croquis](../croquis.html).
 - Périmètre actuel : huit thèmes, **505 activités** (200 questions fermées, 259 activités ouvertes, 46 validations), 24 exemples illustrés supplémentaires et 56 codes du référentiel manuel Orbis.
-- État : prototype pédagogique. **Atlas est la direction graphique choisie pour la prochaine refonte ; le nom de projet ne signifie pas que cette refonte est déjà codée.**
+- État : prototype pédagogique. **Atlas : refonte du sommaire et des dossiers, à vérifier visuellement avant publication.**
 
 ## Utilisation : premier essai
 
@@ -14,10 +14,10 @@ Atelier Espace est la bibliothèque de géométrie d'Orbis. Elle s'adresse aux �
 2. Consulter la théorie et les exemples illustrés. Le vert identifie la théorie ; le bleu l'entraînement et la manipulation ; le rouge la validation. Les libellés distinguent toujours les étapes indépendamment de la couleur.
 3. Répondre aux questions fermées et cliquer sur « Vérifier ». Les questions à réponses multiples exigent l'ensemble exact des bonnes réponses ; une réponse vide ou incorrecte reçoit un retour. Les activités ouvertes proposent un champ de réponse et, si nécessaire, un espace de croquis. Un geste instrumenté ou une manipulation physique doit être vérifié par un adulte avec le matériel.
 4. Effectuer les validations sans aide. Puis utiliser les prolongements en fin de dossier : référence dans l'aide-mémoire, carnet, ou mission ciblée du jeu Nexus.
-5. Pour imprimer : sélectionner les activités visibles, choisir d'inclure ou non la théorie, puis imprimer le dossier élève ou le corrigé avec les mêmes identifiants Q/A/V. Garder la page ouverte pour conserver la sélection. Le navigateur permet aussi d'enregistrer en PDF.
-6. Le bouton temporaire « Télécharger tous les dossiers élèves (.zip) », sur l'accueil, crée une archive de dix HTML autonomes : huit dossiers, un document groupé et un sommaire. Les corrigés et pistes de vérification ne sont pas intégrés à cet export élève. Décompresser, ouvrir le sommaire dans un navigateur puis imprimer les fiches au besoin. Il ne s'agit pas d'une archive de PDF.
+5. Pour imprimer : ouvrir l’[espace enseignant](enseignant.html), choisir un niveau et préparer le dossier ; sélectionner les activités visibles, choisir d'inclure ou non la théorie, puis imprimer le dossier élève ou le corrigé avec les mêmes identifiants Q/A/V. Garder la page ouverte pour conserver la sélection. Le navigateur permet aussi d'enregistrer en PDF.
+6. Le bouton temporaire « Télécharger tous les dossiers élèves (.zip) », dans l’espace enseignant (accessible depuis le sommaire), crée une archive de dix HTML autonomes : huit dossiers, un document groupé et un sommaire. Les corrigés et pistes de vérification ne sont pas intégrés à cet export élève. Décompresser, ouvrir le sommaire dans un navigateur puis imprimer les fiches au besoin. Il ne s'agit pas d'une archive de PDF.
 
-Les paramètres `?theme=transformations&level=78` ouvrent le thème et filtrent 7–8H. Les valeurs de niveau sont `6`, `78`, `9` et `all`. Les ancres stables `#activity-transformations-1`, `#question-transformations-1` et `#validation-transformations-1` permettent de pointer une tâche précise. Le retour au catalogue conserve le comportement partagé Orbis.
+Les onglets Théorie / Exercices / Validation ne détruisent pas le travail en cours. L'impression élève couvre les trois onglets (selon le filtre et la sélection). Le paramètre `&mode=enseignant` affiche les outils de sélection et d'impression du corrigé ; ce n'est pas une authentification. Les paramètres `?theme=transformations&level=78` ouvrent le thème et filtrent 7–8H. Les valeurs de niveau sont `6`, `78`, `9` et `all`. Les ancres stables `#activity-transformations-1`, `#question-transformations-1` et `#validation-transformations-1` permettent de pointer une tâche précise. Le retour au catalogue conserve le comportement partagé Orbis.
 
 ## Architecture et fichiers
 
@@ -33,6 +33,10 @@ Application statique HTML/CSS/JavaScript natif, sans compilation propre. Le site
 | [skill-index.js](skill-index.js) | `EspaceSkillIndex` : association des activités aux codes Orbis ; conserve les compétences déjà portées par l'activité. |
 | [app.js](app.js) | Contrôleur des dossiers, navigation, filtre, correction, croquis et impression. |
 | [export.js](export.js) | `EspaceExport` : génération des HTML autonomes élève et de l'archive ZIP côté client, sans dépendance ni envoi distant. |
+| [atlas.css](atlas.css), [atlas-illustrations.jpg](atlas-illustrations.jpg) | Identité Atlas, planche originale semi-réaliste (repères visuels, pas des schémas de mesure). |
+| [atlas-comfort.js](atlas-comfort.js) | Taille et contraste, mémorisés localement sans données scolaires. |
+| [atlas-demonstrations.js](atlas-demonstrations.js) | Huit démonstrations SVG à trois étapes, déclenchement manuel, pause, précédent/suivant et rejeu ; mode mouvement réduit et texte imprimable. |
+| [enseignant.html](enseignant.html), [enseignant.js](enseignant.js) | Préparation séparée, effectifs par niveau, liens vers sélections et ZIP. |
 | [style.css](style.css) | Présentation et mise en page écran, impression A4, code pédagogique, filtre de niveau. |
 | [aide-memoire.html](aide-memoire.html), [memo.js](memo.js) | Rappels par thème, schémas et impression autonome ; ni leçons complètes ni exercices. |
 | [bilan.html](bilan.html), [bilan.js](bilan.js) | Répartition par niveau et tableau des 56 compétences, avec liens vers les activités ; ce n'est pas un bilan de résultats d'élèves. |
@@ -53,16 +57,16 @@ Intégration au catalogue : [course-paths.ts](../../../../../src/lib/orbis/catal
 
 Aucun contenu fourni par un ouvrage OCR n'est publié sous forme de scan ou de page reproduite. Les tâches et figures Orbis sont originales. Les niveaux sont des repères pédagogiques d'entrée ; les 56 codes sont propres à Orbis, sans équivalence officielle individuelle. La présence d'une compétence n'est pas une preuve de sa maîtrise ni de la couverture exhaustive du PER. Les attentes 9H ont été distinguées des approfondissements 9–10H.
 
-## Direction graphique Atlas — cahier des charges validé, à implémenter
+## Direction graphique Atlas — refonte
 
-L'identité Atlas doit être commune à l'accueil, aux huit dossiers, à l'aide-mémoire, aux corrigés et aux impressions. Conserver toutes les fonctionnalités actuelles. Les choix ci-dessous ont été validés pour la refonte suivante ; ne pas les présenter comme déjà présents dans le code.
+L'identité Atlas doit être commune à l'accueil, aux huit dossiers, à l'aide-mémoire, aux corrigés et aux impressions. Conserver toutes les fonctionnalités actuelles. Les choix ont été validés par Stefan : sommaire de manuel scolaire, onglets, illustrations semi-réalistes, réglages de lecture, page enseignant distincte et démonstrations manuelles. Les contrôles physiques restent nécessaires.
 
 - Style d'atlas géométrique : fond blanc cassé uni, lignes techniques précises, illustrations originales des thèmes (polygones, compas, solide, patron, transformation, repère). Retirer les décors gratuits, textures gênantes, badges redondants, grands blocs promotionnels et accumulations de cartes.
 - Typographie : Verdana, sans empattement, avec repli Arial/sans-serif. Taille indicative écran : titre 26–30 px, section 22 px, sous-titre 18 px, texte courant 16–18 px, légende 14–16 px. Texte aligné à gauche, interligne généreux et consignes courtes. Options de confort : agrandissement, contraste suffisant, réduction des animations. Vérifier les longues consignes et le zoom.
-- Navigation : sommaire latéral stable sur grand écran, adaptation tactile sur écran étroit. Garder visibles le thème, le niveau et les actions essentielles. Le filtre de niveau et les identifiants pédagogiques restent neutres ; vert/bleu/rouge indiquent uniquement théorie/exercices/validation, avec des libellés explicites qui restent lisibles en niveaux de gris.
+- Navigation : grand sommaire en deux colonnes sur grand écran, une colonne sur écran étroit ; trois onglets accessibles au clavier dans chaque thème. Garder visibles le thème, le niveau et les actions essentielles. Le filtre de niveau et les identifiants pédagogiques restent neutres ; vert/bleu/rouge indiquent uniquement théorie/exercices/validation, avec des libellés explicites qui restent lisibles en niveaux de gris.
 - Théorie : étapes illustrées, exemples résolus, schémas SVG exacts ; aide-mémoire limité aux définitions, propriétés, méthodes et rappels. Exercices : diversité de formats et de réponses, espace de construction, consigne et action principale. Validation : rouge, indépendante, sans dévoiler de solution.
-- Animations éventuelles : compas, symétries, rotation, patron et repère uniquement pour clarifier un geste ou une propriété. L'utilisateur peut lancer, mettre en pause, rejouer ou désactiver. Toute information nécessaire doit également exister sous forme statique accessible. Ne pas introduire de minuterie obligatoire ni de progression bloquée par une animation.
-- Impression : même identité, marges A4, espace de réponse suffisant, séparation élève/corrigé, contrôles de pagination et gris. Aligner aussi le CSS embarqué de `export.js` sur la future identité Atlas ; tester l'archive hors connexion.
+- Démonstrations actuelles : une séquence de trois étapes par thème, dont compas, symétrie axiale, patron et repère ; progression entre dessins successifs, pas de simulation continue d’un instrument. L'utilisateur peut lancer, mettre en pause, rejouer ou désactiver. Toute information nécessaire doit également exister sous forme statique accessible. Ne pas introduire de minuterie obligatoire ni de progression bloquée par une animation.
+- Impression : même identité, marges A4, espace de réponse suffisant, séparation élève/corrigé, contrôles de pagination et gris. Aligner aussi le CSS embarqué de `export.js` sur la identité Atlas ; tester l'archive hors connexion.
 
 Guides à relire avant modification : [création de cours](../../../../../docs/propositions-skills-orbis/orbis-creer-cours/SKILL.md), [design system](../../../../../docs/propositions-skills-orbis/orbis-design-system/SKILL.md), [accessibilité](../../../../../docs/propositions-skills-orbis/orbis-accessibilite/SKILL.md), [validation des exercices](../../../../../docs/propositions-skills-orbis/orbis-validation-exercices/SKILL.md) et [documentation](../../../../../docs/propositions-skills-orbis/orbis-documentation/SKILL.md). Utiliser également les skills pédagogiques installés (fiches maths claires, fiches pédagogiques et séquences Orbis). La maquette Atlas est une référence visuelle, pas un contenu pédagogique à reproduire littéralement.
 
