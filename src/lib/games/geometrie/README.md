@@ -24,3 +24,6 @@ Dix missions : les six précédentes sont conservées, les quatre compléments d
 ## Laboratoire de transformations
 
 ManipulationLab.svelte et manipulation.ts proposent douze situations fixes (6H, 7–8H, 9H). Sélection souris/tactile ou coordonnées au clavier ; contrôle exact des trois sommets correspondants ; aucune XP, aucun résultat envoyé ni changement de sauvegarde. Les missions historiques et leur choix 6H–8H restent inchangés. Test : node --import tsx tests/nexus-manipulation.test.ts.
+
+## Atelier des patrons de cube
+NetLab.svelte permet de composer un hexomino puis de contrôler sa fermeture avec cube-net.ts (orientation des six faces, connexité et chevauchements). Le test nexus-net.test.ts vérifie les 216 hexominos orientés. Cet atelier est libre et hors score, sans changement de sauvegarde ni de Supabase.

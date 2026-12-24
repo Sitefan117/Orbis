@@ -2,7 +2,7 @@
 
 ## Consultation
 
-- [Dossiers thématiques](index.html) : huit thèmes, 25 questions à correction automatique, 29 à 35 activités ouvertes et 5 à 7 validations chacun (505 activités originales, fixes). L’élève choisit les réponses ; les activités de construction, de manipulation et de justification sont à vérifier avec les pistes.
+- [Dossiers thématiques](index.html) : huit thèmes, 25 questions à correction automatique, des activités ouvertes et des validations par thème (547 activités originales, fixes). L’élève choisit les réponses ; les activités de construction, de manipulation et de justification sont à vérifier avec les pistes.
 - [Aide-mémoire](aide-memoire.html) : définitions, propriétés, codages et procédures regroupés par thème ; aucun exercice à faire dans ce support.
 - [Couverture des compétences](bilan.html) : les 56 codes manuels Orbis figurent dans au moins un rappel et une activité ouverte.
 - [Carnet de construction](../carnet.html) : cinq modules existants conservés et corrigés ; les exercices sur feuille blanche nécessitent le matériel.
@@ -43,7 +43,7 @@ La priorité aux thèmes est confirmée : les activités concrètes mobilisent s
 
 Les dossiers ont un bloc de prolongements imprimable à leur fin. Chaque mission comporte un retour ciblé vers un dossier. Un lien vers Nexus présélectionne une mission sur l'écran d'accueil sans abandonner automatiquement une partie sauvegardée. Le pied de dossier imprimé donne les noms des activités à rechercher dans Orbis ; il ne dépend pas de la possibilité de cliquer sur papier.
 
-## Audit du carnet de construction (15 exercices et cinq validations)
+## Audit du carnet de construction (25 exercices et cinq validations)
 
 | Module | Points forts | Modifications / limites |
 |---|---|---|
@@ -63,8 +63,8 @@ Sources institutionnelles : [PER MSN 21](https://per.ciip.ch/api/files/275#page=
 
 ## Contrôles et suites
 
-Tests automatisés : banque, options et réponses, simulation du DOM, choix d'impression, moteurs Nexus et régressions. Aucune validation réelle au navigateur, à l'imprimante, sur tablette ou avec des élèves n'est prétendue. Les nouvelles missions de Nexus associent des questions écrites à cinq nouveaux types de schémas originaux, avec différentes variantes ; un laboratoire de douze transformations interactives fixes a été ajouté hors score et hors sauvegarde ; il reste à étendre la manipulation 3D et le pliage animé, et à contrôler les corrections visuelles du jeu entier. Les archives PDF 6H et 7H–8H restent disponibles sans modification ; le nouvel aide-mémoire HTML est imprimable séparément.
+Tests automatisés : banque, options et réponses, simulation du DOM, choix d'impression, moteurs Nexus et régressions. Aucune validation réelle au navigateur, à l'imprimante, sur tablette ou avec des élèves n'est prétendue. Les nouvelles missions de Nexus associent des questions écrites à cinq nouveaux types de schémas originaux, avec différentes variantes ; un laboratoire de douze transformations interactives fixes a été ajouté hors score et hors sauvegarde ; un laboratoire de patrons de cube et un pliage animé continu complètent ces manipulations ; il reste à étendre la manipulation 3D, et à contrôler les corrections visuelles du jeu entier. Les archives PDF 6H et 7H–8H restent disponibles sans modification ; le nouvel aide-mémoire HTML est imprimable séparément.
 
 ## Export temporaire et repères de niveau
 
-505 activités : 222 bases 6H, 205 consolidation 7–8H, 78 approfondissement 9H. Chaque thème comporte au moins une validation par tranche. Le bouton ZIP en page d’accueil construit huit HTML autonomes avec espaces de réponse, un index et un dossier groupé ; imprimer ou enregistrer en PDF via le navigateur. Aucun corrigé élève dans l’archive. Les niveaux sont proposés selon difficulté de la tâche et programmes, et ne constituent pas une certification officielle. Le navigateur et l’imprimante restent à tester sur les équipements réels.
+547 activités : 236 bases 6H, 222 consolidation 7–8H, 89 approfondissement 9H. Chaque thème comporte au moins une validation par tranche. Le bouton ZIP en page d’accueil construit huit HTML autonomes avec espaces de réponse, un index et un dossier groupé ; imprimer ou enregistrer en PDF via le navigateur. Aucun corrigé élève dans l’archive. Les niveaux sont proposés selon difficulté de la tâche et programmes, et ne constituent pas une certification officielle. Le navigateur et l’imprimante restent à tester sur les équipements réels.

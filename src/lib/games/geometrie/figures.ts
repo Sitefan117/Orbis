@@ -23,7 +23,7 @@ export const GEOMETRY_FIGURES: GeometryFigure[] = [
     levels: sharedLevels,
     definition: 'Triangle qui possède un angle droit. Le dessin présenté est scalène ; un triangle rectangle peut aussi être isocèle.',
     properties: { straightSides: 3, vertices: 3, rightAngles: 1, equalSidePattern: 'all-different', parallelPairs: 0, symmetryAxes: 0, isConvex: true },
-    svg: '<polygon points="19,17 19,83 84,83" /><path d="M19 68 L34 68 L34 83" fill="none" stroke-width="2.5" />'
+    svg: '<polygon points="19,28 19,83 89,83" /><path d="M19 68 L34 68 L34 83" fill="none" stroke-width="2.5" />'
   },
   {
     id: 'carre', name: 'Carré', kind: 'plane', isTriangle: false,
@@ -79,14 +79,14 @@ export const GEOMETRY_FIGURES: GeometryFigure[] = [
     levels: advancedLevels,
     definition: 'Triangle qui possède un angle droit et deux côtés de même longueur.',
     properties: { straightSides: 3, vertices: 3, rightAngles: 1, equalSidePattern: 'one-pair', parallelPairs: 0, symmetryAxes: 1, isConvex: true },
-    svg: '<polygon points="20,20 20,84 84,84" /><path d="M20 69 L35 69 L35 84 M29 38 L29 46 M58 77 L66 77" fill="none" stroke-width="2.5" />'
+    svg: '<polygon points="20,20 20,84 84,84" /><path d="M20 69 L35 69 L35 84 M12 48 L28 48 M52 76 L52 92" fill="none" stroke-width="2.5" />'
   },
   {
     id: 'losange', name: 'Losange', kind: 'plane', isTriangle: false,
     levels: extendedLevels,
     definition: 'Quadrilatère dont les quatre côtés ont la même longueur. Les côtés opposés sont parallèles. Un carré est un cas particulier de losange.',
     properties: { straightSides: 4, vertices: 4, rightAngles: 0, equalSidePattern: 'all', parallelPairs: 2, symmetryAxes: 2, isConvex: true },
-    svg: '<polygon points="50,10 88,50 50,90 12,50" />'
+    svg: '<polygon points="50,10 76,50 50,90 24,50" />'
   },
   {
     id: 'parallelogramme', name: 'Parallélogramme quelconque', kind: 'plane', isTriangle: false,
@@ -107,7 +107,7 @@ export const GEOMETRY_FIGURES: GeometryFigure[] = [
     levels: extendedLevels,
     definition: 'Quadrilatère qui possède deux paires de côtés adjacents de même longueur. Dans cet exemple, il possède un axe de symétrie.',
     properties: { straightSides: 4, vertices: 4, rightAngles: 0, equalSidePattern: 'adjacent-pairs', parallelPairs: 0, symmetryAxes: 1, isConvex: true },
-    svg: '<polygon points="50,10 85,39 50,90 15,39" /><path d="M50 10 L50 90 M31 29 L36 33 M64 33 L69 29 M31 48 L36 44 M64 44 L69 48" fill="none" stroke-width="2" stroke-dasharray="4 4" />'
+    svg: '<polygon points="50,10 85,39 50,90 15,39" /><path d="M50 10 L50 90" fill="none" stroke-width="2" stroke-dasharray="4 4" />'
   },
   {
     id: 'fer_de_lance', name: 'Fer de lance (concave)', kind: 'plane', isTriangle: false,
@@ -135,7 +135,7 @@ export const GEOMETRY_FIGURES: GeometryFigure[] = [
     levels: extendedLevels,
     definition: 'Solide avec une base carrée et quatre faces latérales triangulaires : cinq faces, huit arêtes et cinq sommets.',
     properties: { vertices: 5, faces: 5, edges: 8, faceShapes: ['carré', 'triangle'], allFacesSameShape: false, quadrilateralFaces: 1, triangularFaces: 4, baseShape: 'carrée' },
-    svg: '<polygon points="50,12 15,68 50,86" fill="currentColor" fill-opacity=".10"/><polygon points="50,12 50,86 85,68" fill="currentColor" fill-opacity=".16"/><path d="M50 12 L15 68 L50 86 L85 68 Z M50 12 L50 86" fill="none"/><path d="M15 68 L85 68" stroke-dasharray="4 4" fill="none" />'
+    svg: '<polygon points="50,12 15,68 50,86" fill="currentColor" fill-opacity=".10"/><polygon points="50,12 50,86 85,68" fill="currentColor" fill-opacity=".16"/><path d="M50 12 L15 68 L50 86 L85 68 Z M50 12 L50 86" fill="none"/><path d="M15 68 L50 50 L85 68 M50 12 L50 50" stroke-dasharray="4 4" fill="none" />'
   },
   {
     id: 'tetraedre', name: 'Tétraèdre', kind: 'solid', isTriangle: false,

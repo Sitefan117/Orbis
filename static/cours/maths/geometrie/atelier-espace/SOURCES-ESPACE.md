@@ -20,8 +20,8 @@ Chapitre 10 (formes et propriétés, 7 pages) : distinguer l'apparence et les pr
 
 ## Conséquences pour la bibliothèque
 - Vert : théorie et méthode avec exemples, diagrammes originaux, étapes quand elles apportent une aide.
-- Bleu : exercices de reconnaissance, comparaison, lecture, construction, manipulation, justification, programmes, contre-exemples et création. Les 400 activités existantes restent disponibles ; 59 compléments ouverts.
-- Rouge : 46 validations dédiées indépendantes, corrigés pour enseignant à imprimer séparément. Aucune maîtrise instrumentale déduite d'un QCM.
+- Bleu : exercices de reconnaissance, comparaison, lecture, construction, manipulation, justification, programmes, contre-exemples et création. Les 400 activités existantes restent disponibles ; 91 compléments ouverts.
+- Rouge : 56 validations dédiées indépendantes, corrigés pour enseignant à imprimer séparément. Aucune maîtrise instrumentale déduite d'un QCM.
 - Pas de leçon dans l’aide-mémoire : rappels courts, propriétés et schémas uniquement.
 - Papier : instruments, précision, pliage, squelette, croquis ; en ligne : lecture de schémas, anticipation, raisonnement, réponse écrite, correction automatique des questions fermées. Les mêmes dossiers sont imprimables.
 

@@ -12,7 +12,7 @@ for(const theme of t){
  console.log(theme.id,counts,rows.length);
  for(const r of rows){const tags=c.window.EspaceSkillIndex.skills(theme.id,r);assert(tags.length);for(const s of tags){assert(/^(FP|SO|TR|RP|PG)\d{2}$/.test(s),s);codes.add(s);}}
 }
-assert.equal(n,505);assert.equal(codes.size,56);
+assert.equal(n,547);assert.equal(codes.size,56);
 const files=c.window.EspaceExport.files(t,e,c.window.EspaceDiagrams,l);assert.equal(files.length,10);
 for(const [i,theme] of t.entries()){
  const file=files[i];assert(file.content.includes(theme.title));assert(file.content.includes(c.window.AtlasDemonstrations.demos[theme.id].title));assert.equal(c.window.AtlasDemonstrations.demos[theme.id].steps.length,3);
@@ -22,4 +22,4 @@ for(const [i,theme] of t.entries()){
 }
 const zip=c.window.EspaceExport.zip(files);assert.equal(new DataView(zip.buffer).getUint32(0,true),0x04034b50);
 if(process.env.ESPACE_ZIP_TEST)fs.writeFileSync(process.env.ESPACE_ZIP_TEST,zip);
-console.log('505 activités, 56 codes et archive de 10 fichiers vérifiés.',totals);
+console.log('547 activités, 56 codes et archive de 10 fichiers vérifiés.',totals);

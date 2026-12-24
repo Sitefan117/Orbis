@@ -10,6 +10,7 @@
   import { GEOMETRY_FIGURES, getFiguresForLevel } from '$lib/games/geometrie/figures';
   import { coursePaths } from '$lib/orbis/catalog/course-paths';
   import FigureDrawing from '$lib/games/geometrie/FigureDrawing.svelte';
+  import NetLab from '$lib/games/geometrie/NetLab.svelte';
   import ManipulationLab from '$lib/games/geometrie/ManipulationLab.svelte';
   import ConstructionLab from '$lib/games/geometrie/ConstructionLab.svelte';
   import { generateQuestion, generateFocusedQuestion, generateExtensionQuestion } from '$lib/games/geometrie/question-engine';
@@ -528,6 +529,7 @@
         </div>
 
         <details class="manipulation-disclosure"><summary>Laboratoire de transformations · 6H à 9H</summary><ManipulationLab /></details>
+        <details class="manipulation-disclosure"><summary>Laboratoire des patrons de cube</summary><NetLab href={base+coursePaths.geometry.workshop+"?theme=representations#atlas-demonstration"} /></details>
 
         {#if level}
           <ConstructionLab {studentName} {level} />

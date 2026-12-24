@@ -41,10 +41,12 @@
     {prompt:'Dessine un développement de prisme droit de hauteur 5 cm, dont les bases sont des rectangles de 2 × 3 cm. Vérifie par pliage.',guidance:'Deux bases 2×3 ; deux rectangles 2×5 et deux 3×5 ; fermeture sans recouvrement.',skills:['SO07','SO10','PG05'],sketch:true,extension:true},
     {prompt:'Dessine deux assemblages non identiques de cubes présentant une vue de face carrée de deux cubes sur deux. Explique pourquoi la face seule ne suffit pas.',guidance:'Exemple : quatre cubes en face avant ; ajouter un cube derrière sans modifier la silhouette avant. Comparer les autres vues.',skills:['SO05','SO08','PG06'],sketch:true,extension:true});
    if(t.id==='solides') v.push({prompt:'Construis un prisme droit à base quadrangulaire avec des bâtonnets. Explique le nombre de sommets et d’arêtes.',guidance:'8 sommets et 12 arêtes ; deux quadrilatères superposables reliés par quatre arêtes.',skills:['SO02','SO03','SO09','PG06'],sketch:true,extension:true});
+   for(const item of e.supplements||[])(item.validation?v:e.practice).push(item);
   }
  }
  const labels={'6':'6H','78':'7–8H','9':'9H'};
  function get(id,type,index,item){
+  if(item?.band)return item.band;
   if(item?.foundation)return '6';
   if(item?.extension)return '9';
   const [first,middle]=bands[id][type];

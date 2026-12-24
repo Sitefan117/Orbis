@@ -5,7 +5,7 @@ Atelier Espace est la bibliothèque de géométrie d'Orbis. Elle s'adresse aux �
 - Entrée : [index.html](index.html), accessible depuis le catalogue Cours → Mathématiques → Géométrie → Atelier Espace.
 - Adresse après publication : https://sitefan117.github.io/Orbis/cours/maths/geometrie/atelier-espace/index.html
 - [Aide-mémoire](aide-memoire.html), [tableau des niveaux et compétences](bilan.html), [carnet de géométrie](../carnet.html) et [outil de croquis](../croquis.html).
-- Périmètre actuel : huit thèmes, **505 activités** (200 questions fermées, 259 activités ouvertes, 46 validations), 24 exemples illustrés supplémentaires et 56 codes du référentiel manuel Orbis.
+- Périmètre actuel : huit thèmes, **547 activités** (200 questions fermées, 291 activités ouvertes, 56 validations), 24 exemples illustrés supplémentaires et 56 codes du référentiel manuel Orbis.
 - État : prototype pédagogique. **Atlas : refonte du sommaire et des dossiers, à vérifier visuellement avant publication.**
 
 ## Utilisation : premier essai
@@ -35,7 +35,7 @@ Application statique HTML/CSS/JavaScript natif, sans compilation propre. Le site
 | [export.js](export.js) | `EspaceExport` : génération des HTML autonomes élève et de l'archive ZIP côté client, sans dépendance ni envoi distant. |
 | [atlas.css](atlas.css), [atlas-illustrations.jpg](atlas-illustrations.jpg) | Identité Atlas, planche originale semi-réaliste (repères visuels, pas des schémas de mesure). |
 | [atlas-comfort.js](atlas-comfort.js) | Taille et contraste, mémorisés localement sans données scolaires. |
-| [atlas-demonstrations.js](atlas-demonstrations.js) | Huit démonstrations SVG à trois étapes, déclenchement manuel, pause, précédent/suivant et rejeu ; mode mouvement réduit et texte imprimable. |
+| [atlas-demonstrations.js](atlas-demonstrations.js) | Huit démonstrations SVG continues à trois étapes, avec curseur et pliage rigide du cube, déclenchement manuel, pause, précédent/suivant et rejeu ; mode mouvement réduit et texte imprimable. |
 | [enseignant.html](enseignant.html), [enseignant.js](enseignant.js) | Préparation séparée, effectifs par niveau, liens vers sélections et ZIP. |
 | [style.css](style.css) | Présentation et mise en page écran, impression A4, code pédagogique, filtre de niveau. |
 | [aide-memoire.html](aide-memoire.html), [memo.js](memo.js) | Rappels par thème, schémas et impression autonome ; ni leçons complètes ni exercices. |
@@ -94,7 +94,7 @@ npm run build
 npm test
 ```
 
-Ouvrir l'adresse Vite avec `/cours/maths/geometrie/atelier-espace/index.html` (vérifier le préfixe effectif). Les tests de banque, les réponses correctes/incorrectes, l'index des 505 activités et les 56 codes, les trois niveaux, le contenu du ZIP, les douze manipulations et les questions Nexus ont été contrôlés automatiquement. Voir également [le plan Espace](PLAN-ESPACE.md) et [le guide des tests](../../../../../tests/README-TESTS.md). La compilation et l'analyse Svelte/TypeScript ont réussi lors du contrôle local de la version avant refonte.
+Ouvrir l'adresse Vite avec `/cours/maths/geometrie/atelier-espace/index.html` (vérifier le préfixe effectif). Les tests de banque, les réponses correctes/incorrectes, l'index des 547 activités et les 56 codes, les trois niveaux, le contenu du ZIP, les douze manipulations et les questions Nexus ont été contrôlés automatiquement. Voir également [le plan Espace](PLAN-ESPACE.md) et [le guide des tests](../../../../../tests/README-TESTS.md). La compilation et l'analyse Svelte/TypeScript ont réussi lors du contrôle local de la version avant refonte.
 
 Avant tout déploiement ou changement Atlas, contrôler manuellement : un parcours par thème et niveau, clavier/tablette et zoom, rendu et justesse de tous les schémas, impression A4 réelle avec sauts de page et espace d'écriture, dossier et corrigé identiques en sélection, export hors ligne, et retour entre Nexus, catalogue, carnet et aide-mémoire. Ne pas prétendre qu'un test du DOM simulé remplace ces vérifications. Les validations ouvertes nécessitent une correction humaine. L'atelier ne constitue pas une certification du PER.
 
@@ -105,3 +105,6 @@ Voir [SOURCES-ESPACE.md](SOURCES-ESPACE.md) pour l'usage ciblé des cahiers 5H�
 ## Harmonisation de toutes les pages Espace
 
 Le sommaire illustré de l’aide-mémoire réutilise les mêmes huit planches que l’accueil. Les pages enseignant et bilan, le carnet historique, le croquis et l’aide-mémoire 6H–8H partagent le bandeau et le confort de lecture. [atlas-pages.css](atlas-pages.css) complète les styles écran sans modifier les PDF historiques. Les démonstrations sont accessibles depuis le sommaire « Voir les huit démonstrations pédagogiques », ou via `index.html?theme=constructions#atlas-demonstration` (exemple), ou l’aide-mémoire du thème. Les rappels demeurent des rappels, sans ajout d’exercices. Les contrôles d’impression et les essais physiques sur iPad, clavier et souris sont reportés à la demande de Stefan.
+
+## Prérequis et validation
+La page [bilan](bilan.html#progression) donne les 56 parcours (prérequis, diagnostic, critère observable, reprise et prolongement), avec liens niveau et activité. Chaque code apparaît dans au moins une validation. Les nouvelles activités sont ajoutées en fin de banque sans renuméroter les anciennes.
